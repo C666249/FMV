@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+.idea/
+.gradle/
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
+!*.example
+local-secrets/
+source-archives/

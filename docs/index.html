@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7"><meta name="description" content="Personal App Stack — FMV、Apple Fluid 与 App Forge 的统一技术资产入口">
+<title>Personal App Stack · 我的技术资产库</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7fa;--panel:rgba(255,255,255,.79);--stroke:rgba(29,43,66,.09);--ink:#202834;--muted:#7f8796;--blue:#4869e9;--shadow:0 28px 68px rgba(30,49,84,.07)}*{box-sizing:border-box}
+html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;background:var(--bg)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 42% 34% at 88% 5%,rgba(159,192,255,.27),transparent),radial-gradient(ellipse 42% 32% at 12% 38%,rgba(186,180,255,.11),transparent);z-index:-1}
+a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7398ff;outline-offset:3px}.shell{display:grid;grid-template-columns:244px 1fr;min-height:100vh;max-width:1660px;margin:auto}.aside{border-right:1px solid var(--stroke);padding:33px 23px;position:sticky;top:0;height:100vh;background:rgba(255,255,255,.44);backdrop-filter:blur(24px)}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:56px}.brand-symbol{display:grid;place-items:center;width:38px;height:38px;background:#242a3e;color:#fff;border-radius:13px;font-size:21px;font-weight:800;box-shadow:0 9px 18px #212d4a26}.brand strong{display:block;font-size:16px;letter-spacing:-.6px}.brand small{display:block;color:var(--muted);font-size:11px}.nav-caption{font-size:10px;color:#a1a8b6;font-weight:800;letter-spacing:1.6px;padding:0 15px;margin-bottom:13px}.nav-link{display:flex;align-items:center;gap:12px;padding:11px 15px;color:#727c8d;border-radius:13px;font-weight:600;margin-bottom:5px;transition:background .22s,color .22s}.nav-link.active,.nav-link:hover{background:#e7ecfb;color:#344ea9}.nav-icon{width:19px;text-align:center;font-size:16px}.aside-bottom{position:absolute;bottom:30px;left:23px;right:23px;background:#fff;border:1px solid var(--stroke);padding:18px;border-radius:18px}.aside-bottom strong{font-size:12px}.aside-bottom p{color:var(--muted);margin:5px 0 0;font-size:11px}.stack-row{display:flex;align-items:center;gap:9px}.alive{height:7px;width:7px;border-radius:50%;background:#45af7b;box-shadow:0 0 0 4px #45af7b1b}
+.main{max-width:1330px;width:100%;padding:40px clamp(23px,5vw,85px) 90px;margin:0 auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:61px}.crumb{color:#a0a7b6;font-size:12px}.crumb b{color:#3a4558;font-weight:600}.top-actions{display:flex;align-items:center;gap:9px}.v-pill{padding:8px 13px;border:1px solid #dfe4ef;border-radius:20px;font-size:11px;font-weight:700;background:#fff}.icon-btn{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--stroke);background:#fff}.hero-eyebrow{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#7382a0;font-weight:800}.hero h1{font-size:clamp(34px,5vw,61px);line-height:1.18;letter-spacing:-2.6px;margin:17px 0 18px;font-weight:760}.hero h1 span{background:linear-gradient(98deg,#4465d5,#8378e9,#4fa4ca);color:transparent;background-clip:text}.hero-sub{max-width:650px;font-size:15px;line-height:1.95;color:#697587;margin:0}.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:27px}.tag{padding:7px 12px;background:#fff;border:1px solid #e6e8ee;border-radius:999px;color:#697586;font-size:11px}.tag b{color:#4b65bc}
+.section{margin-top:68px;scroll-margin-top:35px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}.eyebrow{color:#8191b0;text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:800}.section h2{font-size:23px;letter-spacing:-.6px;margin:5px 0 0}.section-note{color:#98a1ae;font-size:12px}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.skill{background:var(--panel);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow);border-radius:23px;padding:22px 21px;min-height:210px;position:relative;overflow:hidden;transition:transform .24s,box-shadow .24s}.skill:hover{transform:translateY(-4px);box-shadow:0 32px 64px rgba(30,49,84,.12)}.skill .num{font-size:10px;color:#9fa7b6;font-weight:800;letter-spacing:1px}.skill .glyph{width:41px;height:41px;display:grid;place-items:center;border-radius:14px;margin:24px 0 12px;font-size:23px}.skill:nth-child(1) .glyph{background:#e3eafd;color:#4668d5}.skill:nth-child(2) .glyph{background:#f4ebff;color:#9077cf}.skill:nth-child(3) .glyph{background:#def6eb;color:#30966e}.skill h3{font-size:17px;margin:0 0 6px;letter-spacing:-.2px}.skill p{font-size:12px;color:#8591a1;margin:0}.skill .corner{position:absolute;right:19px;top:20px;color:#a5b2c6}.skill .ver{display:inline-block;margin-top:16px;color:#8492a7;font-size:11px;font-variant-numeric:tabular-nums}
+.pipeline{display:flex;align-items:center;justify-content:space-between;margin:14px 0 0;padding:18px 22px;background:#fff;border:1px solid #e8ebf1;border-radius:19px;gap:8px}.pipeline .step{text-align:center;flex:1;color:#607186;font-size:11px}.pipeline .step b{font-size:12px;color:#354156}.pipeline .arrow{color:#afbacb}.package-head{display:flex;align-items:center;justify-content:space-between;gap:20px}.search{border:1px solid #e1e6ef;background:#fff;border-radius:13px;padding:10px 13px;display:flex;align-items:center;gap:10px;max-width:350px;width:100%;box-shadow:0 8px 21px #1d294908}.search span{color:#9aa5b8}.search input{border:0;outline:0;min-width:0;width:100%;background:none;color:var(--ink)}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 17px}.filter{border:1px solid #e0e5ee;background:#fff;color:#7e8a9a;border-radius:20px;padding:7px 14px;font-size:11px;transition:all .2s}.filter.selected{background:#293451;border-color:#293451;color:#fff}.assets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.asset{border-radius:18px;border:1px solid #e5eaf1;background:#fff;padding:19px;min-height:176px;display:flex;flex-direction:column;transition:transform .2s,border .2s}.asset:hover{transform:translateY(-3px);border-color:#b6c7fb}.asset-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:24px}.asset-icon{width:39px;height:39px;display:grid;place-items:center;background:#f1f4fb;color:#516bd1;border-radius:13px;font-size:20px}.asset-state{font-size:10px;color:#8291a8;background:#f4f7fb;padding:4px 7px;border-radius:8px}.asset-state.beta{color:#8e6a32;background:#fff3de}.asset h3{font-size:14px;letter-spacing:-.2px;margin:0}.asset p{font-size:11px;color:#9ba4b2;margin:2px 0 13px}.asset small{margin-top:auto;color:#7c89a1}.asset a{color:#546dd9;font-weight:700}.asset-link{display:inline-flex;gap:4px;align-items:center;font-size:11px}
+.lab{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.lab-card{background:#fff;border:1px solid #e4eaf3;border-radius:23px;padding:23px;min-width:0;overflow:hidden}.lab-title{font-size:14px;font-weight:740;margin-bottom:3px}.lab-desc{font-size:11px;color:#9ba4b5;margin-bottom:21px}.list-demo{display:grid;gap:8px;touch-action:pan-y}.drag-row{display:flex;align-items:center;gap:13px;padding:11px 15px;background:#f7f9fd;border:1px solid #e5eaf3;border-radius:14px;will-change:transform}.song-art{width:39px;height:39px;flex:none;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600}.song-a{background:linear-gradient(135deg,#b4a4e6,#6573b5)}.song-b{background:linear-gradient(135deg,#e6a49e,#c872a4)}.song-c{background:linear-gradient(135deg,#83cbda,#4b8dd0)}.song-d{background:linear-gradient(135deg,#ebc39b,#a884da)}.song-e{background:linear-gradient(135deg,#a5d9ad,#4eaba3)}.song-info{min-width:0;flex:1}.song-info strong{font-size:12px;display:block}.song-info span{font-size:10px;color:#9fa8b9}.drag-handle{border:0;color:#90a0b8;background:transparent;cursor:grab;font-size:18px;line-height:28px;padding:3px 7px;touch-action:none}.drag-handle:active{cursor:grabbing}.fmv-drag-proxy{background:#fff!important;border-radius:14px!important;border:1px solid #d6dff3!important;box-shadow:0 28px 45px #293b6741!important;opacity:.98}.fmv-is-dragging{user-select:none}.live-status{min-height:25px;font-size:10px;color:#7187b7;margin-top:14px}
+.album-area{display:flex;justify-content:center;align-items:center;margin-top:15px;padding:3px 0 10px}.flip-wrap{width:208px;height:208px;border-radius:22px;cursor:pointer}.flip-plate{height:100%;width:100%;border-radius:22px;box-shadow:0 20px 46px #2c38601b}.flip-cover{background:radial-gradient(circle at 65% 29%,#f7daaf40,transparent 39%),linear-gradient(145deg,#363862,#192745 55%,#4f4b81);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.orbit{width:90px;height:90px;border:1px solid #ffffff6b;border-radius:50%;display:grid;place-items:center;transform:rotate(-22deg)}.orbit:after{content:"";width:37px;height:37px;border:1px solid #ffffffaa;border-radius:50%;box-shadow:0 0 0 13px #ffffff09,0 0 0 28px #ffffff0b}.cover-label{font-size:16px;letter-spacing:3px;margin-top:12px}.cover-micro{font-size:9px;color:#c8c8e6;letter-spacing:2px}.flip-lyrics{background:#f4f6fc;padding:25px 21px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#5d6d91}.flip-lyrics .top{font-size:9px;letter-spacing:2px;color:#a2abc1}.flip-lyrics .line{font-size:13px;font-weight:700;text-align:center}.flip-lyrics .muted{opacity:.42;font-weight:500}.flip-tip{display:flex;justify-content:center}.small-btn{border:1px solid #e0e5ef;border-radius:13px;padding:9px 16px;background:#f7f9fd;color:#5367aa;font-size:11px;font-weight:700}.privacy{display:flex;gap:17px;align-items:start;background:linear-gradient(100deg,#edf2fb,#f5f7fc);border:1px solid #e2e9f4;padding:25px;border-radius:20px}.privacy-symbol{font-size:22px;color:#5874bd}.privacy h3{margin:0 0 6px;font-size:15px}.privacy p{color:#7e8da2;line-height:1.8;margin:0;font-size:12px}.footer{border-top:1px solid #e5e9f1;margin-top:64px;padding-top:20px;display:flex;justify-content:space-between;color:#9fa8b7;font-size:11px}
+@media(max-width:1100px){.shell{grid-template-columns:193px 1fr}.aside{padding:26px 15px}.aside-bottom{left:15px;right:15px}.main{padding:30px 29px 70px}.assets{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{letter-spacing:-1.5px}}
+@media(max-width:750px){.shell{display:block}.aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--stroke);padding:14px 21px;display:flex;align-items:center;justify-content:space-between}.brand{margin:0}.brand small,.nav-caption,.aside nav,.aside-bottom{display:none}.main{padding:25px 19px 68px}.topbar{margin-bottom:43px}.hero h1{font-size:39px;line-height:1.23}.trio{grid-template-columns:1fr}.skill{min-height:0;padding:18px 19px;display:grid;grid-template-columns:44px 1fr;gap:2px 12px}.skill .num,.skill .corner{display:none}.skill .glyph{grid-row:1 / 4;margin:3px 0}.skill h3{font-size:15px}.skill .ver{margin:0}.skill p{font-size:11px}.section{margin-top:50px}.pipeline{gap:3px;padding:13px 8px}.pipeline .step{font-size:9px}.pipeline .step b{font-size:9px}.package-head{display:block}.search{margin-top:16px;max-width:none}.assets{grid-template-columns:1fr 1fr;gap:9px}.asset{min-height:158px;padding:13px}.asset-top{margin-bottom:16px}.asset h3{font-size:12px}.asset p{font-size:10px}.lab{grid-template-columns:1fr}.footer{display:block}.footer span{display:block;margin-bottom:6px}}
+@media(max-width:385px){.assets{grid-template-columns:1fr}.pipeline{flex-wrap:wrap}.pipeline .step{min-width:85px}.pipeline .arrow{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skill,.asset,.nav-link{transition:none!important}}
+</style>
+<link rel="stylesheet" href="../packages/web/flip-card.css">
+</head>
+<body>
+<div class="shell">
+<aside class="aside">
+  <a class="brand" href="#overview" aria-label="回到顶部"><span class="brand-symbol">◈</span><span><strong>Personal Stack</strong><small>APP ENGINEERING SYSTEM</small></span></a>
+  <nav aria-label="主导航"><div class="nav-caption">WORKSPACE</div>
+    <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span>总览 Overview</a>
+    <a class="nav-link" href="#skills"><span class="nav-icon">◈</span>Skill 工作流</a>
+    <a class="nav-link" href="#library"><span class="nav-icon">▦</span>模块资产库</a>
+    <a class="nav-link" href="#playground"><span class="nav-icon">✧</span>交互动效实验室</a>
+    <a class="nav-link" href="#protocol"><span class="nav-icon">⌘</span>保护与维护</a>
+  </nav>
+  <div class="aside-bottom"><div class="stack-row"><span class="alive"></span><strong>Stack 1.0 · Local Ready</strong></div><p>基于三份稳定项目蒸馏。原版 Stable 未被修改。</p></div>
+</aside>
+<main class="main">
+  <div class="topbar"><div class="crumb">工作空间&nbsp; / &nbsp;<b>技术资产总览</b></div><div class="top-actions"><span class="v-pill">FMV <b>3.0.0</b></span><a class="icon-btn" href="../AGENTS.md" aria-label="打开 Codex 总入口" title="Codex 总入口">↗</a></div></div>
+  <header class="hero" id="overview"><div class="hero-eyebrow">Your personal product infrastructure</div><h1>优秀的交互，<br><span>值得被反复使用。</span></h1><p class="hero-sub">把 Lunaxy、Nexa 和 LumiFloat 中打磨过的好设计，沉淀为可以被 AI 检索、被开发者调用、被真实项目继承的技术资产。一次积累，持续复用。</p><div class="hero-tags"><span class="tag"><b>3</b> 种 Skill 分工</span><span class="tag"><b>3</b> 个已独立提取模块</span><span class="tag">Android + Web</span><span class="tag">Stable 隔离保护</span></div></header>
+  <section class="section" id="skills"><div class="section-head"><div><div class="eyebrow">01 / Architecture</div><h2>三个 Skill，一个完整工作流</h2></div><span class="section-note">从设计到交付</span></div>
+    <div class="trio">
+      <a class="skill" href="../skills/fluid-motion-vault/SKILL.md"><span class="num">MOTION SYSTEM</span><span class="corner">↗</span><span class="glyph">≋</span><h3>Fluid Motion Vault</h3><p>怎么动？弹性、时序、物理手势、连续性。</p><span class="ver">VERSION 3.0.0</span></a>
+      <a class="skill" href="../baselines/apple-fluid-app-design-4.0.3.skill"><span class="num">DESIGN SYSTEM</span><span class="corner">↗</span><span class="glyph">◉</span><h3>Apple Fluid</h3><p>怎么设计？布局、质感、层次、体验规范。</p><span class="ver">VERSION 4.0.3 · ORIGINAL</span></a>
+      <a class="skill" href="../skills/app-forge/SKILL.md"><span class="num">IMPLEMENTATION KIT</span><span class="corner">↗</span><span class="glyph">▦</span><h3>App Forge</h3><p>怎么复用？真实源码、独立组件、测试与隔离。</p><span class="ver">VERSION 1.0.0 · NEW</span></a>
+    </div>
+    <div class="pipeline"><div class="step"><b>需求</b><br>Intent</div><div class="arrow">→</div><div class="step"><b>检索规则</b><br>FMV / Design</div><div class="arrow">→</div><div class="step"><b>调用源码</b><br>App Forge</div><div class="arrow">→</div><div class="step"><b>隔离测试</b><br>Validation</div><div class="arrow">→</div><div class="step"><b>稳定集成</b><br>Integration</div></div>
+  </section>
+  <section class="section" id="library"><div class="package-head"><div><div class="eyebrow">02 / Component Vault</div><h2>资产目录</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索效果、项目或组件 ID" aria-label="搜索资产"></label></div>
+    <div class="filters" aria-label="资产筛选"><button class="filter selected" data-filter="all">全部资产</button><button class="filter" data-filter="motion">动态交互</button><button class="filter" data-filter="gesture">物理手势</button><button class="filter" data-filter="background">沉浸背景</button><button class="filter" data-filter="capability">功能模块</button></div>
+    <div class="assets" id="assets" aria-live="polite"><div class="asset">正在读取可复用资产目录…</div></div>
+  </section>
+  <section class="section" id="playground"><div class="section-head"><div><div class="eyebrow">03 / Live Playground</div><h2>真实可交互的动效</h2></div><span class="section-note">无外部依赖</span></div>
+    <div class="lab">
+      <div class="lab-card"><div class="lab-title">Elastic Reorder · 弹性让位</div><div class="lab-desc">长按右侧 ≡ 拖拽，其他项目会提前让开；键盘可用 ↑ ↓ 排序</div>
+        <div class="list-demo" id="reorder-list">
+          <div class="drag-row" data-reorder-item data-id="a"><div class="song-art song-a">✦</div><div class="song-info"><strong>Between the Lines</strong><span>Ambient / 03:42</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Between the Lines，使用上下方向键排序" title="长按拖拽，或方向键移动">≡</button></div>
+          <div class="drag-row" data-reorder-item data-id="b"><div class="song-art song-b">◒</div><div class="song-info"><strong>Soft Motion</strong><span>R&B / 04:18</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Soft Motion，使用上下方向键排序">≡</button></div>
+          <div class="drag-row" data-reorder-item data-id="c"><div class="song-art song-c">♬</div><div class="song-info"><strong>Blue Hour</strong><span>Jazz / 03:27</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Blue Hour，使用上下方向键排序">≡</button></div>
+          <div class="drag-row" data-reorder-item data-id="d"><div class="song-art song-d">◈</div><div class="song-info"><strong>Silent Orbit</strong><span>Electronica / 05:04</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Silent Orbit，使用上下方向键排序">≡</button></div>
+        </div><div class="live-status" id="reorder-status" role="status" aria-live="polite">状态：等待拖拽 · 演示不会修改任何真实歌单</div>
+      </div>
+      <div class="lab-card"><div class="lab-title">Dual-Face Card · 双面封面</div><div class="lab-desc">点击卡片，体验封面 ↔ 歌词翻转；连续点击可在途中反向</div>
+        <div class="album-area"><div class="fmv-flip-card flip-wrap" id="flip-card"><div class="fmv-flip-inner flip-plate"><div class="fmv-flip-face fmv-flip-front flip-cover"><span class="orbit"></span><div class="cover-label">NOCTURNE</div><span class="cover-micro">VOL. 01 · LUNAXY</span></div><div class="fmv-flip-face fmv-flip-back flip-lyrics"><div class="top">NOW PLAYING / LYRICS</div><div class="line muted">A quiet light</div><div class="line">Moves across the sky</div><div class="line">Somewhere, we begin</div><div class="line muted">And let the night go by</div></div></div></div></div>
+        <div class="flip-tip"><button class="small-btn" id="flip-btn">翻转查看歌词 ↗</button></div>
+        <div class="live-status" style="text-align:center">保留双面 DOM，切换不会销毁歌词视图</div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="protocol"><div class="section-head"><div><div class="eyebrow">04 / Quality Protocol</div><h2>长期维护，也保护现有成果</h2></div></div>
+    <div class="privacy"><span class="privacy-symbol">♧</span><div><h3>Stable 源码只读 · 版本隔离 · 分级验证</h3><p>三个生产项目不会因整理素材被直接修改。已独立提取的组件先标记 extracted-beta，确认目标平台与实际设备的手势、布局、辅助功能和持久化后，才升级为 verified。更新请走分支、测试、PR 和版本记录。<a href="../skills/app-forge/references/release-protocol.md" style="color:#536ddd;font-weight:700">查看维护协议 ↗</a></p></div></div>
+  </section>
+  <div class="footer"><span>PERSONAL APP STACK · V1.0.0</span><span>Built to reuse · Isolated to protect · 2026</span></div>
+</main>
+</div>
+<script type="module">
+import {enableReorder} from '../packages/web/reorder.mjs';
+import {createFlipCard} from '../packages/web/flip-card.mjs';
+const status=document.querySelector('#reorder-status');
+enableReorder(document.querySelector('#reorder-list'),{
+  onAnnounce:message=>status.textContent=`状态：${message}`,
+  onCommit:(from,to)=>{console.info('demo reorder commit',from,to);}
+});
+const card=document.querySelector('#flip-card');
+const flip=createFlipCard(card,{front:card.querySelector('.fmv-flip-front'),back:card.querySelector('.fmv-flip-back')});
+const btn=document.querySelector('#flip-btn');
+function toggle(){flip.flip();btn.textContent=flip.isBack?'返回封面 ↶':'翻转查看歌词 ↗';}
+btn.addEventListener('click',toggle);card.addEventListener('click',toggle);
+const iconByFamily={motion:'≋',gesture:'⌁',background:'✧',capability:'▦'};
+const levelName={'extracted-beta':'独立代码 · Beta',documented:'动效规范',candidate:'待提取',verified:'已验证'};
+let records=[],filter='all';const list=document.querySelector('#assets');const search=document.querySelector('#search');
+function render(){
+  const q=search.value.toLowerCase().trim();
+  const view=records.filter(x=>(filter==='all'||filter===x.family)&&
+    [x.name,x.en,x.id,x.origin,x.keywords].join(' ').toLowerCase().includes(q));
+  list.replaceChildren();
+  if(!view.length){const p=document.createElement('p');p.textContent='没有找到匹配的资产，试试其他关键词。';list.append(p);return;}
+  for(const x of view){
+    const outer=document.createElement('article');outer.className='asset';
+    const top=document.createElement('div');top.className='asset-top';
+    const icon=document.createElement('div');icon.className='asset-icon';icon.textContent=iconByFamily[x.family]||'◇';
+    const mark=document.createElement('span');mark.className='asset-state'+(x.level==='extracted-beta'?' beta':'');mark.textContent=levelName[x.level]||x.level;top.append(icon,mark);
+    const h=document.createElement('h3');h.textContent=x.name;
+    const en=document.createElement('p');en.textContent=x.en;
+    const foot=document.createElement('small');foot.textContent=x.origin+' · '+x.platforms.join(' / ');
+    const more=document.createElement('a');more.className='asset-link';more.href='../'+x.motion;more.textContent='查阅模块规范 ↗';
+    outer.append(top,h,en,foot,more);list.append(outer);
+  }
+}
+const fallback=[{id:'FMV-DRAG-REORDER-001',name:'长按悬浮排序',en:'Lifted Long-Press Reorder',origin:'Lunaxy V133',family:'gesture',level:'extracted-beta',platforms:['Android View','Web'],motion:'skills/fluid-motion-vault/references/motion/drag-reorder.md',keywords:'长按 排序'}];
+try{const r=await fetch('../catalog/components.json');if(!r.ok)throw Error('HTTP '+r.status);records=(await r.json()).assets;}catch(e){console.warn('catalog unavailable; using offline fallback',e);records=fallback;}
+search.addEventListener('input',render);
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('selected',x===b));render();}));render();
+const navs=[...document.querySelectorAll('.nav-link')];
+if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const e=entries.find(x=>x.isIntersecting);if(!e)return;for(const n of navs)n.classList.toggle('active',n.hash==='#'+e.target.id);},{rootMargin:'-10% 0px -70% 0px',threshold:0});document.querySelectorAll('header[id],section[id]').forEach(x=>observer.observe(x));}
+</script>
+</body>
+</html>

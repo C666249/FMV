@@ -1,0 +1,30 @@
+# 个人 App 技术栈总入口 · Agent / Codex 路由文件
+
+> 本文件应由 Codex、ChatGPT Work 和其他编码助手在开发用户 App 时首先读取。
+
+## 角色
+
+- **FMV 3.0** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
+- **Apple Fluid 4.0.3** (`baselines/apple-fluid-app-design-4.0.3.skill`)：怎么设计？布局、视觉层次、iOS 风格、质量验收。该文件原样留作只读基线；不要自动升版。
+- **App Forge 1.0** (`skills/app-forge/SKILL.md`)：怎么真正复用？源码、API、测试、依赖、版本化集成。
+- **统一目录** (`catalog/components.json`)：用户需求 → 搜索资产 → 阅读 Skill → 选择独立实现 → 测试 → 集成。
+
+## 选择流程
+
+1. 确认用户目标平台与现有技术栈：Android View / Compose / Web / 其他。不要将 Java Android View 代码误当成 Compose 组件。
+2. 明确“控件身份、变化状态、触发手势、期望反馈”，关键词检索 `catalog/components.json`。
+3. 有 `verified/extracted-beta` 可执行源码时，**先用已沉淀代码**，保留参数；无可执行实现则先按 FMV 规范独立写 Demo。
+4. 对页面分层/排版/玻璃质感等疑问再参照 Apple Fluid，不用装饰动效代替有意义的交互。
+5. 集成前先做“业务隔离清单”：数据流是否改动？原监听器/事务/权限有没有变化？能否通过关掉模块回退？
+6. 单测 + 浏览器交互/Android 真机验证 → 仅提交最小差异与回归报告，严禁声称未经验证的内容已通过。
+
+## 锁定与隔离优先级
+
+用户已经验证并 locked 的 Stable 支付捕获/记账链、全局通知、播放器数据、本地数据库，以及无障碍权限链等，不允许为了换一个动画做旁路重构。只读源项目压缩包不放在仓库中，使用 `catalog/source-manifest.json` 做来源核验。若目标源码版本更新，必须重新分析差异，不从旧版本盲拷代码。
+
+## 用户示例
+
+- “给新记账 App 加 Lunaxy 那种长按排序+让开” → `FMV-DRAG-REORDER-001` + `FMV-DRAG-YIELD-001`；目标为 Android View 时按 `packages/android` 调用并做手势冲突验收。
+- “像 Lunaxy 封面翻背面看歌词” → `FMV-CARD-FLIP-001`，两面都保持存活。
+- “Nexa 那种级项逐联展开” → `FMV-DISCLOSURE-CASCADE-001`，目前文档模式可用，尚未升级到当前仓库的独立生产组件。
+- “好看的 Agent 工具调用轨迹” → `APP-AGENT-PANEL-CANDIDATE`，尚未蒸馏成独立组件，不能假装已经可直接复用。

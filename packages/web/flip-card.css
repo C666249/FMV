@@ -1,0 +1,5 @@
+.fmv-flip-card{position:relative;perspective:1200px;min-height:200px;isolation:isolate;}
+.fmv-flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 420ms ease-in-out;}
+.fmv-flip-face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:inherit;}
+.fmv-flip-back{transform:rotateY(180deg);}
+@media (prefers-reduced-motion:reduce){.fmv-flip-inner{transition-duration:100ms!important;}}

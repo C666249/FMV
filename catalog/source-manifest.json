@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Lunaxy V133 Stable",
+    "filename": "LunaxyMusic-V133-Stable-Source.zip",
+    "sha256": "e06b72642a5e2f2f928c635d67cd633e0df175cf373d5ef6f9b9ebb30ee28679",
+    "bytes": 11815781,
+    "location": "user library /项目源码资源",
+    "distribution": "reference only; not copied"
+  },
+  {
+    "label": "Nexa 1.0.25 Stable",
+    "filename": "Nexa-V1.0.25-Stable.zip",
+    "sha256": "0dc9ff3c614f05496bab9a8339467a5fb092c2d2201a3fcaa5b8e4bfa601f259",
+    "bytes": 7899206,
+    "location": "user library /项目源码资源",
+    "distribution": "reference only; not copied"
+  },
+  {
+    "label": "LumiFloat 0.5.7 Stable",
+    "filename": "LumiFloat-V0.5.7-Stable-Source.zip",
+    "sha256": "c1471af5ee3f4edbb49c0a2d57812a92b74e750c7775a4541acbe4c945494fc3",
+    "bytes": 410324,
+    "location": "user library /项目源码资源",
+    "distribution": "reference only; not copied"
+  },
+  {
+    "label": "FMV 2.9.0 Skill",
+    "filename": "fluid-motion-vault-2.9.0.skill",
+    "sha256": "37494dd16dae5ba90d314336fcb8c601c38c5b8434816f58bbacf1f8a0c5b0fc",
+    "bytes": 46730,
+    "location": "user library /项目源码资源",
+    "distribution": "baseline copy"
+  },
+  {
+    "label": "Apple Fluid 4.0.3 Skill",
+    "filename": "apple-fluid-app-design-4.0.3.skill",
+    "sha256": "0cca26aa76f219902ab443bf405971d287a669496666cf782ecd35d552b8903d",
+    "bytes": 144132,
+    "location": "user library /项目源码资源",
+    "distribution": "baseline copy"
+  }
+]
