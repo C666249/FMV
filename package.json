@@ -1,8 +1,11 @@
 {
-  "name":"personal-app-stack",
-  "private":true,
-  "version":"1.0.0",
-  "type":"module",
-  "scripts":{"test":"node --test tests/*.test.mjs && python3 tests/validate_catalog.py"},
-  "description":"Private personal application technical asset stack"
+  "name": "personal-app-stack",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs && python3 tests/validate_catalog.py && python3 tests/validate_design.py",
+    "build:showcase": "python3 scripts/build-showcase.py"
+  },
+  "description": "Private personal application technical asset stack"
 }
