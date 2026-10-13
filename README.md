@@ -1,6 +1,14 @@
-# Personal App Stack · 个人 App 技术栈
+# Personal App Stack 2.0 · 个人 App 技术栈
 
 > 从 Lunaxy Music V133、Nexa V1.0.25、LumiFloat V0.5.7 沉淀成的个人开发资产。**把优秀动效保存为真实可复用能力，而不是反复让 AI 模仿。**
+
+## v2.0 新增：真正可运行的页面级设计系统
+
+- [Atelier 可交互样板](docs/showcase.html)：可直接双击打开的单文件 Demo；四个页面、搜索过滤、级联展开、Agent 模拟轨迹、主题切换、响应式底部导航与状态恢复。
+- [Design Tokens](design/tokens.json) + [Web CSS](packages/web/design-system.css)：两套语义主题、排版/圆角/运动与最低触控区域统一定义。
+- [App Shell](packages/web/app-shell.mjs)：可拆卸的路由/焦点/滚动恢复层，不接管业务数据库。
+- [页面范式目录](catalog/page-patterns.json)、[设计与版式指南](design/page-patterns.md)、[质量验收规范](design/quality-gates.md)、[原生端移植说明](design/android-porting.md)。
+- 发布/验收：`npm test`；`npm run build:showcase` 重新生成单文件 Demo，CI 检查产物一致性。**当前不是已验证 Android 原生组件库。**
 
 ## 组成
 
@@ -41,3 +49,7 @@
 - `Stack v1.0.0`：总入口、源码目录、在线 Demo、版本维护规范与 CI。
 
 每次新增控件走 `feature/*` 分支与 PR，使用 `CHANGELOG.md` 记录变更并打 tag；提交前确认 GitHub 仓库是私有仓库。
+
+## 版本 2.0.0
+
+此次仅增量增加设计系统、页面模板及 Web Demo。Lunaxy / Nexa / LumiFloat 的 Stable 未改动，FMV 3.0 的已有资产和 Apple Fluid 4.0.3 基线不做覆盖。

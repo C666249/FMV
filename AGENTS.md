@@ -9,9 +9,17 @@
 - **App Forge 1.0** (`skills/app-forge/SKILL.md`)：怎么真正复用？源码、API、测试、依赖、版本化集成。
 - **统一目录** (`catalog/components.json`)：用户需求 → 搜索资产 → 阅读 Skill → 选择独立实现 → 测试 → 集成。
 
+## v2.0 页面级设计入口
+
+- **先选页面 Pattern**：`catalog/page-patterns.json` + `design/page-patterns.md`。不仅要考虑单个动画，还要确定整体布局、触控密度、页面进入/退出与常驻操作区。
+- **统一语义 Token**：`design/tokens.json` + `packages/web/design-system.css`，不同主题通过 role 映射，禁止在业务组件中到处写 HEX。
+- **可运行四页面样板**：`examples/starter-web/`，离线打包为 `docs/showcase.html`，不要将演示数据/模拟 Agent 结果作为真实工具返回。
+- **验证关卡**：`design/quality-gates.md` + `tests/validate_design.py`，视觉、性能、无障碍、真机都要分别报告。
+- **Android 移植**：先读 `design/android-porting.md`，现成 Web Demo ≠ Compose/Android 已实现。
+
 ## 选择流程
 
-1. 确认用户目标平台与现有技术栈：Android View / Compose / Web / 其他。不要将 Java Android View 代码误当成 Compose 组件。
+1. 先从 `catalog/page-patterns.json` 选择页面范式，确认用户目标平台与现有技术栈：Android View / Compose / Web / 其他。不要将 Java Android View 代码误当成 Compose 组件。
 2. 明确“控件身份、变化状态、触发手势、期望反馈”，关键词检索 `catalog/components.json`。
 3. 有 `verified/extracted-beta` 可执行源码时，**先用已沉淀代码**，保留参数；无可执行实现则先按 FMV 规范独立写 Demo。
 4. 对页面分层/排版/玻璃质感等疑问再参照 Apple Fluid，不用装饰动效代替有意义的交互。

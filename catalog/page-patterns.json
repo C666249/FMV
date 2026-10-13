@@ -1,0 +1,12 @@
+{
+ "version":"2.0.0",
+ "statusNotes":"Patterns are design blueprints, not verified native components. The Atelier shell has a runnable Web implementation.",
+ "patterns":[
+  {"id":"PAGE-DASHBOARD-001","name":"Overview / Decision Dashboard","origin":"Nexa + Apple Fluid","status":"web-demo","demo":"docs/showcase.html#/home","doc":"design/page-patterns.md","layout":"one hero / metric strip / actionable cards","primaryAction":"above the fold, single unmistakable call to action","sticky":"bottom tabs mobile; rail desktop"},
+  {"id":"PAGE-LIBRARY-001","name":"Searchable Collection / Learning Hub","origin":"Learning apps + Nexa","status":"web-demo","demo":"docs/showcase.html#/library","doc":"design/page-patterns.md","layout":"headline / always visible search / segmented category / concise cards","primaryAction":"type or select a category","sticky":"sticky answer navigation in quiz detail screen, never in document flow"},
+  {"id":"PAGE-AGENT-001","name":"Traceable Agent Workspace","origin":"Lunaxy Agent candidate","status":"web-demo-simulated","demo":"docs/showcase.html#/agent","doc":"design/page-patterns.md","layout":"conversation / live structured trace / honest result state","primaryAction":"execute or cancel real tool run","sticky":"composer/footer when connected to real service"},
+  {"id":"PAGE-SETTINGS-001","name":"Adaptive Settings / Design Inspector","origin":"Apple Fluid","status":"web-demo","demo":"docs/showcase.html#/settings","doc":"design/page-patterns.md","layout":"grouped semantic controls / inline explanations / clear sections","primaryAction":"toggle settings with immediate response","sticky":"no unnecessary sticky chrome"},
+  {"id":"PAGE-MEDIA-001","name":"Immersive Media Player","origin":"Lunaxy V133","status":"reference-only","demo":null,"doc":"design/page-patterns.md","layout":"cover hero / transport controls / lyrics back face / queue sheet","primaryAction":"play/pause foregrounded","sticky":"mini-player persists; queue preserves position"},
+  {"id":"PAGE-OVERLAY-001","name":"Android System Overlay","origin":"LumiFloat V0.5.7","status":"reference-only","demo":null,"doc":"design/page-patterns.md","layout":"floating trigger / context panel / user-controlled permission boundary","primaryAction":"clear single/double/long press","sticky":"native overlay; OS permission-aware"}
+ ]
+}

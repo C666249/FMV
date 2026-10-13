@@ -18,3 +18,5 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Asset link and version audit
         run: python3 tests/validate_catalog.py
+      - name: Design token and showcase audit
+        run: python3 tests/validate_design.py
