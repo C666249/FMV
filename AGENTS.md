@@ -4,7 +4,7 @@
 
 ## 角色
 
-- **FMV 3.0** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
+- **FMV 3.1** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
 - **Apple Fluid 4.0.3** (`baselines/apple-fluid-app-design-4.0.3.skill`)：怎么设计？布局、视觉层次、iOS 风格、质量验收。该文件原样留作只读基线；不要自动升版。
 - **App Forge 1.0** (`skills/app-forge/SKILL.md`)：怎么真正复用？源码、API、测试、依赖、版本化集成。
 - **统一目录** (`catalog/components.json`)：用户需求 → 搜索资产 → 阅读 Skill → 选择独立实现 → 测试 → 集成。
@@ -36,3 +36,14 @@
 - “像 Lunaxy 封面翻背面看歌词” → `FMV-CARD-FLIP-001`，两面都保持存活。
 - “Nexa 那种级项逐联展开” → `FMV-DISCLOSURE-CASCADE-001`，目前文档模式可用，尚未升级到当前仓库的独立生产组件。
 - “好看的 Agent 工具调用轨迹” → `APP-AGENT-PANEL-CANDIDATE`，尚未蒸馏成独立组件，不能假装已经可直接复用。
+
+
+## FlowLedger v2.1.14 — FMV 3.1 专用路由
+
+用户提“底部 Tab 橡胶”“卡片左滑有阻力、两档震动”“删账单右上斜飞”“删除后下面自动补齐”时，优先依次阅读：
+1. `skills/fluid-motion-vault/references/motion/ledger-elastic-tab.md`
+2. `skills/fluid-motion-vault/references/motion/ledger-rubber-swipe.md`
+3. `skills/fluid-motion-vault/references/motion/ledger-delete-flight.md`
+4. `skills/fluid-motion-vault/references/motion/ledger-list-reflow.md`
+
+按 `catalog/components.json` 找精确原生 Kotlin 源、Demo 和纯运动模型。`FlowLedger` 项目的业务删除回调不得被 FMV 组件包代替，绝不可修改支付监听、原账本、数据库与通知；只读参考固定 commit。Web/Android Haptic 不等价，未做真机测试不标记 verified。

@@ -1,0 +1,15 @@
+{
+  "app": "FlowLedger",
+  "version": "2.1.14",
+  "repository": "C666249/FlowLedger",
+  "ref": "560e6579e2989b1773d70bed57b324918af61867",
+  "referenceOnly": true,
+  "sourceFiles": [
+    "ElasticSegmentBar.kt",
+    "LedgerSwipeRow.kt",
+    "LedgerDeleteFlight.kt",
+    "LedgerListReflow.kt",
+    "UiKit.kt"
+  ],
+  "note": "Exact UI-only copies in packages/android/reference, no DB or capture service copied; Android integration is not device-tested."
+}

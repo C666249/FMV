@@ -111,3 +111,11 @@
 - Done/Error 继续复用同一 Grid，通过 opacity map 切换图案。
 - Timer 应低频更新并使用 tabular digits。
 - Reduced Motion 下统一为慢速呼吸，不做高频追逐和明显 Scale Morph。
+
+
+## FlowLedger 2.1.14 原生动效（v3.1.0）
+- Android View 首选现成的 `ElasticSegmentBar`、`LedgerSwipeRow`、`LedgerDeleteFlight`、`LedgerListReflow` Kotlin 原版实现，不要为 Compose/Flutter 直接粘贴 Java View 调用。
+- `FMV-GESTURE-LEDGER-SWIPE-001`：dp 阈值与以 **finger travel** 为单位的卡片阻力分开。Compose 可用 `pointerInput`/`Animatable`，小心纵向滚动手势；触觉通过 `LocalHapticFeedback` 而非 JS vibrate。
+- `FMV-CARD-LEDGER-FLIGHT-001`：在可溢出容器/overlay 创建快照，不能把 ListView 行缩小成 0 或暴露红底。Canvas Bitmap 需要释放，飞出完成回调幂等。
+- `FMV-LIST-LEDGER-REFLOW-001`：新旧布局以稳定 ID 配对；RecyclerView/Compose 应使用自身的 ItemAnimator / `animateItem` 或共享坐标原理重做，避免重复位移动画。
+- 开启 Android `ValueAnimator.areAnimatorsEnabled()` 与 Reduced Motion 降级；没有 Android 真机测试不得宣称 haptic/60fps/最终手感已验证。

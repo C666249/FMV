@@ -84,3 +84,7 @@ UI Motion / Segmented Control / Direct Manipulation / Momentum
 ## 来源（Source）
 React Bits · Rubber Segment  
 https://www.reactbits.dev/micro/rubber-segment
+
+
+## FlowLedger 原生点击型变体（v3.1）
+FlowLedger v2.1.14 `ElasticSegmentBar.kt` 使用同一个 thumb 的 `420ms` 方向性伸缩，但只支持**点击**选择，没有 React Bits 参考实现的拖拽、速度 Flick 与 Rubber Overdrag。针对底部三 Tab 复用原生 Kotlin 时，优先参照 [`FMV-NAV-LEDGER-TAB-001`](ledger-elastic-tab.md) 的具体数值，不能把上面的拖拽参数误认成原版 FlowLedger 参数。

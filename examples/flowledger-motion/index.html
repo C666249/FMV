@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#f4f0eb"/><title>FlowLedger Motion Lab | FMV 3.1</title>
+<link rel="stylesheet" href="./style.css"/></head>
+<body>
+<div class="canvas">
+  <aside class="editorial">
+    <div class="mast"><span class="dot"></span>PERSONAL APP STACK <span class="slash">/</span> MOTION VAULT</div>
+    <span class="eyebrow">COMPONENT STUDY <i>№ 014</i></span>
+    <h1>让手势，<em>有重量。</em></h1>
+    <p class="lead">不只是左滑删除。触碰、受阻、越过档位、触觉确认、抛出，再让剩下的卡片自然归位。</p>
+    <div class="features"><div><b>01</b><span>Elastic Segment</span><small>底部胶囊移动 / 420ms</small></div><div><b>02</b><span>Rubber Resistance</span><small>双档触觉阻力 / 指尖距离</small></div><div><b>03</b><span>Flight + FLIP</span><small>斜上飞出 / 连续补位</small></div></div>
+    <div class="reference"><span>DNA SOURCE</span>FlowLedger v2.1.14 <small>Android View · 原生物理参数提炼</small></div>
+    <button id="restore" class="restore" type="button"><span>↺</span> 恢复演示账单</button>
+  </aside>
+  <main class="device-area">
+    <section class="phone" aria-label="FlowLedger 交互动画预览">
+      <header class="app-header"><div><span class="app-kicker">GOOD EVENING</span><h2>流向<span>·</span> 记账</h2><div class="app-subtitle">每一笔，都清晰可见。</div></div><div class="avatar" aria-hidden="true">L.</div></header>
+      <div class="app-body">
+        <section class="page active" data-page="0" aria-labelledby="nav0">
+          <div class="balance"><div class="balance-label">本月支出 <span class="live-dot"></span></div><div class="balance-number"><sup>¥</sup><span id="total">2,147.50</span></div><div class="balance-footer"><span>比上月节省 <b>12.8%</b></span><span class="spark">↗</span></div></div>
+          <div class="line-heading"><h3>近期流水</h3><small>向左滑动试试 <span class="arrow">←</span></small></div>
+          <div id="ledger" class="ledger" aria-label="可以左右拖拽的演示交易"></div>
+          <p class="gesture-tip">轻滑至第一档编辑 · 继续左滑至第二档删除</p>
+        </section>
+        <section class="page" data-page="1" aria-labelledby="nav1"><div class="section-head">发现规律</div><h3 class="big-title">钱流向了<br/><i>什么地方？</i></h3><div class="stat-card"><div class="donut"><div class="hole"><small>本月消费</small><b>¥2,147</b></div></div><div class="legend"><span><i style="background:#d86e5f"></i>餐饮 <b>46%</b></span><span><i style="background:#202522"></i>交通 <b>28%</b></span><span><i style="background:#e8c2a3"></i>其他 <b>26%</b></span></div></div><p class="note">试试点击底部任意标签——注意同一个选中胶囊如何伸展、移动并回弹。</p></section>
+        <section class="page" data-page="2" aria-labelledby="nav2"><div class="section-head">你的空间</div><h3 class="big-title">偏好与<br/><i>触感。</i></h3><div class="setting-row"><span>触觉反馈 <small>设备支持时轻震动</small></span><label class="switch"><input id="haptics" type="checkbox" checked/><span></span></label></div><div class="setting-row"><span>减少动态效果 <small>遵循系统偏好</small></span><span class="setting-value" id="reduce-motion">自动</span></div><div class="setting-row"><span>动画来源 <small>FlowLedger 2.1.14</small></span><span class="setting-value">FMV 3.1</span></div><div class="tip-card">这是一份独立视觉案例。没有接入支付监听、账户或数据库。</div></section>
+      </div>
+      <nav class="bottom" aria-label="页面切换"><div id="selection" class="selection" aria-hidden="true"></div><button id="nav0" class="nav-item selected" data-tab="0" aria-current="page" type="button"><span class="nav-icon">⌂</span>首页</button><button id="nav1" class="nav-item" data-tab="1" type="button"><span class="nav-icon">◴</span>统计</button><button id="nav2" class="nav-item" data-tab="2" type="button"><span class="nav-icon">⚙</span>设置</button></nav>
+    </section>
+    <div class="under-phone"><span>DRAG ME</span><div class="finger">☝</div><span> &amp; RELEASE</span></div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="../../packages/web/flowledger-motion-demo.mjs"></script>
+</body></html>

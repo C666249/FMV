@@ -2,7 +2,7 @@
 name: fluid-motion-vault
 description: UI 动效与动态背景模式库（Fluid Motion Vault）。用于选择、实现、适配和移植可复用的 UI 动效与背景视觉，包括控件状态变化、导航、卡片、数字、菜单、液体/果冻反馈，以及粒子场、GPU 环境背景等。Use for UI animation, micro-interactions, ambient backgrounds, particle fields, GPU visuals, and web-to-mobile motion porting.
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   library: "Fluid Motion Vault｜流体动效库"
   language: "zh-CN + English terminology"
 ---
@@ -39,6 +39,10 @@ metadata:
 - 长按拖拽排序、抬升跟手、松手落位、列表排序 → `FMV-DRAG-REORDER-001`
 - 邻近卡片弹性让位、拖拽挤开、continuous yield → `FMV-DRAG-YIELD-001`
 - 封面翻面显示歌词、3D 双面卡片、途中反向 → `FMV-CARD-FLIP-001`
+- FlowLedger 底栏胶囊高亮伸缩、回摆、3 Tab 页面切换 → `FMV-NAV-LEDGER-TAB-001`
+- 流水卡片左滑、橡皮筋阻力、两段震动档位 → `FMV-GESTURE-LEDGER-SWIPE-001`
+- 流水卡片左滑删除、弯曲向右上飞出、晚淡出 → `FMV-CARD-LEDGER-FLIGHT-001`
+- 飞出后存活卡片平滑填补删除空位 → `FMV-LIST-LEDGER-REFLOW-001`
 - 粒子背景、星空粒子、3D 粒子场、pointer parallax → `FMV-BG-PARTICLES-001`
 - Aero Shards、金属碎片背景、GPU 风雕、stream/vortex/ribbon → `FMV-BG-AERO-SHARDS-001`
 
@@ -47,6 +51,15 @@ metadata:
 - 列表拖拽：`FMV-DRAG-REORDER-001` + `FMV-DRAG-YIELD-001`；拆成“交互/数据提交”与“邻项运动”两层，组合时保持原版跟手、提前让位、落位之后才提交的行为。
 - 双面媒体卡片：`FMV-CARD-FLIP-001`；正反面原生 View 始终存活，歌词滚动位置不重建。
 - 生产源码分离保存于 App Forge 组件库，优先迁移封装后的成熟代码，不根据 Skill 文字重新发明。
+
+## FlowLedger v2.1.14 组合模式（新增 v3.1）
+
+- 底部 Tab：`FMV-NAV-LEDGER-TAB-001`，它是已有 `FMV-SEG-RUBBER-001` 的**原生点击型特化案例**（不是完全相同的拖拽版）。`420ms`、共享 Thumb，已有栏目持续可用。
+- 卡片左滑：`FMV-GESTURE-LEDGER-SWIPE-001`，手指距离驱动指数橡胶阻力，两档阈值各一次触感反馈；**不要以卡片位移判定删除**。
+- 删除：`FMV-CARD-LEDGER-FLIGHT-001`，原行截图成窗口无裁切 ghost，`640ms` 右上弧线飞出，原位完整隐藏。
+- 补位：`FMV-LIST-LEDGER-REFLOW-001`，成功删除后按 stable ID 做 `360ms FLIP`，不得弹出红色底层占位。
+- **原生源码**留在 `packages/android/reference/flowledger-v2.1.14/`（从 FlowLedger 对应版本逐字备份，不掺杂入账、通知和数据库）；**Web 交互演示**在 `docs/flowledger-motion.html`；**数值层**在 `packages/core/flowledger-motion.mjs`。
+- 验证等级：`extracted-beta`，仅证明源码、几何单测与浏览器演示可运行；Android 真机/硬件 Haptic 未在此版本做集成验收。
 
 ## 质量规则（Quality Rules）
 
