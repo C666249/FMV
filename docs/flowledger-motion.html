@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#f4f0eb"/><title>FlowLedger Motion Lab | FMV 3.1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+:root{font-family:'DM Sans','Noto Sans SC',system-ui,-apple-system,sans-serif;background:#f4f0eb;color:#262724;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}.canvas{min-height:100svh;display:grid;grid-template-columns:minmax(350px,1fr) minmax(360px,1fr);max-width:1300px;margin:auto;padding:clamp(22px,4vw,60px);gap:6vw}.editorial{padding:14px 0;display:flex;flex-direction:column;max-width:540px}.mast{font-weight:800;font-size:11px;letter-spacing:.16em;color:#7b7d73;display:flex;align-items:center;gap:10px}.dot,.live-dot{background:#d86e5f;width:7px;height:7px;border-radius:50%;display:inline-block}.slash{color:#b9b5af}.eyebrow{font-size:11px;letter-spacing:.22em;font-weight:700;color:#b26c60;margin-top:clamp(70px,11vh,145px)}.eyebrow i{font-style:normal;margin-left:12px;color:#8b8b81}h1{font-size:clamp(48px,6vw,83px);line-height:1.19;letter-spacing:-.07em;margin:20px 0 23px;font-weight:650}h1 em{color:#b8675a;font-weight:500;font-style:normal}.lead{font-size:15px;line-height:2;color:#77786f;max-width:390px}.features{margin-top:40px;border-top:1px solid #d6d2ca;max-width:445px}.features>div{display:grid;grid-template-columns:48px 1fr;gap:4px 12px;border-bottom:1px solid #d6d2ca;padding:20px 0}.features b{grid-row:span 2;font-size:13px;color:#b76556}.features span{font-size:16px;font-weight:700;letter-spacing:-.02em}.features small{font-size:12px;color:#95918b}.reference{margin-top:36px;font-weight:600;font-size:12px;line-height:1.8}.reference>span{font-size:10px;letter-spacing:.13em;color:#c37063;margin-right:10px}.reference small{display:block;color:#a5a39a;font-weight:400}.restore{align-self:flex-start;margin-top:20px;border:1px solid #cbc7bf;background:transparent;border-radius:100px;padding:12px 19px;cursor:pointer;font-size:13px;font-weight:600;color:#4c514a;transition:background .2s,transform .15s}.restore:hover{background:#fff}.restore:active{transform:scale(.97)}.restore span{margin-right:6px;font-size:17px}.device-area{display:flex;align-items:center;flex-direction:column;justify-content:center;padding:0 0 12px}.phone{width:min(100%,410px);height:min(785px,calc(100svh - 60px));min-height:600px;border:7px solid #252622;border-radius:43px;background:#fefdfa;box-shadow:0 30px 80px #24231b26, 0 8px 16px #24231b12;overflow:hidden;position:relative;display:flex;flex-direction:column;isolation:isolate}.phone::before{content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);width:95px;height:24px;background:#252622;border-radius:25px;z-index:10}.app-header{padding:50px 23px 18px;display:flex;justify-content:space-between;align-items:center;flex:0 0 auto}.app-kicker{font-size:9px;letter-spacing:.17em;color:#a1a094;font-weight:700}.app-header h2{margin:8px 0 5px;font-size:26px;letter-spacing:-.055em;font-weight:700}.app-header h2 span{color:#be7365}.app-subtitle{font-size:11px;color:#9c9c91}.avatar{background:#212724;color:#fff;font-size:15px;display:grid;place-items:center;width:37px;height:37px;border-radius:50%;font-weight:650}.app-body{position:relative;flex:1;min-height:0;overflow:hidden}.page{position:absolute;inset:0;overflow:auto;padding:0 20px 32px;opacity:0;visibility:hidden;transform:translateX(13px);transition:opacity .24s,transform .32s cubic-bezier(.2,.8,.2,1),visibility .24s}.page.active{opacity:1;visibility:visible;transform:translateX(0)}.balance{background:#272b27;border-radius:22px;padding:22px 23px 18px;color:white;box-shadow:0 16px 33px #23272221}.balance-label{color:#d0d2c9;font-size:12px;font-weight:500}.balance-label .live-dot{float:right;margin-top:4px}.balance-number{font-size:44px;line-height:1.5;letter-spacing:-.05em;font-weight:650}.balance-number sup{font-size:20px;vertical-align:12px;font-weight:500;margin-right:6px}.balance-footer{border-top:1px solid #ffffff24;padding-top:13px;display:flex;justify-content:space-between;font-size:11px;color:#bfc1b7}.balance-footer b{color:#d8ab8b}.spark{font-size:15px;color:#cf9b7a}.line-heading{display:flex;align-items:center;justify-content:space-between;margin:25px 3px 16px}.line-heading h3{margin:0;font-size:17px;letter-spacing:-.03em}.line-heading small{font-size:10px;color:#a5a196}.line-heading .arrow{color:#b96e60;margin-left:4px}.ledger{display:grid;gap:10px}.ledger-row{height:78px;position:relative;border-radius:18px;touch-action:pan-y;user-select:none;overscroll-behavior:contain}.underlay{position:absolute;inset:0;background:#f7f1ee;border-radius:18px;display:flex;align-items:center;justify-content:flex-end;padding-right:13px;color:#766b63;font-size:12px;font-weight:700;overflow:hidden;transition:background .15s}.underlay.danger{background:#f9e7e8;color:#c94d5b}.hint{opacity:0;transform-origin:right center}.surface{position:relative;height:100%;display:flex;align-items:center;padding:0 14px;gap:11px;background:#fff;border:1px solid #ece8e1;border-radius:18px;box-shadow:0 3px 12px #17171707;will-change:transform;cursor:grab}.surface:active{cursor:grabbing}.merchant-icon{height:42px;width:42px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff}.merchant-icon.cafe{background:#c18268}.merchant-icon.rail{background:#516c69}.merchant-icon.market{background:#a3a479}.merchant-icon.games{background:#716da2}.merchant-icon.misc{background:#b78867}.merchant-copy{min-width:0;flex:1}.merchant-copy strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.merchant-copy small{font-size:10px;color:#a6a29b;margin-top:4px;display:block}.amount{font-size:14px;font-weight:700;color:#252925;white-space:nowrap}.gesture-tip{text-align:center;color:#aaa59d;font-size:10px;line-height:1.7;margin:20px 8px}.bottom{margin:0 16px 18px;flex:none;height:66px;background:white;box-shadow:0 4px 20px #2023210d;border:1px solid #ecebe7;border-radius:20px;display:flex;padding:5px;position:relative;align-items:stretch}.selection{position:absolute;top:5px;height:54px;left:5px;width:calc((100% - 10px)/3);background:#222723;border-radius:16px;pointer-events:none;will-change:left,width,transform}.nav-item{position:relative;flex:1;background:none;border:0;outline-offset:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#898d85;gap:4px;font-size:10px;font-weight:700;cursor:pointer;transition:color .14s}.nav-item.selected{color:white}.nav-icon{font-size:19px;line-height:1;font-weight:400}.under-phone{display:flex;align-items:center;gap:10px;color:#a39b93;font-size:9px;letter-spacing:.23em;margin-top:13px}.finger{font-size:20px;color:#c57362}.section-head{font-size:11px;letter-spacing:.18em;color:#c17c67;margin-top:24px;font-weight:700}.big-title{font-size:41px;letter-spacing:-.06em;line-height:1.23;margin:18px 0 34px}.big-title i{font-style:normal;color:#bb7767}.stat-card{padding:26px 23px;background:#f5f2ed;border-radius:23px}.donut{height:194px;width:194px;border-radius:50%;margin:auto;background:conic-gradient(#d86e5f 0 46%,#202522 46% 74%,#e8c2a3 74% 100%);display:grid;place-items:center}.hole{background:#f5f2ed;border-radius:50%;width:143px;height:143px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}.hole small{color:#948f87;font-size:11px}.hole b{font-size:20px}.legend{display:flex;flex-direction:column;gap:12px;margin-top:27px}.legend span{font-size:12px;display:flex;align-items:center;color:#77756f}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:9px}.legend b{margin-left:auto;color:#252925}.note{font-size:12px;color:#99968e;line-height:2;margin-top:24px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:23px 2px;border-bottom:1px solid #eeebe5;font-size:14px;font-weight:600}.setting-row small{display:block;font-size:11px;color:#aaa7a0;margin-top:5px;font-weight:400}.setting-value{font-size:12px;color:#9a968e}.switch{position:relative;display:block;width:44px;height:27px}.switch input{position:absolute;opacity:0}.switch span{display:block;background:#ddd;border-radius:20px;width:100%;height:100%;transition:background .2s}.switch span::after{content:'';width:21px;height:21px;background:white;position:absolute;left:3px;top:3px;border-radius:50%;box-shadow:0 2px 4px #0001;transition:transform .2s}.switch input:checked+span{background:#292e28}.switch input:checked+span::after{transform:translateX(17px)}.tip-card{border-radius:18px;background:#f6f1eb;color:#988778;font-size:12px;line-height:1.8;padding:20px;margin-top:36px}#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,18px);background:#222723;color:white;font-size:12px;padding:12px 19px;border-radius:100px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:1000;white-space:nowrap}#toast.visible{opacity:1;transform:translate(-50%,0)}.ghost{position:fixed!important;z-index:100;pointer-events:none!important;margin:0!important;transform-origin:center;box-shadow:0 20px 38px #20222122}.ledger-empty{background:#faf7f3;border:1px dashed #d5c9bf;border-radius:18px;padding:42px 18px;text-align:center;color:#a6968b;font-size:13px}@media(max-width:830px){.canvas{display:flex;flex-direction:column;padding:16px 14px 34px;gap:24px;align-items:center}.editorial{order:2;width:min(100%,410px);padding:0}.mast{margin-top:8px}.eyebrow{margin-top:25px}h1{font-size:39px;margin:15px 0}.lead{font-size:13px;line-height:1.8}.features{margin-top:15px}.features>div{padding:13px 0}.reference{margin-top:19px}.device-area{order:1;width:100%}.phone{height:min(745px,calc(100svh - 44px));min-height:580px;max-width:410px}.under-phone{display:none}}@media(max-height:680px) and (max-width:830px){.phone{min-height:530px;height:calc(100svh - 25px);border-width:5px}.app-header{padding-top:39px}.bottom{margin-bottom:10px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+</style></head>
+<body>
+<div class="canvas">
+  <aside class="editorial">
+    <div class="mast"><span class="dot"></span>PERSONAL APP STACK <span class="slash">/</span> MOTION VAULT</div>
+    <span class="eyebrow">COMPONENT STUDY <i>№ 014</i></span>
+    <h1>让手势，<em>有重量。</em></h1>
+    <p class="lead">不只是左滑删除。触碰、受阻、越过档位、触觉确认、抛出，再让剩下的卡片自然归位。</p>
+    <div class="features"><div><b>01</b><span>Elastic Segment</span><small>底部胶囊移动 / 420ms</small></div><div><b>02</b><span>Rubber Resistance</span><small>双档触觉阻力 / 指尖距离</small></div><div><b>03</b><span>Flight + FLIP</span><small>斜上飞出 / 连续补位</small></div></div>
+    <div class="reference"><span>DNA SOURCE</span>FlowLedger v2.1.14 <small>Android View · 原生物理参数提炼</small></div>
+    <button id="restore" class="restore" type="button"><span>↺</span> 恢复演示账单</button>
+  </aside>
+  <main class="device-area">
+    <section class="phone" aria-label="FlowLedger 交互动画预览">
+      <header class="app-header"><div><span class="app-kicker">GOOD EVENING</span><h2>流向<span>·</span> 记账</h2><div class="app-subtitle">每一笔，都清晰可见。</div></div><div class="avatar" aria-hidden="true">L.</div></header>
+      <div class="app-body">
+        <section class="page active" data-page="0" aria-labelledby="nav0">
+          <div class="balance"><div class="balance-label">本月支出 <span class="live-dot"></span></div><div class="balance-number"><sup>¥</sup><span id="total">2,147.50</span></div><div class="balance-footer"><span>比上月节省 <b>12.8%</b></span><span class="spark">↗</span></div></div>
+          <div class="line-heading"><h3>近期流水</h3><small>向左滑动试试 <span class="arrow">←</span></small></div>
+          <div id="ledger" class="ledger" aria-label="可以左右拖拽的演示交易"></div>
+          <p class="gesture-tip">轻滑至第一档编辑 · 继续左滑至第二档删除</p>
+        </section>
+        <section class="page" data-page="1" aria-labelledby="nav1"><div class="section-head">发现规律</div><h3 class="big-title">钱流向了<br/><i>什么地方？</i></h3><div class="stat-card"><div class="donut"><div class="hole"><small>本月消费</small><b>¥2,147</b></div></div><div class="legend"><span><i style="background:#d86e5f"></i>餐饮 <b>46%</b></span><span><i style="background:#202522"></i>交通 <b>28%</b></span><span><i style="background:#e8c2a3"></i>其他 <b>26%</b></span></div></div><p class="note">试试点击底部任意标签——注意同一个选中胶囊如何伸展、移动并回弹。</p></section>
+        <section class="page" data-page="2" aria-labelledby="nav2"><div class="section-head">你的空间</div><h3 class="big-title">偏好与<br/><i>触感。</i></h3><div class="setting-row"><span>触觉反馈 <small>设备支持时轻震动</small></span><label class="switch"><input id="haptics" type="checkbox" checked/><span></span></label></div><div class="setting-row"><span>减少动态效果 <small>遵循系统偏好</small></span><span class="setting-value" id="reduce-motion">自动</span></div><div class="setting-row"><span>动画来源 <small>FlowLedger 2.1.14</small></span><span class="setting-value">FMV 3.1</span></div><div class="tip-card">这是一份独立视觉案例。没有接入支付监听、账户或数据库。</div></section>
+      </div>
+      <nav class="bottom" aria-label="页面切换"><div id="selection" class="selection" aria-hidden="true"></div><button id="nav0" class="nav-item selected" data-tab="0" aria-current="page" type="button"><span class="nav-icon">⌂</span>首页</button><button id="nav1" class="nav-item" data-tab="1" type="button"><span class="nav-icon">◴</span>统计</button><button id="nav2" class="nav-item" data-tab="2" type="button"><span class="nav-icon">⚙</span>设置</button></nav>
+    </section>
+    <div class="under-phone"><span>DRAG ME</span><div class="finger">☝</div><span> &amp; RELEASE</span></div>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+/** FMV 3.1 / FlowLedger 2.1.14 pure motion geometry — business agnostic. */
+const LEDGER_MOTION = Object.freeze({
+  tabMs: 420, tabMaxStretchDp: 28, tabTravelStretch: .24, tabRecoil: .045,
+  swipeKnee: .17, swipeCap: .34, swipeInitialRatio: .81, swipeResistance: .72,
+  editFraction: .16, deleteFraction: .37, editMinDp: 52, deleteMinDp: 116,
+  flightMs: 640, flightTurnDegrees: -12, flightScaleLoss: .20,
+  reflowMs: 360
+});
+const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+function swipeDetents(width, dpScale=1){
+  if (!(width>0) || !(dpScale>0)) throw new RangeError('invalid width/dpScale');
+  return {edit:Math.max(52*dpScale,width*.16),delete:Math.max(116*dpScale,width*.37)};
+}
+/** travel is finger distance, not physical card offset. Matches LedgerSwipeRow.kt */
+function rubberOffset(travel,width){
+  if (!(width>0)) throw new RangeError('width must be positive');
+  const t=Math.max(0,travel),knee=width*.17,cap=width*.34,base=knee*.81;
+  return clamp(t<=knee?t*.81:base+(cap-base)*(1-Math.exp(-(t-knee)*.72/Math.max(1,cap-base))),0,cap);
+}
+function swipeStage(travel,width,dpScale=1){
+  const {edit,delete:del}=swipeDetents(width,dpScale);
+  return travel>=del?2:travel>=edit?1:0;
+}
+/** Same center travel / bulge / recoil as native ElasticSegmentBar.kt. */
+function elasticTabAt(progress,fromCenter,endCenter,fromWidth,toWidth,maxStretchPx=28){
+  const p=clamp(progress,0,1),travel=endCenter-fromCenter;
+  const ease=1-Math.pow(1-p,3);
+  const recoil=Math.sin(2*Math.PI*p)*(1-p)*travel*.045;
+  const center=fromCenter+travel*ease+recoil;
+  const stretch=Math.min(maxStretchPx,Math.abs(travel)*.24);
+  const width=fromWidth+(toWidth-fromWidth)*ease+Math.max(0,Math.sin(Math.PI*p))*stretch;
+  return {left:center-width/2,width,scaleY:1-.045*Math.sin(Math.PI*p)};
+}
+function cubicPoint(p0,p1,p2,p3,t){
+  const u=1-clamp(t,0,1),p=1-u;
+  return u*u*u*p0+3*u*u*p*p1+3*u*p*p*p2+p*p*p*p3;
+}
+/** Path controls, in px, from native LedgerDeleteFlight.kt. */
+function deletionPath({startX,startY,width,height,dpScale=1}){
+  if(!(width>0&&height>0)) throw new RangeError('invalid card geometry');
+  const carry=Math.min(16*dpScale,width*.045);
+  return {
+    x:[startX,startX-carry*2.2,startX+width*.24,startX+Math.max(width*.88,300*dpScale)],
+    y:[startY,startY-6*dpScale,startY-height*1.95,startY-Math.max(275*dpScale,height*3.5)]
+  };
+}
+/** PathMeasure advances by fraction of arc length, not cubic t. LUT approximates it. */
+function pathPositionAtDistance(path,progress,steps=90){
+  const vertices=[];let total=0;
+  for(let i=0;i<=steps;i++){
+    const t=i/steps, x=cubicPoint(...path.x,t),y=cubicPoint(...path.y,t);
+    if(vertices.length) total+=Math.hypot(x-vertices.at(-1).x,y-vertices.at(-1).y);
+    vertices.push({x,y,t,d:total});
+  }
+  const target=clamp(progress,0,1)*total;
+  for(let i=1;i<vertices.length;i++) if(vertices[i].d>=target){
+    const a=vertices[i-1],b=vertices[i];const f=(target-a.d)/Math.max(1e-8,b.d-a.d);
+    return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+  }
+  return {x:vertices.at(-1).x,y:vertices.at(-1).y};
+}
+function flightAt(path,progress){
+  const p=clamp(progress,0,1),fade=clamp((p-.48)/.50,0,1);
+  const point=pathPositionAtDistance(path,p);
+  return {...point,rotation:-12*p,scale:1-.20*p,opacity:1-fade*fade*(3-2*fade)};
+}
+/** old and new positions keyed by transaction/item ID; don't use list indices. */
+function reflowDeltas(oldRects,newRects){
+  const result=new Map();
+  for(const [id,nowY] of newRects) if(oldRects.has(id)) {
+    const delta=oldRects.get(id)-nowY;
+    if(Math.abs(delta)>=1)result.set(id,delta);
+  }
+  return result;
+}
+
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const ledger=$('#ledger'),tabs=[...document.querySelectorAll('[data-tab]')],selection=$('#selection');
+const entries=[
+  {id:'t1',title:'蓝山咖啡',kind:'餐饮',time:'今天 15:38',amount:'- 38.00',icon:'☕',theme:'cafe'},
+  {id:'t2',title:'城市轨道交通',kind:'出行',time:'今天 08:15',amount:'- 6.00',icon:'⌁',theme:'rail'},
+  {id:'t3',title:'周末生活超市',kind:'生活',time:'昨天 20:21',amount:'- 146.80',icon:'✿',theme:'market'},
+  {id:'t4',title:'数字娱乐',kind:'娱乐',time:'昨天 18:40',amount:'- 68.00',icon:'✧',theme:'games'},
+  {id:'t5',title:'午后烘焙',kind:'餐饮',time:'周一 12:00',amount:'- 49.90',icon:'❋',theme:'misc'}
+];
+let current=0,activeAnimation=null,hapticEnabled=true,toastTimer=0,occupied=false;
+function toast(text){const el=$('#toast');el.textContent=text;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),2200);}
+function vibrate(stage){if(!hapticEnabled||reduce.matches||!navigator.vibrate)return;try{navigator.vibrate(stage===2?[20,30,16]:9)}catch{}}
+function makeRow(data){
+ const row=document.createElement('div');row.className='ledger-row';row.dataset.id=data.id;
+ row.innerHTML=`<div class="underlay"><span class="hint">向左滑动 · 编辑 / 删除</span></div><div class="surface"><div class="merchant-icon ${data.theme}">${data.icon}</div><div class="merchant-copy"><strong>${data.title}</strong><small>${data.kind} · ${data.time}</small></div><div class="amount">${data.amount}</div></div>`;
+ setupSwipe(row);return row;
+}
+function showRows(){ledger.innerHTML='';for(const x of entries)ledger.append(makeRow(x));if(!entries.length)ledger.innerHTML='<div class="ledger-empty">账单已整理完毕。<br>点击「恢复演示账单」重新体验。</div>';}
+function resetRow(row,animate){const surface=row.querySelector('.surface'),hint=row.querySelector('.hint');surface.getAnimations().forEach(x=>x.cancel());
+ if(animate&&!reduce.matches){surface.animate([{transform:surface.style.transform||'translateX(0px)'},{transform:'translateX(0px)'}],{duration:240,easing:'cubic-bezier(.18,1.25,.35,1)'}).onfinish=()=>surface.style.transform='translateX(0px)';}else surface.style.transform='translateX(0px)';
+ hint.style.opacity='0';row.querySelector('.underlay').classList.remove('danger');}
+function setupSwipe(row){const surface=row.querySelector('.surface'),hint=row.querySelector('.hint'),underlay=row.querySelector('.underlay');let startX=0,startY=0,tracking=false,stage=0,pid=null;
+ row.addEventListener('pointerdown',ev=>{if(occupied||ev.button!==0)return;pid=ev.pointerId;startX=ev.clientX;startY=ev.clientY;tracking=false;stage=0;surface.getAnimations().forEach(x=>x.cancel());row.setPointerCapture(pid);});
+ row.addEventListener('pointermove',ev=>{if(pid!==ev.pointerId||occupied)return;const dx=ev.clientX-startX,dy=ev.clientY-startY;if(!tracking&&dx<-7&&Math.abs(dx)>Math.abs(dy)*1.16){tracking=true;row.style.touchAction='none';}
+  if(!tracking)return;ev.preventDefault();const width=Math.max(row.clientWidth,200),travel=Math.max(0,-dx),next=swipeStage(travel,width);
+  surface.style.transform=`translate3d(${-rubberOffset(travel,width)}px,0,0)`;
+  if(next!==stage){stage=next;if(next){vibrate(stage);if(stage===2&&!reduce.matches){surface.animate([{transform:`translateX(${-rubberOffset(travel,width)}px) scale(1.018,.978)`},{transform:`translateX(${-rubberOffset(travel,width)}px) scale(1)`}],{duration:280,easing:'cubic-bezier(.2,1.2,.2,1)'});hint.animate([{transform:'scale(.93)'},{transform:'scale(1)'}],{duration:230,easing:'cubic-bezier(.2,1.3,.3,1)'})}}}
+  underlay.classList.toggle('danger',stage===2);hint.textContent=stage===2?'松手删除  ×':stage===1?'松手编辑  ✎':'向左滑动 · 编辑 / 删除';hint.style.opacity=String(Math.min(1,.1+travel/(width*.19)));
+ });
+ function end(ev,cancel=false){if(pid!==ev.pointerId)return;pid=null;row.style.touchAction='pan-y';try{row.releasePointerCapture(ev.pointerId)}catch{}const choice=stage,didDrag=tracking;stage=0;tracking=false;
+  if(cancel||!didDrag||choice===0){resetRow(row,true);return;}
+  if(choice===1){const a=surface.animate([{transform:surface.style.transform},{transform:'translateX(0px)'}],{duration:reduce.matches?0:215,easing:'cubic-bezier(.2,1.2,.2,1)'});a.onfinish=()=>{resetRow(row,false);toast('编辑档位 · 已恢复卡片位置（演示）')};return;}
+  deleteWithFlight(row);
+ }
+ row.addEventListener('pointerup',ev=>end(ev));row.addEventListener('pointercancel',ev=>end(ev,true));
+}
+function animateFLIP(oldRects){const newRects=new Map([...ledger.querySelectorAll('.ledger-row')].map(row=>[row.dataset.id,row.getBoundingClientRect().top]));
+ const deltas=reflowDeltas(oldRects,newRects);for(const row of ledger.querySelectorAll('.ledger-row')){const d=deltas.get(row.dataset.id);if(d===undefined)continue;row.getAnimations().forEach(x=>x.cancel());
+ row.animate([{transform:`translateY(${d}px)`},{transform:'translateY(0px)'}],{duration:reduce.matches?0:LEDGER_MOTION.reflowMs,easing:'cubic-bezier(.18,.80,.24,1)'});}}
+function deleteWithFlight(row){if(occupied)return;occupied=true;const surface=row.querySelector('.surface'),rect=surface.getBoundingClientRect();
+ const ghost=surface.cloneNode(true);ghost.classList.add('ghost');ghost.style.left=`${rect.left}px`;ghost.style.top=`${rect.top}px`;ghost.style.width=`${rect.width}px`;ghost.style.height=`${rect.height}px`;ghost.style.transform='';document.body.append(ghost);row.style.opacity='0';
+ const path=deletionPath({startX:rect.left,startY:rect.top,width:rect.width,height:rect.height});const t0=performance.now(),flightDuration=reduce.matches?0:LEDGER_MOTION.flightMs;
+ function settle(){ghost.remove();const itemIndex=entries.findIndex(x=>x.id===row.dataset.id);if(itemIndex>=0)entries.splice(itemIndex,1);const old=new Map([...ledger.querySelectorAll('.ledger-row')].map(x=>[x.dataset.id,x.getBoundingClientRect().top]));row.remove();if(!entries.length)ledger.insertAdjacentHTML('beforeend','<div class="ledger-empty">账单已整理完毕。<br>点击「恢复演示账单」重新体验。</div>');requestAnimationFrame(()=>{animateFLIP(old);occupied=false;toast('卡片右上飞出 · 下方账单连续补位')});}
+ if(!flightDuration){settle();return;}
+ function frame(now){const linear=clamp((now-t0)/flightDuration,0,1); // Android PathInterpolator(.19,.47,.25,1) approximated with a cubic easing LUT.
+  const eased=easeBezier(.19,.47,.25,1,linear);const p=flightAt(path,eased);
+  ghost.style.transform=`translate3d(${p.x-rect.left}px,${p.y-rect.top}px,0) rotate(${p.rotation}deg) scale(${p.scale})`;
+  ghost.style.opacity=String(p.opacity);
+  if(linear<1)requestAnimationFrame(frame);else settle();
+ }requestAnimationFrame(frame);
+}
+function easeBezier(x1,y1,x2,y2,x){let low=0,high=1;for(let i=0;i<18;i++){const t=(low+high)/2,inv=1-t;const val=3*inv*inv*t*x1+3*inv*t*t*x2+t*t*t;if(val<x)low=t;else high=t;}const t=(low+high)/2,inv=1-t;return 3*inv*inv*t*y1+3*inv*t*t*y2+t*t*t;}
+function positionThumb(left,width,scale=1){selection.style.left=`${left}px`;selection.style.width=`${width}px`;selection.style.transform=`scaleY(${scale})`;}
+function switchTo(index,animate=true){if(index===current&&animate)return;const nav=$('.bottom'),padding=5,slot=(nav.clientWidth-2*padding)/tabs.length;
+ const getCurrent=()=>{const rect=selection.getBoundingClientRect(),base=nav.getBoundingClientRect();return{left:rect.left-base.left,width:rect.width}};
+ let initial=getCurrent();if(activeAnimation){cancelAnimationFrame(activeAnimation);activeAnimation=null;}
+ const fromCenter=initial.left+initial.width/2,endCenter=padding+slot*(index+.5);current=index;
+ tabs.forEach((x,i)=>{x.classList.toggle('selected',i===index);if(i===index)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',Number(x.dataset.page)===index));
+ const millis=animate&&!reduce.matches?LEDGER_MOTION.tabMs:0,start=performance.now();
+ function step(time){const p=millis?clamp((time-start)/millis,0,1):1;const o=elasticTabAt(p,fromCenter,endCenter,initial.width,slot,28);positionThumb(o.left,o.width,o.scaleY);if(p<1)activeAnimation=requestAnimationFrame(step);else{activeAnimation=null;positionThumb(padding+slot*index,slot,1);}}
+ activeAnimation=requestAnimationFrame(step);
+}
+tabs.forEach((tab,index)=>tab.addEventListener('click',()=>switchTo(index)));
+$('#restore').addEventListener('click',()=>{if(occupied)return;entries.splice(0,entries.length,...[
+{id:'t1',title:'蓝山咖啡',kind:'餐饮',time:'今天 15:38',amount:'- 38.00',icon:'☕',theme:'cafe'},
+{id:'t2',title:'城市轨道交通',kind:'出行',time:'今天 08:15',amount:'- 6.00',icon:'⌁',theme:'rail'},
+{id:'t3',title:'周末生活超市',kind:'生活',time:'昨天 20:21',amount:'- 146.80',icon:'✿',theme:'market'},
+{id:'t4',title:'数字娱乐',kind:'娱乐',time:'昨天 18:40',amount:'- 68.00',icon:'✧',theme:'games'},
+{id:'t5',title:'午后烘焙',kind:'餐饮',time:'周一 12:00',amount:'- 49.90',icon:'❋',theme:'misc'}]);showRows();switchTo(0,false);toast('流水已恢复，可以再次左滑');});
+$('#haptics').addEventListener('change',ev=>{hapticEnabled=ev.target.checked;toast(hapticEnabled?'触觉反馈已开启（取决于设备浏览器）':'触觉反馈已关闭');});
+$('#reduce-motion').textContent=reduce.matches?'已减少':'跟随系统';
+showRows();requestAnimationFrame(()=>switchTo(0,false));
+window.addEventListener('resize',()=>switchTo(current,false));
+
+</script>
+</body></html>

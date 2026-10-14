@@ -126,3 +126,11 @@ ChatGPT Skill 包主要保存：
 - `FMV-CARD-FLIP-001`：`app/src/main/java/com/xingyu/music/ui/ArtworkFlipView.java`。
 - 提取策略：保留参数和物理语义，先隔离业务依赖，再为独立 Demo 和 Android 应用适配；不将完整播放器源代码公开或复制到 Skill 中。
 - 校验边界：此版完成基线参数比对与纯逻辑/静态 Demo 测试；Android 真机手感与所有 OEM 设备表现**仍需实际集成验证**。
+
+
+## 新增来源（v3.1.0）｜FlowLedger 2.1.14
+- 私有来源仓库：`C666249/FlowLedger`；冻结源码提交：`560e6579e2989b1773d70bed57b324918af61867`；版本由 `CHANGELOG_V2.1.14.md` 核定。
+- 原版 Android Kotlin 文件：`ElasticSegmentBar.kt`、`LedgerSwipeRow.kt`、`LedgerDeleteFlight.kt`、`LedgerListReflow.kt`、依赖 `UiKit.kt`。仅从已有自有 App 中复用**UI-only 动效类**，不复制支付/监听/数据库业务链。
+- 文档分别见 `motion/ledger-elastic-tab.md`、`motion/ledger-rubber-swipe.md`、`motion/ledger-delete-flight.md`、`motion/ledger-list-reflow.md`。
+- 完整 Native 参考源码由 App Stack 的 `packages/android/reference/flowledger-v2.1.14/` 提供（原版包名，避免误当作独立依赖）；与当前 FMV Skill **同一套版本**。
+- 特别区分：原生设备 Haptics 使用 `View.performHapticFeedback`，Web 只做有限设备模拟；Web 的弧长路径/流畅度属于近似移植而非真机 1:1 证据。

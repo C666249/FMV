@@ -15,7 +15,7 @@
 | 层 | 目录 | 当前状态 |
 |---|---|---|
 | 总入口 | [`AGENTS.md`](AGENTS.md) + [`catalog/components.json`](catalog/components.json) | 可检索/机器可读 |
-| Motion 规则 | [`skills/fluid-motion-vault`](skills/fluid-motion-vault/SKILL.md) | **v3.0.0**，新增长按排序/弹性让位/双面翻转 |
+| Motion 规则 | [`skills/fluid-motion-vault`](skills/fluid-motion-vault/SKILL.md) | **v3.1.0**，新增 FlowLedger 双档橡胶左滑/触觉/飞出/FLIP，以及原生 Tab 案例 |
 | Design 规则 | [`baselines/apple-fluid-app-design-4.0.3.skill`](baselines/apple-fluid-app-design-4.0.3.skill) | 原样保留为基线 |
 | 组件复用 | [`skills/app-forge`](skills/app-forge/SKILL.md) | **v1.0.0** |
 | 跨平台计算 | [`packages/core`](packages/core/yield.mjs) | 纯 JS，可测试 |
@@ -53,3 +53,18 @@
 ## 版本 2.0.0
 
 此次仅增量增加设计系统、页面模板及 Web Demo。Lunaxy / Nexa / LumiFloat 的 Stable 未改动，FMV 3.0 的已有资产和 Apple Fluid 4.0.3 基线不做覆盖。
+
+
+## FlowLedger 2.1.14 Motion DNA · FMV 3.1.0
+
+直接在**原有** `skills/fluid-motion-vault/` 中增加四份 Motion 规范与索引，未新建替代 Skill：
+- `FMV-NAV-LEDGER-TAB-001`：原生 420ms 底部胶囊伸缩与回摆；
+- `FMV-GESTURE-LEDGER-SWIPE-001`：双档手指位移阈值、指数橡胶阻力、Android 触感反馈；
+- `FMV-CARD-LEDGER-FLIGHT-001`：640ms 卡片截图在窗口层向右上飞出；
+- `FMV-LIST-LEDGER-REFLOW-001`：成功删除后 360ms stable-ID 列表补位。
+
+**[打开 FlowLedger Motion Lab](docs/flowledger-motion.html)** · [Android UI-only 原版 Kotlin 案例](packages/android/reference/flowledger-v2.1.14/README.md) · [组件清单](catalog/components.json)。
+
+原始 5 份 UI-only Kotlin 对照文件从私人 FlowLedger 仓库固定 commit 提取；没有修改 FlowLedger 主仓库、锁定支付捕获、数据库或 Stable 签名。Web 案例可交互并有单测，但手机震动/原生帧率仍待目标机型验收。
+
+构建单文件演示：`python3 scripts/build-flowledger-demo.py`。原有 3.0.0 模式和 2.9.0 基线保持不变。

@@ -20,3 +20,5 @@ jobs:
         run: python3 tests/validate_catalog.py
       - name: Design token and showcase audit
         run: python3 tests/validate_design.py
+      - name: FlowLedger motion native refs and demo audit
+        run: python3 tests/validate_flowledger.py

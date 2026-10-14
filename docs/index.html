@@ -114,5 +114,6 @@ document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{
 const navs=[...document.querySelectorAll('.nav-link')];
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{const e=entries.find(x=>x.isIntersecting);if(!e)return;for(const n of navs)n.classList.toggle('active',n.hash==='#'+e.target.id);},{rootMargin:'-10% 0px -70% 0px',threshold:0});document.querySelectorAll('header[id],section[id]').forEach(x=>observer.observe(x));}
 </script>
+<aside style="position:fixed;right:14px;bottom:14px;z-index:100;background:#252825;color:white;border-radius:999px;padding:11px 17px;font:600 12px system-ui;box-shadow:0 8px 25px #0002"><a href="./flowledger-motion.html" style="color:inherit;text-decoration:none">↗ FlowLedger 手势实验室 · FMV 3.1</a></aside>
 </body>
 </html>

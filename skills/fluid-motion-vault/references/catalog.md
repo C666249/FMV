@@ -80,6 +80,20 @@ Fluid Motion Vault 现在分为两类：
 
 ---
 
+## FMV-NAV-LEDGER-TAB-001 · FlowLedger 原生弹性底部 Tab
+参考：[motion/ledger-elastic-tab.md](motion/ledger-elastic-tab.md)；原生 Kotlin 源码案例 + Web Demo。
+
+## FMV-GESTURE-LEDGER-SWIPE-001 · 双档橡胶阻力与震动
+参考：[motion/ledger-rubber-swipe.md](motion/ledger-rubber-swipe.md)；手指阈值、非线性位移、双触觉档位。
+
+## FMV-CARD-LEDGER-FLIGHT-001 · 删除卡片右上抛出
+参考：[motion/ledger-delete-flight.md](motion/ledger-delete-flight.md)；窗口 Ghost、弧长路径、晚段淡出。
+
+## FMV-LIST-LEDGER-REFLOW-001 · 删除后稳定 ID 补位
+参考：[motion/ledger-list-reflow.md](motion/ledger-list-reflow.md)；360ms FLIP 连续重新排布。
+
+---
+
 # B. Background Visuals｜背景视觉
 
 

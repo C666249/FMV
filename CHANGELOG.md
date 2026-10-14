@@ -1,3 +1,10 @@
+## 2.1.0 · FlowLedger Motion DNA · FMV 3.1.0
+
+- **原有 FMV Skill 原地迭代**：新增 4 个 FlowLedger 原生动画模式：底部弹性 Tab、双档手势阻力/触觉、卡片弧形右上飞出、稳定 ID FLIP 补位。
+- GitHub FlowLedger v2.1.14 源码冻结在 commit `560e6579e2989b1773d70bed57b324918af61867`，原样归档 5 个 UI-only Kotlin 文件作为源码案例，不涉及数据库/支付路径。
+- Web Motion Lab（移动端 Pointer 交互 + 浏览器可选 Vibrate）与纯几何模块、离线 HTML、四项核心单测。
+- 保留 FMV 3.0 已有模式与 Apple Fluid、原项目 Stable；Android 真机触感与掉帧尚未验收，不标为 verified。
+
 ## 2.0.0 · Page-level Design System
 
 - 新增两套 semantic tokens、Web design-system CSS、可复用导航/滚动/焦点 shell。
