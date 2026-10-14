@@ -23,6 +23,8 @@ before=html.read_bytes()
 subprocess.run(['python3',str(base/'scripts/build-flowledger-demo.py')],check=True)
 assert html.read_bytes()==before,'generated demo is stale'
 assert b'Ledger' in before and len(before)>15000
+assert 'pointer-events:none' in (base/'examples/flowledger-motion/style.css').read_text()
+assert '.page.active' in (base/'examples/flowledger-motion/style.css').read_text()
 for name in ['ledger-elastic-tab.md','ledger-rubber-swipe.md','ledger-delete-flight.md','ledger-list-reflow.md']:
     assert (base/'skills/fluid-motion-vault/references/motion'/name).is_file()
 print('PASS: FlowLedger 2.1.14 5 native UI sources, motion docs, demo generation')
