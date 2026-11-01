@@ -103,7 +103,10 @@ fun FmvApp(){
  val context=LocalContext.current
  val prefs=remember{context.getSharedPreferences("fmv_lab",0)}
  val feedback=LocalHapticFeedback.current
- var nav by remember { mutableIntStateOf(1) }
+ var nav by remember { mutableIntStateOf(0) }
+ var expandCatalog by remember { mutableStateOf(false) }
+ var searchOpen by remember { mutableStateOf(false) }
+ var query by remember { mutableStateOf("") }
  var current by remember { mutableIntStateOf(2) }
  var filter by remember { mutableIntStateOf(0) }
  var favorites by remember { mutableStateOf(prefs.getStringSet("favorites",emptySet())!!.toSet()) }
@@ -139,12 +142,13 @@ fun FmvApp(){
    Text("FMV",fontSize=27.sp,fontWeight=FontWeight.Black,letterSpacing=(-1).sp,color=Ink)
    Spacer(Modifier.width(12.dp))
    Text("MOTION LAB",fontSize=10.sp,letterSpacing=2.sp,color=Muted,modifier=Modifier.weight(1f))
-   Text("○",fontSize=25.sp,color=Muted)
+   Text(if(searchOpen)"×" else "⌕",fontSize=25.sp,color=Muted,modifier=Modifier.clickable{searchOpen=!searchOpen})
   }
   Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
    Text("动效实验室",fontSize=35.sp,fontWeight=FontWeight.SemiBold,color=Ink)
    Text("触摸   ·   调校   ·   导出",fontSize=12.sp,color=Muted,letterSpacing=1.sp)
   }
+  if(searchOpen) OutlinedTextField(value=query,onValueChange={query=it},placeholder={Text("搜索动效")},singleLine=true,modifier=Modifier.fillMaxWidth())
   HourglassLiquidTabs(
     labels=listOf("全部","手势","转场","组件","反馈"),
     selected=filter,
@@ -157,16 +161,20 @@ fun FmvApp(){
     Text(if(nav==2)"收藏" else "动效目录",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=Ink,modifier=Modifier.weight(1f))
     Text(if(nav==2) favorites.size.toString()+" 项" else motionPresets.size.toString()+" / FMV",color=Muted,fontSize=10.sp,letterSpacing=1.sp)
    }
-   val ids=motionPresets.indices.filter{(filter==0||motionPresets[it].category==filter)&&(nav!=2||it.toString() in favorites)}
+   val ids=motionPresets.indices.filter{(filter==0||motionPresets[it].category==filter)&&(nav!=2||it.toString() in favorites)&&(query.isBlank()||motionPresets[it].title.contains(query,true)||motionPresets[it].en.contains(query,true))}
+   val shown=if(nav==0&&!expandCatalog)ids.take(6) else ids
    if(ids.isEmpty()){
     Box(Modifier.fillMaxWidth().height(100.dp),contentAlignment=Alignment.Center){Text("当前分类暂无动效",color=Muted,fontSize=12.sp)}
    }else{
-    ids.chunked(2).forEach{ pair->
+    shown.chunked(2).forEach{ pair->
      Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
       pair.forEach{idx->Tile(idx,Modifier.weight(1f),selected=current==idx){current=idx;nav=1}}
       if(pair.size==1) Spacer(Modifier.weight(1f))
      }
     }
+   }
+   if(nav==0 && ids.size>6)TextButton(onClick={expandCatalog=!expandCatalog}){
+    Text(if(expandCatalog)"收起动效目录 ↑" else "查看全部 "+ids.size+" 项动效 ↓",color=Ink)
    }
   }
   if(nav!=2){
@@ -252,7 +260,7 @@ fun FmvApp(){
   }
  }
  AndroidView(factory={ctx->
-  ElasticSegmentBar(ctx,listOf("发现","实验室","收藏"),initialIndex=1,labelSizeSp=14f,verticalInsetDp=7,onIndexSelected={nav=it}).also{
+  ElasticSegmentBar(ctx,listOf("发现","实验室","收藏"),initialIndex=0,labelSizeSp=14f,verticalInsetDp=7,onIndexSelected={nav=it}).also{
    it.durationMs=tabDuration.toLong();it.maxStretchDp=tabStretch.toInt();it.recoilFactor=tabRecoil
   }
  },update={bar->
