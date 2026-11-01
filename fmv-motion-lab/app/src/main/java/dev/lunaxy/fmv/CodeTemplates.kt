@@ -251,7 +251,172 @@ class ElasticSegmentBar(
                 setOnClickListener { choose(index) }
                 isClickable=true
                 isFocusable=true
-                contentDescription="$label，切换页面"
+                contentDescription="${'，切换页面"
+            }
+            items.add(chip)
+            row.addView(chip,LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.MATCH_PARENT,1f))
+        }
+        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        updateLabelColors()
+        post { snapThumb() }
+    }
+
+    private fun choose(index: Int) {
+        if(index==selectedIndex)return
+        setSelectedIndex(index,animate=true)
+        onIndexSelected(index)
+    }
+
+    fun setSelectedIndex(index: Int, animate: Boolean = true) {
+        val next=index.coerceIn(0,options.lastIndex)
+        if(next==selectedIndex && !animate)return
+        val beforeIndex=selectedIndex
+        selectedIndex=next
+        if(width<=0 || height<=0){
+            updateLabelColors()
+            post { snapThumb() }
+            return
+        }
+        if(!animate || !ValueAnimator.areAnimatorsEnabled()){
+            running?.cancel()
+            snapThumb()
+            updateLabelColors()
+            return
+        }
+        val usable=width-paddingLeft-paddingRight
+        val slot=usable.toFloat()/options.size
+        val targetLeft=slot*next
+        val fromLeft=(thumb.left-paddingLeft).toFloat().takeIf { thumb.width>1 } ?: slot*beforeIndex
+        val fromWidth=thumb.width.toFloat().takeIf{it>1f} ?: slot
+        val fromCenter=fromLeft+fromWidth/2f
+        val endCenter=targetLeft+slot/2f
+        val travel=endCenter-fromCenter
+        val stretch=min(dp(maxStretchDp).toFloat(),abs(travel)*travelBulgeFactor)
+        running?.cancel()
+        val anim=ValueAnimator.ofFloat(0f,1f).apply {
+            duration=durationMs
+            interpolator=LinearInterpolator()
+            addUpdateListener { frame ->
+                val p=frame.animatedFraction
+                val ease=1f-(1f-p)*(1f-p)*(1f-p)
+                val recoil=sin(2.0*PI*p).toFloat()*(1f-p)*travel*recoilFactor
+                val center=fromCenter+travel*ease+recoil
+                val bulge=sin(PI*p).toFloat().coerceAtLeast(0f)*stretch
+                val currentWidth=fromWidth+(slot-fromWidth)*ease+bulge
+                positionThumb(center-currentWidth/2f,currentWidth,
+                    1f-verticalSquash*sin(PI*p).toFloat())
+                if(p>=.60f)updateLabelColors()
+            }
+            addListener(object:AnimatorListenerAdapter(){
+                private var cancelled=false
+                override fun onAnimationCancel(animation:Animator){cancelled=true}
+                override fun onAnimationEnd(animation:Animator){
+                    if(running===animation){
+                        running=null
+                        if(!cancelled)snapThumb()
+                        updateLabelColors()
+                    }
+                }
+            })
+        }
+        running=anim
+        anim.start()
+    }
+
+    private fun positionThumb(left:Float,targetWidth:Float,verticalScale:Float){
+        val lp=thumb.layoutParams as LayoutParams
+        lp.width=max(1,targetWidth.toInt())
+        lp.height=max(1,height-paddingTop-paddingBottom)
+        lp.leftMargin=left.toInt()
+        lp.topMargin=0
+        thumb.layoutParams=lp
+        thumb.pivotY=lp.height/2f
+        thumb.scaleY=verticalScale
+    }
+
+    private fun snapThumb(){
+        if(width<=paddingLeft+paddingRight)return
+        val slot=(width-paddingLeft-paddingRight).toFloat()/options.size
+        positionThumb(slot*selectedIndex,slot,1f)
+    }
+    private fun updateLabelColors(){
+        items.forEachIndexed { i,item ->
+            val selected=i==selectedIndex
+            item.setTextColor(if(selected) Color.WHITE else Color.parseColor("#777773"))
+            item.typeface=if(selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            item.isSelected=selected
+        }
+    }
+    override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int){
+        super.onSizeChanged(w,h,oldw,oldh)
+        if(w!=oldw || h!=oldh) post{ if(running==null)snapThumb() }
+    }
+    override fun onDetachedFromWindow(){
+        running?.cancel()
+        running=null
+        super.onDetachedFromWindow()
+    }
+}
+
+    """.trimIndent()
+
+    private val ripple = """
+/** Reveals a second screen from exactly the user's tap location. */
+@Composable
+fun FmvRippleReveal() {
+    var page by remember { mutableIntStateOf(0) }
+    var next by remember { mutableIntStateOf(1) }
+    var showing by remember { mutableStateOf(false) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val reveal=remember { Animatable(0f) }
+    val scope=rememberCoroutineScope()
+    Box(Modifier.fillMaxWidth().height(240.dp)
+        .clip(RoundedCornerShape(18.dp))
+        .pointerInput(Unit) {
+            detectTapGestures { tap ->
+                if(!showing) {
+                    origin=tap
+                    next=1-page
+                    showing=true
+                    scope.launch {
+                        reveal.snapTo(0f)
+                        reveal.animateTo(1f,tween(RIPPLE_MS,easing=FastOutSlowInEasing))
+                        page=next
+                        showing=false
+                    }
+                }
+            }
+        }) {
+        FmvRipplePage(page)
+        if(showing) {
+            Box(Modifier.matchParentSize().drawWithContent {
+                val radius=hypot(
+                    max(origin.x,size.width-origin.x),
+                    max(origin.y,size.height-origin.y)
+                )*reveal.value
+                val path=Path().apply {
+                    addOval(Rect(origin.x-radius,origin.y-radius,origin.x+radius,origin.y+radius))
+                }
+                drawContext.canvas.save()
+                drawContext.canvas.clipPath(path)
+                drawContent()
+                drawContext.canvas.restore()
+            }) { FmvRipplePage(next) }
+        }
+    }
+}
+
+@Composable
+private fun FmvRipplePage(index:Int) {
+    Box(Modifier.fillMaxSize().background(
+        if(index==0) Color(0xFF365A54) else Color(0xFFAA8067)
+    ),contentAlignment=Alignment.Center) {
+        Text(if(index==0)"Tap to reveal" else "New page",color=Color.White)
+    }
+}
+    """.trimIndent()
+}
+}label，切换页面"
             }
             items.add(chip)
             row.addView(chip,LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.MATCH_PARENT,1f))
