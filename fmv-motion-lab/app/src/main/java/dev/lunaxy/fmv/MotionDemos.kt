@@ -40,7 +40,8 @@ fun MotionStage(preset: Int, settings: MotionSettings, onDetent: () -> Unit) {
         0 -> RubberDemo(settings, onDetent)
         1 -> FlightDemo(settings, onDetent)
         2 -> JellyDemo(settings, onDetent)
-        else -> RippleDemo(settings, onDetent)
+        3 -> RippleDemo(settings, onDetent)
+        else -> ExtendedMotionDemo(preset, settings, onDetent)
     }
 }
 
