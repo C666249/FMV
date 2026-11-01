@@ -251,7 +251,7 @@ class ElasticSegmentBar(
                 setOnClickListener { choose(index) }
                 isClickable=true
                 isFocusable=true
-                contentDescription="${'，切换页面"
+                contentDescription="切换页面"
             }
             items.add(chip)
             row.addView(chip,LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.MATCH_PARENT,1f))
