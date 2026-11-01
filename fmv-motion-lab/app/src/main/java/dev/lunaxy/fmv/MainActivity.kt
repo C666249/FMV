@@ -54,7 +54,37 @@ val motionPresets=listOf(
  MotionPreset("橡胶阻力","RUBBER","双段阻尼 · 松手回弹","▱",1),
  MotionPreset("斜飞删除","FLIGHT","斜向飞出 · 自动补位","↗",1),
  MotionPreset("果冻 Tab","JELLY","FlowLedger 原生弹性胶囊","◒",3),
- MotionPreset("水波转场","RIPPLE","触点向外全屏展开","◎",2)
+ MotionPreset("水波转场","RIPPLE","触点扩散 · 全屏遮罩","◎",2),
+ MotionPreset("分段胶囊","SEGMENT","连续选择 · 弹性切换","▰",3),
+ MotionPreset("多选标签","CHIPS","自由增减 · 自然重排","◇",3),
+ MotionPreset("选择菜单","MENU","弹出选择 · 即时收起","⋮",3),
+ MotionPreset("日期选择","DATE","系统日期对话框","▣",3),
+ MotionPreset("弹性开关","SWITCH","按压反馈 · 状态改变","◉",3),
+ MotionPreset("刻度吸附","SNAP","数值拖动 · 语义刻度","⌁",1),
+ MotionPreset("进度反馈","PROGRESS","定值进度 · 平滑推进","━",4),
+ MotionPreset("步骤推进","STEPS","阶段跃迁 · 弹性确认","••",4),
+ MotionPreset("手风琴","ACCORDION","内容逐级展开","⌄",3),
+ MotionPreset("树形展开","TREE","层级内容逐层呈现","⊞",3),
+ MotionPreset("滑动操作","SWIPE","左右滑出快捷操作","⇄",1),
+ MotionPreset("长按菜单","CONTEXT","按住触发场景操作","☷",1),
+ MotionPreset("列表重排","REORDER","直接操控 · 列表排序","≡",1),
+ MotionPreset("骨架屏","SKELETON","加载骨架 · 光带扫过","▤",4),
+ MotionPreset("数字跃迁","COUNT","数字滚动 · 落位","123",4),
+ MotionPreset("粒子反馈","BURST","点击后粒子迸发","✳",4),
+ MotionPreset("成功描边","DRAW","路径勾画 · 完成","✓",4),
+ MotionPreset("3D 翻转","FLIP","双面卡片 · 旋转","▧",2),
+ MotionPreset("底部弹层","SHEET","自下而上 · 弹性进入","▔",2),
+ MotionPreset("侧边抽屉","DRAWER","侧向滑入 · 模糊遮罩","▥",2),
+ MotionPreset("分裂按钮","SPLIT","主动作 · 附属菜单","▣",3),
+ MotionPreset("交错多选","STAGGER","连续选择 · 分时反馈","☑",4),
+ MotionPreset("文本展开","EXPAND","渐进披露 · 收起","↧",3),
+ MotionPreset("加载更多","LOAD","增量添加 · 布局过渡","⊕",4),
+ MotionPreset("粘性卡片","STICKY","滚动堆叠 · 层级保持","▰",1),
+ MotionPreset("触点揭示","REVEAL","圆形裁剪 · 局部揭示","◌",2),
+ MotionPreset("磁吸跟随","MAGNET","指尖吸引 · 释放复位","⊙",1),
+ MotionPreset("悬浮弹出","FAB","按钮展开 · 菜单显现","+",3),
+ MotionPreset("动效自检","CHECK","连续操作 · 状态核验","⌕",4),
+ MotionPreset("轻触反馈","HAPTIC","触觉强弱 · 交互节点","∿",4)
 )
 
 class MainActivity:ComponentActivity(){
@@ -107,17 +137,17 @@ fun FmvApp(){
    Text("动效实验室",fontSize=35.sp,fontWeight=FontWeight.SemiBold,color=Ink)
    Text("触摸   ·   调校   ·   导出",fontSize=12.sp,color=Muted,letterSpacing=1.sp)
   }
-  Row(Modifier.fillMaxWidth().background(Subtle,RoundedCornerShape(17.dp)).padding(4.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)){
-   listOf("全部","手势","转场","组件").forEachIndexed{index,label->
-    Surface(onClick={filter=index},modifier=Modifier.weight(1f),shape=RoundedCornerShape(14.dp),color=if(filter==index)Ink else Color.Transparent){
-     Text(label,color=if(filter==index)Color.White else Muted,textAlign=TextAlign.Center,fontSize=12.sp,modifier=Modifier.padding(vertical=12.dp))
-    }
-   }
-  }
+  HourglassLiquidTabs(
+    labels=listOf("全部","手势","转场","组件","反馈"),
+    selected=filter,
+    onSelect={filter=it},
+    modifier=Modifier.fillMaxWidth(),
+    durationMs=530
+  )
   if(nav==0||nav==2){
    Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()){
     Text(if(nav==2)"收藏" else "动效目录",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=Ink,modifier=Modifier.weight(1f))
-    Text(if(nav==2) favorites.size.toString()+" 项" else "04 / NATIVE",color=Muted,fontSize=10.sp,letterSpacing=1.sp)
+    Text(if(nav==2) favorites.size.toString()+" 项" else "${arr.length.toString()} / FMV",color=Muted,fontSize=10.sp,letterSpacing=1.sp)
    }
    val ids=motionPresets.indices.filter{(filter==0||motionPresets[it].category==filter)&&(nav!=2||it.toString() in favorites)}
    if(ids.isEmpty()){
@@ -134,7 +164,7 @@ fun FmvApp(){
   if(nav!=2){
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
     Text("实时预览",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=Ink,modifier=Modifier.weight(1f))
-    Text("0"+(current+1).toString()+" / 04",color=Muted,fontSize=11.sp)
+    Text("${(current+1).toString().padStart(2,'0')} / ${motionPresets.size}",color=Muted,fontSize=11.sp)
    }
    Surface(color=Color.White,shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,Line)){
     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
@@ -184,7 +214,11 @@ fun FmvApp(){
      Param("最大拉伸",tabStretch,0f..58f,tabStretch.toInt().toString()+"dp"){tabStretch=it;prefs.edit().putFloat("tabStretch",it).apply()}
      Param("回弹惯性",tabRecoil,0f..0.12f,"%.3f".format(tabRecoil)){tabRecoil=it;prefs.edit().putFloat("tabRecoil",it).apply()}
     }
-    else-> Param("扩散时长",rippleMs,200f..1300f,rippleMs.toInt().toString()+"ms"){rippleMs=it;prefs.edit().putFloat("rippleMs",it).apply()}
+    3-> Param("扩散时长",rippleMs,200f..1300f,rippleMs.toInt().toString()+"ms"){rippleMs=it;prefs.edit().putFloat("rippleMs",it).apply()}
+    else->{
+     Param("反馈强度",resistance,.2f..1.2f,"%.2f".format(resistance)){resistance=it;prefs.edit().putFloat("resistance",it).apply()}
+     Param("动画时长",flightMs,260f..1100f,flightMs.toInt().toString()+"ms"){flightMs=it;prefs.edit().putFloat("flightMs",it).apply()}
+    }
    }
    HorizontalDivider(color=Line)
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
