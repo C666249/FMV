@@ -356,7 +356,10 @@ private fun RippleDemo(settings:MotionSettings,onDetent:()->Unit) {
                     val path=Path().apply {
                         addOval(Rect(origin.x-radius,origin.y-radius,origin.x+radius,origin.y+radius))
                     }
-                    clipPath(path){ drawContent() }
+                    drawContext.canvas.save()
+                    drawContext.canvas.clipPath(path)
+                    drawContent()
+                    drawContext.canvas.restore()
                 }) {
                     RipplePanel(incoming)
                 }
