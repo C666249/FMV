@@ -155,7 +155,7 @@ fun FmvApp(){
   if(nav==0||nav==2){
    Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()){
     Text(if(nav==2)"收藏" else "动效目录",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=Ink,modifier=Modifier.weight(1f))
-    Text(if(nav==2) favorites.size.toString()+" 项" else "${arr.length.toString()} / FMV",color=Muted,fontSize=10.sp,letterSpacing=1.sp)
+    Text(if(nav==2) favorites.size.toString()+" 项" else motionPresets.size.toString()+" / FMV",color=Muted,fontSize=10.sp,letterSpacing=1.sp)
    }
    val ids=motionPresets.indices.filter{(filter==0||motionPresets[it].category==filter)&&(nav!=2||it.toString() in favorites)}
    if(ids.isEmpty()){
