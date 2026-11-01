@@ -1,31 +1,28 @@
-# FMV Motion Lab · Android v1.0
+# FMV Motion Lab v1.2 — Native Android Motion Catalog
 
-独立安装的原生 Kotlin + Jetpack Compose 动效实验室，包名 `dev.lunaxy.fmvmotionlab`。不覆盖任何现有 App。
+白色极简 Android 动效实验室，包名 `dev.lunaxy.fmvmotionlab`。Android 8.0+；完全离线，独立安装。
 
-## 原生示例
-1. **橡胶阻力**：按 FMV 3.1 / FlowLedger 参数实现两段滑动阻尼，阈值反馈，松手弹簧回位。
-2. **斜飞删除**：拖动超过阈值后沿斜上方向飞出，旋转/缩小/淡出；列表收缩补位，支持重置。
-3. **果冻 Tab**：单一选中胶囊，弹簧跟随，基于运动进度拉伸，快速点击可重定向。
-4. **水波转场**：点击预览任意位置，以触点为圆心向四角扩散揭示新页面，可配置时长。
+## 收录范围与来源
 
-## 参数与导出
-- 滑块实时调节弹簧刚度、阻尼、滑动阻力、飞出时长与角度、Tab 拉伸量、水波时长。
-- 参数保存在 Android SharedPreferences。
-- 「导出 Kotlin」使用系统文件选择器将当前模式的 Kotlin 参考代码保存为 `.kt` 文件；可通过分享菜单复制/发送。
-- 支持触觉反馈开关；尊重 Android 系统禁用动画的设置（预览降级）。
-- 无需网络、账户、服务器或额外权限。
+**34 个可操作目录项**，包含 4 个 v1 原生核心示例及从 FMV Fluid Lab v2.0.0（16 个场景组，约 28 种交互机制）迁移整理的 30 个可操作实验项。不要将数字等同为“34 份独立已审计原始 Kotlin 文件”；它们来自不同资源：
+
+- **FlowLedger 2.1.14** 原生 Android: `ElasticSegmentBar.kt`，橡胶阻力与斜飞删除参考实现，420ms 弹性移动与形变机制。
+- **FMV / Fluid Lab**: Selection/Chips、菜单/日期/Toggle、Snap Slider、进度/Step Push、Accordion、Tree、Swipe/Context/Reorder、Skeleton、Numeric、Burst/Draw、3D Flip、Sheet/Drawer/Split、Staggered Checks、文本展开、加载更多、Sticky Stack。
+- **本版新增 Hourglass Liquid Tabs**: 五个轻连接胶囊，源胶囊排空 → 细颈流动 → 目标充盈，包含连续点按时重新定向。
+
+按分类浏览：全部、手势、转场、组件、反馈。目录、预览、实时参数与收藏均在本机运行。已经在真实 Kotlin Compose 中实现交互（部分为源自 HTML 示例的 Compose 移植，不应误认作一模一样的原生源码）。
+
+## Kotlin 导出
+
+4 个核心效果导出参数化 Kotlin 示例。扩展动效通过 assets 导出原生 `ExtendedDemos.kt` 参考实现，其中包含全部扩展效果的实现入口；移植到其他工程时需携带 `MotionSettings` 以及公共主题/依赖，并按索引提取具体分支。这里**不是**对全部效果声称一键独立编译的组件包。
 
 ## 构建
-需要 JDK17、Android SDK 35 和 Gradle 8.9：
 
-```shell
-cd fmv-motion-lab
-gradle :app:assembleDebug
+GitHub Actions：`.github/workflows/fmv-motion-lab-build.yml`。
+需要 JDK17、Android SDK35、Gradle8.9。构建命令：
+
+```bash
+gradle -p fmv-motion-lab :app:assembleDebug
 ```
 
-输出：`app/build/outputs/apk/debug/app-debug.apk`。仓库 `fmv-motion-lab-v1` 分支的 GitHub Actions 工作流也可构建并上传同一 APK。
-
-## 技术说明
-参考 FMV Skill 的 Motion Semantics、FlowLedger Motion Lab FMV3.1 的几何参数（tabMs=420、swipeKnee=.17、cap=.34、flightMs=640、turn=-12°），但没有将 HTML/CSS/DOM 直接嵌入安卓。导出的 Kotlin 是可移植的参考组件；界面和业务层需按具体工程适配。
-
-本项目当前为个人实验原型。发布版 APK 若未经用户自己的发布签名，将使用 Android 默认 Debug 签名；不要将 Debug APK 当成生产发布签名包。
+安装包是 Android Debug 签名，正式发布应使用独立私钥签名。部署分离：私有源码分支 `fmv-motion-lab-v1.2`；公开 Nexa 独立分支仅保留编译二进制文件，不公开源码。
