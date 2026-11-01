@@ -244,53 +244,43 @@ private fun FlightRow(index:Int,title:String,settings:MotionSettings,onDetent:()
 }
 
 @Composable
-private fun JellyDemo(settings:MotionSettings,onDetent:()->Unit) {
+private fun JellyDemo(settings: MotionSettings, onDetent: () -> Unit) {
     var selected by remember { mutableIntStateOf(0) }
-    val animated by animateFloatAsState(
-        targetValue=selected.toFloat(),
-        animationSpec=if(settings.reducedMotion) snap() else spring(
-            dampingRatio=settings.damping.coerceIn(.2f,1.5f),
-            stiffness=settings.stiffness),
-        label="shared-segment"
-    )
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.Center) {
-        Text("同一个胶囊始终保留对象身份",color=LabMuted,fontSize=12.sp)
-        Spacer(Modifier.height(20.dp))
-        Box(Modifier.fillMaxWidth().height(68.dp)
-            .clip(RoundedCornerShape(19.dp))
-            .background(Color(0xFF313339))) {
-            Canvas(Modifier.matchParentSize()) {
-                val segment=size.width/3f
-                val x=animated.coerceIn(0f,2f)
-                val fractional=abs(x-x.roundToInt().toFloat()).coerceIn(0f,1f)
-                val stretch=settings.tabStretch.dp.toPx()*sin(fractional*PI.toFloat())
-                val padding=6.dp.toPx()
-                drawRoundRect(
-                    color=LabCopper,
-                    topLeft=Offset(x*segment+padding-stretch*.5f,padding),
-                    size=Size(segment-2f*padding+stretch,size.height-2f*padding),
-                    cornerRadius=CornerRadius(15.dp.toPx(),15.dp.toPx())
-                )
-            }
-            Row(Modifier.fillMaxSize(),verticalAlignment=Alignment.CenterVertically) {
-                listOf("主页","探索","设置").forEachIndexed { i,label ->
-                    Box(
-                        modifier=Modifier.weight(1f).fillMaxHeight().clickable {
-                            if(selected!=i){selected=i;onDetent()}
-                        },contentAlignment=Alignment.Center
-                    ) {
-                        Text(label,fontWeight=FontWeight.Bold,color=if(selected==i)LabNight else LabCream,fontSize=13.sp)
-                    }
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+        Text("FLOWLEDGER  /  NATIVE ELASTIC", color=LabMuted, fontSize=11.sp)
+        Spacer(Modifier.height(15.dp))
+        // Preserve original FlowLedger View implementation; Compose hosts the View.
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { context ->
+                ElasticSegmentBar(
+                    context=context,
+                    labels=listOf("首页","统计","设置"),
+                    initialIndex=selected,
+                    labelSizeSp=14f,
+                    verticalInsetDp=7,
+                    onIndexSelected={ index -> selected=index;onDetent() }
+                ).also {
+                    it.durationMs=settings.tabDurationMs.toLong()
+                    it.maxStretchDp=settings.tabStretch.toInt()
+                    it.recoilFactor=settings.tabRecoil
                 }
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Text("快速连续切换测试弹簧打断与重新定位。",color=LabMuted,fontSize=11.sp,lineHeight=18.sp)
+            },
+            update={ view ->
+                view.durationMs=settings.tabDurationMs.toLong()
+                view.maxStretchDp=settings.tabStretch.toInt()
+                view.recoilFactor=settings.tabRecoil
+                if(view.selectedIndex!=selected) view.setSelectedIndex(selected,animate=true)
+            },
+            modifier=Modifier.fillMaxWidth().height(70.dp)
+        )
+        Spacer(Modifier.height(15.dp))
+        Text("点击首页、统计或设置，观察胶囊伸展 → 移动 → 收缩回弹。",
+            color=LabMuted,fontSize=11.sp,lineHeight=17.sp)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            DemoTag("SHARED PILL")
-            DemoTag("SPRING")
-            DemoTag("STRETCH")
+            DemoTag("420MS")
+            DemoTag("CUBIC")
+            DemoTag("RECOIL")
         }
     }
 }
