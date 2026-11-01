@@ -1,7 +1,7 @@
 name: FMV Motion Lab Android APK
 on:
   push:
-    branches: [fmv-motion-lab-v1.2]
+    branches: [fmv-motion-lab-v1.2, fmv-motion-lab-v1.3-design]
     paths:
       - "fmv-motion-lab/**"
       - ".github/workflows/fmv-motion-lab-build.yml"
@@ -51,7 +51,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Stage verified APK as private Base64 transfer files
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.2'
         shell: bash
         run: |
           set -euo pipefail
