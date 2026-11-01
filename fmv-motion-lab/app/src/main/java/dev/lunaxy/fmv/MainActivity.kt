@@ -124,6 +124,14 @@ fun FmvApp(){
   if(uri!=null)runCatching{context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use{it.write(pendingCode)}}
  }
  val settings=MotionSettings(stiffness,damping,resistance,flightMs,flightDegrees,tabStretch,rippleMs,reduced,tabDuration,tabRecoil)
+ fun exportSource():String {
+  return if(current<4) CodeTemplates.generate(current,settings) else {
+   val body=context.assets.open("FMVExtendedDemos.kt").bufferedReader().use{it.readText()}
+   "// FMV Motion Lab v1.2 / "+motionPresets[current].title+
+   "\n// 已收录真实实现：在源码中找到 ExtendedMotionDemo 里对应 index = "+current+
+   " 的分支。复用时须携带 MotionSettings、通用 UI 与 FlowLedger 依赖。\n\n"+body
+  }
+ }
  MaterialTheme(colorScheme=lightColorScheme(primary=Ink,onPrimary=Color.White,background=Background,surface=Color.White,onSurface=Ink)){
  Column(Modifier.fillMaxSize().background(Background).statusBarsPadding().navigationBarsPadding()){
  Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=18.dp),verticalArrangement=Arrangement.spacedBy(19.dp)){
@@ -230,12 +238,12 @@ fun FmvApp(){
     Switch(checked=reduced,onCheckedChange={reduced=it||systemReduced;prefs.edit().putBoolean("reduced",reduced).apply()},enabled=!systemReduced,colors=SwitchDefaults.colors(checkedTrackColor=Ink))
    }
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-    Button(onClick={pendingCode=CodeTemplates.generate(current,settings);saveFile.launch("FMV_"+motionPresets[current].en+".kt")},
+    Button(onClick={pendingCode=exportSource();saveFile.launch("FMV_"+motionPresets[current].en+".kt")},
      modifier=Modifier.weight(1.4f),shape=RoundedCornerShape(16.dp),contentPadding=PaddingValues(vertical=16.dp)){
      Text("↓   导出 Kotlin",fontSize=14.sp)
     }
     OutlinedButton(onClick={
-     val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,CodeTemplates.generate(current,settings))}
+     val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,exportSource())}
      context.startActivity(Intent.createChooser(intent,"分享 Kotlin 代码"))
     },modifier=Modifier.weight(1f),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Ink),contentPadding=PaddingValues(vertical=16.dp)){
      Text("↗   分享代码",color=Ink,fontSize=14.sp)
