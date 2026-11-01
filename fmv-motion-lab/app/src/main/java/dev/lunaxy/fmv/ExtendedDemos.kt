@@ -34,6 +34,7 @@ private val muted=Color(0xFF7A7D85)
 @Composable private fun Action(t:String,onClick:()->Unit){
  Button(onClick=onClick,shape=RoundedCornerShape(15.dp),colors=ButtonDefaults.buttonColors(containerColor=dark)){Text(t)}
 }
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable fun ExtendedMotionDemo(id:Int,s:MotionSettings,onDetent:()->Unit) {
  var state by remember(id){mutableStateOf(false)}
  var step by remember(id){mutableIntStateOf(0)}
