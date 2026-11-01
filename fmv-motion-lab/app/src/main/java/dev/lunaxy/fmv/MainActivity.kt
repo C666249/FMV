@@ -290,8 +290,28 @@ private fun Tile(index:Int,modifier:Modifier,selected:Boolean,onClick:()->Unit){
 private fun Param(name:String,value:Float,range:ClosedFloatingPointRange<Float>,shown:String,onChange:(Float)->Unit){
  Row(Modifier.fillMaxWidth().height(44.dp),verticalAlignment=Alignment.CenterVertically){
   Text(name,fontSize=12.sp,color=Muted,modifier=Modifier.width(80.dp))
-  Slider(value=value.coerceIn(range.start,range.endInclusive),onValueChange=onChange,valueRange=range,modifier=Modifier.weight(1f),
-   colors=SliderDefaults.colors(thumbColor=Ink,activeTrackColor=Ink,inactiveTrackColor=Line))
+  Slider(
+   value=value.coerceIn(range.start,range.endInclusive),
+   onValueChange=onChange,
+   valueRange=range,
+   modifier=Modifier.weight(1f),
+   thumb={
+    Box(
+     Modifier.width(4.dp).height(13.dp)
+      .background(Ink,RoundedCornerShape(3.dp))
+    )
+   },
+   track={ sliderState ->
+    val span=(range.endInclusive-range.start).coerceAtLeast(.0001f)
+    val progress=((sliderState.value-range.start)/span).coerceIn(0f,1f)
+    Box(Modifier.fillMaxWidth().height(9.dp).background(Line,RoundedCornerShape(5.dp))){
+     if(progress>0f){
+      Box(Modifier.fillMaxHeight().fillMaxWidth(progress)
+       .background(Ink,RoundedCornerShape(5.dp)))
+     }
+    }
+   }
+  )
   Text(shown,fontSize=12.sp,color=Ink,modifier=Modifier.width(66.dp),textAlign=TextAlign.End)
  }
 }
