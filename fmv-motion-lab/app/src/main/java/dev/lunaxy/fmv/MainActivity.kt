@@ -149,12 +149,12 @@ fun FmvApp(){
    Text("触摸   ·   调校   ·   导出",fontSize=12.sp,color=Muted,letterSpacing=1.sp)
   }
   if(searchOpen) OutlinedTextField(value=query,onValueChange={query=it},placeholder={Text("搜索动效")},singleLine=true,modifier=Modifier.fillMaxWidth())
-  HourglassLiquidTabs(
+  RibbonGlideTabs(
     labels=listOf("全部","手势","转场","组件","反馈"),
     selected=filter,
     onSelect={filter=it},
     modifier=Modifier.fillMaxWidth(),
-    durationMs=530
+    durationMs=450
   )
   if(nav==0||nav==2){
    Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()){
@@ -286,6 +286,7 @@ private fun Tile(index:Int,modifier:Modifier,selected:Boolean,onClick:()->Unit){
  }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Param(name:String,value:Float,range:ClosedFloatingPointRange<Float>,shown:String,onChange:(Float)->Unit){
  Row(Modifier.fillMaxWidth().height(44.dp),verticalAlignment=Alignment.CenterVertically){
