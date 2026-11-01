@@ -137,3 +137,103 @@ fun HourglassLiquidTabs(
         }
     }
 }
+
+
+/**
+ * Ribbon Glide — the restrained, line-based FMV navigation chosen in v1.3.
+ * A single ink ribbon stretches from its leading edge and the trailing edge
+ * catches up after a short delay. No filled capsule or long liquid bridge.
+ * Interrupting the motion retargets both edges from their current position.
+ */
+@Composable
+fun RibbonGlideTabs(
+    labels: List<String>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    durationMs: Int = 450
+) {
+    if (labels.isEmpty()) return
+    val index = selected.coerceIn(0, labels.lastIndex)
+    val leading = remember { Animatable(index.toFloat() + .16f) }
+    val trailing = remember { Animatable(index.toFloat() + .84f) }
+    val reduceMotion = !android.animation.ValueAnimator.areAnimatorsEnabled()
+    LaunchedEffect(index, labels.size, durationMs, reduceMotion) {
+        val a = index + .16f
+        val b = index + .84f
+        if (reduceMotion) {
+            leading.snapTo(a)
+            trailing.snapTo(b)
+        } else {
+            val goRight = a > (leading.value + trailing.value) / 2f
+            kotlinx.coroutines.coroutineScope {
+                val rapid = durationMs.coerceIn(180,850)
+                val tailDelay = (rapid * .15f).toInt()
+                if(goRight) {
+                    launch { trailing.animateTo(b, tween(rapid, easing=FastOutSlowInEasing)) }
+                    launch {
+                        kotlinx.coroutines.delay(tailDelay.toLong())
+                        leading.animateTo(a, tween((rapid-tailDelay).coerceAtLeast(1), easing=FastOutSlowInEasing))
+                    }
+                } else {
+                    launch { leading.animateTo(a, tween(rapid, easing=FastOutSlowInEasing)) }
+                    launch {
+                        kotlinx.coroutines.delay(tailDelay.toLong())
+                        trailing.animateTo(b, tween((rapid-tailDelay).coerceAtLeast(1), easing=FastOutSlowInEasing))
+                    }
+                }
+            }
+        }
+    }
+    Box(modifier.height(54.dp)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val n=labels.size
+            val itemW=size.width/n
+            val padding=2.dp.toPx()
+            val top=4.dp.toPx()
+            val height=size.height-2*top
+            val corner=height/2f
+            drawRoundRect(
+                color=Color(0xFFF0F1F3),
+                topLeft=Offset(0f,top),
+                size=Size(size.width,height),
+                cornerRadius=CornerRadius(corner)
+            )
+            for (i in 1 until n) {
+                val cx=i*itemW
+                drawLine(
+                    color=Color(0xFFDEE0E5),
+                    start=Offset(cx,top+height*.24f),
+                    end=Offset(cx,top+height*.76f),
+                    strokeWidth=.75.dp.toPx()
+                )
+            }
+            val x1=leading.value*itemW
+            val x2=trailing.value*itemW
+            val left=min(x1,x2)
+            val width=max(3.dp.toPx(),abs(x2-x1))
+            drawRoundRect(
+                color=Color(0xFF202126),
+                topLeft=Offset(left,size.height-12.dp.toPx()),
+                size=Size(width,3.5.dp.toPx()),
+                cornerRadius=CornerRadius(2.dp.toPx())
+            )
+        }
+        Row(Modifier.fillMaxSize(), verticalAlignment=Alignment.CenterVertically) {
+            labels.forEachIndexed { i,label ->
+                Box(Modifier.weight(1f).fillMaxHeight().clickable {
+                    if(i != index) onSelect(i)
+                }, contentAlignment=Alignment.Center) {
+                    Text(
+                        label,
+                        fontSize=12.sp,
+                        maxLines=1,
+                        fontWeight=if(i==index) FontWeight.SemiBold else FontWeight.Medium,
+                        color=if(i==index) Color(0xFF202126) else Color(0xFF84868C),
+                        textAlign=TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
+}
