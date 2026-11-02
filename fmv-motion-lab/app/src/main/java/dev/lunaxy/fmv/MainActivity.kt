@@ -63,8 +63,8 @@ val motionPresets=listOf(
  MotionPreset("刻度吸附","SNAP","数值拖动 · 语义刻度",1),
  MotionPreset("进度反馈","PROGRESS","定值进度 · 平滑推进",4),
  MotionPreset("步骤推进","STEPS","阶段跃迁 · 弹性确认",4),
- MotionPreset("手风琴","ACCORDION","内容逐级展开",3),
- MotionPreset("树形展开","TREE","层级内容逐层呈现",3),
+ MotionPreset("Nexa 逐级展开","ACCORDION","分层展开 · 旋转箭头 · 连续反向",3),
+ MotionPreset("Nexa 层级树","TREE","子节点接力出现 · 箭头回转",3),
  MotionPreset("滑动操作","SWIPE","左右滑出快捷操作",1),
  MotionPreset("长按菜单","CONTEXT","按住触发场景操作",1),
  MotionPreset("列表重排","REORDER","直接操控 · 列表排序",1),
@@ -130,9 +130,12 @@ fun FmvApp(){
  fun exportSource():String {
   return if(current<4) CodeTemplates.generate(current,settings) else {
    val body=context.assets.open("FMVExtendedDemos.kt").bufferedReader().use{it.readText()}
-   "// FMV Motion Lab v1.2 / "+motionPresets[current].title+
+    val icons=context.assets.open("FmvLineIcons.kt").bufferedReader().use{it.readText()}
+    val nexa=if(current==12||current==13)context.assets.open("NexaCascadeDemo.kt").bufferedReader().use{it.readText()} else ""
+    val implementation=body+"\n\n// Vector Icon system:\n"+icons+"\n\n"+nexa
+   "// FMV Motion Lab v1.4 / "+motionPresets[current].title+
    "\n// 已收录真实实现：在源码中找到 ExtendedMotionDemo 里对应 index = "+current+
-   " 的分支。复用时须携带 MotionSettings、通用 UI 与 FlowLedger 依赖。\n\n"+body
+   " 的分支。复用时须携带 MotionSettings、通用 UI 与 FlowLedger 依赖。\n\n"+implementation
   }
  }
  MaterialTheme(colorScheme=lightColorScheme(primary=Ink,onPrimary=Color.White,background=Background,surface=Color.White,onSurface=Ink)){
