@@ -9,4 +9,8 @@
 避免：在每一张网格图片上叠加一层独立模糊，或未声明源区域却声称实时模糊。
 
 ## 验收
-在滚动/弹窗/全屏查看时无隐私内容残留、没有黑闪；Android 官方减少动画或高成本场景下可关闭；选中状态仍以图标和文本区分。当前 FoldFrame Beta 引入 2.0.0-alpha04，保持 candidate，不冒充已真机验证。
+在滚动/弹窗/全屏查看时无隐私内容残留、没有黑闪；Android 官方减少动画或高成本场景下可关闭；选中状态仍以图标和文本区分。当前 FoldFrame Beta 因上游 2.0-alpha04 使用 Kotlin 2.4.x 且 AGP 9.1 以上依赖，实际集成 Kotlin 2.1 兼容的 Haze 1.6.10：
+- Gradle：`dev.chrisbanes.haze:haze:1.6.10` + `haze-materials:1.6.10`。
+- Native API：`Modifier.hazeSource(state)` 标记底图，`Modifier.hazeEffect(state=state,style=HazeMaterials.thin())` 添加底部模糊。
+- Haze 2 `hazeBlur / HazeInput` 是单独的未来迁移接口，二者不可混淆。
+验证仍为 candidate，不冒充已真机验证。
