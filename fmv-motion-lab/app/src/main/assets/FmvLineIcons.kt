@@ -32,7 +32,7 @@ fun FmvLineIcon(
         val h = size.height
         val t = min(w,h) * .078f * (stroke/1.65f)
         val style=Stroke(width=t,cap=androidx.compose.ui.graphics.StrokeCap.Round,
-            join=androidx.compose.ui.graphics.PathJoin.Round)
+            join=androidx.compose.ui.graphics.StrokeJoin.Round)
         fun line(x:Float,y:Float,a:Float,b:Float) = drawLine(color,Offset(w*x,h*y),Offset(w*a,h*b),t,
             cap=androidx.compose.ui.graphics.StrokeCap.Round)
         fun path(vararg p: Pair<Float,Float>) {
