@@ -36,6 +36,8 @@ jobs:
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - name: Enforce vector-only icon policy
+        run: python3 fmv-motion-lab/scripts/check_icons.py
       - name: Compile native APK
         run: gradle -p fmv-motion-lab :app:assembleDebug --stacktrace --no-daemon
       - name: Copy named APK
