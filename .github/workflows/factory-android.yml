@@ -29,9 +29,12 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK 35
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Install SDK with preinstalled command-line tools
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -r | head -n 1)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
       - name: Compile 3 channel debug variants
         run: gradle -p "$RUNNER_TEMP/factory-showcase" --no-daemon :app:assembleStableDebug :app:assembleBetaDebug :app:assembleCloudDebug
       - name: Check outputs, package identities and SHA-256
