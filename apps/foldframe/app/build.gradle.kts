@@ -22,6 +22,24 @@ android {
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
+
+/**
+ * Haze 2 alpha exposes a broad Kotlin/AndroidX metadata range.
+ * Keep AndroidX platform integrations on the tested AGP 8 / compileSdk 35 line
+ * until the native rendering layer is moved onto the newer AGP toolchain.
+ */
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        val versions = mapOf(
+            "androidx.activity" to "1.10.1",
+            "androidx.lifecycle" to "2.9.4",
+            "androidx.savedstate" to "1.3.2",
+            "androidx.core" to "1.16.0"
+        )
+        versions[requested.group]?.let { useVersion(it) }
+    }
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.04.01"))
     implementation("androidx.activity:activity-compose:1.10.1")
