@@ -48,6 +48,8 @@ jobs:
             sha256sum "dist/FactoryShowcase-${channel}-debug.apk" >> dist/CHECKSUMS.sha256
           done
           cp "$RUNNER_TEMP/factory-showcase/source-manifest.json" dist/
+      - name: Audit three APK signatures, identities and release report
+        run: python3 factory/audit_release.py --dist dist --source dist/source-manifest.json
       - uses: actions/upload-artifact@v4
         with:
           name: AppFactory-3Channel-Debug-Preview
