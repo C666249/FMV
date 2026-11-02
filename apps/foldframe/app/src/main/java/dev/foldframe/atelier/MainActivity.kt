@@ -61,9 +61,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.blur.materials.HazeMaterials
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+import dev.chrisbanes.haze.materials.HazeMaterials
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
@@ -264,6 +264,7 @@ private fun EditionCover(album: AlbumEntry, index: Int, onOpen: () -> Unit, onEd
     }
 }
 
+@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 private fun AlbumScreen(album: AlbumEntry, onBack: () -> Unit, onImport: () -> Unit, onPhotoClick: (Int) -> Unit, onMove: (Int, Int) -> Unit, onExport: () -> Unit, exporting: Boolean) {
     var bookMode by remember { mutableStateOf(false) }
@@ -307,7 +308,7 @@ private fun AlbumScreen(album: AlbumEntry, onBack: () -> Unit, onImport: () -> U
             }
             Row(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .hazeBlur(input=HazeInput.Sources(haze), style=HazeMaterials.thin())
+                    .hazeEffect(state=haze, style=HazeMaterials.thin())
                     .background(Paper.copy(alpha=.77f))
                     .navigationBarsPadding().padding(horizontal=23.dp, vertical=16.dp),
                 horizontalArrangement=Arrangement.spacedBy(12.dp), verticalAlignment=Alignment.CenterVertically
