@@ -54,7 +54,7 @@ def new_project(name: str, package: str, output: Path, motions: tuple[str, ...] 
         raise FileExistsError(f"Refusing to replace existing project: {output}")
     shutil.copytree(TEMPLATE, output)
     for path in output.rglob("*"):
-        if path.is_file() and path.suffix in (".kt", ".xml", ".properties", ".md"):
+        if path.is_file() and path.suffix in (".kt", ".kts", ".xml", ".properties", ".md"):
             txt = path.read_text(encoding="utf-8")
             txt = txt.replace("__PACKAGE__", package).replace("__APP_NAME__", name)
             path.write_text(txt, encoding="utf-8")

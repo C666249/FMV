@@ -41,7 +41,7 @@ jobs:
           for channel in stable beta cloud; do
             cp "$RUNNER_TEMP/factory-showcase/app/build/outputs/apk/${channel}/debug/app-${channel}-debug.apk" "dist/FactoryShowcase-${channel}-debug.apk"
             test -s "dist/FactoryShowcase-${channel}-debug.apk"
-            aapt dump badging "dist/FactoryShowcase-${channel}-debug.apk" | head -n 1
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "dist/FactoryShowcase-${channel}-debug.apk" | head -n 1
             sha256sum "dist/FactoryShowcase-${channel}-debug.apk" >> dist/CHECKSUMS.sha256
           done
           cp "$RUNNER_TEMP/factory-showcase/source-manifest.json" dist/
