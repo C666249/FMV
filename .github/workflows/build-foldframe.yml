@@ -34,11 +34,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - id: android_setup
-        uses: android-actions/setup-android@v3
-      - name: Install SDK platform
+      - name: Use Android SDK preinstalled on GitHub runner
+        id: android_setup
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}" >> "$GITHUB_ENV"
+          echo "SDK: ${ANDROID_HOME:-${ANDROID_SDK_ROOT:-unset}}"
+          ls -la "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/platforms" || true
+      - name: Ensure Android 35 platform exists
         id: platform_setup
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -f "$SDK_ROOT/platforms/android-35/android.jar" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
       - id: gradle_setup
         uses: gradle/actions/setup-gradle@v4
         with:
