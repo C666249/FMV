@@ -81,13 +81,13 @@ fun FmvRubberCard() {
             }
         }
         Box(Modifier.fillMaxSize()
-            .background(Color(0xFF693F43),RoundedCornerShape(18.dp)),
+            .background(Color(0xFFE7EAF0),RoundedCornerShape(18.dp)),
             contentAlignment=Alignment.CenterEnd) {
-            Text("← EDIT / DELETE",color=Color.White,modifier=Modifier.padding(14.dp))
+            Text("EDIT / DELETE",color=Color.White,modifier=Modifier.padding(14.dp))
         }
         Box(Modifier.fillMaxSize()
             .offset { IntOffset(offset.value.roundToInt(),0) }
-            .clip(RoundedCornerShape(18.dp)).background(Color(0xFFF1ECE6))
+            .clip(RoundedCornerShape(18.dp)).background(Color(0xFFFFFFFF))
             .pointerInput(resistance,stiffness,damping) {
                 detectDragGestures(
                     onDragStart={scope.launch {offset.stop()}},
@@ -105,7 +105,7 @@ fun FmvRubberCard() {
                     }
                 )
             },contentAlignment=Alignment.CenterStart) {
-            Text("DRAG ME ←",color=Color(0xFF252925),
+            Text("DRAG ME",color=Color(0xFF252925),
                 fontWeight=FontWeight.Bold,modifier=Modifier.padding(20.dp))
         }
     }
@@ -133,7 +133,7 @@ fun FmvFlightCard(onRemoved:()->Unit) {
             scaleY=1f-phase.value*.18f
         }
         .clip(RoundedCornerShape(18.dp))
-        .background(Color(0xFFF1ECE6))
+        .background(Color(0xFFFFFFFF))
         .pointerInput(durationMs,degrees) {
             detectDragGestures(
                 onDragCancel={if(!flying) scope.launch{x.animateTo(0f,spring())}},
