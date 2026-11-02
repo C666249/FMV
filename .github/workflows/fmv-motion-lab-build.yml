@@ -1,7 +1,7 @@
 name: FMV Motion Lab Android APK
 on:
   push:
-    branches: [fmv-motion-lab-v1.2, fmv-motion-lab-v1.3-design]
+    branches: [fmv-motion-lab-v1.2, fmv-motion-lab-v1.4-design, fmv-motion-lab-v1.4-nexa]
     paths:
       - "fmv-motion-lab/**"
       - ".github/workflows/fmv-motion-lab-build.yml"
@@ -41,52 +41,52 @@ jobs:
       - name: Copy named APK
         run: |
           mkdir -p fmv-release
-          cp fmv-motion-lab/app/build/outputs/apk/debug/app-debug.apk fmv-release/FMV-Motion-Lab-v1.3-debug.apk
-          sha256sum fmv-release/FMV-Motion-Lab-v1.3-debug.apk > fmv-release/SHA256.txt
+          cp fmv-motion-lab/app/build/outputs/apk/debug/app-debug.apk fmv-release/FMV-Motion-Lab-v1.4-debug.apk
+          sha256sum fmv-release/FMV-Motion-Lab-v1.4-debug.apk > fmv-release/SHA256.txt
       - name: Attach downloadable APK
         uses: actions/upload-artifact@v4
         with:
-          name: FMV-Motion-Lab-v1.3-APK
+          name: FMV-Motion-Lab-v1.4-APK
           path: fmv-release/
           if-no-files-found: error
           retention-days: 30
       - name: Stage verified APK as private Base64 transfer files
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.3-design')
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.4-design')
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import base64, hashlib, pathlib
-          p=pathlib.Path("fmv-release/FMV-Motion-Lab-v1.3-debug.apk")
+          p=pathlib.Path("fmv-release/FMV-Motion-Lab-v1.4-debug.apk")
           encoded=base64.b64encode(p.read_bytes()).decode("ascii")
           out=pathlib.Path("fmv-transfer");out.mkdir(exist_ok=True)
           for stale in out.glob("chunk-*.b64"):stale.unlink()
           width=600000
           for index,pos in enumerate(range(0,len(encoded),width),start=1):
               (out/("chunk-%03d.b64"%index)).write_text(encoded[pos:pos+width])
-          (out/"SHA256.txt").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  FMV-Motion-Lab-v1.3-debug.apk\n")
+          (out/"SHA256.txt").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  FMV-Motion-Lab-v1.4-debug.apk\n")
           (out/"COUNT.txt").write_text(str((len(encoded)+width-1)//width)+"\n")
           print("Verified chunks:",(len(encoded)+width-1)//width)
           PY
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git checkout -B fmv-apk-transfer-v1.3
+          git checkout -B fmv-apk-transfer-v1.4
           git add fmv-transfer/
-          git commit -m "chore(fmv): stage verified 1.3 Ribbon Glide APK binary for public distribution" || true
-          git push origin HEAD:refs/heads/fmv-apk-transfer-v1.3 --force
+          git commit -m "chore(fmv): stage verified 1.4 Ribbon Glide APK binary for public distribution" || true
+          git push origin HEAD:refs/heads/fmv-apk-transfer-v1.4 --force
       - name: Publish prerelease on repository (push only)
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.4-nexa'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="fmv-motion-lab-v1.3.0"
-          APK="fmv-release/FMV-Motion-Lab-v1.3-debug.apk"
+          TAG="fmv-motion-lab-v1.4.0"
+          APK="fmv-release/FMV-Motion-Lab-v1.4-debug.apk"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" --clobber
           else
             gh release create "$TAG" "$APK" --target "$GITHUB_SHA" \
-              --title "FMV Motion Lab v1.3 (Debug APK)" \
-              --notes "34 项 FMV 原生动效目录和丝带滑翔 Tab。此 APK 使用 Debug 签名，供个人测试；正式发布请自行签名。" \
+              --title "FMV Motion Lab v1.4 (Debug APK)" \
+              --notes "34 项 FMV 原生动效目录和丝带滑翔 Tab + Nexa 级联交互。此 APK 使用 Debug 签名，供个人测试；正式发布请自行签名。" \
               --prerelease
           fi
