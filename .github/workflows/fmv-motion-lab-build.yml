@@ -53,7 +53,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Stage verified APK as private Base64 transfer files
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.4-design')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.4-nexa'
         shell: bash
         run: |
           set -euo pipefail
@@ -74,7 +74,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git checkout -B fmv-apk-transfer-v1.4
           git add fmv-transfer/
-          git commit -m "chore(fmv): stage verified 1.4 Ribbon Glide APK binary for public distribution" || true
+          git commit -m "chore(fmv): stage verified 1.4 Nexa APK binary for public distribution" || true
           git push origin HEAD:refs/heads/fmv-apk-transfer-v1.4 --force
       - name: Publish prerelease on repository (push only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.4-nexa'
