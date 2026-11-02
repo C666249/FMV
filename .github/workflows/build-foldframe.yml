@@ -1,0 +1,101 @@
+name: FoldFrame Android Beta APK
+on:
+  push:
+    branches: [feature/foldframe-fmv-20261102]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        id: checkout_repo
+        uses: actions/checkout@v4
+      - name: Materialize FoldFrame sources
+        id: unpack_source
+        shell: bash
+        run: |
+          mkdir -p apps/foldframe
+          if [ ! -f apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt ]; then
+            base64 -d apps/foldframe/source.tar.xz.b64 | tar -xJ -C apps/foldframe
+          fi
+          test -f apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt
+      - name: Commit readable sources back to isolated feature branch
+        id: commit_source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/foldframe/app apps/foldframe/build.gradle.kts apps/foldframe/settings.gradle.kts apps/foldframe/gradle.properties apps/foldframe/README.md apps/foldframe/third_party apps/foldframe/.gitignore
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(foldframe): materialize editable Android app sources [skip ci]"
+            git push origin HEAD:feature/foldframe-fmv-20261102
+          fi
+      - id: java_setup
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Use Android SDK preinstalled on GitHub runner
+        id: android_setup
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}" >> "$GITHUB_ENV"
+          echo "SDK: ${ANDROID_HOME:-${ANDROID_SDK_ROOT:-unset}}"
+          ls -la "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/platforms" || true
+      - name: Ensure Android 35 platform exists
+        id: platform_setup
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -f "$SDK_ROOT/platforms/android-35/android.jar" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+      - id: gradle_setup
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build debug APK
+        id: android_build
+        continue-on-error: true
+        working-directory: apps/foldframe
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --stacktrace 2>&1 | tee ../../foldframe-build-log.txt
+      - name: Commit actionable build status
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "# FoldFrame Android CI"
+            echo "Checkout: ${{ steps.checkout_repo.outcome }}"
+            echo "Unpack: ${{ steps.unpack_source.outcome }}"
+            echo "Commit source: ${{ steps.commit_source.outcome }}"
+            echo "Java: ${{ steps.java_setup.outcome }}"
+            echo "Android SDK: ${{ steps.android_setup.outcome }}"
+            echo "Platform: ${{ steps.platform_setup.outcome }}"
+            echo "Gradle: ${{ steps.gradle_setup.outcome }}"
+            echo "Build result: ${{ steps.android_build.outcome }}"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Run ID: ${GITHUB_RUN_ID}"
+            echo "Run URL: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo ""
+            echo '## Last log lines'
+            echo '~~~'
+            tail -n 75 foldframe-build-log.txt 2>/dev/null || true
+            echo '~~~'
+          } > apps/foldframe/BUILD_STATUS.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/foldframe/BUILD_STATUS.md
+          git commit -m "ci(foldframe): report Android compile result [skip ci]" || true
+          git push origin HEAD:feature/foldframe-fmv-20261102
+      - name: Fail on unsuccessful compilation
+        if: steps.android_build.outcome != 'success'
+        run: exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FoldFrame-v0.1.0-Beta-APK
+          path: apps/foldframe/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

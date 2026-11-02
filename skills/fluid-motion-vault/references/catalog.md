@@ -110,3 +110,13 @@ Fluid Motion Vault 现在分为两类：
 **典型场景：** 高级 Hero、音乐/创意产品、科技品牌、全屏沉浸背景。  
 **官方网址：** https://www.reactbits.dev/backgrounds/aero-shards  
 读取：[backgrounds/aero-shards.md](backgrounds/aero-shards.md)
+
+
+## FMV-GLASS-REFRACTION-001 · 光学折射玻璃
+来源 AndroidLiquidGlass / Backdrop；读取：[motion/glass-refraction-backdrop.md](motion/glass-refraction-backdrop.md)
+## FMV-GLASS-HAZE-001 · Haze 背景动态模糊
+读取：[motion/glass-blur-haze.md](motion/glass-blur-haze.md)
+## FMV-SPATIAL-PAGE-001 · 纸页透视翻转
+参考 skydoves/compose-animations；读取：[motion/spatial-folded-photo.md](motion/spatial-folded-photo.md)
+## FMV-PHOTO-DRAG-001 · FoldFrame 照片抬升排序
+读取：[motion/foldframe-magnetic-grid.md](motion/foldframe-magnetic-grid.md)

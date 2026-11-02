@@ -134,3 +134,11 @@ ChatGPT Skill 包主要保存：
 - 文档分别见 `motion/ledger-elastic-tab.md`、`motion/ledger-rubber-swipe.md`、`motion/ledger-delete-flight.md`、`motion/ledger-list-reflow.md`。
 - 完整 Native 参考源码由 App Stack 的 `packages/android/reference/flowledger-v2.1.14/` 提供（原版包名，避免误当作独立依赖）；与当前 FMV Skill **同一套版本**。
 - 特别区分：原生设备 Haptics 使用 `View.performHapticFeedback`，Web 只做有限设备模拟；Web 的弧长路径/流畅度属于近似移植而非真机 1:1 证据。
+
+
+## FoldFrame Motion 来源（2026-11-02）
+- https://github.com/Kyant0/AndroidLiquidGlass — Apache-2.0，BackDrop 动态折射，`FMV-GLASS-REFRACTION-001`。
+- https://github.com/chrisbanes/haze — Apache-2.0，源图像捕获及动态 blur，`FMV-GLASS-HAZE-001`。
+- https://github.com/skydoves/compose-animations — 3D / spring 示例集合，`FMV-SPATIAL-PAGE-001`；本仓库不复制示例源文件。
+- App 自有：FoldFrame v0.1，`FMV-PHOTO-DRAG-001`。
+请按上游许可证义务接入；参考行为不等于源码再分发；所有新增标记 candidate，未经真机验证。

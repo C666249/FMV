@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "1.1.0",
+  "catalogVersion": "1.2.0",
   "assets": [
     {
       "id": "FMV-DRAG-REORDER-001",
@@ -219,6 +219,68 @@
         "packages/core/flowledger-motion.mjs"
       ],
       "keywords": "删除 补齐 列表 动画 上移 FLIP 无闪烁 360ms"
+    },
+    {
+      "id": "FMV-GLASS-REFRACTION-001",
+      "name": "光学折射玻璃胶囊",
+      "en": "Backdrop Optical Refraction",
+      "origin": "Kyant0/AndroidLiquidGlass",
+      "family": "surface",
+      "platforms": [
+        "Android Compose"
+      ],
+      "level": "candidate",
+      "motion": "skills/fluid-motion-vault/references/motion/glass-refraction-backdrop.md",
+      "code": [],
+      "keywords": "liquid glass 玻璃 折射 镜片 高光 backdrop"
+    },
+    {
+      "id": "FMV-GLASS-HAZE-001",
+      "name": "照片背景实时模糊工具栏",
+      "en": "Haze Source-backed Blur",
+      "origin": "chrisbanes/haze",
+      "family": "surface",
+      "platforms": [
+        "Android Compose"
+      ],
+      "level": "candidate",
+      "motion": "skills/fluid-motion-vault/references/motion/glass-blur-haze.md",
+      "code": [
+        "apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt"
+      ],
+      "keywords": "haze backdrop blur 毛玻璃 模糊 相册 底部操作栏"
+    },
+    {
+      "id": "FMV-SPATIAL-PAGE-001",
+      "name": "纸张透视翻页与悬浮封面",
+      "en": "Spatial Photo Book Page",
+      "origin": "skydoves/compose-animations concept + FoldFrame original implementation",
+      "family": "motion",
+      "platforms": [
+        "Android Compose"
+      ],
+      "level": "candidate",
+      "motion": "skills/fluid-motion-vault/references/motion/spatial-folded-photo.md",
+      "code": [
+        "apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt"
+      ],
+      "keywords": "3D page 相册 翻页 摄影集 封面 perspective spring"
+    },
+    {
+      "id": "FMV-PHOTO-DRAG-001",
+      "name": "相册照片长按抬升重排",
+      "en": "Stable-ID Photo Drag Reorder",
+      "origin": "FoldFrame Android v0.1",
+      "family": "gesture",
+      "platforms": [
+        "Android Compose"
+      ],
+      "level": "candidate",
+      "motion": "skills/fluid-motion-vault/references/motion/foldframe-magnetic-grid.md",
+      "code": [
+        "apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt"
+      ],
+      "keywords": "图片 照片 拖拽 抬升 触觉 stable ID reorder"
     }
   ]
 }
