@@ -194,7 +194,7 @@ fun RibbonGlideTabs(
             val height=size.height-2*top
             val corner=height/2f
             drawRoundRect(
-                color=Color(0xFFF0F1F3),
+                color=Color(0xFFFBFBFC),
                 topLeft=Offset(0f,top),
                 size=Size(size.width,height),
                 cornerRadius=CornerRadius(corner)
@@ -202,7 +202,7 @@ fun RibbonGlideTabs(
             for (i in 1 until n) {
                 val cx=i*itemW
                 drawLine(
-                    color=Color(0xFFDEE0E5),
+                    color=Color(0xFFE5E7EB),
                     start=Offset(cx,top+height*.24f),
                     end=Offset(cx,top+height*.76f),
                     strokeWidth=.75.dp.toPx()
@@ -221,9 +221,10 @@ fun RibbonGlideTabs(
         }
         Row(Modifier.fillMaxSize(), verticalAlignment=Alignment.CenterVertically) {
             labels.forEachIndexed { i,label ->
-                Box(Modifier.weight(1f).fillMaxHeight().clickable {
-                    if(i != index) onSelect(i)
-                }, contentAlignment=Alignment.Center) {
+                Box(Modifier.weight(1f).fillMaxHeight().clickable(
+                    interactionSource=remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication=null
+                ) { if(i != index) onSelect(i) }, contentAlignment=Alignment.Center) {
                     Text(
                         label,
                         fontSize=12.sp,
