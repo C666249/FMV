@@ -78,6 +78,8 @@ jobs:
             echo "Gradle: ${{ steps.gradle_setup.outcome }}"
             echo "Build result: ${{ steps.android_build.outcome }}"
             echo "Commit: ${GITHUB_SHA}"
+            echo "Run ID: ${GITHUB_RUN_ID}"
+            echo "Run URL: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo ""
             echo '## Last log lines'
             echo '~~~'
