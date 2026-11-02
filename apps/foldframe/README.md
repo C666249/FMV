@@ -29,7 +29,7 @@
 
 ## 组件来源及集成状态
 
-- **Haze 2 alpha04**：应用依赖已经接入，摄影集底部操作栏使用 `hazeSource` 与 `hazeBlur`。注意它是预发布版本，应待 CI 完整检查。
+- **Haze 1.6.10**：应用依赖已接入，摄影集底部操作栏使用 `hazeSource` 与 `hazeEffect`。这个稳定版本与 Kotlin 2.1 工具链兼容，仍待 CI 和真机验收。
 - **AndroidLiquidGlass / Backdrop**：FMV Skill 收录行为与 API 用例，并单独列出 2.0.1 依赖；因为最新 Backdrop 使用较新 Kotlin 编译器，而这里选择更保守的 Kotlin 2.1.20 以保护首次构建，暂不在 APK 内强行混用不兼容的字节码。实际工具栏有 Haze 的模糊玻璃效果，但并不等价于 Backdrop 折射效果。
 - **skydoves/compose-animations**：示例集，不是可直接引入的 UI 依赖；按它的 3D Flip / Spring 思路实现了独立的 Compose 版，附上游引用。
 
@@ -39,5 +39,5 @@
 
 - 荣耀 MagicOS 的系统照片选择器是否持久保留 URI 授权。
 - 多张高像素 RAW/HEIC/特殊图片下的 Coil 解码与导出策略。
-- Haze 预发布库的兼容性，异常时可将工具栏替换为不透明纸张背景。
+- Haze 本地模糊的系统兼容性，异常时可将工具栏替换为不透明纸张背景。
 - 目前拖拽在松手时换位，尚未完成连续邻项物理让位，不应当作 FMV Verified。
