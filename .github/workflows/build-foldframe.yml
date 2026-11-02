@@ -17,7 +17,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p apps/foldframe
-          base64 -d apps/foldframe/source.tar.xz.b64 | tar -xJ -C apps/foldframe
+          if [ ! -f apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt ]; then
+            base64 -d apps/foldframe/source.tar.xz.b64 | tar -xJ -C apps/foldframe
+          fi
           test -f apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt
       - name: Commit readable sources back to isolated feature branch
         id: commit_source
