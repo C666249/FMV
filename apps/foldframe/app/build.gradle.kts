@@ -36,7 +36,11 @@ configurations.configureEach {
             "androidx.savedstate" to "1.3.2",
             "androidx.core" to "1.16.0"
         )
-        versions[requested.group]?.let { useVersion(it) }
+        if (requested.group == "androidx.core" && requested.name == "core-viewtree") {
+            useVersion("1.0.0") // artifact has independent versioning
+        } else {
+            versions[requested.group]?.let { useVersion(it) }
+        }
     }
 }
 
