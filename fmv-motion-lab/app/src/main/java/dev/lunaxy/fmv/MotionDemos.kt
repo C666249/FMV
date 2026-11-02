@@ -75,17 +75,17 @@ private fun RubberDemo(settings:MotionSettings,onDetent:()->Unit) {
         Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.Center) {
             Text("将卡片向左拖动",fontSize=12.sp,color=LabMuted,modifier=Modifier.padding(bottom=12.dp))
             Box(Modifier.fillMaxWidth().height(102.dp)) {
-                Box(Modifier.fillMaxSize().background(Color(0xFF463037),RoundedCornerShape(17.dp)),
+                Box(Modifier.fillMaxSize().background(Color(0xFFE7EAE2),RoundedCornerShape(17.dp)),
                     contentAlignment=Alignment.CenterEnd) {
-                    Text(if(stage==2)"释放 · DELETE" else "EDIT  ←",
+                    Text(if(stage==2)"释放 · DELETE" else "EDIT",
                         modifier=Modifier.padding(end=16.dp),
-                        color=Color(0xFFFFC3B3),fontWeight=FontWeight.Bold,fontSize=12.sp)
+                        color=Color(0xFF48584F),fontWeight=FontWeight.Bold,fontSize=12.sp)
                 }
                 Row(
                     Modifier.fillMaxSize()
                         .graphicsLayer { translationX=pos.value }
                         .clip(RoundedCornerShape(17.dp))
-                        .background(Color(0xFFF0ECE5))
+                        .background(Color(0xFFFFFEFC))
                         .pointerInput(settings.resistance,settings.stiffness,settings.damping,settings.reducedMotion,width) {
                             detectDragGestures(
                                 onDragStart={ scope.launch { pos.stop() } },
@@ -110,15 +110,15 @@ private fun RubberDemo(settings:MotionSettings,onDetent:()->Unit) {
                 ) {
                     Box(
                         Modifier.size(54.dp).clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFFC48F76)),
+                            .background(Color(0xFFA8B9AA)),
                         contentAlignment=Alignment.Center
-                    ) { Text("◈",color=Color.White,fontSize=25.sp) }
+                    ) { FmvLineIcon(0,Modifier.size(28.dp),Color.White) }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Motion Surface",fontSize=15.sp,fontWeight=FontWeight.Bold,color=Color(0xFF252A28))
-                        Text("物理拖动 · Rubber Resistance",fontSize=10.sp,color=Color(0xFF72766F))
+                        Text("Motion Surface",fontSize=15.sp,fontWeight=FontWeight.Bold,color=Color(0xFF292C2A))
+                        Text("物理拖动 · Rubber Resistance",fontSize=10.sp,color=Color(0xFF828781))
                     }
-                    Text("←",fontSize=22.sp,color=Color(0xFF515650))
+                    FmvLineIcon(1,Modifier.size(23.dp),Color(0xFF515650))
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -138,8 +138,8 @@ private fun RubberDemo(settings:MotionSettings,onDetent:()->Unit) {
 
 @Composable
 private fun DemoTag(label:String) {
-    Surface(color=Color(0xFF2B2E34),shape=RoundedCornerShape(7.dp)) {
-        Text(label,color=LabMuted,fontSize=9.sp,modifier=Modifier.padding(horizontal=8.dp,vertical=7.dp))
+    Surface(color=Color(0xFFE8EAE5),shape=RoundedCornerShape(7.dp)) {
+        Text(label,color=Color(0xFF6D7770),fontSize=9.sp,modifier=Modifier.padding(horizontal=8.dp,vertical=7.dp))
     }
 }
 
@@ -149,7 +149,7 @@ private fun FlightDemo(settings:MotionSettings,onDetent:()->Unit) {
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.Center) {
         Row(modifier=Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             Text("向左滑过阈值释放",fontSize=11.sp,color=LabMuted,modifier=Modifier.weight(1f))
-            TextButton(onClick={removed.clear()}) { Text("↺ 重置",fontSize=11.sp) }
+            TextButton(onClick={removed.clear()}) { Row(verticalAlignment=Alignment.CenterVertically){ FmvLineIcon(3,Modifier.size(14.dp)); Spacer(Modifier.width(5.dp)); Text("重置",fontSize=11.sp) } }
         }
         Spacer(Modifier.height(8.dp))
         val items=listOf("FLOW / DESIGN","MOTION / STATES","LUNAXY / SYSTEM")
@@ -199,7 +199,7 @@ private fun FlightRow(index:Int,title:String,settings:MotionSettings,onDetent:()
                 alpha=1f-progress.value
             }
             .clip(RoundedCornerShape(15.dp))
-            .background(if(index==0) Color(0xFFE9D5C8) else Color(0xFFEEEAE3))
+            .background(if(index==0) Color(0xFFE6EEE7) else Color(0xFFFFFEFC))
             .pointerInput(settings.flightMs,settings.flightDegrees,settings.stiffness,settings.reducedMotion) {
                 detectDragGestures(
                     onDragStart={scope.launch {x.stop()}},
@@ -232,15 +232,15 @@ private fun FlightRow(index:Int,title:String,settings:MotionSettings,onDetent:()
         verticalAlignment=Alignment.CenterVertically
     ) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF35383A)),contentAlignment=Alignment.Center) {
+            .background(Color(0xFF353E38)),contentAlignment=Alignment.Center) {
             Text((index+1).toString().padStart(2,'0'),color=LabCopper,fontWeight=FontWeight.Bold)
         }
         Spacer(Modifier.width(14.dp))
         Column(modifier=Modifier.weight(1f)) {
-            Text(title,color=Color(0xFF2C302C),fontWeight=FontWeight.Bold,fontSize=13.sp)
-            Text("Swipe to remove",color=Color(0xFF7B7B75),fontSize=10.sp)
+            Text(title,color=Color(0xFF292C2A),fontWeight=FontWeight.Bold,fontSize=13.sp)
+            Text("Swipe to remove",color=Color(0xFF798178),fontSize=10.sp)
         }
-        Text("↖",color=Color(0xFF706D67),fontSize=20.sp)
+        FmvLineIcon(1,Modifier.size(20.dp),Color(0xFF818981))
     }
 }
 
@@ -275,7 +275,7 @@ private fun JellyDemo(settings: MotionSettings, onDetent: () -> Unit) {
             modifier=Modifier.fillMaxWidth().height(70.dp)
         )
         Spacer(Modifier.height(15.dp))
-        Text("点击首页、统计或设置，观察胶囊伸展 → 移动 → 收缩回弹。",
+        Text("点击首页、统计或设置，观察胶囊伸展、移动及收缩回弹。",
             color=LabMuted,fontSize=11.sp,lineHeight=17.sp)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
