@@ -1,0 +1,46 @@
+name: FoldFrame Android Beta APK
+on:
+  push:
+    branches: [feature/foldframe-fmv-20261102]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Materialize FoldFrame sources
+        shell: bash
+        run: |
+          mkdir -p apps/foldframe
+          base64 -d apps/foldframe/source.tar.xz.b64 | tar -xJ -C apps/foldframe
+          test -f apps/foldframe/app/src/main/java/dev/foldframe/atelier/MainActivity.kt
+      - name: Commit readable sources back to isolated feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/foldframe/app apps/foldframe/build.gradle.kts apps/foldframe/settings.gradle.kts apps/foldframe/gradle.properties apps/foldframe/README.md apps/foldframe/third_party apps/foldframe/.gitignore
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(foldframe): materialize editable Android app sources [skip ci]"
+            git push origin HEAD:feature/foldframe-fmv-20261102
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build debug APK
+        working-directory: apps/foldframe
+        run: gradle :app:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FoldFrame-v0.1.0-Beta-APK
+          path: apps/foldframe/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
