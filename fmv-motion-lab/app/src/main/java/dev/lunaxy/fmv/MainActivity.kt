@@ -24,17 +24,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 
-val LabNight = Color(0xFFF7F8FA)
+val LabNight = Color(0xFFF7F7F3)
 val LabPanel = Color.White
-val LabMuted = Color(0xFF777A82)
-val LabCream = Color(0xFF202126)
-val LabCopper = Color(0xFF6D88D8)
-val LabBorder = Color(0xFFE4E5E8)
-private val Ink = Color(0xFF202126)
-private val Background = Color(0xFFFAFAFB)
-private val Muted = Color(0xFF7C7E85)
-private val Line = Color(0xFFE5E6E9)
-private val Subtle = Color(0xFFF1F2F5)
+val LabMuted = Color(0xFF808780)
+val LabCream = Color(0xFF292C2A)
+val LabCopper = Color(0xFF829A8B)
+val LabBorder = Color(0xFFE7E7E0)
+private val Ink = Color(0xFF292C2A)
+private val Background = Color(0xFFF9F9F6)
+private val Muted = Color(0xFF81867F)
+private val Line = Color(0xFFE6E7E1)
+private val Subtle = Color(0xFFF2F3EE)
 
 data class MotionSettings(
  val stiffness: Float=420f,
@@ -142,7 +142,11 @@ fun FmvApp(){
    Text("FMV",fontSize=27.sp,fontWeight=FontWeight.Black,letterSpacing=(-1).sp,color=Ink)
    Spacer(Modifier.width(12.dp))
    Text("MOTION LAB",fontSize=10.sp,letterSpacing=2.sp,color=Muted,modifier=Modifier.weight(1f))
-   Text(if(searchOpen)"×" else "⌕",fontSize=25.sp,color=Muted,modifier=Modifier.clickable{searchOpen=!searchOpen})
+   Box(Modifier.size(40.dp).clickable(
+    interactionSource=remember { androidx.compose.foundation.interaction.MutableInteractionSource() },indication=null
+   ){ searchOpen=!searchOpen },contentAlignment=Alignment.Center){
+    FmvLineIcon(if(searchOpen)7 else 3,Modifier.size(23.dp),Ink)
+   }
   }
   Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
    Text("动效实验室",fontSize=35.sp,fontWeight=FontWeight.SemiBold,color=Ink)
@@ -174,7 +178,11 @@ fun FmvApp(){
     }
    }
    if(nav==0 && ids.size>6)TextButton(onClick={expandCatalog=!expandCatalog}){
-    Text(if(expandCatalog)"收起动效目录 ↑" else "查看全部 "+ids.size+" 项动效 ↓",color=Ink)
+    Row(verticalAlignment=Alignment.CenterVertically){
+     Text(if(expandCatalog)"收起动效目录" else "查看全部 "+ids.size+" 项动效",color=Ink)
+     Spacer(Modifier.width(6.dp))
+     NexaChevron(expandCatalog,Modifier.size(17.dp))
+    }
    }
   }
   if(nav!=2){
@@ -182,7 +190,7 @@ fun FmvApp(){
     Text("实时预览",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=Ink,modifier=Modifier.weight(1f))
     Text("${(current+1).toString().padStart(2,'0')} / ${motionPresets.size}",color=Muted,fontSize=11.sp)
    }
-   Surface(color=Color.White,shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,Line)){
+   Surface(color=Color(0xFFFFFEFC),shape=RoundedCornerShape(26.dp),border=BorderStroke(1.dp,Line)){
     Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(11.dp)){
      Row(verticalAlignment=Alignment.CenterVertically){
       Column(Modifier.weight(1f)){
@@ -193,12 +201,12 @@ fun FmvApp(){
        favorites=if(current.toString() in favorites)favorites-current.toString() else favorites+current.toString()
        prefs.edit().putStringSet("favorites",favorites).apply()
       },color=Subtle,shape=RoundedCornerShape(100.dp)){
-       Text(if(current.toString() in favorites)"♥" else "♡",color=Ink,fontSize=23.sp,modifier=Modifier.padding(horizontal=13.dp,vertical=7.dp))
+       FmvLineIcon(if(current.toString() in favorites)2 else 3,Modifier.padding(horizontal=12.dp,vertical=8.dp).size(22.dp),Ink)
       }
       Spacer(Modifier.width(10.dp))
       Text("● LIVE",color=Color(0xFF5B9970),fontSize=10.sp)
      }
-     Box(Modifier.fillMaxWidth().height(244.dp).background(Color(0xFFF5F6F8),RoundedCornerShape(18.dp)).border(1.dp,Line,RoundedCornerShape(18.dp)).padding(12.dp)){
+     Box(Modifier.fillMaxWidth().height(244.dp).background(Color(0xFFF3F4EF),RoundedCornerShape(18.dp)).border(1.dp,Line,RoundedCornerShape(18.dp)).padding(12.dp)){
       MotionStage(current,settings,onDetent={if(haptics)feedback.performHapticFeedback(HapticFeedbackType.LongPress)})
      }
      Text(motionPresets[current].subtitle,fontSize=11.sp,color=Muted)
@@ -248,13 +256,13 @@ fun FmvApp(){
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
     Button(onClick={pendingCode=exportSource();saveFile.launch("FMV_"+motionPresets[current].en+".kt")},
      modifier=Modifier.weight(1.4f),shape=RoundedCornerShape(16.dp),contentPadding=PaddingValues(vertical=16.dp)){
-     Text("↓   导出 Kotlin",fontSize=14.sp)
+     Row(verticalAlignment=Alignment.CenterVertically){ FmvLineIcon(1,Modifier.size(16.dp),Color.White); Spacer(Modifier.width(8.dp));Text("导出 Kotlin",fontSize=14.sp) }
     }
     OutlinedButton(onClick={
      val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,exportSource())}
      context.startActivity(Intent.createChooser(intent,"分享 Kotlin 代码"))
     },modifier=Modifier.weight(1f),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Ink),contentPadding=PaddingValues(vertical=16.dp)){
-     Text("↗   分享代码",color=Ink,fontSize=14.sp)
+     Row(verticalAlignment=Alignment.CenterVertically){ FmvLineIcon(1,Modifier.size(16.dp),Ink); Spacer(Modifier.width(8.dp));Text("分享代码",color=Ink,fontSize=14.sp) }
     }
    }
   }
@@ -274,10 +282,10 @@ fun FmvApp(){
 @Composable
 private fun Tile(index:Int,modifier:Modifier,selected:Boolean,onClick:()->Unit){
  val p=motionPresets[index]
- Surface(onClick=onClick,modifier=modifier.height(123.dp),shape=RoundedCornerShape(19.dp),color=if(selected)Subtle else Color.White,
-  border=BorderStroke(1.dp,if(selected)Color(0xFFC3CADF)else Line)){
+ Surface(onClick=onClick,modifier=modifier.height(123.dp),shape=RoundedCornerShape(19.dp),color=if(selected)Color(0xFFE8EEE9) else Color(0xFFFFFEFC),
+  border=BorderStroke(1.dp,if(selected)Color(0xFFAFC1B4)else Line)){
   Column(Modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.SpaceBetween){
-   Text(p.glyph,fontSize=26.sp,color=Ink)
+   FmvLineIcon(index,Modifier.size(27.dp),Ink)
    Column{
     Text(p.title,fontSize=13.sp,fontWeight=FontWeight.Medium,color=Ink)
     Text(p.en,fontSize=9.sp,color=Muted,letterSpacing=1.sp)
