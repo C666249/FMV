@@ -34,6 +34,15 @@ class FactoryTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mismatch"):
                 verify_project(target)
 
+    def test_project_ci_and_privacy_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "buildable"
+            new_project("My Project", "dev.example.myapp", target)
+            self.assertIn(":app:assembleBetaDebug", (target / ".github/workflows/android.yml").read_text())
+            self.assertIn("*.jks", (target / ".gitignore").read_text())
+            self.assertIn("dev.example.myapp.beta", (target / "README.md").read_text())
+            self.assertIn("source-manifest.json", (target / "AGENTS.md").read_text())
+
     def test_reject_partial_starter(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
