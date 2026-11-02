@@ -194,7 +194,7 @@ fun RibbonGlideTabs(
             val height=size.height-2*top
             val corner=height/2f
             drawRoundRect(
-                color=Color(0xFFF0F1F3),
+                color=Color(0xFFF4F4EF),
                 topLeft=Offset(0f,top),
                 size=Size(size.width,height),
                 cornerRadius=CornerRadius(corner)
@@ -202,7 +202,7 @@ fun RibbonGlideTabs(
             for (i in 1 until n) {
                 val cx=i*itemW
                 drawLine(
-                    color=Color(0xFFDEE0E5),
+                    color=Color(0xFFE0E3DD),
                     start=Offset(cx,top+height*.24f),
                     end=Offset(cx,top+height*.76f),
                     strokeWidth=.75.dp.toPx()
@@ -213,7 +213,7 @@ fun RibbonGlideTabs(
             val left=min(x1,x2)
             val width=max(3.dp.toPx(),abs(x2-x1))
             drawRoundRect(
-                color=Color(0xFF202126),
+                color=Color(0xFF292C2A),
                 topLeft=Offset(left,size.height-12.dp.toPx()),
                 size=Size(width,3.5.dp.toPx()),
                 cornerRadius=CornerRadius(2.dp.toPx())
@@ -221,7 +221,10 @@ fun RibbonGlideTabs(
         }
         Row(Modifier.fillMaxSize(), verticalAlignment=Alignment.CenterVertically) {
             labels.forEachIndexed { i,label ->
-                Box(Modifier.weight(1f).fillMaxHeight().clickable {
+                Box(Modifier.weight(1f).fillMaxHeight().clickable(
+                    interactionSource=remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication=null
+                ) {
                     if(i != index) onSelect(i)
                 }, contentAlignment=Alignment.Center) {
                     Text(
@@ -229,7 +232,7 @@ fun RibbonGlideTabs(
                         fontSize=12.sp,
                         maxLines=1,
                         fontWeight=if(i==index) FontWeight.SemiBold else FontWeight.Medium,
-                        color=if(i==index) Color(0xFF202126) else Color(0xFF84868C),
+                        color=if(i==index) Color(0xFF292C2A) else Color(0xFF818781),
                         textAlign=TextAlign.Center
                     )
                 }
