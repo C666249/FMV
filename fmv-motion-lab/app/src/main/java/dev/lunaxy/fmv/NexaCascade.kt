@@ -156,7 +156,7 @@ fun NexaCascadeDemo(onDetent: () -> Unit, isTree: Boolean = false) {
                                 FmvLineIcon(i,Modifier.size(17.dp),nexStroke)
                                 Spacer(Modifier.width(10.dp))
                                 Text(name,fontSize=12.sp,color=nexInk,modifier=Modifier.weight(1f))
-                                NexaChevron(open=nested==i,Modifier.size(17.dp),nexStroke)
+                                NexaChevron(open=nested==i,modifier=Modifier.size(17.dp),color=nexStroke)
                             }
                             AnimatedVisibility(
                                 visible=nested==i,
