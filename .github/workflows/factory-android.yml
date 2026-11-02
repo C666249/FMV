@@ -1,0 +1,53 @@
+name: App Factory · POC Android Build
+on:
+  push:
+    branches: ['feature/app-factory-v1']
+    paths:
+      - 'factory/**'
+      - 'catalog/components.json'
+      - 'packages/android/reference/flowledger-v2.1.14/**'
+      - '.github/workflows/factory-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  generator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Test factory generator
+        run: python3 -m unittest discover -s factory/tests -v
+      - name: Generate real extracted-beta FMV Android project
+        run: python3 factory/cli.py new --name "App Factory Showcase" --package dev.personalapp.factory.showcase --output "$RUNNER_TEMP/factory-showcase"
+      - name: Verify generated project
+        run: python3 factory/cli.py verify --project "$RUNNER_TEMP/factory-showcase"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 35
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Compile 3 channel debug variants
+        run: gradle -p "$RUNNER_TEMP/factory-showcase" --no-daemon :app:assembleStableDebug :app:assembleBetaDebug :app:assembleCloudDebug
+      - name: Check outputs, package identities and SHA-256
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for channel in stable beta cloud; do
+            cp "$RUNNER_TEMP/factory-showcase/app/build/outputs/apk/${channel}/debug/app-${channel}-debug.apk" "dist/FactoryShowcase-${channel}-debug.apk"
+            test -s "dist/FactoryShowcase-${channel}-debug.apk"
+            aapt dump badging "dist/FactoryShowcase-${channel}-debug.apk" | head -n 1
+            sha256sum "dist/FactoryShowcase-${channel}-debug.apk" >> dist/CHECKSUMS.sha256
+          done
+          cp "$RUNNER_TEMP/factory-showcase/source-manifest.json" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppFactory-3Channel-Debug-Preview
+          path: dist/
+          retention-days: 30
+          if-no-files-found: error
