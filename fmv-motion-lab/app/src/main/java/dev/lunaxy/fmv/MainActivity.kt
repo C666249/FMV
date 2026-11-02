@@ -49,42 +49,42 @@ data class MotionSettings(
  val tabRecoil: Float=.045f
 )
 
-data class MotionPreset(val title:String,val en:String,val subtitle:String,val glyph:String,val category:Int)
+data class MotionPreset(val title:String,val en:String,val subtitle:String,val category:Int)
 val motionPresets=listOf(
- MotionPreset("橡胶阻力","RUBBER","双段阻尼 · 松手回弹","▱",1),
- MotionPreset("斜飞删除","FLIGHT","斜向飞出 · 自动补位","↗",1),
- MotionPreset("果冻 Tab","JELLY","FlowLedger 原生弹性胶囊","◒",3),
- MotionPreset("水波转场","RIPPLE","触点扩散 · 全屏遮罩","◎",2),
- MotionPreset("分段胶囊","SEGMENT","连续选择 · 弹性切换","▰",3),
- MotionPreset("多选标签","CHIPS","自由增减 · 自然重排","◇",3),
- MotionPreset("选择菜单","MENU","弹出选择 · 即时收起","⋮",3),
- MotionPreset("日期选择","DATE","系统日期对话框","▣",3),
- MotionPreset("弹性开关","SWITCH","按压反馈 · 状态改变","◉",3),
- MotionPreset("刻度吸附","SNAP","数值拖动 · 语义刻度","⌁",1),
- MotionPreset("进度反馈","PROGRESS","定值进度 · 平滑推进","━",4),
- MotionPreset("步骤推进","STEPS","阶段跃迁 · 弹性确认","••",4),
- MotionPreset("手风琴","ACCORDION","内容逐级展开","⌄",3),
- MotionPreset("树形展开","TREE","层级内容逐层呈现","⊞",3),
- MotionPreset("滑动操作","SWIPE","左右滑出快捷操作","⇄",1),
- MotionPreset("长按菜单","CONTEXT","按住触发场景操作","☷",1),
- MotionPreset("列表重排","REORDER","直接操控 · 列表排序","≡",1),
- MotionPreset("骨架屏","SKELETON","加载骨架 · 光带扫过","▤",4),
- MotionPreset("数字跃迁","COUNT","数字滚动 · 落位","123",4),
- MotionPreset("粒子反馈","BURST","点击后粒子迸发","✳",4),
- MotionPreset("成功描边","DRAW","路径勾画 · 完成","✓",4),
- MotionPreset("3D 翻转","FLIP","双面卡片 · 旋转","▧",2),
- MotionPreset("底部弹层","SHEET","自下而上 · 弹性进入","▔",2),
- MotionPreset("侧边抽屉","DRAWER","侧向滑入 · 模糊遮罩","▥",2),
- MotionPreset("分裂按钮","SPLIT","主动作 · 附属菜单","▣",3),
- MotionPreset("交错多选","STAGGER","连续选择 · 分时反馈","☑",4),
- MotionPreset("文本展开","EXPAND","渐进披露 · 收起","↧",3),
- MotionPreset("加载更多","LOAD","增量添加 · 布局过渡","⊕",4),
- MotionPreset("粘性卡片","STICKY","滚动堆叠 · 层级保持","▰",1),
- MotionPreset("触点揭示","REVEAL","圆形裁剪 · 局部揭示","◌",2),
- MotionPreset("磁吸跟随","MAGNET","指尖吸引 · 释放复位","⊙",1),
- MotionPreset("悬浮弹出","FAB","按钮展开 · 菜单显现","+",3),
- MotionPreset("动效自检","CHECK","连续操作 · 状态核验","⌕",4),
- MotionPreset("轻触反馈","HAPTIC","触觉强弱 · 交互节点","∿",4)
+ MotionPreset("橡胶阻力","RUBBER","双段阻尼 · 松手回弹",1),
+ MotionPreset("斜飞删除","FLIGHT","斜向飞出 · 自动补位",1),
+ MotionPreset("果冻 Tab","JELLY","FlowLedger 原生弹性胶囊",3),
+ MotionPreset("水波转场","RIPPLE","触点扩散 · 全屏遮罩",2),
+ MotionPreset("分段胶囊","SEGMENT","连续选择 · 弹性切换",3),
+ MotionPreset("多选标签","CHIPS","自由增减 · 自然重排",3),
+ MotionPreset("选择菜单","MENU","弹出选择 · 即时收起",3),
+ MotionPreset("日期选择","DATE","系统日期对话框",3),
+ MotionPreset("弹性开关","SWITCH","按压反馈 · 状态改变",3),
+ MotionPreset("刻度吸附","SNAP","数值拖动 · 语义刻度",1),
+ MotionPreset("进度反馈","PROGRESS","定值进度 · 平滑推进",4),
+ MotionPreset("步骤推进","STEPS","阶段跃迁 · 弹性确认",4),
+ MotionPreset("手风琴","ACCORDION","内容逐级展开",3),
+ MotionPreset("树形展开","TREE","层级内容逐层呈现",3),
+ MotionPreset("滑动操作","SWIPE","左右滑出快捷操作",1),
+ MotionPreset("长按菜单","CONTEXT","按住触发场景操作",1),
+ MotionPreset("列表重排","REORDER","直接操控 · 列表排序",1),
+ MotionPreset("骨架屏","SKELETON","加载骨架 · 光带扫过",4),
+ MotionPreset("数字跃迁","COUNT","数字滚动 · 落位",4),
+ MotionPreset("粒子反馈","BURST","点击后粒子迸发",4),
+ MotionPreset("成功描边","DRAW","路径勾画 · 完成",4),
+ MotionPreset("3D 翻转","FLIP","双面卡片 · 旋转",2),
+ MotionPreset("底部弹层","SHEET","自下而上 · 弹性进入",2),
+ MotionPreset("侧边抽屉","DRAWER","侧向滑入 · 模糊遮罩",2),
+ MotionPreset("分裂按钮","SPLIT","主动作 · 附属菜单",3),
+ MotionPreset("交错多选","STAGGER","连续选择 · 分时反馈",4),
+ MotionPreset("文本展开","EXPAND","渐进披露 · 收起",3),
+ MotionPreset("加载更多","LOAD","增量添加 · 布局过渡",4),
+ MotionPreset("粘性卡片","STICKY","滚动堆叠 · 层级保持",1),
+ MotionPreset("触点揭示","REVEAL","圆形裁剪 · 局部揭示",2),
+ MotionPreset("磁吸跟随","MAGNET","指尖吸引 · 释放复位",1),
+ MotionPreset("悬浮弹出","FAB","按钮展开 · 菜单显现",3),
+ MotionPreset("动效自检","CHECK","连续操作 · 状态核验",4),
+ MotionPreset("轻触反馈","HAPTIC","触觉强弱 · 交互节点",4)
 )
 
 class MainActivity:ComponentActivity(){
@@ -142,7 +142,9 @@ fun FmvApp(){
    Text("FMV",fontSize=27.sp,fontWeight=FontWeight.Black,letterSpacing=(-1).sp,color=Ink)
    Spacer(Modifier.width(12.dp))
    Text("MOTION LAB",fontSize=10.sp,letterSpacing=2.sp,color=Muted,modifier=Modifier.weight(1f))
-   Text(if(searchOpen)"×" else "⌕",fontSize=25.sp,color=Muted,modifier=Modifier.clickable{searchOpen=!searchOpen})
+   Box(Modifier.size(36.dp).clickable{searchOpen=!searchOpen},contentAlignment=Alignment.Center){
+    FmvLineIcon(if(searchOpen)"close" else "search",Modifier.size(20.dp),Muted)
+   }
   }
   Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
    Text("动效实验室",fontSize=35.sp,fontWeight=FontWeight.SemiBold,color=Ink)
@@ -174,7 +176,11 @@ fun FmvApp(){
     }
    }
    if(nav==0 && ids.size>6)TextButton(onClick={expandCatalog=!expandCatalog}){
-    Text(if(expandCatalog)"收起动效目录 ↑" else "查看全部 "+ids.size+" 项动效 ↓",color=Ink)
+    Row(verticalAlignment=Alignment.CenterVertically){
+      Text(if(expandCatalog)"收起动效目录" else "查看全部 "+ids.size+" 项动效",color=Ink)
+      Spacer(Modifier.width(5.dp))
+      FmvChevron(expandCatalog,Modifier.size(17.dp),Ink)
+     }
    }
   }
   if(nav!=2){
@@ -193,12 +199,18 @@ fun FmvApp(){
        favorites=if(current.toString() in favorites)favorites-current.toString() else favorites+current.toString()
        prefs.edit().putStringSet("favorites",favorites).apply()
       },color=Subtle,shape=RoundedCornerShape(100.dp)){
-       Text(if(current.toString() in favorites)"♥" else "♡",color=Ink,fontSize=23.sp,modifier=Modifier.padding(horizontal=13.dp,vertical=7.dp))
+       FmvLineIcon("heart",Modifier.padding(horizontal=13.dp,vertical=9.dp).size(20.dp),
+         if(current.toString() in favorites)Color(0xFF687D9B) else Ink)
       }
       Spacer(Modifier.width(10.dp))
-      Text("● LIVE",color=Color(0xFF5B9970),fontSize=10.sp)
+      Row(verticalAlignment=Alignment.CenterVertically){
+        Box(Modifier.size(5.dp).background(Color(0xFF6B8B79),RoundedCornerShape(10.dp)))
+        Spacer(Modifier.width(4.dp));Text("LIVE",color=Color(0xFF6B8B79),fontSize=10.sp)
+       }
      }
-     Box(Modifier.fillMaxWidth().height(244.dp).background(Color(0xFFF5F6F8),RoundedCornerShape(18.dp)).border(1.dp,Line,RoundedCornerShape(18.dp)).padding(12.dp)){
+     Box(Modifier.fillMaxWidth().height(244.dp)
+       .background(Color(0xFFF7F8FA),RoundedCornerShape(18.dp))
+       .border(1.dp,Color(0xFFE8E9ED),RoundedCornerShape(18.dp)).padding(12.dp)){
       MotionStage(current,settings,onDetent={if(haptics)feedback.performHapticFeedback(HapticFeedbackType.LongPress)})
      }
      Text(motionPresets[current].subtitle,fontSize=11.sp,color=Muted)
@@ -248,13 +260,19 @@ fun FmvApp(){
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
     Button(onClick={pendingCode=exportSource();saveFile.launch("FMV_"+motionPresets[current].en+".kt")},
      modifier=Modifier.weight(1.4f),shape=RoundedCornerShape(16.dp),contentPadding=PaddingValues(vertical=16.dp)){
-     Text("↓   导出 Kotlin",fontSize=14.sp)
+     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
+      FmvLineIcon("download",Modifier.size(18.dp),Color.White)
+      Spacer(Modifier.width(7.dp));Text("导出 Kotlin",fontSize=14.sp)
+     }
     }
     OutlinedButton(onClick={
      val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,exportSource())}
      context.startActivity(Intent.createChooser(intent,"分享 Kotlin 代码"))
     },modifier=Modifier.weight(1f),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.dp,Ink),contentPadding=PaddingValues(vertical=16.dp)){
-     Text("↗   分享代码",color=Ink,fontSize=14.sp)
+     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
+      FmvLineIcon("share",Modifier.size(17.dp),Ink)
+      Spacer(Modifier.width(7.dp));Text("分享代码",color=Ink,fontSize=14.sp)
+     }
     }
    }
   }
@@ -274,10 +292,10 @@ fun FmvApp(){
 @Composable
 private fun Tile(index:Int,modifier:Modifier,selected:Boolean,onClick:()->Unit){
  val p=motionPresets[index]
- Surface(onClick=onClick,modifier=modifier.height(123.dp),shape=RoundedCornerShape(19.dp),color=if(selected)Subtle else Color.White,
-  border=BorderStroke(1.dp,if(selected)Color(0xFFC3CADF)else Line)){
+ Surface(onClick=onClick,modifier=modifier.height(123.dp),shape=RoundedCornerShape(19.dp),color=if(selected)Color(0xFFF0F3F7) else Color.White,
+  border=BorderStroke(1.dp,if(selected)Color(0xFFC8CFD9)else Line)){
   Column(Modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.SpaceBetween){
-   Text(p.glyph,fontSize=26.sp,color=Ink)
+   FmvCatalogGlyph(index,Modifier.size(27.dp))
    Column{
     Text(p.title,fontSize=13.sp,fontWeight=FontWeight.Medium,color=Ink)
     Text(p.en,fontSize=9.sp,color=Muted,letterSpacing=1.sp)
