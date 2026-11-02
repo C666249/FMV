@@ -28,9 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.launch
 import kotlin.math.*
 
-private val dark=Color(0xFF202126)
-private val mist=Color(0xFFF0F1F4)
-private val muted=Color(0xFF7A7D85)
+private val dark=Color(0xFF292C2B)
+private val mist=Color(0xFFF0F1ED)
+private val muted=Color(0xFF808780)
 @Composable private fun Sub(t:String){Text(t,color=muted,fontSize=12.sp)}
 @Composable private fun Action(t:String,onClick:()->Unit){
  Button(onClick=onClick,shape=RoundedCornerShape(15.dp),colors=ButtonDefaults.buttonColors(containerColor=dark)){Text(t)}
@@ -108,19 +108,7 @@ private val muted=Color(0xFF7A7D85)
     onDetent()
    })
   }
-  12,13 -> Column(verticalArrangement=Arrangement.spacedBy(7.dp)){
-   listOf("组件","动画","配置").forEachIndexed{idx,text->
-    val isOpen=step==idx
-    Column(Modifier.fillMaxWidth().background(Color.White,RoundedCornerShape(12.dp))
-     .clickable{step=if(isOpen)-1 else idx;onDetent()}.padding(12.dp)){
-     Text((if(isOpen)"⌄ " else "› ")+text,color=dark,fontSize=13.sp)
-     AnimatedVisibility(isOpen){
-      Text(if(id==13)"    └── "+text+".kt" else "时长 · 阻尼 · 状态参数",
-       fontSize=11.sp,color=muted,modifier=Modifier.padding(top=8.dp))
-     }
-    }
-   }
-  }
+  12,13 -> NexaCascadeDemo(onDetent,isTree=id==13)
   14,30 -> {
    val offset=remember{id.let {Animatable(0f)}}
    Box(Modifier.fillMaxWidth().height(80.dp).background(mist,RoundedCornerShape(15.dp)),
@@ -132,7 +120,7 @@ private val muted=Color(0xFF7A7D85)
       detectDragGestures(onDrag={ch,d->ch.consume();scope.launch{offset.snapTo(
        (offset.value+d.x*s.resistance).coerceIn(-165f,165f))}},
        onDragEnd={scope.launch{offset.animateTo(0f,spring(stiffness=s.stiffness))};onDetent()})
-     },contentAlignment=Alignment.Center){Text(if(id==14)"← 拖拽操作" else "↔ 磁吸跟随")}
+     },contentAlignment=Alignment.Center){Row(verticalAlignment=Alignment.CenterVertically){FmvLineIcon(id,Modifier.size(18.dp),dark);Spacer(Modifier.width(8.dp));Text(if(id==14)"拖拽操作" else "磁吸跟随",color=dark)}}
    }
   }
   16 -> {
@@ -183,7 +171,7 @@ private val muted=Color(0xFF7A7D85)
       repeat(12){i->
        val theta=2f*PI.toFloat()*i/12
        val d=transition.value*size.width*.38f
-       drawCircle(Color(0xFF829BDD).copy(alpha=1f-transition.value),
+       drawCircle(Color(0xFF8BA79A).copy(alpha=1f-transition.value),
         radius=3.8.dp.toPx(),center=Offset(mid.x+cos(theta)*d,mid.y+sin(theta)*d))
       }
      }
@@ -217,7 +205,7 @@ private val muted=Color(0xFF7A7D85)
    Box(Modifier.fillMaxWidth().height(150.dp).graphicsLayer{rotationY=rotation;cameraDistance=12*density}
     .clip(RoundedCornerShape(18.dp)).background(Color.White)
     .clickable{state=!state;onDetent()},contentAlignment=Alignment.Center){
-    Text(if(rotation<90f)"FRONT →" else "BACK ✓",color=dark,fontSize=22.sp,
+    Text(if(rotation<90f)"FRONT" else "BACK",color=dark,fontSize=22.sp,
      modifier=Modifier.graphicsLayer{rotationY=if(rotation>=90f)180f else 0f})
    }
   }
@@ -259,7 +247,7 @@ private val muted=Color(0xFF7A7D85)
   26 -> Column(Modifier.fillMaxWidth().background(Color.White,RoundedCornerShape(15.dp)).padding(14.dp)){
    Text(if(state)"完整的交互不仅是动画，而是连续的状态变化、清晰的触摸反馈和可中断的目标过渡。"
      else "完整的交互不仅是动画，而是连续的状态变化…",fontSize=13.sp,color=dark)
-   TextButton(onClick={state=!state;onDetent()}){Text(if(state)"收起 ↑" else "展开 ↓")}
+   TextButton(onClick={state=!state;onDetent()}){ Row(verticalAlignment=Alignment.CenterVertically){Text(if(state)"收起" else "展开");Spacer(Modifier.width(5.dp));NexaChevron(state,Modifier.size(17.dp))} }
   }
   27 -> Column(verticalArrangement=Arrangement.spacedBy(5.dp)){
    repeat(count){i->Box(Modifier.fillMaxWidth().height(30.dp).background(Color.White,RoundedCornerShape(8.dp)),
@@ -283,7 +271,7 @@ private val muted=Color(0xFF7A7D85)
     .pointerInput(Unit){detectTapGestures{loc->
      pos=loc;onDetent();scope.launch{reveal.snapTo(0f);reveal.animateTo(1f,tween(s.flightMs.toInt()))}
     }},contentAlignment=Alignment.Center){
-    Canvas(Modifier.fillMaxSize()){drawCircle(Color(0xFF93A8D4).copy(alpha=.65f),
+    Canvas(Modifier.fillMaxSize()){drawCircle(Color(0xFFB6C6B9).copy(alpha=.65f),
      radius=size.maxDimension*reveal.value,center=pos)}
     Text("点击任意位置",color=dark)
    }
