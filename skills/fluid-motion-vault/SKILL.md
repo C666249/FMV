@@ -86,3 +86,11 @@ metadata:
 ## 来源说明（Sources）
 
 Vault 中部分动效行为参考了外部 UI 示例，包括 React Bits；本 ChatGPT Skill 主要保存**动效规范、触发规则、Motion DNA 与来源说明**，不把第三方完整组件源码作为 Skill 本体重新分发。详见 [references/sources.md](references/sources.md)。
+
+
+## FoldFrame / 光学玻璃与空间照片（候选）
+- 光学折射玻璃、液态胶囊（AndroidLiquidGlass / Backdrop）→ `FMV-GLASS-REFRACTION-001`，见 [references/motion/glass-refraction-backdrop.md](references/motion/glass-refraction-backdrop.md)
+- 照片背景上的固定玻璃工具栏（Haze）→ `FMV-GLASS-HAZE-001`，见 [references/motion/glass-blur-haze.md](references/motion/glass-blur-haze.md)
+- 3D 相册页与纸张封面（Compose Animations 参考）→ `FMV-SPATIAL-PAGE-001`，见 [references/motion/spatial-folded-photo.md](references/motion/spatial-folded-photo.md)
+- 长按抬升照片，稳定 ID 拖拽排序 → `FMV-PHOTO-DRAG-001`，见 [references/motion/foldframe-magnetic-grid.md](references/motion/foldframe-magnetic-grid.md)
+以上均标记 candidate/extracted-beta；不得声称已手机实测。三份上游仓库仅作技术来源，未整仓拷入本 Skill。
