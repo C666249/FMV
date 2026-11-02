@@ -1,6 +1,6 @@
 # FoldFrame Android CI
 Build result: skipped
-Commit: 47b2331ba1d0d6126ad6871e4a73a495ea2aecf5
+Commit: 82f91b63e99f63074ca5e6293957f9c4e03c54a4
 
 ## Last log lines
 ~~~
