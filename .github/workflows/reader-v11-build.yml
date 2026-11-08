@@ -1,0 +1,85 @@
+name: Arc Reader v1.1.0 · Release build and validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [reader-local-v1]
+    paths:
+      - ".github/workflows/reader-v11-build.yml"
+permissions:
+  contents: read
+concurrency:
+  group: arc-reader-v11
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Get custom patch overlay
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get verified compatible GPL source
+        uses: actions/checkout@v4
+        with:
+          repository: P5UEDGK/Wenku8_Flutter
+          ref: e3f82709f562808e66cb6ee0ed5fddad28f4b507
+          path: upstream
+          persist-credentials: false
+      - name: Apply v1.1.0 local-reader enhancements
+        run: python3 reader-local-v11/patch_reader.py upstream
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.5'
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        working-directory: upstream
+        run: flutter pub get
+      - name: Analyze changed Flutter code
+        working-directory: upstream
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/main.dart lib/local_book_importer.dart lib/pages.dart lib/archive_scroll_simulation.dart
+      - name: Verify permission, package and version
+        working-directory: upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml").read_text()
+          gradle = Path("android/app/build.gradle.kts").read_text()
+          pubspec = Path("pubspec.yaml").read_text()
+          assert 'android.permission.MANAGE_EXTERNAL_STORAGE' in manifest
+          assert 'android.permission.INTERNET' not in manifest
+          assert 'applicationId = "com.c666249.arc_reader"' in gradle
+          assert 'version: 1.1.0+2' in pubspec
+          print("Manifest, package and version verified.")
+          PY
+      - name: Build Flutter release ARM64 APK
+        working-directory: upstream
+        run: |
+          flutter build apk --release --target-platform android-arm64 --build-name 1.1.0 --build-number 2
+          test -s build/app/outputs/flutter-apk/app-release.apk
+      - name: Export release staging and metadata
+        run: |
+          set -euo pipefail
+          mkdir -p build-output
+          cp upstream/build/app/outputs/flutter-apk/app-release.apk build-output/ArcReader-v1.1.0-STAGING-RESIGN.apk
+          SIGNER_JAR="$(find "$ANDROID_HOME/build-tools" -name 'apksigner.jar' | sort -V | tail -1)"
+          test -f "$SIGNER_JAR"
+          cp "$SIGNER_JAR" build-output/apksigner.jar
+          AAPT_BIN="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name 'aapt' -type f | sort -V | tail -1)"
+          "$AAPT_BIN" dump badging build-output/ArcReader-v1.1.0-STAGING-RESIGN.apk | head -3 > build-output/APK-identity.txt
+          cat build-output/APK-identity.txt
+          sha256sum build-output/ArcReader-v1.1.0-STAGING-RESIGN.apk > build-output/STAGING-SHA256SUMS.txt
+      - name: Upload staging for permanent local signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArcReader-v1.1.0-ARM64-STAGING-for-fixed-signing
+          path: build-output/
+          retention-days: 10
+          if-no-files-found: error
