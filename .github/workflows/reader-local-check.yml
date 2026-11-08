@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: arc-reader-source-check
+  cancel-in-progress: true
+
 jobs:
   verify-source:
     runs-on: ubuntu-latest
@@ -37,4 +41,4 @@ jobs:
         run: flutter pub get
       - name: Analyze changed Flutter entrypoints
         working-directory: upstream
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/main.dart lib/home_navigation.dart lib/library_state.dart lib/pages.dart
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/
