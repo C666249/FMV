@@ -1,0 +1,75 @@
+name: Lexi Android · fixed-signing release
+on:
+  push:
+    branches: [lexi-cet6, main]
+    paths:
+      - 'apps/lexi/**'
+      - 'app/**'
+      - 'scripts/**'
+      - 'settings.gradle'
+      - 'build.gradle'
+      - '.github/workflows/lexi-android.yml'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Project location
+        run: |
+          if test -f apps/lexi/settings.gradle; then echo 'APP_DIR=apps/lexi' >> "$GITHUB_ENV"; else echo 'APP_DIR=.' >> "$GITHUB_ENV"; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 35
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Create offline Chinese dictionary
+        working-directory: ${{ env.APP_DIR }}
+        run: python3 scripts/build_dictionary.py
+      - name: Compile Android sources
+        working-directory: ${{ env.APP_DIR }}
+        run: gradle --no-daemon :app:compileReleaseJavaWithJavac --stacktrace
+      - name: Prepare fixed signing key if configured
+        id: keys
+        env:
+          KEYSTORE_B64: ${{ secrets.LEXI_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.LEXI_SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo 'configured=false' >> "$GITHUB_OUTPUT"
+            echo '::notice::Compilation is checked. Release APK withheld until both permanent signing secrets are installed.'
+            exit 0
+          fi
+          echo 'configured=true' >> "$GITHUB_OUTPUT"
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/lexi-stable.jks"
+          echo "LEXI_KEYSTORE_PATH=$RUNNER_TEMP/lexi-stable.jks" >> "$GITHUB_ENV"
+          echo "LEXI_SIGNING_PASSWORD=$SIGNING_PASSWORD" >> "$GITHUB_ENV"
+      - name: Assemble fixed-signed APK
+        if: steps.keys.outputs.configured == 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: gradle --no-daemon :app:assembleRelease --stacktrace
+      - name: Verify APK signature and package
+        if: steps.keys.outputs.configured == 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          FILE=app/build/outputs/apk/release/app-release.apk
+          test -s "$FILE"
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --verbose --print-certs "$FILE"
+          "$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)" dump badging "$FILE" | head -n 3
+      - name: Upload signed release only
+        if: steps.keys.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lexi-CET6-Stable-v0.1.0-signed
+          path: ${{ env.APP_DIR }}/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 60
