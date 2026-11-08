@@ -93,4 +93,25 @@ edit("pubspec.yaml",
     'description: "轻小说文库 Flutter 迁移版（Android 优先）。"',
     'description: "Arc Reader - free, local-only Android reading app."')
 edit("pubspec.yaml", 'version: 0.5.6+2277', 'version: 1.0.0+1')
+# Backfill buildable GPLv3 files omitted by the newest public source snapshot.
+# Network features remain disabled by the no-INTERNET manifest and null LAN scope.
+from shutil import copy2
+shim_root = Path(__file__).resolve().parent / "shims"
+for rel in (
+    "lib/listening/custom_tts.dart",
+    "lib/listening/custom_tts_page.dart",
+    "lib/local_book_batch_page.dart",
+    "lib/lan_reading_sync.dart",
+    "lib/lan_handoff_widgets.dart",
+    "lib/lan_reading_page.dart",
+):
+    destination = project / rel
+    source = shim_root / rel
+    if destination.exists():
+        raise RuntimeError(f"Unexpected upstream file already exists: {rel}")
+    if not source.exists():
+        raise RuntimeError(f"Overlay file missing: {source}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    copy2(source, destination)
+    print(f"SHIM {rel}: OK")
 print("Arc Reader local-only overlay applied.")
