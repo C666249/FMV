@@ -33,7 +33,7 @@ edit("lib/main.dart",
     "  final state = await LibraryState.load();\n"
     "  // Always local-only: reuse upstream 3D bookshelf for imported books.\n"
     "  await state.setNavigationMode(localReaderMode: true, combinedShelf: true);\n"
-    "  await state.setShelfView(layout: 'shelf', source: 'local');")
+    "  await state.setShelfView(source: 'local');")
 
 edit("lib/main.dart",
     "  final WenkuAccount? account = LocalPlatform.fileActions\n"
