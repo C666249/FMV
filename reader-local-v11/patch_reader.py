@@ -3,7 +3,8 @@
 Strict source matching prevents accidental unsafe upgrades on changed upstream.
 """
 from pathlib import Path
-ROOT = Path(__file__).resolve().parent
+import sys
+ROOT = Path(sys.argv[1]).resolve()
 
 def replace(file, old, new):
     path = ROOT / file
