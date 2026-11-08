@@ -1,0 +1,119 @@
+name: Arc Reader · Signed ARM64 APK
+
+on:
+  push:
+    branches: [reader-local-v1]
+    paths:
+      - "reader-local-v1/**"
+      - ".github/workflows/reader-local-android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arc-reader-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Fetch project overlay
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch pinned original Flutter source
+        uses: actions/checkout@v4
+        with:
+          repository: mikufoxxx/Wenku8_Flutter
+          ref: ebcd7f1891b54a92fc045c372974d70ec829f10a
+          path: upstream
+          persist-credentials: false
+
+      - name: Apply local reader changes
+        run: python3 reader-local-v1/patch_upstream.py upstream
+
+      - name: Prepare permanent release signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ARC_READER_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ARC_READER_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ARC_READER_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ARC_READER_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          for var in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [[ -z "${!var}" ]]; then
+              echo "::error::Missing Actions secret: $var"
+              exit 1
+            fi
+          done
+          mkdir -p upstream/android/signing
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > upstream/android/signing/arc-reader.jks
+          chmod 600 upstream/android/signing/arc-reader.jks
+          {
+            printf 'storeFile=signing/arc-reader.jks\n'
+            printf 'storePassword=%s\n' "$ANDROID_STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+          } > upstream/android/key.properties
+          chmod 600 upstream/android/key.properties
+          keytool -list -keystore upstream/android/signing/arc-reader.jks -storepass "$ANDROID_STORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Flutter 3.41.5
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.5"
+          channel: stable
+          cache: true
+
+      - name: Fetch dependencies
+        working-directory: upstream
+        run: flutter pub get
+
+      - name: Verify offline policies
+        working-directory: upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path('android/app/src/main/AndroidManifest.xml').read_text()
+          navigation = Path('lib/home_navigation.dart').read_text()
+          assert 'android.permission.INTERNET' not in manifest
+          assert 'localReader: true' in navigation and 'combinedShelf: true' in navigation
+          print("Local-only mode and offline permissions confirmed.")
+          PY
+
+      - name: Build signed APK
+        working-directory: upstream
+        run: flutter build apk --release --target-platform android-arm64 --build-name 1.0.0 --build-number 1
+
+      - name: Verify APK signature and checksum
+        working-directory: upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$APK"
+          SIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
+          "$SIGNER" verify --verbose --print-certs "$APK"
+          cp "$APK" "../ArcReader-v1.0.0-arm64.apk"
+          sha256sum "../ArcReader-v1.0.0-arm64.apk" | tee ../SHA256SUMS.txt
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArcReader-v1.0.0-arm64-signed
+          path: |
+            ArcReader-v1.0.0-arm64.apk
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
