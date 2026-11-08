@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     private WordStore store;private DictionaryClient dictionary;private TextToSpeech tts;
     private LinearLayout root,content,tabLabels;private ScrollView scroller;private EditText search;
     private FrameLayout bottom;private View tabIndicator;private TextView floatToggle;
-    private int selectedTab=0;private String requested="",lastClipboard="";
+    private int selectedTab=0;private String requested="",lastClipboard="";private long suppressClipboardUntil=0;
     private DictionaryClient.Entry current;
 
     @Override protected void onCreate(Bundle state){super.onCreate(state);store=new WordStore(this);dictionary=new DictionaryClient(this);
@@ -164,11 +164,18 @@ public class MainActivity extends Activity {
         if(selectedTab!=0){selectedTab=0;moveIndicator(true);for(int i=0;i<3;i++)((TextView)tabLabels.getChildAt(i)).setTextColor(i==0?Color.WHITE:MUTED);}
         content.removeAllViews();section(content,"正在查找  "+word,"先查本地中文，再补充在线内容…");
         ((InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(search.getWindowToken(),0);search.clearFocus();
-        executor.execute(()->{DictionaryClient.Entry entry=dictionary.lookup(word);store.history(word);runOnUiThread(()->{if(!word.equals(requested)||isFinishing())return;current=entry;showPage(true);});});
+        executor.execute(()->{
+            DictionaryClient.Entry entry=dictionary.lookup(word);
+            store.history(word);
+            runOnUiThread(()->{if(!word.equals(requested)||isFinishing())return;current=entry;showPage(true);});
+            dictionary.enrichOnline(entry);
+            runOnUiThread(()->{if(!word.equals(requested)||current!=entry||isFinishing()||selectedTab!=0)return;
+                scrollPositions[0]=scroller.getScrollY();showPage(false);});
+        });
     }
-    private void handleIncoming(Intent intent){if(intent==null)return;String w=intent.getStringExtra("word");if(w==null&&Intent.ACTION_SEND.equals(intent.getAction()))w=intent.getStringExtra(Intent.EXTRA_TEXT);if(w!=null&&!w.isEmpty())lookup(w);}
+    private void handleIncoming(Intent intent){if(intent==null)return;String w=intent.getStringExtra("word");if(w==null&&Intent.ACTION_SEND.equals(intent.getAction()))w=intent.getStringExtra(Intent.EXTRA_TEXT);if(w!=null&&!w.isEmpty()){suppressClipboardUntil=android.os.SystemClock.elapsedRealtime()+1800;lookup(w);}}
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleIncoming(intent);}
-    @Override protected void onResume(){super.onResume();if(search!=null){search.postDelayed(()->{if(!isFinishing()&&!search.hasFocus())prefillClipboard();},170);}}
+    @Override protected void onResume(){super.onResume();if(search!=null){search.postDelayed(()->{if(!isFinishing()&&!search.hasFocus()&&android.os.SystemClock.elapsedRealtime()>suppressClipboardUntil)prefillClipboard();},170);}}
     private void prefillClipboard(){String w=clipWord();if(w!=null&&!w.equals(lastClipboard)){lastClipboard=w;search.setText(w);search.setSelection(search.length());}}
     private String clipWord(){try{ClipboardManager cb=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);if(cb==null||!cb.hasPrimaryClip())return null;ClipData clip=cb.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return null;CharSequence v=clip.getItemAt(0).coerceToText(this);String s=v==null?"":v.toString().trim();return s.matches("(?i)[a-z][a-z' -]{0,50}")?s:null;}catch(Exception ex){return null;}}
     private void switchOverlay(){if(!Settings.canDrawOverlays(this)){Intent intent=new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:"+getPackageName()));startActivity(intent);return;}

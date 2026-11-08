@@ -35,7 +35,6 @@ final class DictionaryClient {
                 }
             }
         } catch(Exception ignored) { /* leave online fallback available */ }
-        fetchEnglish(e);
         return e;
     }
     private String clean(String s){return s==null?"":s.trim();}
@@ -53,7 +52,7 @@ final class DictionaryClient {
         }
         offlineDb=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY);
     }
-    private void fetchEnglish(Entry e) {
+    void enrichOnline(Entry e) {
         if(!e.word.matches("[a-z][a-z' -]{0,70}"))return;
         HttpURLConnection conn=null;
         try {
