@@ -1,0 +1,40 @@
+name: Arc Reader · Flutter source verification
+
+on:
+  push:
+    branches: [reader-local-v1]
+    paths:
+      - "reader-local-v1/**"
+      - ".github/workflows/reader-local-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mikufoxxx/Wenku8_Flutter
+          ref: ebcd7f1891b54a92fc045c372974d70ec829f10a
+          path: upstream
+          persist-credentials: false
+      - name: Apply Arc Reader overlay
+        run: python3 reader-local-v1/patch_upstream.py upstream
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.5"
+          channel: stable
+          cache: true
+      - name: Resolve packages
+        working-directory: upstream
+        run: flutter pub get
+      - name: Analyze changed Flutter entrypoints
+        working-directory: upstream
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/main.dart lib/home_navigation.dart lib/library_state.dart lib/pages.dart
