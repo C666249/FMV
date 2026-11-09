@@ -4086,6 +4086,19 @@ index 0a5f47e..a16dd42 100644
    final ValueChanged<String>? onRecall;
    final String emptyQueryTitle;
    final bool showSources, fromCache, allowBlockedTags;
+@@ -4005,10 +3999,11 @@ class InlineSearchResults extends StatelessWidget {
+       onNotification: (notification) {
+         if (notification.depth == 0 &&
+             !feed.loading &&
+             feed.hasMore &&
+             feed.error == null &&
+             notification.metrics.extentAfter < 400) {
+-            notification.metrics.extentAfter < 400) {
++            notification.metrics.extentAfter <
++                math.max(900, notification.metrics.viewportDimension * 1.25)) {
+         }
+         return false;
+       },
 @@ -4098,29 +4092,37 @@ class InlineSearchResults extends StatelessWidget {
                return FeedFooter(feed: feed, horizontalPadding: 0);
              }
