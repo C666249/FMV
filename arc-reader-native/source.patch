@@ -724,7 +724,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,862 @@
+@@ -0,0 +1,900 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -760,6 +760,7 @@ index 0000000..dd7d63f
 +  String status;
 +  int completed;
 +  String error;
++  String retryNotice = '';
 +  String format;
 +  int transferredBytes = 0;
 +  double speedBytesPerSecond = 0;
@@ -914,6 +915,7 @@ index 0000000..dd7d63f
 +    _active.add(job.id);
 +    job.status = 'running';
 +    job.error = '';
++    job.retryNotice = '';
 +    try {
 +      await _save();
 +      job.speedBytesPerSecond = 0;
@@ -946,7 +948,7 @@ index 0000000..dd7d63f
 +        await _save();
 +      }
 +      final folder = await _folder(job.id);
-+      // Resume from verified chapter files. Three workers overlap network
++      // Resume from verified chapter files. Two workers overlap network
 +      // latency without issuing unbounded requests against source servers.
 +      File chapterFile(int i) =>
 +          File('${folder.path}/c${i.toString().padLeft(5, '0')}.txt');
@@ -971,21 +973,47 @@ index 0000000..dd7d63f
 +          if (ready[i]) continue;
 +          String? data;
 +          Object? lastError;
-+          for (var retry = 0; retry < 3; retry++) {
++          for (var retry = 0; retry < 5; retry++) {
 +            if (job.status == 'paused') return;
 +            try {
 +              data = await provider.content(job.chapters[i]);
++              job.retryNotice = '';
 +              break;
 +            } catch (e) {
 +              lastError = e;
-+              if (retry < 2) {
-+                await Future<void>.delayed(
-+                  Duration(milliseconds: 950 * (retry + 1)),
-+                );
-+              }
++              final message = e.toString();
++              final limited = message.contains('HTTP 429');
++              final recoverable = limited ||
++                  message.contains('HTTP 500') ||
++                  message.contains('HTTP 502') ||
++                  message.contains('HTTP 503') ||
++                  message.contains('HTTP 504') ||
++                  e is SocketException || e is TimeoutException;
++              if (!recoverable || retry == 4) break;
++              job.retryNotice = limited
++                  ? '书源限流（HTTP 429），正在按站点要求冷却重试'
++                  : '书源暂时不可用，自动重试中（已有章节已保存）';
++              notifyListeners();
++              // The shared host gate enforces the actual Retry-After.
++              await Future<void>.delayed(
++                Duration(seconds: limited ? 3 : 2 + retry * 3),
++              );
 +            }
 +          }
 +          if (data == null) {
++            job.retryNotice = '';
++            final message = lastError.toString();
++            final limited = message.contains('HTTP 429');
++            final unavailable = message.contains('HTTP 502') ||
++                message.contains('HTTP 503') || message.contains('HTTP 504');
++            if (limited || unavailable) {
++              job.status = 'paused';
++              job.error = limited
++                  ? '书源限制批量访问（HTTP 429），已保存进度；稍后点继续'
++                  : '书源服务器暂时故障，已保存进度；稍后点继续';
++              notifyListeners();
++              return;
++            }
 +            firstFailure ??=
 +                FormatException('第${i + 1}章失败（可续传）：$lastError');
 +            return;
@@ -1005,7 +1033,7 @@ index 0000000..dd7d63f
 +          }
 +        }
 +      }
-+      await Future.wait<void>([for (var i = 0; i < 4; i++) worker()]);
++      await Future.wait<void>([for (var i = 0; i < 2; i++) worker()]);
 +      await _save();
 +      if (firstFailure != null && job.status != 'paused') {
 +        throw firstFailure!;
@@ -1094,6 +1122,7 @@ index 0000000..dd7d63f
 +    if (job.status == 'complete' || job.status == 'running') return;
 +    job.status = 'queued';
 +    job.error = '';
++    job.retryNotice = '';
 +    await _save();
 +    await start(job, books, library);
 +  }
@@ -1324,6 +1353,7 @@ index 0000000..dd7d63f
 +                    ? '等待目录'
 +                    : '${job.completed} / ${job.count} 章',
 +                error: job.error,
++                notice: job.retryNotice,
 +                speed: job.status == 'running' ? _jobSpeed(job) : null,
 +                actions: [
 +                  if (job.status == 'running' || job.status == 'queued')
@@ -1390,6 +1420,7 @@ index 0000000..dd7d63f
 +    required String details,
 +    required List<Widget> actions,
 +    String error = '',
++    String notice = '',
 +    String? speed,
 +  }) => Padding(
 +    padding: const EdgeInsets.only(bottom: 12),
@@ -1410,6 +1441,13 @@ index 0000000..dd7d63f
 +            ),
 +          const SizedBox(height: 10),
 +          LinearProgressIndicator(value: progress ?? 0),
++          if (notice.isNotEmpty)
++            AppText(
++              notice,
++              style: TextStyle(
++                color: Theme.of(context).colorScheme.onSurfaceVariant,
++              ),
++            ),
 +          if (error.isNotEmpty)
 +            AppText(
 +              error,
@@ -1854,7 +1892,7 @@ new file mode 100644
 index 0000000..afc6ae8
 --- /dev/null
 +++ b/lib/arc_sources.dart
-@@ -0,0 +1,1164 @@
+@@ -0,0 +1,1220 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -2005,6 +2043,10 @@ index 0000000..afc6ae8
 +  final ArcLegadoSource source;
 +  final void Function(int bytes)? onBytes;
 +  static final _requestSlots = <String, DateTime>{};
++  static final _hostPace = <String, int>{};
++  static final _hostCooldown = <String, DateTime>{};
++  static final _hostFailures = <String, int>{};
++  static final _hostSuccesses = <String, int>{};
 +  static final HttpClient _client = HttpClient()
 +    ..connectionTimeout = const Duration(seconds: 5)
 +    ..idleTimeout = const Duration(seconds: 20);
@@ -2022,33 +2064,85 @@ index 0000000..afc6ae8
 +    return url;
 +  }
 +
++  /// Allocate request turns in a shared host queue. Re-check the block after
++  /// waiting: a 429 may arrive while another worker is holding a reservation.
++  Future<void> _waitHostTurn(String host) async {
++    while (true) {
++      final now = DateTime.now();
++      final cooldown = _hostCooldown[host];
++      if (cooldown != null && cooldown.isAfter(now)) {
++        await Future<void>.delayed(cooldown.difference(now));
++        continue;
++      }
++      final next = _requestSlots[host];
++      final start = next != null && next.isAfter(now) ? next : now;
++      _requestSlots[host] = start.add(
++        Duration(milliseconds: _hostPace[host] ?? 650),
++      );
++      if (start.isAfter(now)) {
++        await Future<void>.delayed(start.difference(now));
++      }
++      final updated = _hostCooldown[host];
++      if (updated == null || !updated.isAfter(DateTime.now())) return;
++    }
++  }
++
++  void _noteServerFailure(String host, int status, String? retryAfter) {
++    if (status != 429 && status != 502 && status != 503 &&
++        status != 504) return;
++    final failures = ((_hostFailures[host] ?? 0) + 1).clamp(1, 5).toInt();
++    _hostFailures[host] = failures;
++    final pace = _hostPace[host] ?? 650;
++    _hostPace[host] = status == 429
++        ? (pace * 1.7).round().clamp(1250, 6500).toInt()
++        : (pace * 1.25).round().clamp(750, 3500).toInt();
++    var seconds = status == 429
++        ? 15 * (1 << (failures - 1).clamp(0, 3).toInt())
++        : 3 * (1 << (failures - 1).clamp(0, 3).toInt());
++    // The server's Retry-After (seconds or HTTP date) is a lower bound.
++    if (retryAfter != null) {
++      int? hint = int.tryParse(retryAfter.trim());
++      if (hint == null) {
++        try {
++          hint = HttpDate.parse(retryAfter)
++              .difference(DateTime.now()).inSeconds + 1;
++        } catch (_) {}
++      }
++      if (hint != null && hint > seconds) seconds = hint;
++    }
++    final until = DateTime.now().add(Duration(seconds: seconds));
++    final previous = _hostCooldown[host];
++    if (previous == null || previous.isBefore(until)) {
++      _hostCooldown[host] = until;
++    }
++  }
++
 +  Future<String> _get(Uri url) async {
 +    final cached = _responseCache[url];
 +    if (cached != null && DateTime.now().difference(cached.$1).inSeconds < 90) {
 +      return cached.$2;
 +    }
-+    final now = DateTime.now();
-+    final next = _requestSlots[url.host];
-+    final start = next != null && next.isAfter(now) ? next : now;
-+    _requestSlots[url.host] = start.add(const Duration(milliseconds: 180));
-+    if (start.isAfter(now)) await Future<void>.delayed(start.difference(now));
++    await _waitHostTurn(url.host);
 +    final request = await _client.getUrl(url).timeout(const Duration(seconds: 8));
 +    request.followRedirects = false;
-+    request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.2.5');
-+    final response = await request.close().timeout(const Duration(seconds: 10));
++    request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.2.7');
++    final response = await request.close().timeout(const Duration(seconds: 12));
 +    if (response.isRedirect) throw const FormatException('书源重定向，停止访问');
-+    if (response.statusCode == 429 || response.statusCode == 503) {
-+      // Share server backoff across workers so retries do not amplify rate limits.
-+      final hint = int.tryParse(response.headers.value('retry-after') ?? '');
-+      final seconds = (hint ?? 3).clamp(2, 30);
-+      final until = DateTime.now().add(Duration(seconds: seconds));
-+      final previous = _requestSlots[url.host];
-+      if (previous == null || previous.isBefore(until)) {
-+        _requestSlots[url.host] = until;
-+      }
-+    }
 +    if (response.statusCode != 200) {
-+      throw HttpException('书源返回 HTTP ${response.statusCode}');
++      _noteServerFailure(
++        url.host, response.statusCode, response.headers.value('retry-after'),
++      );
++      try {
++        await response.drain<void>().timeout(const Duration(seconds: 3));
++      } catch (_) {}
++      throw HttpException('书源返回 HTTP ${response.statusCode}', uri: url);
++    }
++    _hostFailures[url.host] = 0;
++    final successes = (_hostSuccesses[url.host] ?? 0) + 1;
++    _hostSuccesses[url.host] = successes;
++    if (successes % 80 == 0 && _hostPace.containsKey(url.host)) {
++      _hostPace[url.host] =
++          (_hostPace[url.host]! * .9).round().clamp(650, 6500).toInt();
 +    }
 +    const max = 3 * 1024 * 1024;
 +    if (response.contentLength > max) {
@@ -2056,7 +2150,7 @@ index 0000000..afc6ae8
 +    }
 +    final bytes = BytesBuilder(copy: false);
 +    var received = 0;
-+    await for (final chunk in response.timeout(const Duration(seconds: 13))) {
++    await for (final chunk in response.timeout(const Duration(seconds: 15))) {
 +      bytes.add(chunk);
 +      received += chunk.length;
 +      onBytes?.call(chunk.length);
