@@ -1,6 +1,5 @@
 name: Arc Reader v1.3.0 · Accurate search and sliding search banner
-# Re-run after Dart card nesting syntax correction
-# Retry after unique-anchor patch correction
+# Title-only MediaWiki search + animated Flutter search sheet.
 
 on:
   push:
@@ -72,6 +71,7 @@ jobs:
           assert "version: 1.3.0+4" in Path("pubspec.yaml").read_text()
           assert "'srwhat':'title'" in Path("lib/free_book_page.dart").read_text()
           assert 'AnimatedPositioned(' in Path('lib/free_book_page.dart').read_text()
+          assert "RegExp(r'[\\s《》〈〉【】" in Path('lib/free_book_page.dart').read_text()
           assert "登录文库账号" not in my
           assert "my-account" not in my
           print("App ID, account-free UI, permissions and version verified")
