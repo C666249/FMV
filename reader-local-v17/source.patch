@@ -458,8 +458,23 @@ index f487f9c..2051c7e 100644
          ],
        ),
      ),
+diff --git a/lib/epub_image_styles.dart b/lib/epub_image_styles.dart
+index b777495..f62a5de 100644
+--- a/lib/epub_image_styles.dart
++++ b/lib/epub_image_styles.dart
+@@ -82,7 +82,9 @@ Map<Element, LocalImageLayout> epubImageStyles(
+             apply(image, rule.declarationGroup, specificity);
+           }
+         } on FormatException {
+-          /* An unsupported selector does not discard the chapter. */
++          // Ignore invalid selectors and keep the chapter.
++        } on UnimplementedError {
++          // The HTML selector engine does not implement dynamic CSS states.
+         }
+       }
+     }
 diff --git a/lib/multi_source_page.dart b/lib/multi_source_page.dart
-index 175995c..150d1ec 100644
+index 175995c..bab93a4 100644
 --- a/lib/multi_source_page.dart
 +++ b/lib/multi_source_page.dart
 @@ -2,6 +2,7 @@ import 'dart:async';
@@ -470,12 +485,11 @@ index 175995c..150d1ec 100644
  import 'package:flutter/cupertino.dart';
  import 'package:flutter/material.dart';
  import 'package:flutter/services.dart';
-@@ -13,14 +14,26 @@ import 'arc_sources.dart';
+@@ -13,14 +14,25 @@ import 'arc_sources.dart';
  import 'arc_chapter_downloads.dart';
  import 'arc_opds.dart';
  import 'app_interactions.dart';
 -import 'app_interactions.dart';
-+import 'app_language.dart';
 +import 'arc_publisher_catalog.dart';
  import 'direct_file_import.dart';
  import 'book_search.dart';
@@ -499,7 +513,7 @@ index 175995c..150d1ec 100644
  
  extension _ArcLabel on _ArcSource {
    String get label => switch (this) {
-@@ -30,22 +43,43 @@ extension _ArcLabel on _ArcSource {
+@@ -30,22 +42,43 @@ extension _ArcLabel on _ArcSource {
      _ArcSource.wenshuoge => '文硕阁',
      _ArcSource.opds => 'OPDS',
      _ArcSource.legado => '自定义',
@@ -547,7 +561,7 @@ index 175995c..150d1ec 100644
  }
  
  class ArcMultiSourcePage extends StatefulWidget {
-@@ -69,6 +103,7 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -69,6 +102,7 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
    final searchFocus = FocusNode(debugLabel: 'arc-multisource-search');
    List<_ArcResult> results = const [];
    String sourceFilter = '全部';
@@ -555,7 +569,7 @@ index 175995c..150d1ec 100644
    String _sourceLabel(_ArcResult book) =>
        book.rule?.source.name ?? book.source.label;
    static Future<List<dynamic>>? _wenshuoge;
-@@ -88,17 +123,25 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -88,17 +122,25 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
      super.dispose();
    }
  
@@ -585,7 +599,7 @@ index 175995c..150d1ec 100644
      if (_relevant(book.author, keyword)) return 3;
      return 4;
    }
-@@ -143,6 +186,31 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -143,6 +185,31 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
        case _ArcSource.legado:
          // Custom rules are queried as separate source-specific futures.
          return const [];
@@ -617,7 +631,7 @@ index 175995c..150d1ec 100644
        case _ArcSource.wenku:
          final page = await widget.wenku.searchFilteredPage(
            keyword, field: BookSearchField.title, page: 1);
-@@ -155,22 +223,48 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -155,22 +222,48 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
                  url: Uri.https('www.wenku8.net','/book/${book.id}.htm')),
          ];
        case _ArcSource.wikisource:
@@ -681,7 +695,7 @@ index 175995c..150d1ec 100644
          ];
        case _ArcSource.gutenberg:
          final result = await _json(Uri.https('gutendex.com','/books/',{
-@@ -205,11 +299,12 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -205,11 +298,12 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
            if (id is! int || title is! String) continue;
            if (!_relevant(title, keyword)) continue;
            if (!seen.add(_plain(title))) continue;
@@ -699,7 +713,7 @@ index 175995c..150d1ec 100644
          }
          return found;
        case _ArcSource.opds:
-@@ -274,9 +369,11 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -274,9 +368,11 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
      });
      final seen = <String>{};
      return [
@@ -714,7 +728,7 @@ index 175995c..150d1ec 100644
            book,
      ];
    }
-@@ -284,64 +381,89 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -284,64 +380,89 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
    Future<void> _search() async {
      final keyword = query.text.trim();
      if(keyword.isEmpty || searching || downloading!=null) return;
@@ -846,7 +860,7 @@ index 175995c..150d1ec 100644
        _ArcSource.gutenberg => uri.host == 'www.gutenberg.org' ||
          uri.host == 'gutenberg.org',
        _ArcSource.opds => uri.host == 'www.gutenberg.org' ||
-@@ -354,6 +476,36 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -354,6 +475,36 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
      };
    }
  
@@ -883,7 +897,7 @@ index 175995c..150d1ec 100644
    Future<void> _download(_ArcResult book) async {
      final link=book.url;
      if(link==null || !_trustedEpub(link,book.source) || downloading!=null)return;
-@@ -361,16 +513,19 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -361,16 +512,19 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
      final client=HttpClient()..connectionTimeout=const Duration(seconds:15);
      File? temp;
      try {
@@ -913,7 +927,7 @@ index 175995c..150d1ec 100644
        try {
          await for(final chunk in reply.timeout(const Duration(seconds:60))) {
            total+=chunk.length;
-@@ -389,6 +544,11 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -389,6 +543,11 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
          magic[2]!=3 || magic[3]!=4) {
          throw const FormatException('网站未返回合法 EPUB');
        }
@@ -925,7 +939,7 @@ index 175995c..150d1ec 100644
        final clean=book.title.replaceAll(RegExp(r'[\\/:*?"<>|]'),'_');
        final fileName='${clean.length>80?clean.substring(0,80):clean}.epub';
        final novel=await widget.books.importFile(fileName,temp.path);
-@@ -425,11 +585,14 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -425,11 +584,14 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
      if(book.novel case final novel?) {
        if(widget.onOpenWenku!=null){widget.onOpenWenku!(context,novel);return;}
      }
@@ -945,7 +959,7 @@ index 175995c..150d1ec 100644
        }
      }
    }
-@@ -443,31 +606,36 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -443,31 +605,36 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
          type: MaterialType.transparency,
          child: Padding(
            padding: const EdgeInsets.all(18),
@@ -1005,7 +1019,7 @@ index 175995c..150d1ec 100644
          ),
        ),
      );
-@@ -518,12 +686,17 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -518,12 +685,17 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
  
    @override
    Widget build(BuildContext context) {
@@ -1029,7 +1043,7 @@ index 175995c..150d1ec 100644
        canPop: !panelOpen,
        onPopInvokedWithResult:(popped,_) {
          if(!popped && panelOpen)_closeSearch();
-@@ -557,146 +730,272 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+@@ -557,146 +729,272 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
              ),
            ],
          ),

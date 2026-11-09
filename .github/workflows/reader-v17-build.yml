@@ -67,9 +67,19 @@ jobs:
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos --no-fatal-warnings lib/arc_sources.dart lib/arc_publisher_catalog.dart lib/multi_source_page.dart test/arc_reader_sources_test.dart
-      - name: Verify source rules and local imports
+      - name: Verify real EPUB files, local imports and offline reopening
         working-directory: upstream
-        run: flutter test test/arc_reader_sources_test.dart test/local_books_test.dart
+        run: |
+          export ARC_TEST_WIKISOURCE_EPUB="$RUNNER_TEMP/wikisource-journey.epub"
+          export ARC_TEST_OPEN_FICTION_EPUB="$RUNNER_TEMP/open-fiction.epub"
+          curl -fLSs --retry 2 --max-time 90 -G 'https://ws-export.wmcloud.org/' \
+            --data 'lang=zh&format=epub-3' --data-urlencode 'page=西遊記' \
+            -o "$ARC_TEST_WIKISOURCE_EPUB"
+          curl -fLSs --retry 2 --max-time 90 \
+            'https://github.com/SaberOnGo/public-domain-books-translation/releases/download/snowmoon-v0.0.2/Snowmoon_zh-Hans_v0.0.2.epub' \
+            -o "$ARC_TEST_OPEN_FICTION_EPUB"
+          echo "76cfc68cf625c619d83678f786b41b7b602d2de66e77d275e35462b2dc72068d  $ARC_TEST_OPEN_FICTION_EPUB" | sha256sum -c
+          flutter test test/arc_reader_sources_test.dart test/local_books_test.dart test/epub_image_sizing_test.dart
       - name: Build Android ARM64
         working-directory: upstream
         run: flutter build apk --release --target-platform android-arm64
