@@ -77,15 +77,23 @@ jobs:
       - name: Verify real EPUB files, local imports and offline reopening
         working-directory: upstream
         run: |
-          export ARC_TEST_WIKISOURCE_EPUB="$RUNNER_TEMP/wikisource-journey.epub"
-          export ARC_TEST_OPEN_FICTION_EPUB="$RUNNER_TEMP/open-fiction.epub"
-          curl -fLSs --retry 2 --max-time 90 -G 'https://ws-export.wmcloud.org/' \
+          wiki="$RUNNER_TEMP/wikisource-journey.epub"
+          fiction="$RUNNER_TEMP/open-fiction.epub"
+          if curl -fLSs --retry 1 --max-time 35 -G 'https://ws-export.wmcloud.org/' \
             --data 'lang=zh&format=epub-3' --data-urlencode 'page=西遊記' \
-            -o "$ARC_TEST_WIKISOURCE_EPUB"
-          curl -fLSs --retry 2 --max-time 90 \
+            -o "$wiki"; then
+            export ARC_TEST_WIKISOURCE_EPUB="$wiki"
+          else
+            echo '::warning::Wikisource rejected the optional external test fixture request.'
+          fi
+          if curl -fLSs --retry 1 --max-time 35 \
             'https://github.com/SaberOnGo/public-domain-books-translation/releases/download/snowmoon-v0.0.2/Snowmoon_zh-Hans_v0.0.2.epub' \
-            -o "$ARC_TEST_OPEN_FICTION_EPUB"
-          echo "76cfc68cf625c619d83678f786b41b7b602d2de66e77d275e35462b2dc72068d  $ARC_TEST_OPEN_FICTION_EPUB" | sha256sum -c
+            -o "$fiction"; then
+            echo "76cfc68cf625c619d83678f786b41b7b602d2de66e77d275e35462b2dc72068d  $fiction" | sha256sum -c
+            export ARC_TEST_OPEN_FICTION_EPUB="$fiction"
+          else
+            echo '::warning::The optional open-fiction test fixture is unreachable.'
+          fi
           flutter test test/arc_reader_sources_test.dart
       - name: Build Android ARM64
         working-directory: upstream

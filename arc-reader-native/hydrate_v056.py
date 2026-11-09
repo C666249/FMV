@@ -33,6 +33,24 @@ for module in modules:
         raise SystemExit(f"Unexpected upstream file: {path}")
     target.parent.mkdir(parents=True, exist_ok=True)
     copy2(source / path, target)
+native_modules = (
+    "BookArchiveImport",
+    "BookFolderIndex",
+    "BookFolderScanner",
+    "BookMarkupImport",
+    "BookPdfImport",
+    "BookRtfImport",
+    "CustomSpeechConfigPlugin",
+    "LanDiscoveryPlugin",
+    "LanReadingConfigPlugin",
+    "ListeningEnhancementPlugin",
+)
+native = Path("android/app/src/main/kotlin/org/mewx/wenku8_flutter")
+for module in native_modules:
+    path = native / f"{module}.kt"
+    if (upstream / path).exists():
+        raise SystemExit(f"Unexpected upstream file: {path}")
+    copy2(source / path, upstream / path)
 for directory in ("report", "reading_previews"):
     path = Path("assets") / directory
     copytree(artwork / path, upstream / path)
