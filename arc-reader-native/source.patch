@@ -4092,10 +4092,10 @@ index 0a5f47e..a16dd42 100644
              !feed.loading &&
              feed.hasMore &&
              feed.error == null &&
-             notification.metrics.extentAfter < 400) {
 -            notification.metrics.extentAfter < 400) {
 +            notification.metrics.extentAfter <
 +                math.max(900, notification.metrics.viewportDimension * 1.25)) {
+           WidgetsBinding.instance.addPostFrameCallback((_) => feed.loadMore());
          }
          return false;
        },
