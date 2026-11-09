@@ -1,4 +1,5 @@
 name: Arc Reader v1.6.0 · OPDS, public EPUB and managed Legado rules
+# Patch anchor validation and live EPUB regression required.
 # v1.5: on-device reading data and release signing continuity preserved.
 
 on:
