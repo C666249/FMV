@@ -1,0 +1,99 @@
+name: Arc Reader Native v2.0.0 ARM64
+on:
+  push:
+    branches: [arc-reader-native]
+    paths:
+      - arc-reader-native/**
+      - .github/workflows/arc-reader-native.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mikufoxxx/Wenku8_Flutter
+          ref: ebcd7f1891b54a92fc045c372974d70ec829f10a
+          path: upstream
+          persist-credentials: false
+      - name: Apply release source
+        run: |
+          git -C upstream apply ../arc-reader-native/source.patch
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.5'
+          channel: stable
+          cache: true
+      - name: Configure release signing when available
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ARC_READER_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ARC_READER_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ARC_READER_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ARC_READER_KEY_ALIAS }}
+        run: |
+          umask 077
+          if [[ -z "$KEYSTORE_BASE64" || -z "$STORE_PASSWORD" ||
+                -z "$KEY_PASSWORD" || -z "$KEY_ALIAS" ]]; then
+            echo 'ORG_GRADLE_PROJECT_arcReaderUnsignedStaging=true' >> "$GITHUB_ENV"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/arc-reader.jks"
+          {
+            printf 'storeFile=%s\n' "$RUNNER_TEMP/arc-reader.jks"
+            printf 'storePassword=%s\n' "$STORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+          } > upstream/android/key.properties
+      - name: Dependencies and static checks
+        working-directory: upstream
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/arc_catalog_search.dart lib/arc_sources.dart lib/arc_chapter_downloads.dart lib/pages.dart lib/main.dart lib/my_page.dart test/arc_reader_sources_test.dart
+      - name: Verify real EPUB files, local imports and offline reopening
+        working-directory: upstream
+        run: |
+          export ARC_TEST_WIKISOURCE_EPUB="$RUNNER_TEMP/wikisource-journey.epub"
+          export ARC_TEST_OPEN_FICTION_EPUB="$RUNNER_TEMP/open-fiction.epub"
+          curl -fLSs --retry 2 --max-time 90 -G 'https://ws-export.wmcloud.org/' \
+            --data 'lang=zh&format=epub-3' --data-urlencode 'page=西遊記' \
+            -o "$ARC_TEST_WIKISOURCE_EPUB"
+          curl -fLSs --retry 2 --max-time 90 \
+            'https://github.com/SaberOnGo/public-domain-books-translation/releases/download/snowmoon-v0.0.2/Snowmoon_zh-Hans_v0.0.2.epub' \
+            -o "$ARC_TEST_OPEN_FICTION_EPUB"
+          echo "76cfc68cf625c619d83678f786b41b7b602d2de66e77d275e35462b2dc72068d  $ARC_TEST_OPEN_FICTION_EPUB" | sha256sum -c
+          flutter test test/arc_reader_sources_test.dart
+      - name: Build Android ARM64
+        working-directory: upstream
+        run: flutter build apk --release --target-platform android-arm64
+      - name: Check APK identity and fixed signing
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          apk=upstream/build/app/outputs/flutter-apk/app-release.apk
+          test -s "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='9' versionName='2.0.0'" "$RUNNER_TEMP/apk-info"
+          mkdir -p dist
+          if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
+            cp "$apk" dist/ArcReader-Native-v2.0.0-ARM64-UNSIGNED.apk
+          else
+            "$tools/apksigner" verify --print-certs "$apk" |
+              grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
+            cp "$apk" dist/ArcReader-Native-v2.0.0-arm64.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArcReader-Native-v2.0.0-ARM64
+          path: dist/*.apk
+          if-no-files-found: error

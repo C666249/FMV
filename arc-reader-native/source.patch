@@ -1,0 +1,3760 @@
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index 3e8b867..0292f43 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -1,3 +1,5 @@
++import java.security.KeyStore
++import java.security.MessageDigest
+ import java.util.Properties
+ 
+ plugins {
+@@ -11,6 +13,7 @@ val releaseKeyFile = rootProject.file("key.properties")
+ val releaseKeys = Properties().apply {
+     if (releaseKeyFile.isFile) releaseKeyFile.inputStream().use { load(it) }
+ }
++val unsignedStaging = providers.gradleProperty("arcReaderUnsignedStaging").orNull == "true"
+ val readerPreview = providers.gradleProperty("wenkuReaderPreview").orNull == "true"
+ 
+ android {
+@@ -30,12 +33,12 @@ android {
+ 
+     defaultConfig {
+         // Public source previews must not replace an installed distribution.
+-        applicationId = "org.mewx.wenku8_flutter.source_preview"
++        applicationId = "com.c666249.arc_reader"
+         minSdk = flutter.minSdkVersion
+         targetSdk = flutter.targetSdkVersion
+         versionCode = flutter.versionCode
+         versionName = flutter.versionName
+-        manifestPlaceholders["wenkuAppLabel"] = "轻小说文库 · 源码预览"
++        manifestPlaceholders["wenkuAppLabel"] = "Arc Reader"
+         // AGP otherwise builds upstream desktop utilities too, including the
+         // DRM tool whose encryption code is intentionally disabled in this app.
+         externalNativeBuild.cmake.targets.addAll(listOf("mobi", "wenku_mobi"))
+@@ -64,9 +67,11 @@ android {
+             }
+             // Local previews remain install-compatible. Public distributions
+             // use an owner's untracked key.properties, never an embedded key.
+-            signingConfig = signingConfigs.getByName(
+-                if (releaseKeyFile.isFile && !readerPreview) "distribution" else "debug"
+-            )
++            signingConfig = when {
++                readerPreview -> signingConfigs.getByName("debug")
++                unsignedStaging -> null
++                else -> signingConfigs.findByName("distribution")
++            }
+         }
+     }
+ 
+@@ -88,6 +93,27 @@ android {
+     }
+ }
+ 
++tasks.matching { it.name == "preReleaseBuild" }.configureEach {
++    doFirst {
++        if (!readerPreview && !unsignedStaging) {
++            check(releaseKeyFile.isFile) {
++                "Arc Reader release signing requires android/key.properties"
++            }
++            val store = KeyStore.getInstance(
++                rootProject.file(releaseKeys.getProperty("storeFile")),
++                releaseKeys.getProperty("storePassword").toCharArray(),
++            )
++            val certificate = requireNotNull(store.getCertificate(releaseKeys.getProperty("keyAlias")))
++            val fingerprint = MessageDigest.getInstance("SHA-256")
++                .digest(certificate.encoded)
++                .joinToString("") { "%02x".format(it) }
++            check(fingerprint == "c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9") {
++                "Release signing key differs from the Arc Reader upgrade certificate"
++            }
++        }
++    }
++}
++
+ flutter {
+     source = "../.."
+ }
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index eeecb74..b2bb845 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -6,7 +6,6 @@
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+diff --git a/lib/arc_catalog_search.dart b/lib/arc_catalog_search.dart
+new file mode 100644
+index 0000000..d5935c4
+--- /dev/null
++++ b/lib/arc_catalog_search.dart
+@@ -0,0 +1,546 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++import 'package:flutter/material.dart';
++import 'package:path_provider/path_provider.dart';
++import 'package:url_launcher/url_launcher.dart';
++
++import 'app_interactions.dart';
++import 'app_ui.dart';
++import 'arc_chapter_downloads.dart';
++import 'arc_publisher_catalog.dart';
++import 'arc_sources.dart';
++import 'book_search.dart';
++import 'catalog.dart';
++import 'library_state.dart';
++import 'local_books.dart';
++
++class ArcEdition {
++  const ArcEdition(
++    this.title,
++    this.author,
++    this.source,
++    this.url, {
++    this.download = false,
++    this.checksum,
++    this.rule,
++    this.aliases = const [],
++  });
++
++  final String title, author, source;
++  final Uri url;
++  final bool download;
++  final String? checksum;
++  final ArcRuleBook? rule;
++  final List<String> aliases;
++
++  String get badge => rule != null
++      ? '书源'
++      : download
++      ? '入库'
++      : '官网';
++  String get action => rule != null
++      ? '目录与下载'
++      : download
++      ? '下载到书架'
++      : '打开官网';
++}
++
++class ArcCatalogSearch extends NovelRepository {
++  ArcCatalogSearch(this.shelf);
++  final NovelRepository shelf;
++  final _editions = <int, ArcEdition>{};
++  final _searches = <(String, BookSearchField), Future<List<Novel>>>{};
++  static const _snowmoon =
++      'https://github.com/SaberOnGo/public-domain-books-translation/releases/download/'
++      'snowmoon-v0.0.2/Snowmoon_zh-Hans_v0.0.2.epub';
++
++  ArcEdition? edition(int id) => _editions[id];
++
++  @override
++  Future<List<Novel>> list() => shelf.list();
++  @override
++  Future<Novel?> find(int id) => shelf.find(id);
++  @override
++  Future<Novel> detail(Novel book) => shelf.detail(book);
++  @override
++  Future<List<NovelChapter>> chapters(int id) => shelf.chapters(id);
++  @override
++  Future<String> chapterContent(int id, NovelChapter chapter) =>
++      shelf.chapterContent(id, chapter);
++  @override
++  Future<List<Novel>> search(String query) =>
++      _lookup(query, BookSearchField.all);
++
++  @override
++  Future<NovelPage> searchFilteredPage(
++    String query, {
++    BookSearchField field = BookSearchField.all,
++    int page = 1,
++    bool refresh = false,
++  }) async {
++    if (query.trim().isEmpty ||
++        field == BookSearchField.id ||
++        field == BookSearchField.tags) {
++      return shelf.searchFilteredPage(
++        query,
++        field: field,
++        page: page,
++        refresh: refresh,
++      );
++    }
++    final key = (query.trim(), field);
++    if (page == 1 || refresh || !_searches.containsKey(key)) {
++      _searches.remove(key);
++      _searches[key] = _lookup(key.$1, field);
++      if (_searches.length > 8) _searches.remove(_searches.keys.first);
++    }
++    return NovelPage.fromItems(await _searches[key]!, page);
++  }
++
++  Future<List<Novel>> _lookup(String query, BookSearchField field) async {
++    final localPattern = BookSearch(query, field: field);
++    final local = shelf.list().then(
++      (books) => books
++          .where(
++            (book) => localPattern.matches(
++              title: book.title,
++              author: book.author,
++              tags: book.genre,
++            ),
++          )
++          .toList(),
++      onError: (Object _) => <Novel>[],
++    );
++    await ChineseText.prepare();
++    final pattern = BookSearch(_normalized(query), field: field);
++    bool match(ArcEdition edition) => [edition.title, ...edition.aliases].any(
++      (title) => pattern.matches(
++        title: _normalized(title),
++        author: _normalized(edition.author),
++        tags: edition.source,
++      ),
++    );
++
++    const classics = [
++      (59, '西游记', '西遊記', '吴承恩'),
++      (64, '三国演义', '三國演義', '罗贯中'),
++      (44, '红楼梦', '紅樓夢', '曹雪芹'),
++      (86, '水浒传', '水滸傳', '施耐庵'),
++    ];
++    final known = [
++      for (final (id, title, original, author) in classics) ...[
++        ArcEdition(
++          title,
++          author,
++          '文硕阁 · 公版原著',
++          Uri.https(
++            'raw.githubusercontent.com',
++            '/zhpelo/wenshuoge/main/ebookfiles/$id/文硕阁_$title.epub',
++          ),
++          download: true,
++        ),
++        ArcEdition(
++          original,
++          author,
++          '中文维基文库',
++          _wikiDownload(original),
++          download: true,
++        ),
++      ],
++      for (final book in ArcPublisherBook.titles)
++        ArcEdition(
++          book.title,
++          book.author,
++          book.edition,
++          Uri.parse(book.address),
++          aliases: book.aliases,
++        ),
++      ArcEdition(
++        '雪月',
++        '维塔利克·布特林',
++        'LifeBook 书坊 · 授权简中 EPUB',
++        Uri.parse(_snowmoon),
++        download: true,
++        aliases: const ['Snowmoon', 'Vitalik Buterin'],
++        checksum:
++            '76cfc68cf625c619d83678f786b41b7b602d2de66e77d275e35462b2dc72068d',
++      ),
++    ].where(match).toList();
++
++    final exactKnown =
++        field != BookSearchField.author &&
++        known.any(
++          (edition) => [edition.title, ...edition.aliases].any(
++            (title) =>
++                _normalized(title).toLowerCase() ==
++                _normalized(query.trim()).toLowerCase(),
++          ),
++        );
++    final localBooks = await local;
++    await ArcSourceRegistry.instance.load();
++    final configured = ArcSourceRegistry.instance.sources
++        .where((source) => source.enabled && source.compatible)
++        .iterator;
++    final remote = <ArcEdition>[];
++    var reached = 0;
++    Future<void> fetch(Future<List<ArcEdition>> Function() source) async {
++      try {
++        final books = await source().timeout(const Duration(seconds: 9));
++        reached++;
++        remote.addAll(books.where(match));
++      } catch (_) {
++        // A provider may be blocked or temporarily unavailable.
++      }
++    }
++
++    final deadline = DateTime.now().add(const Duration(seconds: 12));
++    Future<void> searchCustom() async {
++      while (DateTime.now().isBefore(deadline) && configured.moveNext()) {
++        final source = configured.current;
++        await fetch(
++          () async => [
++            for (final hit in await ArcLegadoLite(source).search(query))
++              ArcEdition(
++                hit.title,
++                hit.author,
++                source.name,
++                hit.url,
++                rule: hit,
++              ),
++          ],
++        );
++      }
++    }
++
++    await Future.wait<void>([
++      if (!exactKnown && field != BookSearchField.author)
++        fetch(() => _wikisource(query)),
++      if (!exactKnown) fetch(() => _gutenberg(query)),
++      for (var i = 0; i < 3; i++) searchCustom(),
++    ]).timeout(const Duration(seconds: 12), onTimeout: () => []);
++    if (localBooks.isEmpty && known.isEmpty && remote.isEmpty && reached == 0) {
++      throw const FormatException('在线书源暂不可用。可重试或在「我的」里管理书源。');
++    }
++
++    final seen = <String>{};
++    return [
++      ...localBooks,
++      for (final result in [...known, ...remote])
++        if (seen.add('${result.source}|${_normalized(result.title)}'))
++          _remember(result),
++    ];
++  }
++
++  String _normalized(String value) =>
++      ChineseText.convert(value, const Locale('zh', 'TW'));
++
++  Novel _remember(ArcEdition edition) {
++    final hash = sha256.convert(utf8.encode(edition.url.toString())).bytes;
++    final id =
++        0x30000000 |
++        (hash[0] & 0xf) << 24 |
++        hash[1] << 16 |
++        hash[2] << 8 |
++        hash[3];
++    _editions[id] = edition;
++    return Novel(
++      id: id,
++      title: edition.title,
++      author: edition.author,
++      genre: edition.source,
++      summary: edition.action,
++      colors: const [Color(0xff586373), Color(0xff303948)],
++    );
++  }
++
++  Future<Map> _json(Uri uri) async {
++    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
++    try {
++      final request = await client
++          .getUrl(uri)
++          .timeout(const Duration(seconds: 8));
++      request.headers.set(
++        HttpHeaders.userAgentHeader,
++        'ArcReader/2.0 (https://github.com/C666249/personal-app-stack)',
++      );
++      final response = await request.close().timeout(
++        const Duration(seconds: 8),
++      );
++      if (response.statusCode != HttpStatus.ok)
++        throw HttpException('HTTP ${response.statusCode}');
++      final data = <int>[];
++      await for (final chunk in response.timeout(const Duration(seconds: 8))) {
++        data.addAll(chunk);
++        if (data.length > 2 * 1024 * 1024)
++          throw const FormatException('书目响应过大');
++      }
++      final result = jsonDecode(utf8.decode(data));
++      if (result is! Map || result['error'] != null) {
++        throw const FormatException('书目响应无效');
++      }
++      return result;
++    } finally {
++      client.close(force: true);
++    }
++  }
++
++  Uri _wikiDownload(String title) => Uri.https('ws-export.wmcloud.org', '/', {
++    'lang': 'zh',
++    'page': title,
++    'format': 'epub-3',
++  });
++
++  Future<List<ArcEdition>> _wikisource(String query) async {
++    final result = await _json(
++      Uri.https('zh.wikisource.org', '/w/api.php', {
++        'action': 'query',
++        'list': 'search|prefixsearch',
++        'srsearch': 'intitle:$query',
++        'srnamespace': '0',
++        'srprop': '',
++        'srlimit': '20',
++        'pssearch': query,
++        'psnamespace': '0',
++        'pslimit': '12',
++        'format': 'json',
++        'formatversion': '2',
++      }),
++    );
++    if (result['query'] case final Map response) {
++      return [
++        for (final list in [
++          response['search'],
++          response['prefixsearch'],
++        ].whereType<List>())
++          for (final hit in list.whereType<Map>())
++            if (hit['title'] case final String title)
++              if (!title.contains('/'))
++                ArcEdition(
++                  title,
++                  '',
++                  '中文维基文库',
++                  _wikiDownload(title),
++                  download: true,
++                ),
++      ];
++    }
++    return const [];
++  }
++
++  Future<List<ArcEdition>> _gutenberg(String query) async {
++    final json = await _json(
++      Uri.https('gutendex.com', '/books/', {
++        'search': query,
++        'copyright': 'false',
++      }),
++    );
++    final output = <ArcEdition>[];
++    for (final book
++        in (json['results'] as List? ?? const []).whereType<Map>()) {
++      final title = book['title'];
++      final formats = book['formats'];
++      if (title is! String || book['copyright'] != false || formats is! Map)
++        continue;
++      final link = formats['application/epub+zip'];
++      final url = link is String ? Uri.tryParse(link) : null;
++      if (url == null || !_downloadHost(url, '古登堡')) continue;
++      final authors = (book['authors'] as List? ?? const [])
++          .whereType<Map>()
++          .map((person) => person['name'])
++          .whereType<String>()
++          .join(' / ');
++      output.add(ArcEdition(title, authors, '古登堡', url, download: true));
++    }
++    return output;
++  }
++}
++
++bool _downloadHost(Uri url, String source) =>
++    url.scheme == 'https' &&
++    url.port == 443 &&
++    url.userInfo.isEmpty &&
++    switch (source) {
++      '中文维基文库' => url.host == 'ws-export.wmcloud.org',
++      '文硕阁 · 公版原著' =>
++        url.host == 'raw.githubusercontent.com' &&
++            url.path.startsWith('/zhpelo/wenshuoge/main/ebookfiles/') &&
++            url.path.endsWith('.epub'),
++      '古登堡' => ['www.gutenberg.org', 'gutenberg.org'].contains(url.host),
++      _ => [
++        'github.com',
++        'release-assets.githubusercontent.com',
++      ].contains(url.host),
++    };
++
++class ArcEditionPage extends StatefulWidget {
++  const ArcEditionPage({
++    super.key,
++    required this.book,
++    required this.edition,
++    required this.coverHeroTag,
++    required this.store,
++    required this.library,
++    required this.onRead,
++  });
++
++  final Novel book;
++  final ArcEdition edition;
++  final Object coverHeroTag;
++  final LocalBookStore store;
++  final LibraryState library;
++  final void Function(BuildContext, Novel) onRead;
++
++  @override
++  State<ArcEditionPage> createState() => _ArcEditionPageState();
++}
++
++class _ArcEditionPageState extends State<ArcEditionPage> {
++  bool busy = false;
++  Novel? imported;
++  String? error;
++
++  Future<void> _activate() async {
++    final edition = widget.edition;
++    if (imported case final book?) {
++      widget.onRead(context, book);
++      return;
++    }
++    if (edition.rule case final rule?) {
++      await pushNovelPage<void>(
++        context,
++        ArcRuleBookPage(
++          book: rule,
++          books: widget.store,
++          library: widget.library,
++        ),
++        reduceMotion: widget.library.reduceMotion,
++      );
++      return;
++    }
++    if (!edition.download) {
++      try {
++        if (await launchUrl(edition.url, mode: LaunchMode.externalApplication))
++          return;
++      } catch (_) {}
++      if (mounted) setState(() => error = '无法打开官网');
++      return;
++    }
++    setState(() {
++      busy = true;
++      error = null;
++    });
++    final client = HttpClient()
++      ..connectionTimeout = const Duration(seconds: 12);
++    Directory? temporary;
++    try {
++      var url = edition.url;
++      HttpClientResponse? response;
++      for (var i = 0; i < 4; i++) {
++        if (!_downloadHost(url, edition.source)) {
++          throw const FormatException('下载地址无法验证');
++        }
++        final request = await client
++            .getUrl(url)
++            .timeout(const Duration(seconds: 15));
++        request.followRedirects = false;
++        request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.0');
++        final reply = await request.close().timeout(
++          const Duration(seconds: 45),
++        );
++        if (!reply.isRedirect) {
++          response = reply;
++          break;
++        }
++        final address = reply.headers.value(HttpHeaders.locationHeader);
++        if (address == null) break;
++        await reply.drain<void>().timeout(const Duration(seconds: 8));
++        url = url.resolve(address);
++      }
++      if (response == null || response.statusCode != HttpStatus.ok) {
++        throw HttpException('书源下载失败 ${response?.statusCode ?? ''}');
++      }
++      const limit = 120 * 1024 * 1024;
++      if (response.contentLength > limit)
++        throw const FormatException('文件超过 120 MB');
++      temporary = await (await getTemporaryDirectory()).createTemp('arc-epub-');
++      final file = File('${temporary.path}/book.epub');
++      final sink = file.openWrite();
++      var size = 0;
++      try {
++        await for (final bytes in response.timeout(
++          const Duration(seconds: 35),
++        )) {
++          size += bytes.length;
++          if (size > limit) throw const FormatException('文件超过 120 MB');
++          sink.add(bytes);
++        }
++        await sink.flush();
++      } finally {
++        await sink.close();
++      }
++      if (edition.checksum case final expected?) {
++        if ((await sha256.bind(file.openRead()).first).toString() != expected) {
++          throw const FormatException('EPUB 校验未通过');
++        }
++      }
++      final title = edition.title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
++      final book = await widget.store.importFile('$title.epub', file.path);
++      await widget.library.setLocalBookHidden(book.id, false);
++      if (mounted) setState(() => imported = book);
++    } catch (_) {
++      if (mounted) setState(() => error = '下载或入库失败，请重试');
++    } finally {
++      client.close(force: true);
++      if (temporary != null) {
++        try {
++          await temporary.delete(recursive: true);
++        } on FileSystemException {}
++      }
++      if (mounted) setState(() => busy = false);
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) => Scaffold(
++    appBar: AppBar(title: const AppText('书籍详情')),
++    body: SafeArea(
++      child: ListView(
++        padding: const EdgeInsets.all(24),
++        children: [
++          Center(
++            child: NovelCover(
++              widget.book,
++              width: 124,
++              height: 172,
++              heroTag: widget.coverHeroTag,
++            ),
++          ),
++          const SizedBox(height: 22),
++          AppText(
++            widget.book.title,
++            style: Theme.of(context).textTheme.headlineSmall,
++          ),
++          const SizedBox(height: 8),
++          AppText(
++            [
++              widget.book.author,
++              widget.edition.source,
++            ].where((value) => value.isNotEmpty).join(' · '),
++          ),
++          const SizedBox(height: 24),
++          if (busy) const LinearProgressIndicator(),
++          if (error case final message?) AppText(message),
++          FilledButton(
++            onPressed: busy ? null : _activate,
++            child: AppText(
++              imported != null ? '已入库 · 开始阅读' : widget.edition.action,
++            ),
++          ),
++        ],
++      ),
++    ),
++  );
++}
+diff --git a/lib/arc_chapter_downloads.dart b/lib/arc_chapter_downloads.dart
+new file mode 100644
+index 0000000..390317a
+--- /dev/null
++++ b/lib/arc_chapter_downloads.dart
+@@ -0,0 +1,470 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'package:archive/archive.dart';
++import 'package:crypto/crypto.dart';
++import 'package:file_picker/file_picker.dart';
++import 'package:flutter/cupertino.dart';
++import 'package:flutter/material.dart';
++import 'package:path_provider/path_provider.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++
++import 'arc_sources.dart';
++import 'library_state.dart';
++import 'local_books.dart';
++
++class ArcChapterJob {
++  ArcChapterJob({required this.id, required this.book, this.status='queued',
++    this.completed=0, this.error='', List<ArcRuleChapter>? chapters})
++    : chapters = chapters ?? <ArcRuleChapter>[];
++  final String id;
++  final ArcRuleBook book;
++  final List<ArcRuleChapter> chapters;
++  String status;
++  int completed;
++  String error;
++  String? finalTxt;
++  String? finalEpub;
++
++  int get count => chapters.length;
++  double? get fraction => count == 0 ? null : completed / count;
++  Map<String,dynamic> toJson() => {
++    'id':id, 'title':book.title, 'author':book.author,
++    'url':book.url.toString(), 'source':book.source.raw,
++    'status':status == 'running' ? 'paused' : status,
++    'completed':completed, 'error':error,
++    'chapters':[for(final c in chapters)
++      {'title':c.title,'url':c.url.toString()}],
++    'finalTxt':finalTxt,'finalEpub':finalEpub,
++  };
++
++  static ArcChapterJob? fromJson(dynamic raw) {
++    if(raw is! Map || raw['source'] is! Map) return null;
++    final source = ArcLegadoSource.inspect(
++      Map<String,dynamic>.from(raw['source'] as Map),enabled:true);
++    final uri = Uri.tryParse(raw['url']?.toString() ?? '');
++    if(source == null || uri == null || !source.compatible) return null;
++    final book = ArcRuleBook((raw['title']??'').toString(),
++      (raw['author']??'').toString(),uri,source);
++    final items = <ArcRuleChapter>[];
++    if(raw['chapters'] is List) {
++      for(final item in raw['chapters'] as List) {
++        if(item is! Map) continue;
++        final chapterUri = Uri.tryParse((item['url']??'').toString());
++        if(chapterUri!=null) {
++          items.add(ArcRuleChapter((item['title']??'').toString(),chapterUri));
++        }
++      }
++    }
++    return ArcChapterJob(id:(raw['id']??'').toString(), book:book,
++      status:(raw['status']??'paused').toString(),
++      completed: (raw['completed'] as num?)?.toInt()??0,
++      error:(raw['error']??'').toString(),chapters:items)
++      ..finalTxt=raw['finalTxt'] as String?
++      ..finalEpub=raw['finalEpub'] as String?;
++  }
++}
++
++/// One serial queue: bounded requests, chapter checkpoints, resumable after
++/// app restart, no background service and no bypass of source permissions.
++class ArcChapterQueue extends ChangeNotifier {
++  ArcChapterQueue._();
++  static final instance = ArcChapterQueue._();
++  final jobs = <ArcChapterJob>[];
++  bool _loaded=false;
++  final _active=<String>{};
++  Future<void> _writes=Future<void>.value();
++  static const key='arc_reader_chapter_jobs_v1';
++
++  Future<void> load() async {
++    if(_loaded)return;
++    _loaded=true;
++    final prefs=await SharedPreferences.getInstance();
++    try {
++      final data=jsonDecode(prefs.getString(key)??'[]');
++      if(data is List) {
++        for(final item in data) {
++          final job=ArcChapterJob.fromJson(item);
++          if(job!=null && jobs.length<40)jobs.add(job);
++        }
++      }
++    }catch(_){}
++    notifyListeners();
++  }
++
++  Future<void> _save() async {
++    notifyListeners();
++    final snapshot=jsonEncode(jobs.map((j)=>j.toJson()).toList());
++    _writes=_writes.catchError((Object _) {}).then((_) async {
++      final prefs=await SharedPreferences.getInstance();
++      await prefs.setString(key,snapshot);
++    });
++    await _writes;
++  }
++
++  String _id(ArcRuleBook book) =>
++      sha1.convert(utf8.encode('${book.source.website}|${book.url}')).toString();
++
++  Future<ArcChapterJob> queue(ArcRuleBook book,
++      LocalBookStore books,LibraryState library) async {
++    await load();
++    final id=_id(book);
++    ArcChapterJob job=jobs.firstWhere(
++      (j)=>j.id==id,
++      orElse:(){
++        final item=ArcChapterJob(id:id,book:book);
++        jobs.insert(0,item);
++        return item;
++      },
++    );
++    if(job.status=='complete')return job;
++    job.status='queued';
++    job.error='';
++    await _save();
++    unawaited(start(job,books,library));
++    return job;
++  }
++
++  Future<Directory> _folder(String id) async {
++    final parent=await getApplicationSupportDirectory();
++    return Directory('${parent.path}/arc_chapters/$id')..createSync(recursive:true);
++  }
++
++  Future<void> start(ArcChapterJob job, LocalBookStore books,
++      LibraryState library) async {
++    if(_active.isNotEmpty || job.status=='running' ||
++        job.status=='complete')return;
++    _active.add(job.id);
++    job.status='running';
++    job.error='';
++    await _save();
++    try {
++      final provider=ArcLegadoLite(job.book.source);
++      if(job.chapters.isEmpty) {
++        final chapters=await provider.chapters(job.book);
++        if(chapters.isEmpty)throw const FormatException('无法获得章节目录');
++        if(chapters.length>3000) {
++          throw const FormatException('章节超过 3000，请使用分卷方式下载');
++        }
++        job.chapters.addAll(chapters);
++        await _save();
++      }
++      final folder=await _folder(job.id);
++      for(var i=0;i<job.count;i++) {
++        if(job.status=='paused')break;
++        final part=File('${folder.path}/c${i.toString().padLeft(5,'0')}.txt');
++        if(await part.exists() && await part.length()>=20) {
++          if(job.completed<i+1) {job.completed=i+1;await _save();}
++          continue;
++        }
++        String? data;
++        Object? lastError;
++        for(var retry=0;retry<3;retry++) {
++          try {
++            data=await provider.content(job.chapters[i]);
++            break;
++          }catch(e) {
++            lastError=e;
++            if(retry<2) await Future<void>.delayed(
++              Duration(milliseconds:900*(retry+1)));
++          }
++        }
++        if(data==null)throw FormatException(
++          '第${i+1}章失败（可重试）：$lastError');
++        await part.writeAsString(data,encoding:utf8,flush:true);
++        job.completed=i+1;
++        await _save();
++      }
++      if(job.status=='paused') {await _save();return;}
++      if(job.completed!=job.count) {
++        throw const FormatException('未完成全部章节');
++      }
++      final base=job.book.title.replaceAll(RegExp(r'[\\/:*?"<>|]'),'_');
++      final title=base.isEmpty ? '在线书籍' :
++          base.length>65?base.substring(0,65):base;
++      final txt=File('${folder.path}/$title.txt');
++      final epub=File('${folder.path}/$title.epub');
++      final sink=txt.openWrite(encoding:utf8);
++      sink.writeln(job.book.title);
++      sink.writeln('作者：${job.book.author}');
++      sink.writeln();
++      var total=0;
++      final entries=<String>[];
++      try {
++        for(var i=0;i<job.chapters.length;i++) {
++          final path=File('${folder.path}/c${i.toString().padLeft(5,'0')}.txt');
++          final text=await path.readAsString(encoding:utf8);
++          total+=utf8.encode(text).length;
++          if(total>45*1024*1024) {
++            throw const FormatException('正文超过 45MB，请分卷保存');
++          }
++          sink.writeln(job.chapters[i].title);
++          sink.writeln(text);
++          sink.writeln();
++          entries.add(text);
++        }
++      } finally {
++        await sink.flush();
++        await sink.close();
++      }
++      await ArcEpubWriter.write(epub,job.book.title,job.book.author,
++        job.chapters.map((e)=>e.title).toList(),entries);
++      job.finalTxt=txt.path;
++      job.finalEpub=epub.path;
++      final novel=await books.importFile('$title.epub',epub.path);
++      await library.setLocalBookHidden(novel.id,false);
++      job.status='complete';
++      job.error='';
++      await _save();
++    }catch(e) {
++      if(job.status!='paused') {
++        job.status='failed';
++        job.error=e.toString();
++        await _save();
++      }
++    }finally{
++      _active.remove(job.id);
++      notifyListeners();
++    }
++  }
++
++  Future<void> pause(ArcChapterJob job) async {
++    if(job.status=='running'||job.status=='queued') {
++      job.status='paused';
++      await _save();
++    }
++  }
++
++  Future<void> remove(ArcChapterJob job) async {
++    if(job.status=='running') {
++      await pause(job);
++      return;
++    }
++    jobs.remove(job);
++    await _save();
++  }
++}
++
++class ArcEpubWriter {
++  static String _xml(String s) => s.replaceAll('&','&amp;')
++    .replaceAll('<','&lt;').replaceAll('>','&gt;')
++    .replaceAll('"','&quot;').replaceAll("'",'&apos;');
++
++  static Future<void> write(File file,String title,String author,
++      List<String> headings,List<String> texts) async {
++    if(headings.length!=texts.length || headings.isEmpty) {
++      throw const FormatException('EPUB 章节不完整');
++    }
++    final zip=Archive();
++    final mime=utf8.encode('application/epub+zip');
++    zip.addFile(ArchiveFile.noCompress('mimetype',mime.length,mime));
++    void add(String name,String content) {
++      final bytes=utf8.encode(content);
++      zip.addFile(ArchiveFile(name,bytes.length,bytes));
++    }
++    add('META-INF/container.xml','''<?xml version="1.0" encoding="UTF-8"?>
++<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
++<rootfiles><rootfile full-path="OEBPS/content.opf"
++media-type="application/oebps-package+xml"/></rootfiles></container>''');
++    final manifests=<String>[];
++    final spine=<String>[];
++    final links=<String>[];
++    for(var i=0;i<headings.length;i++) {
++      final id='c${i+1}';
++      final name='chapters/$id.xhtml';
++      final text=_xml(texts[i]).replaceAll('\r\n','\n')
++        .split('\n').where((line)=>line.trim().isNotEmpty)
++        .map((line)=>'<p>$line</p>').join('\n');
++      add('OEBPS/$name','''<?xml version="1.0" encoding="UTF-8"?>
++<html xmlns="http://www.w3.org/1999/xhtml">
++<head><title>${_xml(headings[i])}</title>
++<meta charset="UTF-8"/></head>
++<body><h2>${_xml(headings[i])}</h2>$text</body></html>''');
++      manifests.add('<item id="$id" href="$name" media-type="application/xhtml+xml"/>');
++      spine.add('<itemref idref="$id"/>');
++      links.add('<li><a href="$name">${_xml(headings[i])}</a></li>');
++    }
++    add('OEBPS/nav.xhtml','''<?xml version="1.0" encoding="UTF-8"?>
++<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
++<head><title>目录</title></head><body><nav epub:type="toc" id="toc">
++<ol>${links.join()}</ol></nav></body></html>''');
++    final date=DateTime.now().toUtc().toIso8601String().split('.').first+'Z';
++    add('OEBPS/content.opf','''<?xml version="1.0" encoding="UTF-8"?>
++<package version="3.0" unique-identifier="bookid"
++xmlns="http://www.idpf.org/2007/opf">
++<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
++<dc:identifier id="bookid">urn:arc-reader:${DateTime.now().microsecondsSinceEpoch}</dc:identifier>
++<dc:title>${_xml(title)}</dc:title><dc:creator>${_xml(author)}</dc:creator>
++<dc:language>zh</dc:language>
++<meta property="dcterms:modified">$date</meta>
++</metadata><manifest>
++<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
++${manifests.join()}</manifest><spine>${spine.join()}</spine>
++</package>''');
++    final bytes=ZipEncoder().encode(zip);
++    await file.writeAsBytes(bytes,flush:true);
++  }
++}
++
++class ArcChapterDownloadPage extends StatefulWidget {
++  const ArcChapterDownloadPage({super.key, required this.books,required this.library});
++  final LocalBookStore books;
++  final LibraryState library;
++  @override
++  State<ArcChapterDownloadPage> createState()=>_ArcChapterDownloadPageState();
++}
++class _ArcChapterDownloadPageState extends State<ArcChapterDownloadPage> {
++  final queue=ArcChapterQueue.instance;
++  @override
++  void initState() {super.initState();unawaited(queue.load());}
++
++  Future<void> _export(ArcChapterJob job,bool epub) async {
++    final path=epub?job.finalEpub:job.finalTxt;
++    if(path==null)return;
++    try {
++      final bytes=await File(path).readAsBytes();
++      await FilePicker.platform.saveFile(
++        dialogTitle:'导出电子书',
++        fileName:'${job.book.title}.${epub?'epub':'txt'}',
++        bytes:bytes,
++      );
++    }catch(e) {
++      if(mounted)ScaffoldMessenger.of(context).showSnackBar(
++        SnackBar(content:Text('导出失败：$e')));
++    }
++  }
++
++  @override
++  Widget build(BuildContext context)=>Scaffold(
++    appBar:AppBar(title:const Text('下载管理')),
++    body:AnimatedBuilder(animation:queue,builder:(context,_)=>ListView(
++      padding:const EdgeInsets.all(14),
++      children:[
++        for(final job in queue.jobs)
++          Card(child:Padding(padding:const EdgeInsets.all(14),
++            child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
++              Text(job.book.title,style:Theme.of(context).textTheme.titleMedium),
++              const SizedBox(height:8),
++              LinearProgressIndicator(value:job.fraction),
++              const SizedBox(height:7),
++              Text('${job.status} · ${job.completed}/${job.count} 章',
++                style:Theme.of(context).textTheme.bodySmall),
++              if(job.error.isNotEmpty)
++                Text(job.error,style:TextStyle(color:Theme.of(context).colorScheme.error)),
++              Wrap(spacing:8,children:[
++                if(job.status=='running'||job.status=='queued')
++                  TextButton(onPressed:()=>queue.pause(job),
++                    child:const Text('暂停')),
++                if(job.status=='paused'||job.status=='failed')
++                  TextButton(onPressed:()=>queue.start(job,widget.books,widget.library),
++                    child:const Text('继续/重试')),
++                if(job.status=='complete')...[
++                  TextButton(onPressed:()=>_export(job,true),
++                    child:const Text('导出 EPUB')),
++                  TextButton(onPressed:()=>_export(job,false),
++                    child:const Text('导出 TXT')),
++                ],
++                if(job.status!='running')
++                  TextButton(onPressed:()=>queue.remove(job),
++                    child:const Text('移除任务')),
++              ]),
++            ]))),
++        if(queue.jobs.isEmpty)const Padding(
++          padding:EdgeInsets.all(24),
++          child:Center(child:Text('还没有下载任务')),
++        ),
++      ],
++    )),
++  );
++}
++
++class ArcRuleBookPage extends StatefulWidget {
++  const ArcRuleBookPage({super.key,required this.book,required this.books,
++    required this.library});
++  final ArcRuleBook book;
++  final LocalBookStore books;
++  final LibraryState library;
++  @override
++  State<ArcRuleBookPage> createState()=>_ArcRuleBookPageState();
++}
++class _ArcRuleBookPageState extends State<ArcRuleBookPage> {
++  late final Future<List<ArcRuleChapter>> toc=
++    ArcLegadoLite(widget.book.source).chapters(widget.book);
++
++  void _download() async {
++    await ArcChapterQueue.instance.queue(widget.book,widget.books,widget.library);
++    if(!mounted)return;
++    await Navigator.of(context).push(MaterialPageRoute<void>(
++      builder:(_)=>ArcChapterDownloadPage(
++        books:widget.books,library:widget.library)));
++  }
++
++  @override
++  Widget build(BuildContext context)=>Scaffold(
++    appBar:AppBar(title:Text(widget.book.title),actions:[
++      IconButton(
++        tooltip:'下载管理',
++        onPressed:()=>Navigator.push(context,MaterialPageRoute<void>(
++          builder:(_)=>ArcChapterDownloadPage(
++            books:widget.books,library:widget.library))),
++        icon:const Icon(CupertinoIcons.arrow_down_circle)),
++    ]),
++    body:FutureBuilder<List<ArcRuleChapter>>(
++      future:toc,
++      builder:(context,snapshot){
++        if(snapshot.hasError) return Center(child:Text(
++          '目录读取失败：${snapshot.error}'));
++        if(!snapshot.hasData) return const Center(
++          child:CircularProgressIndicator());
++        final chapters=snapshot.data!;
++        return Column(children:[
++          Padding(padding:const EdgeInsets.all(14),
++            child:FilledButton.icon(
++              onPressed:chapters.isEmpty?null:_download,
++              icon:const Icon(CupertinoIcons.arrow_down_to_line),
++              label:const Text('整本下载并加入书架'),
++            )),
++          Expanded(child:ListView.builder(
++            itemCount:chapters.length,
++            itemBuilder:(context,index)=>ListTile(
++              title:Text(chapters[index].title),
++              trailing:const Icon(CupertinoIcons.chevron_right,size:15),
++              onTap:()=>Navigator.push(context,MaterialPageRoute<void>(
++                builder:(_)=>ArcRuleChapterPreviewPage(
++                  chapter:chapters[index],book:widget.book))),
++            ),
++          )),
++        ]);
++      },
++    ),
++  );
++}
++
++class ArcRuleChapterPreviewPage extends StatefulWidget {
++  const ArcRuleChapterPreviewPage({super.key,required this.chapter,
++    required this.book});
++  final ArcRuleBook book;
++  final ArcRuleChapter chapter;
++  @override
++  State<ArcRuleChapterPreviewPage> createState() =>
++      _ArcRuleChapterPreviewPageState();
++}
++class _ArcRuleChapterPreviewPageState extends State<ArcRuleChapterPreviewPage> {
++  late final Future<String> body=ArcLegadoLite(widget.book.source)
++    .content(widget.chapter);
++  @override
++  Widget build(BuildContext context)=>Scaffold(
++    appBar:AppBar(title:Text(widget.chapter.title)),
++    body:FutureBuilder<String>(future:body,builder:(context,snapshot){
++      if(snapshot.hasError)return Center(child:Text('正文获取失败：${snapshot.error}'));
++      if(!snapshot.hasData)return const Center(child:CircularProgressIndicator());
++      return ListView(padding:const EdgeInsets.fromLTRB(24,22,24,50),
++        children:[
++          Text(widget.chapter.title,
++            style:Theme.of(context).textTheme.titleLarge),
++          const SizedBox(height:24),
++          Text(snapshot.data!,style:const TextStyle(fontSize:18,height:1.8)),
++        ]);
++    }),
++  );
++}
+diff --git a/lib/arc_publisher_catalog.dart b/lib/arc_publisher_catalog.dart
+new file mode 100644
+index 0000000..974b3fe
+--- /dev/null
++++ b/lib/arc_publisher_catalog.dart
+@@ -0,0 +1,39 @@
++/// Small, verified title index. These are publisher links, not download URLs.
++class ArcPublisherBook {
++  const ArcPublisherBook(
++    this.title,
++    this.author,
++    this.edition,
++    this.address, {
++    this.aliases = const [],
++  });
++
++  final String title;
++  final String author;
++  final String edition;
++  final String address;
++  final List<String> aliases;
++
++  static const titles = [
++    ArcPublisherBook(
++      '仙逆',
++      '耳根',
++      '纵横中文网 · 简中',
++      'https://m.zongheng.com/book/1501652',
++    ),
++    ArcPublisherBook(
++      '诡秘之主',
++      '爱潜水的乌贼',
++      '起点中文网 · 简中',
++      'https://www.qidian.com/book/1010868264/',
++      aliases: ['詭秘之主', 'Lord of Mysteries'],
++    ),
++    ArcPublisherBook(
++      '蛊真人',
++      '蛊真人',
++      'WebNovel · 英译',
++      'https://www.webnovel.com/book/7996858406002505/',
++      aliases: ['蠱真人', 'Reverend Insanity'],
++    ),
++  ];
++}
+diff --git a/lib/arc_sources.dart b/lib/arc_sources.dart
+new file mode 100644
+index 0000000..2051c7e
+--- /dev/null
++++ b/lib/arc_sources.dart
+@@ -0,0 +1,646 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'package:file_picker/file_picker.dart';
++import 'package:flutter/cupertino.dart';
++import 'package:flutter/material.dart';
++import 'package:html/parser.dart' as html_parser;
++import 'package:shared_preferences/shared_preferences.dart';
++
++import 'app_ui.dart';
++
++/// Supported Legado subset: simple GET search URL with {{key}}, simple
++/// JSONPath ($.a.b[*]) or HTML CSS text / href selectors. Everything else
++/// is retained but disabled, not falsely advertised as compatible.
++class ArcLegadoSource {
++  ArcLegadoSource(this.raw, this.issues, {this.enabled = false});
++  final Map<String, dynamic> raw;
++  final List<String> issues;
++  bool enabled;
++  String get name => (raw['bookSourceName'] ?? '未命名书源').toString();
++  String get website => (raw['bookSourceUrl'] ?? '').toString();
++  String get id => website;
++  bool get compatible => issues.isEmpty;
++
++  static ArcLegadoSource? inspect(Map<String, dynamic> raw,
++      {bool enabled = false}) {
++    if (raw['bookSourceUrl'] is! String) return null;
++    final errors = <String>[];
++    final base = Uri.tryParse(raw['bookSourceUrl'] as String);
++    if (base == null || base.scheme != 'https' || base.host.isEmpty ||
++        base.userInfo.isNotEmpty ||
++        base.port != 443 ||
++        base.host == 'localhost' ||
++        base.host.endsWith('.local') ||
++        InternetAddress.tryParse(base.host) != null) {
++      errors.add('仅支持公开 HTTPS 站点');
++    }
++    final search = (raw['searchUrl'] ?? '').toString();
++    if (!search.contains('{{key}}')) errors.add('缺少 {{key}} 搜索参数');
++    final template = search.replaceAll('{{key}}', 'arc');
++    if (template.contains('{') || template.contains('}')) {
++      errors.add('暂不支持动态 URL 脚本/请求体');
++    }
++    const requiredRules = {
++      'ruleSearch': ['bookList', 'name', 'bookUrl'],
++      'ruleToc': ['chapterList', 'chapterName', 'chapterUrl'],
++      'ruleContent': ['content'],
++    };
++    for (final entry in requiredRules.entries) {
++      final group = raw[entry.key];
++      if (group is! Map ||
++          entry.value.any(
++            (field) =>
++                group[field] is! String ||
++                (group[field] as String).trim().isEmpty,
++          )) {
++        errors.add('缺少 ${entry.key} 必填规则');
++      }
++    }
++    for (final kind in ['ruleSearch','ruleBookInfo','ruleToc','ruleContent']) {
++      final group = raw[kind];
++      if (group is! Map) {
++        if (kind != 'ruleBookInfo') errors.add('缺少 $kind');
++        continue;
++      }
++      for (final value in group.values) {
++        if (value is! String) continue;
++        final q = value.toLowerCase();
++        if (q.contains('@js:') || q.contains('js:') ||
++            q.contains('webview') || q.contains('javascript:') ||
++            q.contains('java.') || q.contains('eval(')) {
++          errors.add('含 JS / WebView 规则，暂不执行');
++        }
++        if (q.contains('@xpath:') || q.startsWith('//') ||
++            q.contains('##') || q.startsWith('@@') ||
++            q.contains('||') || q.contains('&&')) {
++          errors.add('含 XPath / 正则或组合规则，暂不支持');
++        }
++      }
++    }
++    final extra = raw['searchUrl']?.toString().toLowerCase() ?? '';
++    if (extra.contains('method') || extra.contains('post') ||
++        extra.contains('charset') || extra.contains('gbk')) {
++      errors.add('暂不支持 POST / GBK 搜索');
++    }
++    // A small and predictable subset, never run untrusted JavaScript.
++    for (final key in ['ruleToc','ruleContent']) {
++      final field = raw[key];
++      if (field is! Map) continue;
++      for (final entry in field.values) {
++        if (entry is String && entry.contains('{{')) {
++          errors.add('暂不支持动态表达式');
++        }
++      }
++    }
++    return ArcLegadoSource(raw, errors.toSet().toList(),
++        enabled: enabled && errors.isEmpty);
++  }
++
++  Map<String, dynamic> toJson() =>
++      {'raw': raw, 'enabled': enabled};
++}
++
++class ArcRuleBook {
++  const ArcRuleBook(this.title, this.author, this.url, this.source);
++  final String title, author;
++  final Uri url;
++  final ArcLegadoSource source;
++}
++
++class ArcRuleChapter {
++  const ArcRuleChapter(this.title, this.url);
++  final String title;
++  final Uri url;
++}
++
++/// A deliberately conservative portable Dart rule interpreter.
++/// No JavaScript, cookies, login, WebView, CAPTCHA or paywall extraction.
++class ArcLegadoLite {
++  ArcLegadoLite(this.source);
++  final ArcLegadoSource source;
++  static DateTime? _lastRequest;
++
++  Uri _safe(String link, [Uri? parent]) {
++    final host = Uri.parse(source.website);
++    final url = (parent ?? host).resolve(link);
++    if (url.scheme != 'https' || url.host != host.host ||
++        url.hasPort && url.port != 443 ||
++        url.userInfo.isNotEmpty || url.fragment.isNotEmpty) {
++      throw const FormatException('书源请求不得跨越原站域名或使用非 HTTPS');
++    }
++    return url;
++  }
++
++  Future<String> _get(Uri url) async {
++    final last = _lastRequest;
++    if (last != null) {
++      final remaining = 650 -
++          DateTime.now().difference(last).inMilliseconds;
++      if (remaining > 0) {
++        await Future<void>.delayed(Duration(milliseconds: remaining));
++      }
++    }
++    _lastRequest = DateTime.now();
++    final client = HttpClient()
++      ..connectionTimeout = const Duration(seconds: 12);
++    try {
++      final request = await client.getUrl(url)
++          .timeout(const Duration(seconds: 18));
++      request.followRedirects = false;
++      request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/1.6');
++      final response = await request.close()
++          .timeout(const Duration(seconds: 20));
++      if (response.isRedirect) throw const FormatException('书源重定向，停止访问');
++      if (response.statusCode != 200) {
++        throw HttpException('书源返回 HTTP ${response.statusCode}');
++      }
++      const max = 3 * 1024 * 1024;
++      if (response.contentLength > max) {
++        throw const FormatException('书源正文过大');
++      }
++      final bytes = <int>[];
++      await for (final chunk in response.timeout(
++          const Duration(seconds: 25))) {
++        bytes.addAll(chunk);
++        if (bytes.length > max) {
++          throw const FormatException('书源正文超出限制');
++        }
++      }
++      return utf8.decode(bytes, allowMalformed: false);
++    } finally { client.close(force: true); }
++  }
++
++  dynamic _jsonpath(dynamic value, String raw) {
++    String expression = raw.trim();
++    if (expression.startsWith('@json:')) {
++      expression = expression.substring(6).trim();
++    }
++    if (expression == r'$') return value;
++    if (!expression.startsWith(r'$.')) return null;
++    dynamic current = value;
++    for (final token in expression.substring(2).split('.')) {
++      final match = RegExp(r'^([^\[\]]+)(?:\[(\*|\d+)\])?$')
++          .firstMatch(token);
++      if (match == null) return null;
++      if (current is! Map) return null;
++      current = current[match.group(1)];
++      if (match.group(2) == '*') {
++        if (current is! List) return null;
++      } else if (match.group(2) != null) {
++        if (current is! List) return null;
++        final index = int.parse(match.group(2)!);
++        if (index >= current.length) return null;
++        current = current[index];
++      }
++    }
++    return current;
++  }
++
++  bool _isJsonRule(String rule) =>
++      rule.trim() == r'$' ||
++      rule.trimLeft().startsWith(r'$.') ||
++      rule.trimLeft().startsWith('@json:');
++
++  String _css(String rule) {
++    final value = rule.trim();
++    return value.startsWith('@css:') ? value.substring(5) : value;
++  }
++
++  String _selector(String rule) {
++    var q = rule.trim();
++    q = q.replaceAllMapped(
++      RegExp(r'\bclass\.([a-zA-Z0-9_-]+)'),
++      (m) => '.${m.group(1)}');
++    q = q.replaceAllMapped(
++      RegExp(r'\bid\.([a-zA-Z0-9_-]+)'),
++      (m) => '#${m.group(1)}');
++    q = q.replaceAllMapped(
++      RegExp(r'\btag\.([a-zA-Z0-9_-]+)'),
++      (m) => m.group(1)!);
++    return q;
++  }
++
++  List<dynamic> _list(dynamic input, String rule) {
++    if (_isJsonRule(rule)) {
++      final result = _jsonpath(input, rule);
++      return result is List ? result : result == null ? [] : [result];
++    }
++    final doc = html_parser.parse(input is String ? input : '');
++    return doc.querySelectorAll(_selector(_css(rule).split('@').first));
++  }
++
++  String _string(dynamic input, String rule) {
++    if (_isJsonRule(rule)) {
++      return (_jsonpath(input, rule) ?? '').toString().trim();
++    }
++    if (rule.trim().isEmpty) return '';
++    final parts = _css(rule).split('@');
++    final attribute = parts.length > 1 ? parts.last : 'text';
++    final selector = _selector(parts.length > 1
++        ? parts.sublist(0, parts.length - 1).join(' ')
++        : rule);
++    dynamic node = input;
++    if (selector.trim().isNotEmpty) {
++      try { node = input.querySelector(selector); }
++      catch (_) { node = null; }
++    }
++    if (node == null) return '';
++    if (attribute == 'href' || attribute == 'src' ||
++        attribute == 'content') {
++      return (node.attributes?[attribute] ?? '').toString().trim();
++    }
++    if (attribute == 'html') return node.innerHtml?.toString() ?? '';
++    return (node.text ?? '').toString().trim();
++  }
++
++  Future<List<ArcRuleBook>> search(String keyword) async {
++    if (!source.enabled || !source.compatible) return const [];
++    final urlTemplate = (source.raw['searchUrl'] ?? '').toString();
++    final url = _safe(urlTemplate.replaceAll(
++        '{{key}}', Uri.encodeQueryComponent(keyword)));
++    final response = await _get(url);
++    final group = Map<String, dynamic>.from(source.raw['ruleSearch'] as Map);
++    final listRule = (group['bookList'] ?? '').toString();
++    final body = _isJsonRule(listRule) ? jsonDecode(response) : response;
++    final entries = _list(body, listRule);
++    final output = <ArcRuleBook>[];
++    for (final item in entries.take(40)) {
++      final title = _string(item, (group['name'] ?? '').toString());
++      final author = _string(item, (group['author'] ?? '').toString());
++      final bookUrl = _string(item, (group['bookUrl'] ?? '').toString());
++      if (title.isEmpty || bookUrl.isEmpty) continue;
++      try {
++        output.add(ArcRuleBook(title, author, _safe(bookUrl,url), source));
++      } catch (_) {}
++    }
++    return output;
++  }
++
++  Future<List<ArcRuleChapter>> chapters(ArcRuleBook book) async {
++    final details = await _get(_safe(book.url.toString()));
++    final info = source.raw['ruleBookInfo'];
++    var toc = book.url;
++    if (info is Map && info['tocUrl'] is String) {
++      final rule = info['tocUrl'] as String;
++      if (rule.trim().isNotEmpty) {
++        final data = _isJsonRule(rule)
++            ? jsonDecode(details)
++            : html_parser.parse(details);
++        final path = _string(data, rule);
++        if (path.isNotEmpty) toc = _safe(path, book.url);
++      }
++    }
++    final tocBody = toc == book.url ? details : await _get(toc);
++    final rules = Map<String, dynamic>.from(source.raw['ruleToc'] as Map);
++    final listRule = (rules['chapterList'] ?? '').toString();
++    final data = _isJsonRule(listRule)
++        ? jsonDecode(tocBody) : tocBody;
++    final entries = _list(data,listRule);
++    final items = <ArcRuleChapter>[];
++    for (final item in entries.take(3000)) {
++      final title = _string(item, (rules['chapterName'] ?? '').toString());
++      final path = _string(item, (rules['chapterUrl'] ?? '').toString());
++      if (title.isEmpty || path.isEmpty) continue;
++      try { items.add(ArcRuleChapter(title, _safe(path, toc))); }
++      catch (_) {}
++    }
++    return items;
++  }
++
++  Future<String> content(ArcRuleChapter chapter) async {
++    final body = await _get(_safe(chapter.url.toString()));
++    final rules = Map<String,dynamic>.from(source.raw['ruleContent'] as Map);
++    final rule = (rules['content'] ?? '').toString();
++    final data = _isJsonRule(rule) ? jsonDecode(body) : html_parser.parse(body);
++    final result = _string(data, rule);
++    if (result.length < 20) {
++      throw const FormatException('正文为空或未命中规则，不能算作下载成功');
++    }
++    return result;
++  }
++}
++
++class ArcSourceRegistry extends ChangeNotifier {
++  ArcSourceRegistry._();
++  static final instance = ArcSourceRegistry._();
++  final _sources = <ArcLegadoSource>[];
++  Future<void>? _loading;
++  List<ArcLegadoSource> get sources => List.unmodifiable(_sources);
++  static const key = 'arc_reader_legado_sources_v1';
++
++  Future<void> load() => _loading ??= _restore();
++
++  Future<void> _restore() async {
++    final prefs = await SharedPreferences.getInstance();
++    final raw = prefs.getString(key);
++    if (raw == null) return;
++    try {
++      final items = jsonDecode(raw);
++      if (items is! List) return;
++      for (final item in items) {
++        if (item is! Map || item['raw'] is! Map) continue;
++        final config = ArcLegadoSource.inspect(
++          Map<String,dynamic>.from(item['raw'] as Map),
++          enabled:item['enabled']==true,
++        );
++        if(config!=null && _sources.length<100) _sources.add(config);
++      }
++    } catch (_) {}
++    notifyListeners();
++  }
++
++  Future<int> importJson(String input) async {
++    if (input.length > 2*1024*1024) {
++      throw const FormatException('书源 JSON 不得超过 2MB');
++    }
++    await load();
++    final data = jsonDecode(input);
++    final items = data is List ? data : [data];
++    var added = 0;
++    for (final item in items) {
++      if (item is! Map) continue;
++      final entry = ArcLegadoSource.inspect(Map<String,dynamic>.from(item));
++      if (entry == null) continue;
++      final index = _sources.indexWhere((e) => e.id == entry.id);
++      if (index >= 0) {
++        entry.enabled = entry.compatible && _sources[index].enabled;
++        _sources[index] = entry;
++      } else if (_sources.length < 100) {
++        _sources.add(entry);
++        added++;
++      }
++    }
++    await save();
++    return added;
++  }
++
++  Future<void> toggle(ArcLegadoSource source, bool value) async {
++    if (!source.compatible) return;
++    source.enabled = value;
++    await save();
++  }
++
++  Future<void> remove(ArcLegadoSource source) async {
++    _sources.remove(source);
++    await save();
++  }
++
++  Future<void> save() async {
++    final prefs = await SharedPreferences.getInstance();
++    await prefs.setString(key,
++        jsonEncode(_sources.map((e) => e.toJson()).toList()));
++    notifyListeners();
++  }
++}
++
++class ArcSourceManagerPage extends StatefulWidget {
++  const ArcSourceManagerPage({super.key});
++  @override
++  State<ArcSourceManagerPage> createState() => _ArcSourceManagerPageState();
++}
++
++class _ArcSourceManagerPageState extends State<ArcSourceManagerPage> {
++  final manager = ArcSourceRegistry.instance;
++  bool busy = false;
++  String? note;
++  @override
++  void initState() {
++    super.initState();
++    unawaited(manager.load());
++  }
++
++  Future<void> _importText(String text) async {
++    try {
++      final count = await manager.importJson(text);
++      if (mounted) setState(() =>
++          note = '导入 $count 个新书源，部分复杂规则会保留但禁用');
++    } catch (e) {
++      if (mounted) setState(() => note = '导入失败：$e');
++    }
++  }
++
++  Future<void> _local() async {
++    if (busy) return;
++    setState(() => busy = true);
++    try {
++      final result = await FilePicker.platform.pickFiles(
++        type: FileType.custom, allowedExtensions: ['json'], withData:true);
++      if (result == null || result.files.isEmpty) return;
++      final file = result.files.single;
++      if (file.size > 2*1024*1024) {
++        throw const FormatException('书源文件超过 2MB');
++      }
++      final bytes = file.bytes;
++      if (bytes == null) throw const FormatException('无法读取选中的书源文件');
++      await _importText(utf8.decode(bytes));
++    } catch (e) {
++      if (mounted) setState(() => note='读取失败：$e');
++    } finally {
++      if(mounted) setState(() => busy = false);
++    }
++  }
++
++  Future<void> _network() async {
++    final input = TextEditingController();
++    final url = await showDialog<String>(
++      context:context,
++      builder:(dialog)=>AlertDialog(
++        title: const Text('网络导入 JSON'),
++        content:TextField(controller:input,autofocus:true,
++          keyboardType:TextInputType.url,
++          decoration:const InputDecoration(hintText:'https://.../sources.json')),
++        actions:[
++          TextButton(onPressed:()=>Navigator.pop(dialog),
++            child:const Text('取消')),
++          FilledButton(onPressed:()=>Navigator.pop(dialog,input.text),
++            child:const Text('导入')),
++        ],
++      ),
++    );
++    input.dispose();
++    if(url==null || url.isEmpty || busy) return;
++    final uri = Uri.tryParse(url);
++    if(uri==null || uri.scheme!='https' || uri.host.isEmpty ||
++      uri.hasPort && uri.port != 443 || uri.userInfo.isNotEmpty ||
++      uri.host=='localhost' || InternetAddress.tryParse(uri.host)!=null) {
++      setState(()=>note='仅支持公开 HTTPS JSON 地址');
++      return;
++    }
++    setState(()=>busy=true);
++    final client=HttpClient()..connectionTimeout=const Duration(seconds:12);
++    try {
++      final req=await client.getUrl(uri).timeout(const Duration(seconds:18));
++      req.followRedirects=false;
++      final reply=await req.close().timeout(const Duration(seconds:20));
++      if(reply.isRedirect || reply.statusCode!=200) {
++        throw const FormatException('下载失败或发生跳转');
++      }
++      const max=2*1024*1024;
++      final bytes=<int>[];
++      await for(final chunk in reply.timeout(const Duration(seconds:25))) {
++        bytes.addAll(chunk);
++        if(bytes.length>max)throw const FormatException('文件超过 2MB');
++      }
++      await _importText(utf8.decode(bytes));
++    } catch(e) {
++      if(mounted)setState(()=>note='导入失败：$e');
++    } finally {
++      client.close(force:true);
++      if(mounted)setState(()=>busy=false);
++    }
++  }
++
++  Future<void> _diagnose(ArcLegadoSource source) async {
++    var keyword = '';
++    final confirmed = await showDialog<bool>(
++      context: context,
++      builder: (dialog) => AlertDialog(
++        title: Text('测试 ${source.name}'),
++        content: TextField(
++          autofocus: true,
++          onChanged: (value) => keyword = value.trim(),
++          onSubmitted: (_) => Navigator.pop(dialog, true),
++          decoration: const InputDecoration(hintText: '输入该书源已有的书名'),
++        ),
++        actions: [
++          TextButton(
++            onPressed: () => Navigator.pop(dialog, false),
++            child: const Text('取消'),
++          ),
++          FilledButton(
++            onPressed: () => Navigator.pop(dialog, true),
++            child: const Text('测试'),
++          ),
++        ],
++      ),
++    );
++    if (!mounted || confirmed != true || keyword.isEmpty || busy) return;
++    setState(() {
++      busy = true;
++      note = '正在测试 ${source.name}…';
++    });
++    final engine = ArcLegadoLite(
++      ArcLegadoSource(source.raw, source.issues, enabled: true),
++    );
++    var stage = '搜索';
++    try {
++      final books = await engine.search(keyword);
++      if (books.isEmpty) throw const FormatException('未返回匹配书目');
++      final book = books.firstWhere(
++        (book) => book.title.contains(keyword),
++        orElse: () => books.first,
++      );
++      stage = '目录';
++      final chapters = await engine.chapters(book);
++      if (chapters.isEmpty) throw const FormatException('未读到章节');
++      stage = '首章正文';
++      await engine.content(chapters.first);
++      if (mounted)
++        setState(
++          () => note = '《${book.title}》可搜索，找到 ${chapters.length} 章，首章正文可读取',
++        );
++    } catch (error) {
++      if (mounted) setState(() => note = '${source.name} · ${stage}失败：$error');
++    } finally {
++      if (mounted) setState(() => busy = false);
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) => Scaffold(
++    appBar: AppBar(title: const Text('书源管理')),
++    body: AnimatedBuilder(
++      animation: manager,
++      builder: (context, _) => ListView(
++        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
++        children: [
++          Row(
++            children: [
++              Expanded(
++                child: JellyTapSurface(
++                  onTap: busy ? null : _local,
++                  child: const Padding(
++                    padding: EdgeInsets.all(13),
++                    child: Row(
++                      children: [
++                        Icon(CupertinoIcons.doc),
++                        SizedBox(width: 8),
++                        Text('本地导入'),
++                      ],
++                    ),
++                  ),
++                ),
++              ),
++              Expanded(
++                child: JellyTapSurface(
++                  onTap: busy ? null : _network,
++                  child: const Padding(
++                    padding: EdgeInsets.all(13),
++                    child: Row(
++                      children: [
++                        Icon(CupertinoIcons.cloud_download),
++                        SizedBox(width: 8),
++                        Text('网络导入'),
++                      ],
++                    ),
++                  ),
++                ),
++              ),
++            ],
++          ),
++          if (busy) const LinearProgressIndicator(minHeight: 2),
++          if (note != null)
++            Padding(padding: const EdgeInsets.all(12), child: Text(note!)),
++          const SizedBox(height: 12),
++          const Text(
++            '兼容范围：简单 GET + CSS/JSONPath。JS、WebView、XPath、正则和登录规则不会执行。',
++            style: TextStyle(fontSize: 12, color: Colors.grey),
++          ),
++          const SizedBox(height: 12),
++          for (final source in manager.sources)
++            Card(
++              child: ListTile(
++                title: Text(
++                  source.name,
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                ),
++                onTap: source.compatible && !busy
++                    ? () => _diagnose(source)
++                    : null,
++                subtitle: Text(
++                  source.compatible
++                      ? (source.enabled ? '已启用 · 点此测试' : '待启用 · 点此测试')
++                      : '暂不兼容：${source.issues.join('；')}',
++                  maxLines: 3,
++                  overflow: TextOverflow.ellipsis,
++                ),
++                trailing: Row(
++                  mainAxisSize: MainAxisSize.min,
++                  children: [
++                    Switch(
++                      value: source.enabled,
++                      onChanged: source.compatible
++                          ? (v) => manager.toggle(source, v)
++                          : null,
++                    ),
++                    IconButton(
++                      icon: const Icon(CupertinoIcons.trash, size: 17),
++                      tooltip: '删除书源',
++                      onPressed: () => manager.remove(source),
++                    ),
++                  ],
++                ),
++              ),
++            ),
++          if (manager.sources.isEmpty)
++            const Padding(
++              padding: EdgeInsets.all(24),
++              child: Center(child: Text('尚未导入书源')),
++            ),
++        ],
++      ),
++    ),
++  );
++}
+diff --git a/lib/direct_file_import.dart b/lib/direct_file_import.dart
+new file mode 100644
+index 0000000..dcff470
+--- /dev/null
++++ b/lib/direct_file_import.dart
+@@ -0,0 +1,194 @@
++import 'dart:async';
++import 'dart:io';
++
++import 'package:flutter/cupertino.dart';
++import 'package:flutter/material.dart';
++import 'package:path_provider/path_provider.dart';
++
++import 'library_state.dart';
++import 'local_books.dart';
++
++/// Import a user-supplied direct, publicly downloadable EPUB/TXT file.
++//// No webpage scraping, cookies, bypassed access controls, paywalls or DRM.
++class ArcLinkImportPage extends StatefulWidget {
++  const ArcLinkImportPage({super.key, required this.books, required this.library});
++  final LocalBookStore books;
++  final LibraryState library;
++
++  @override
++  State<ArcLinkImportPage> createState() => _ArcLinkImportPageState();
++}
++
++class _ArcLinkImportPageState extends State<ArcLinkImportPage> {
++  final url = TextEditingController();
++  bool busy = false;
++  int received = 0;
++  int? expected;
++  String? error;
++
++  @override
++  void dispose() {
++    url.dispose();
++    super.dispose();
++  }
++
++  Uri _validated(String source) {
++    final uri = Uri.tryParse(source.trim());
++    if (uri == null ||
++        uri.scheme != 'https' ||
++        uri.userInfo.isNotEmpty ||
++        uri.host.isEmpty ||
++        (uri.hasPort && uri.port != 443) ||
++        uri.host.endsWith('.local') ||
++        uri.host.endsWith('.internal') ||
++        uri.host.toLowerCase() == 'localhost' ||
++        InternetAddress.tryParse(uri.host) != null) {
++      throw const FormatException('请使用公开网站上的 HTTPS 文件直链');
++    }
++    return uri;
++  }
++
++  Future<void> _import() async {
++    if (busy) return;
++    late Uri uri;
++    try {
++      uri = _validated(url.text);
++    } catch (e) {
++      setState(() => error = e.toString());
++      return;
++    }
++    setState(() { busy = true; error = null; received = 0; expected = null; });
++    final client = HttpClient()..connectionTimeout = const Duration(seconds: 12);
++    File? temp;
++    try {
++      final request = await client.getUrl(uri).timeout(const Duration(seconds: 20));
++      request.followRedirects = false;
++      request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/1.5 personal ebook importer');
++      final response = await request.close().timeout(const Duration(seconds: 40));
++      if (response.isRedirect) {
++        throw const FormatException('来源发生跳转，请使用最终文件的 HTTPS 直链');
++      }
++      if (response.statusCode != HttpStatus.ok) {
++        throw HttpException('文件请求失败：HTTP ${response.statusCode}');
++      }
++      if (response.headers.contentType?.mimeType == 'text/html') {
++        throw const FormatException('这是网页而非 EPUB/TXT 文件，可先使用网站提供的下载功能');
++      }
++      const cap = 100 * 1024 * 1024;
++      if (response.contentLength > cap) throw const FormatException('单本文件上限 100 MB');
++      final filename = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '';
++      final ext = filename.toLowerCase().endsWith('.epub')
++          ? '.epub' : filename.toLowerCase().endsWith('.txt')
++          ? '.txt' : response.headers.contentType?.mimeType == 'application/epub+zip'
++          ? '.epub' : response.headers.contentType?.mimeType == 'text/plain'
++          ? '.txt' : '';
++      if (ext.isEmpty) {
++        throw const FormatException('目前仅支持直接下载的 EPUB/TXT 文件');
++      }
++
++      final folder = await getTemporaryDirectory();
++      temp = File('${folder.path}/arc-link-${DateTime.now().microsecondsSinceEpoch}$ext');
++      expected = response.contentLength > 0 ? response.contentLength : null;
++      final sink = temp.openWrite();
++      var total = 0;
++      try {
++        await for (final chunk in response.timeout(const Duration(seconds: 45))) {
++          total += chunk.length;
++          if (total > cap) throw const FormatException('下载超过 100 MB 上限');
++          sink.add(chunk);
++          if (mounted && (total - received >= 128 * 1024)) {
++            setState(() => received = total);
++          }
++        }
++        await sink.flush();
++      } finally {
++        await sink.close();
++      }
++      if (total == 0) throw const FormatException('下载到的文件为空');
++      final head = await temp.openRead(0, 256).fold<List<int>>(
++        <int>[], (bytes, chunk) => bytes..addAll(chunk));
++      if (ext == '.epub') {
++        if (head.length < 4 || head[0] != 0x50 || head[1] != 0x4b ||
++            head[2] != 0x03 || head[3] != 0x04) {
++          throw const FormatException('内容不是有效 EPUB 压缩文件');
++        }
++      } else {
++        final sample = String.fromCharCodes(head).trimLeft().toLowerCase();
++        if (sample.startsWith('<!doctype html') || sample.startsWith('<html')) {
++          throw const FormatException('站点返回了 HTML 页面，而不是纯文本文件');
++        }
++      }
++      final basename = filename.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
++      final cleanName = basename.toLowerCase().endsWith(ext)
++          ? basename : '网络书籍$ext';
++      final name = cleanName.length > 90 ? '网络书籍$ext' : cleanName;
++      final book = await widget.books.importFile(name, temp.path);
++      await widget.library.setLocalBookHidden(book.id, false);
++      if (!mounted) return;
++      ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(content: Text('电子书已保存到本地书架，可离线阅读')));
++      Navigator.of(context).pop(true);
++    } catch (e) {
++      if (mounted) setState(() => error = '导入失败：$e');
++    } finally {
++      if (temp != null) {
++        try { if (await temp.exists()) await temp.delete(); } catch (_) {}
++      }
++      client.close(force: true);
++      if (mounted) setState(() => busy = false);
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final scheme = Theme.of(context).colorScheme;
++    return Scaffold(
++      appBar: AppBar(title: const Text('链接入库')),
++      body: SafeArea(
++        child: ListView(
++          padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
++          children: [
++            TextField(
++              controller: url,
++              maxLines: 3,
++              minLines: 1,
++              enabled: !busy,
++              autofocus: true,
++              keyboardType: TextInputType.url,
++              textInputAction: TextInputAction.done,
++              onSubmitted: (_) => _import(),
++              decoration: InputDecoration(
++                prefixIcon: const Icon(CupertinoIcons.link),
++                hintText: '粘贴 EPUB 或 TXT 的 HTTPS 下载链接',
++                border: OutlineInputBorder(
++                  borderRadius: BorderRadius.circular(18)),
++              ),
++            ),
++            const SizedBox(height: 20),
++            FilledButton.icon(
++              onPressed: busy ? null : _import,
++              icon: busy
++                ? const SizedBox.square(dimension: 18,
++                    child: CircularProgressIndicator(strokeWidth: 2))
++                : const Icon(CupertinoIcons.arrow_down_to_line),
++              label: Text(busy ? '下载并解析中' : '下载并加入书架'),
++            ),
++            if (busy) ...[
++              const SizedBox(height: 16),
++              LinearProgressIndicator(value: expected == null
++                  ? null : (received / expected!).clamp(0.0, 1.0)),
++            ],
++            if (error != null) ...[
++              const SizedBox(height: 14),
++              Text(error!, style: TextStyle(color: scheme.error)),
++            ],
++            const SizedBox(height: 24),
++            Text('只支持来源允许下载的直接文件地址；普通作品网页、付费章节和受保护文件不适用。',
++              style: Theme.of(context).textTheme.bodySmall?.copyWith(
++                color: scheme.onSurfaceVariant)),
++          ],
++        ),
++      ),
++    );
++  }
++}
+diff --git a/lib/epub_image_styles.dart b/lib/epub_image_styles.dart
+index a86e5dc..90f80bc 100644
+--- a/lib/epub_image_styles.dart
++++ b/lib/epub_image_styles.dart
+@@ -168,7 +168,9 @@ Map<Element, Map<String, String>> epubStyleProperties(
+             apply(image, rule.declarationGroup, specificity);
+           }
+         } on FormatException {
+-          /* An unsupported selector does not discard the chapter. */
++          // Ignore invalid selectors and keep the chapter.
++        } on UnimplementedError {
++          // Dynamic CSS states are unavailable in the offline reader.
+         } on UnimplementedError {
+           // html's selector evaluator throws this for valid CSS it cannot
+           // match, such as :hover, :target, :nth-of-type and ::marker.
+diff --git a/lib/home_navigation.dart b/lib/home_navigation.dart
+index 4c8a8bc..67e65f8 100644
+--- a/lib/home_navigation.dart
++++ b/lib/home_navigation.dart
+@@ -26,11 +26,8 @@ class HomeNavigation extends ChangeNotifier {
+   bool get localReader => _value.localReader;
+   bool get combinedShelf => _value.combinedShelf;
+   bool get readableShelfOnly => cachedShelf || localReader;
+-  List<int> get tabs {
+-    if (localReader) return combinedShelf ? const [1, 3] : const [2, 3];
+-    if (combinedShelf) return cachedShelf ? const [1, 3] : const [0, 1, 3];
+-    return cachedShelf ? const [1, 2, 3] : const [0, 1, 2, 3];
+-  }
++  List<int> get tabs =>
++      combinedShelf ? const [1, 3] : const [1, 2, 3];
+ 
+   int destination(int current) => tabs.contains(current)
+       ? current
+diff --git a/lib/lan_handoff_widgets.dart b/lib/lan_handoff_widgets.dart
+new file mode 100644
+index 0000000..a7ef9bb
+--- /dev/null
++++ b/lib/lan_handoff_widgets.dart
+@@ -0,0 +1,49 @@
++import 'package:flutter/material.dart';
++import 'catalog.dart';
++import 'library_state.dart';
++import 'lan_reading_sync.dart';
++
++// Intentionally does not insert any inherited LAN service.
++class LanSyncScope extends StatelessWidget {
++  const LanSyncScope({super.key, this.sync, required this.child});
++  final LanReadingSync? sync;
++  final Widget child;
++  static LanReadingSync? maybeOf(BuildContext context) => null;
++  @override
++  Widget build(BuildContext context) => child;
++}
++
++// Replaces the optional nearby-device toast with a transparent pass-through.
++class LanHandoffMonitor extends StatelessWidget {
++  const LanHandoffMonitor({
++    super.key,
++    required this.handoff,
++    required this.onContinue,
++    required this.reduceMotion,
++    required this.noticeWrapper,
++    required this.child,
++  });
++  final DisabledLanHandoff? handoff;
++  final Future<void> Function(LanHandoffReceipt) onContinue;
++  final bool reduceMotion;
++  final Widget Function(Widget) noticeWrapper;
++  final Widget child;
++  @override
++  Widget build(BuildContext context) => child;
++}
++
++class LanSendBookSheet extends StatelessWidget {
++  const LanSendBookSheet({
++    super.key,
++    required this.sync,
++    required this.book,
++    required this.position,
++    required this.reduceMotion,
++  });
++  final LanReadingSync sync;
++  final Novel book;
++  final ReadingPosition position;
++  final bool reduceMotion;
++  @override
++  Widget build(BuildContext context) => const SizedBox.shrink();
++}
+diff --git a/lib/lan_reading_page.dart b/lib/lan_reading_page.dart
+new file mode 100644
+index 0000000..06412d4
+--- /dev/null
++++ b/lib/lan_reading_page.dart
+@@ -0,0 +1,13 @@
++import 'package:flutter/material.dart';
++import 'lan_reading_sync.dart';
++
++// No entry point can reach this placeholder in Arc Reader; the LAN scope is null.
++class LanReadingPage extends StatelessWidget {
++  const LanReadingPage({super.key, required this.sync, required this.reduceMotion});
++  final LanReadingSync sync;
++  final bool reduceMotion;
++  @override
++  Widget build(BuildContext context) => const Scaffold(
++    body: Center(child: Text('本地阅读器无需局域网服务')),
++  );
++}
+diff --git a/lib/lan_reading_sync.dart b/lib/lan_reading_sync.dart
+new file mode 100644
+index 0000000..41a14ca
+--- /dev/null
++++ b/lib/lan_reading_sync.dart
+@@ -0,0 +1,38 @@
++import 'package:shared_preferences/shared_preferences.dart';
++import 'catalog.dart';
++import 'library_state.dart';
++import 'local_books.dart';
++
++// Arc Reader's LAN feature is intentionally disabled: no socket permission,
++// background discovery, or network state is required in this local-only build.
++class LanHandoffReceipt {
++  const LanHandoffReceipt({this.online});
++  final Object? online;
++}
++
++class LocalHandoffResolution {
++  const LocalHandoffResolution({required this.book, required this.position});
++  final Novel book;
++  final ReadingPosition position;
++}
++
++class DisabledLanHandoff {
++  LanHandoffReceipt? get received => null;
++  Future<LocalHandoffResolution> resolveReceipt(LanHandoffReceipt receipt) async =>
++      throw const FormatException('Arc Reader does not use LAN handoff');
++  void dismissReceipt() {}
++}
++
++class LanReadingSync {
++  LanReadingSync({
++    required LibraryState state,
++    required SharedPreferences preferences,
++    required LocalBookStore? books,
++    required NovelRepository repository,
++  }) : books = books, repository = repository;
++  final LocalBookStore? books;
++  final NovelRepository repository;
++  final DisabledLanHandoff handoff = DisabledLanHandoff();
++  Future<void> initialize() async {}
++  void dispose() {}
++}
+diff --git a/lib/listening/custom_tts.dart b/lib/listening/custom_tts.dart
+new file mode 100644
+index 0000000..7a25841
+--- /dev/null
++++ b/lib/listening/custom_tts.dart
+@@ -0,0 +1,247 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'dart:typed_data' show BytesBuilder;
++import 'package:flutter/foundation.dart';
++import 'package:flutter/services.dart';
++import 'package:xml/xml.dart';
++import 'edge_tts.dart';
++import 'models.dart';
++
++enum SpeechAuthentication { none, subscriptionKey, bearer }
++
++class CustomSpeechConfig {
++  const CustomSpeechConfig({
++    required this.endpoint,
++    required this.voiceId,
++    required this.namespace,
++    this.locale = 'zh-CN',
++    this.label = '自定义音色',
++    this.authentication = SpeechAuthentication.none,
++    this.secret = '',
++  });
++  final Uri endpoint;
++  final String voiceId, namespace, locale, label, secret;
++  final SpeechAuthentication authentication;
++  SpeechVoice get voice => SpeechVoice(
++    id: voiceId,
++    label: label,
++    source: ListeningSource.custom,
++    locale: locale,
++    engine: namespace,
++  );
++  void validate() {
++    if (endpoint.scheme != 'https' ||
++        endpoint.host.isEmpty ||
++        endpoint.userInfo.isNotEmpty ||
++        endpoint.hasFragment ||
++        endpoint.toString().length > 2048) {
++      throw const FormatException('请填写完整的 HTTPS 语音合成地址');
++    }
++    if (!RegExp(r'^[A-Za-z0-9_.-]{1,160}$').hasMatch(voiceId) ||
++        !RegExp(
++          r'^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$',
++        ).hasMatch(locale) ||
++        namespace.isEmpty ||
++        label.trim().isEmpty ||
++        label.length > 80) {
++      throw const FormatException('请检查音色 ID、语言代码和名称');
++    }
++    if (secret.length > 8192 ||
++        RegExp(r'[\r\n\x00]').hasMatch(secret) ||
++        (authentication != SpeechAuthentication.none &&
++            secret.trim().isEmpty)) {
++      throw const FormatException('请填写有效的密钥或令牌');
++    }
++  }
++
++  Map<String, Object> toSecureRecord() => {
++    'endpoint': endpoint.toString(),
++    'voice': voiceId,
++    'namespace': namespace,
++    'locale': locale,
++    'label': label,
++    'authentication': authentication.name,
++    'secret': secret,
++  };
++  factory CustomSpeechConfig.fromSecureRecord(Map<String, dynamic> json) {
++    final config = CustomSpeechConfig(
++      endpoint: Uri.parse(json['endpoint']),
++      voiceId: json['voice'],
++      namespace: json['namespace'],
++      locale: json['locale'],
++      label: json['label'],
++      authentication: SpeechAuthentication.values.firstWhere(
++        (a) => a.name == json['authentication'],
++      ),
++      secret: json['secret'],
++    );
++    config.validate();
++    return config;
++  }
++}
++
++abstract interface class SpeechConfigStorage {
++  Future<String?> read();
++  Future<void> write(String? value);
++}
++
++class AndroidSpeechConfigStorage implements SpeechConfigStorage {
++  static const channel = MethodChannel('org.mewx.wenku8/custom_speech');
++  @override
++  Future<String?> read() => channel.invokeMethod<String>('read');
++  @override
++  Future<void> write(String? value) =>
++      channel.invokeMethod<void>('write', value);
++}
++
++class CustomSpeechSettings extends ChangeNotifier {
++  CustomSpeechSettings({SpeechConfigStorage? storage})
++    : storage = storage ?? AndroidSpeechConfigStorage();
++  final SpeechConfigStorage storage;
++  CustomSpeechConfig? config;
++  String? error;
++  Future<void> load() async {
++    try {
++      final record = await storage.read();
++      config = record == null
++          ? null
++          : CustomSpeechConfig.fromSecureRecord(jsonDecode(record));
++      error = null;
++    } catch (_) {
++      error = '无法读取本机语音配置，请重新保存接口';
++    }
++    notifyListeners();
++  }
++
++  Future<void> save(CustomSpeechConfig? value) async {
++    value?.validate();
++    await storage.write(
++      value == null ? null : jsonEncode(value.toSecureRecord()),
++    );
++    config = value;
++    error = null;
++    notifyListeners();
++  }
++}
++
++/// Microsoft REST SSML protocol. Never forward credentials on redirects or log
++/// endpoint response bodies (which may echo submitted text or credentials).
++class CustomSpeechClient {
++  CustomSpeechClient({HttpClient Function()? clientFactory})
++    : clientFactory = clientFactory ?? HttpClient.new;
++  final HttpClient Function() clientFactory;
++  String ssml(String text, CustomSpeechConfig config) {
++    final builder = XmlBuilder();
++    builder.element(
++      'speak',
++      attributes: {
++        'version': '1.0',
++        'xmlns': 'http://www.w3.org/2001/10/synthesis',
++        'xml:lang': config.locale,
++      },
++      nest: () => builder.element(
++        'voice',
++        attributes: {'name': config.voiceId},
++        nest: () => builder.text(speechText(text)),
++      ),
++    );
++    return builder.buildDocument().toXmlString();
++  }
++
++  Future<Uint8List> synthesize(
++    String text,
++    CustomSpeechConfig config,
++    SpeechCancellation cancellation,
++  ) async {
++    config.validate();
++    cancellation.check();
++    final client = clientFactory()
++      ..connectionTimeout = const Duration(seconds: 12);
++    final detach = cancellation.onCancel(() => client.close(force: true));
++    try {
++      final request = await cancellation.wait(
++        client.postUrl(config.endpoint).timeout(const Duration(seconds: 15)),
++      );
++      request.followRedirects = false;
++      request.headers.set(
++        HttpHeaders.contentTypeHeader,
++        'application/ssml+xml; charset=utf-8',
++      );
++      request.headers.set(
++        'X-Microsoft-OutputFormat',
++        'audio-24khz-48kbitrate-mono-mp3',
++      );
++      request.headers.set(HttpHeaders.userAgentHeader, 'Wenku8-Flutter');
++      switch (config.authentication) {
++        case SpeechAuthentication.none:
++          break;
++        case SpeechAuthentication.subscriptionKey:
++          request.headers.set('Ocp-Apim-Subscription-Key', config.secret);
++        case SpeechAuthentication.bearer:
++          request.headers.set(
++            HttpHeaders.authorizationHeader,
++            'Bearer ${config.secret}',
++          );
++      }
++      request.add(utf8.encode(ssml(text, config)));
++      final response = await cancellation.wait(
++        request.close().timeout(const Duration(seconds: 25)),
++      );
++      if (response.statusCode != 200) {
++        throw SpeechFailure(switch (response.statusCode) {
++          401 || 403 => '自定义接口认证失败，请检查密钥或令牌',
++          404 => '自定义接口地址不存在，请检查完整的合成 URL',
++          429 => '自定义接口请求过于频繁，请稍后重试',
++          301 || 302 || 307 || 308 => '接口发生重定向，请填写最终的 HTTPS 合成地址',
++          _ => '自定义语音接口返回 ${response.statusCode}，请检查接口与音色配置',
++        });
++      }
++      final bytes = BytesBuilder(copy: false);
++      await for (final chunk in response.timeout(const Duration(seconds: 25))) {
++        cancellation.check();
++        bytes.add(chunk);
++        if (bytes.length > 16 * 1024 * 1024) {
++          throw const SpeechFailure('自定义接口返回的音频过大');
++        }
++      }
++      final data = bytes.takeBytes();
++      if (data.length <= 100 ||
++          !((data[0] == 0x49 && data[1] == 0x44 && data[2] == 0x33) ||
++              (data[0] == 0xff && data[1] & 0xe0 == 0xe0))) {
++        throw const SpeechFailure('接口没有返回 MP3 音频，请选择 Microsoft SSML 兼容接口');
++      }
++      return data;
++    } on SpeechFailure {
++      rethrow;
++    } on TimeoutException {
++      cancellation.check();
++      throw const SpeechFailure('自定义语音接口超时', kind: SpeechFailureKind.timeout);
++    } on SpeechCancelled {
++      rethrow;
++    } catch (_) {
++      cancellation.check();
++      throw const SpeechFailure('自定义语音接口连接失败，请检查网络与地址');
++    } finally {
++      detach();
++      client.close(force: true);
++    }
++  }
++}
++
++CustomSpeechConfig makeCustomSpeechConfig({
++  required String endpoint,
++  required String voice,
++  required String locale,
++  required String label,
++  required SpeechAuthentication authentication,
++  required String secret,
++}) => CustomSpeechConfig(
++  endpoint: Uri.parse(endpoint.trim()),
++  voiceId: voice.trim(),
++  namespace: EdgeSpeechClient.connectionId(),
++  locale: locale.trim(),
++  label: label.trim(),
++  authentication: authentication,
++  secret: secret.trim(),
++);
+diff --git a/lib/listening/custom_tts_page.dart b/lib/listening/custom_tts_page.dart
+new file mode 100644
+index 0000000..56c7d14
+--- /dev/null
++++ b/lib/listening/custom_tts_page.dart
+@@ -0,0 +1,293 @@
++import 'dart:io';
++import 'package:flutter/cupertino.dart';
++import 'package:flutter/material.dart';
++import 'package:just_audio/just_audio.dart';
++import 'package:path_provider/path_provider.dart';
++import '../app_interactions.dart';
++import '../app_ui.dart';
++import 'controller.dart';
++import 'custom_tts.dart';
++import 'models.dart';
++
++class CustomSpeechPage extends StatefulWidget {
++  const CustomSpeechPage({
++    super.key,
++    required this.settings,
++    required this.controller,
++    this.client,
++  });
++  final CustomSpeechSettings settings;
++  final ListeningController controller;
++  final CustomSpeechClient? client;
++  @override
++  State<CustomSpeechPage> createState() => _CustomSpeechPageState();
++}
++
++class _CustomSpeechPageState extends State<CustomSpeechPage> {
++  final _endpoint = TextEditingController(),
++      _voice = TextEditingController(),
++      _locale = TextEditingController(),
++      _label = TextEditingController(),
++      _secret = TextEditingController();
++  SpeechAuthentication _auth = SpeechAuthentication.none;
++  SpeechCancellation? _previewCancel;
++  bool _previewing = false;
++  bool _busy = false;
++  String? _error;
++  @override
++  void initState() {
++    super.initState();
++    final config = widget.settings.config;
++    _endpoint.text = config?.endpoint.toString() ?? '';
++    _voice.text = config?.voiceId ?? 'zh-CN-XiaoxiaoNeural';
++    _locale.text = config?.locale ?? 'zh-CN';
++    _label.text = config?.label ?? '自定义音色';
++    _auth = config?.authentication ?? SpeechAuthentication.none;
++    _secret.text = config?.secret ?? '';
++    _error = widget.settings.error;
++  }
++
++  CustomSpeechConfig _draft() {
++    final config = makeCustomSpeechConfig(
++      endpoint: _endpoint.text,
++      voice: _voice.text,
++      locale: _locale.text,
++      label: _label.text,
++      authentication: _auth,
++      secret: _auth == SpeechAuthentication.none ? '' : _secret.text,
++    );
++    config.validate();
++    return config;
++  }
++
++  Future<void> _run(Future<void> Function() work) async {
++    if (_busy) return;
++    setState(() {
++      _busy = true;
++      _error = null;
++    });
++    try {
++      await work();
++    } on SpeechCancelled {
++      // Stopping a preview or leaving this page is not an interface failure.
++    } catch (failure) {
++      if (mounted) {
++        setState(
++          () => _error = failure is FormatException
++              ? failure.message
++              : failure is SpeechFailure
++              ? failure.message
++              : '接口操作未完成，请检查配置后重试',
++        );
++      }
++    } finally {
++      if (mounted) setState(() => _busy = false);
++    }
++  }
++
++  Future<void> _save() => _run(() async {
++    final config = _draft();
++    await widget.settings.save(config);
++    await widget.controller.setVoice(config.voice);
++    if (mounted) Navigator.pop(context);
++  });
++  Future<void> _preview() => _run(() async {
++    final draft = _draft();
++    final cancel = _previewCancel = SpeechCancellation();
++    _previewing = true;
++    Directory? folder;
++    AudioPlayer? player;
++    try {
++      await cancel.wait(widget.controller.pause());
++      final bytes = await cancel.wait(
++        (widget.client ?? CustomSpeechClient()).synthesize(
++          '你好，欢迎来到轻小说文库。让故事陪伴每一次阅读。',
++          draft,
++          cancel,
++        ),
++      );
++      cancel.check();
++      folder = await Directory(
++        (await getTemporaryDirectory()).path,
++      ).createTemp('wenku-speech-preview-');
++      final file = File('${folder.path}/sample.mp3');
++      await file.writeAsBytes(bytes, flush: true);
++      cancel.check();
++      player = AudioPlayer();
++      await cancel.wait(player.setFilePath(file.path));
++      cancel.check();
++      await cancel.wait(player.play());
++    } finally {
++      try {
++        await player?.dispose();
++      } finally {
++        if (folder != null) {
++          await folder
++              .delete(recursive: true)
++              .catchError((Object _) => folder!);
++        }
++        _previewCancel = null;
++        _previewing = false;
++      }
++    }
++  });
++  Future<void> _reset() => _run(() async {
++    await widget.controller.setVoice(defaultEdgeVoice);
++    await widget.settings.save(null);
++    if (mounted) {
++      showNovelFeedback(context, '已移除自定义接口，使用自然在线');
++      Navigator.pop(context);
++    }
++  });
++  @override
++  void dispose() {
++    _previewCancel?.cancel();
++    for (final c in [_endpoint, _voice, _locale, _label, _secret]) {
++      c.dispose();
++    }
++    super.dispose();
++  }
++
++  Widget _field(
++    String title,
++    TextEditingController controller, {
++    String? hint,
++    bool secret = false,
++  }) => Padding(
++    padding: const EdgeInsets.only(bottom: 18),
++    child: Column(
++      crossAxisAlignment: CrossAxisAlignment.stretch,
++      children: [
++        AppText(title, style: const TextStyle(fontWeight: FontWeight.w600)),
++        const SizedBox(height: 8),
++        CupertinoTextField(
++          controller: controller,
++          enabled: !_busy,
++          placeholder: hint,
++          obscureText: secret,
++          autocorrect: false,
++          enableSuggestions: !secret,
++          keyboardType: title.contains('地址')
++              ? TextInputType.url
++              : TextInputType.text,
++          style: TextStyle(
++            fontSize: 14,
++            color: Theme.of(context).colorScheme.onSurface,
++          ),
++          padding: const EdgeInsets.all(14),
++          decoration: BoxDecoration(
++            color: Theme.of(
++              context,
++            ).colorScheme.onSurface.withValues(alpha: .045),
++            borderRadius: BorderRadius.circular(ArchiveDesign.panelRadius),
++          ),
++        ),
++      ],
++    ),
++  );
++  @override
++  Widget build(BuildContext context) => Scaffold(
++    body: Atmosphere(
++      child: GlassHeaderLayout(
++        header: ArchiveHeaderBar(
++          leading: GlassIconButton(
++            icon: CupertinoIcons.back,
++            label: '返回',
++            onPressed: () => Navigator.pop(context),
++          ),
++          title: const ArchiveRouteTitle(
++            title: '自定义语音接口',
++            code: 'READER / SPEECH ENDPOINT',
++          ),
++        ),
++        body: ListView(
++          padding: EdgeInsets.fromLTRB(
++            24,
++            MediaQuery.paddingOf(context).top +
++                FrostedHeader.toolbarHeight +
++                20,
++            24,
++            MediaQuery.paddingOf(context).bottom + 24,
++          ),
++          children: [
++            const ArchiveSection(
++              title: '用自己的声音服务',
++              code: 'MICROSOFT SSML / HTTPS',
++            ),
++            const SizedBox(height: 14),
++            const AppText(
++              '支持 Microsoft Azure 及兼容的 SSML 合成接口。填写完整的 POST 地址，输出格式为 MP3。',
++              style: TextStyle(height: 1.65),
++            ),
++            const SizedBox(height: 22),
++            _field(
++              '合成地址',
++              _endpoint,
++              hint: 'https://服务地址/cognitiveservices/v1',
++            ),
++            _field('音色 ID', _voice),
++            _field('显示名称', _label),
++            _field('语言', _locale),
++            const AppText(
++              '认证方式',
++              style: TextStyle(fontWeight: FontWeight.w600),
++            ),
++            const SizedBox(height: 8),
++            AppControls.segments<SpeechAuthentication>(
++              context,
++              groupValue: _auth,
++              children: const {
++                SpeechAuthentication.none: AppText('无认证'),
++                SpeechAuthentication.subscriptionKey: AppText('Azure Key'),
++                SpeechAuthentication.bearer: AppText('Bearer'),
++              },
++              onValueChanged: (value) {
++                if (!_busy && value != null) setState(() => _auth = value);
++              },
++            ),
++            const SizedBox(height: 18),
++            AnimatedOptionSection(
++              expanded: _auth != SpeechAuthentication.none,
++              child: _field(
++                _auth == SpeechAuthentication.subscriptionKey ? '订阅密钥' : '访问令牌',
++                _secret,
++                secret: true,
++              ),
++            ),
++            if (_error != null)
++              Padding(
++                padding: const EdgeInsets.only(bottom: 14),
++                child: AppText(
++                  _error!,
++                  style: TextStyle(color: Theme.of(context).colorScheme.error),
++                ),
++              ),
++            GlassPillButton(
++              icon: CupertinoIcons.checkmark,
++              label: _busy && !_previewing ? '正在保存' : '保存并使用',
++              onPressed: _busy ? null : _save,
++            ),
++            GlassTextButton(
++              onPressed: _busy ? null : _preview,
++              child: AppText(_previewing ? '正在试听' : '试听接口'),
++            ),
++            if (_previewing)
++              GlassTextButton(
++                onPressed: () => _previewCancel?.cancel(),
++                child: const AppText('停止试听'),
++              ),
++            const AppText(
++              '试听会发送一条测试句；接口可能按提供方规则计费。密钥仅加密保存在本机，不进入书库备份与云同步。',
++              style: TextStyle(fontSize: 12, height: 1.6),
++            ),
++            if (widget.settings.config != null)
++              GlassTextButton(
++                onPressed: _busy ? null : _reset,
++                child: const AppText('移除自定义接口'),
++              ),
++          ],
++        ),
++      ),
++    ),
++  );
++}
+diff --git a/lib/local_book_batch_page.dart b/lib/local_book_batch_page.dart
+new file mode 100644
+index 0000000..29b1c59
+--- /dev/null
++++ b/lib/local_book_batch_page.dart
+@@ -0,0 +1,287 @@
++import 'package:flutter/cupertino.dart';
++
++import 'app_interactions.dart';
++import 'app_search_field.dart';
++import 'app_ui.dart';
++import 'book_collection_layout.dart';
++import 'catalog.dart';
++import 'feature_pages.dart';
++import 'library_state.dart';
++import 'local_book_removal.dart';
++import 'local_books.dart';
++
++Future<void> openLocalBookBatch(
++  BuildContext context, {
++  required LocalBookStore books,
++  required LibraryState library,
++  Set<int> selected = const {},
++}) => pushNovelPage<void>(
++  context,
++  LocalBookBatchPage(books: books, library: library, selected: selected),
++  reduceMotion: library.reduceMotion,
++);
++
++class LocalBookBatchPage extends StatefulWidget {
++  const LocalBookBatchPage({
++    super.key,
++    required this.books,
++    required this.library,
++    this.selected = const {},
++  });
++  final LocalBookStore books;
++  final LibraryState library;
++  final Set<int> selected;
++  @override
++  State<LocalBookBatchPage> createState() => _LocalBookBatchPageState();
++}
++
++class _LocalBookBatchPageState extends State<LocalBookBatchPage> {
++  final _query = TextEditingController();
++  late final _selected = {...widget.selected};
++  bool _busy = false;
++  (int, int)? _progress;
++  String? _error;
++
++  @override
++  void dispose() {
++    _query.dispose();
++    super.dispose();
++  }
++
++  void _toggle(int id) => setState(() {
++    _selected.contains(id) ? _selected.remove(id) : _selected.add(id);
++  });
++
++  Future<void> _remove(Set<int> ids) async {
++    if (_busy || ids.isEmpty) return;
++    FocusScope.of(context).unfocus();
++    setState(() {
++      _busy = true;
++      _error = null;
++    });
++    try {
++      final result = await chooseLocalBooksRemoval(
++        context,
++        ids: ids,
++        books: widget.books,
++        library: widget.library,
++        onProgress: (done, total) {
++          if (mounted) setState(() => _progress = (done, total));
++        },
++      );
++      if (!mounted || result == null) return;
++      setState(() {
++        _selected.removeAll(result.removed);
++        if (result.failed.isNotEmpty) {
++          _error = '${result.failed.length} 本未能完成，已保留选择，请重试。';
++        }
++      });
++      if (result.removed.isNotEmpty) {
++        showNovelFeedback(
++          context,
++          result.choice == LocalBookRemoval.shelfOnly
++              ? '已移出 ${result.removed.length} 本书'
++              : '已删除 ${result.removed.length} 本书的本机文件',
++        );
++      }
++    } catch (_) {
++      if (mounted) setState(() => _error = '移除未完成，书籍选择已保留，请重试。');
++    } finally {
++      if (mounted) {
++        setState(() {
++          _busy = false;
++          _progress = null;
++        });
++      }
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) => AnimatedBuilder(
++    animation: Listenable.merge([
++      widget.books,
++      widget.library.shelfViewChanges,
++    ]),
++    builder: (context, _) {
++      final all = widget.books.books
++          .where((book) => widget.library.localBookVisible(book.id))
++          .toList(growable: false);
++      final term = _query.text.trim().toLowerCase();
++      final visible = all
++          .where(
++            (book) =>
++                '${book.title}\n${book.author}'.toLowerCase().contains(term),
++          )
++          .toList();
++      final selected = _selected.intersection(all.map((b) => b.id).toSet());
++      final allSelected =
++          visible.isNotEmpty &&
++          visible.every((book) => selected.contains(book.id));
++      return PopScope(
++        canPop: !_busy,
++        child: ArchiveFeaturePage(
++          title: '批量整理',
++          code: 'LOCAL / ORGANIZE',
++          canPop: !_busy,
++          actions: [
++            GlassTextButton(
++              key: const ValueKey('local-batch-all'),
++              compact: true,
++              onPressed: _busy || visible.isEmpty
++                  ? null
++                  : () => setState(() {
++                      final ids = visible.map((book) => book.id);
++                      allSelected
++                          ? _selected.removeAll(ids)
++                          : _selected.addAll(ids);
++                    }),
++              child: AppText(allSelected ? '取消全选' : '全选'),
++            ),
++          ],
++          child: Column(
++            children: [
++              Expanded(
++                child: CustomScrollView(
++                  slivers: [
++                    SliverPadding(
++                      padding: featurePadding(context).copyWith(bottom: 12),
++                      sliver: SliverToBoxAdapter(
++                        child: Column(
++                          crossAxisAlignment: CrossAxisAlignment.stretch,
++                          children: [
++                            AppSearchField(
++                              inputKey: const ValueKey('local-batch-search'),
++                              controller: _query,
++                              hint: '搜索本地书名、作者',
++                              onChanged: (_) => setState(() {}),
++                            ),
++                            const SizedBox(height: 12),
++                            Row(
++                              children: [
++                                Expanded(
++                                  child: AppText(
++                                    '${visible.length} 本 · 已选 ${selected.length} 本',
++                                    style: const TextStyle(fontSize: 12),
++                                  ),
++                                ),
++                                if (selected.isNotEmpty)
++                                  GlassTextButton(
++                                    compact: true,
++                                    onPressed: _busy
++                                        ? null
++                                        : () => setState(_selected.clear),
++                                    child: const AppText('清空选择'),
++                                  ),
++                              ],
++                            ),
++                            FeatureError(_error),
++                            if (visible.isEmpty)
++                              Padding(
++                                padding: const EdgeInsets.symmetric(
++                                  vertical: 28,
++                                ),
++                                child: AppText(
++                                  all.isEmpty ? '没有可整理的本地书籍。' : '没有符合关键词的书籍。',
++                                ),
++                              ),
++                          ],
++                        ),
++                      ),
++                    ),
++                    SliverPadding(
++                      padding: const EdgeInsets.symmetric(horizontal: 24),
++                      sliver: BookCollectionSliver(
++                        itemCount: visible.length,
++                        itemBuilder: (context, index) {
++                          final book = visible[index],
++                              chosen = selected.contains(book.id);
++                          return Padding(
++                            padding: const EdgeInsets.only(bottom: 12),
++                            child: Semantics(
++                              selected: chosen,
++                              child: ContentPanel(
++                                key: ValueKey('local-batch-book-${book.id}'),
++                                onTap: _busy ? null : () => _toggle(book.id),
++                                child: Row(
++                                  children: [
++                                    NovelCover(book, width: 40, height: 56),
++                                    const SizedBox(width: 12),
++                                    Expanded(child: _BookLabel(book)),
++                                    const SizedBox(width: 8),
++                                    Icon(
++                                      chosen
++                                          ? CupertinoIcons.checkmark_circle_fill
++                                          : CupertinoIcons.circle,
++                                      size: 23,
++                                    ),
++                                  ],
++                                ),
++                              ),
++                            ),
++                          );
++                        },
++                      ),
++                    ),
++                  ],
++                ),
++              ),
++              SafeArea(
++                top: false,
++                child: Padding(
++                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
++                  child: SizedBox(
++                    width: double.infinity,
++                    child: GlassPillButton(
++                      key: const ValueKey('local-batch-remove'),
++                      icon: CupertinoIcons.trash,
++                      label: switch (_progress) {
++                        (final done, final total) => '正在处理 $done/$total',
++                        null =>
++                          selected.isEmpty
++                              ? '请选择书籍'
++                              : '移除 ${selected.length} 本书',
++                      },
++                      onPressed: _busy || selected.isEmpty
++                          ? null
++                          : () => _remove(selected),
++                    ),
++                  ),
++                ),
++              ),
++            ],
++          ),
++        ),
++      );
++    },
++  );
++}
++
++class _BookLabel extends StatelessWidget {
++  const _BookLabel(this.book);
++  final Novel book;
++  @override
++  Widget build(BuildContext context) => Column(
++    crossAxisAlignment: CrossAxisAlignment.start,
++    children: [
++      AppText(
++        book.title,
++        maxLines: 2,
++        overflow: TextOverflow.ellipsis,
++        style: const TextStyle(
++          fontSize: 14,
++          fontWeight: FontWeight.w600,
++          height: 1.5,
++        ),
++      ),
++      if (book.author.isNotEmpty) ...[
++        const SizedBox(height: 4),
++        AppText(
++          book.author,
++          maxLines: 1,
++          overflow: TextOverflow.ellipsis,
++          style: const TextStyle(fontSize: 12),
++        ),
++      ],
++    ],
++  );
++}
+diff --git a/lib/main.dart b/lib/main.dart
+index c9a56ed..c2fdd6d 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -30,13 +30,8 @@ import 'performance_preferences.dart';
+ import 'haptic_preferences.dart';
+ import 'touch_sampling.dart';
+ import 'updates/app_updates.dart';
+-import 'updates/ios_update_platform.dart';
+-import 'updates/harmony_update_platform.dart';
+ import 'updates/update_page.dart';
+-import 'wenku_account.dart';
+ import 'wenku_features.dart';
+-import 'wenku_shelf_sync.dart';
+-import 'publication_catalog.dart';
+ import 'lan_reading_sync.dart';
+ import 'lan_handoff_widgets.dart';
+ import 'reader_handoff_navigation.dart';
+@@ -58,6 +53,10 @@ Future<void> main() async {
+   // Do not hold the first frame while Android is applying window insets.
+   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+   final state = await LibraryState.load();
++  final preferences = await SharedPreferences.getInstance();
++  if (!preferences.containsKey('combinedShelf')) {
++    await state.setNavigationMode(combinedShelf: true);
++  }
+   if (state.appPalette.source == AppPaletteSource.system ||
+       !state.appPalette.themedIcon) {
+     await state.refreshSystemPalette();
+@@ -79,9 +78,6 @@ Future<void> main() async {
+       WidgetsBinding.instance.platformDispatcher.platformBrightness,
+   };
+   SystemChrome.setSystemUIOverlayStyle(novelSystemUiStyle(brightness));
+-  final WenkuAccount? account = LocalPlatform.fileActions
+-      ? WenkuAccount()
+-      : null;
+   const remote = LegacyWenkuRepository();
+   final repository = LocalPlatform.fileActions
+       ? await openApplicationLibrary(remote: remote, network: network)
+@@ -93,20 +89,6 @@ Future<void> main() async {
+   if (repository is OfflineNovelRepository && repository.local != null) {
+     await reconcileLocalSeries(repository.local!, state);
+   }
+-  final features = account != null
+-      ? WenkuFeatures(
+-          account: account,
+-          // The authenticated novellist response already contains book metadata.
+-          // Reuse its adapter, pagination and the existing account session.
+-          publications: remote as PublicationCatalog,
+-          shelfSync: WenkuShelfSync(
+-            account: account,
+-            library: state,
+-            preferences: await SharedPreferences.getInstance(),
+-            network: network,
+-          )..start(),
+-        )
+-      : null;
+   final customSpeech = LocalPlatform.listening ? CustomSpeechSettings() : null;
+   await customSpeech?.load();
+   final listening = LocalPlatform.listening
+@@ -125,26 +107,8 @@ Future<void> main() async {
+     NovelApp(
+       state: state,
+       repository: repository,
+-      features: features,
+       listening: listening,
+       network: network,
+-      updates: defaultTargetPlatform == TargetPlatform.android
+-          ? AppUpdates(preferences: await SharedPreferences.getInstance())
+-          : LocalPlatform.ios
+-          ? AppUpdates(
+-              preferences: await SharedPreferences.getInstance(),
+-              platform: IOSUpdatePlatform(),
+-              packageUpdates: false,
+-              notificationAssetExtension: '.ipa',
+-            )
+-          : LocalPlatform.harmony
+-          ? AppUpdates(
+-              preferences: await SharedPreferences.getInstance(),
+-              platform: HarmonyUpdatePlatform(),
+-              packageUpdates: false,
+-              notificationAssetExtension: '.hap',
+-            )
+-          : null,
+     ),
+   );
+   if (listening != null) {
+@@ -152,7 +116,6 @@ Future<void> main() async {
+     // frame. A service-created engine also gets a handler, with no auto-play.
+     unawaited(prepareListeningService(listening).catchError((Object _) {}));
+   }
+-  if (features != null) unawaited(features.account.initialize());
+ }
+ 
+ class NovelApp extends StatefulWidget {
+@@ -671,7 +634,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
+         _lastTypeface = state.appFontId;
+         return MaterialApp(
+           navigatorKey: _navigator,
+-          title: '轻小说文库',
++          title: 'Arc Reader',
+           locale: state.language.locale ?? _systemLocale,
+           supportedLocales: const [
+             Locale('zh', 'CN'),
+diff --git a/lib/my_page.dart b/lib/my_page.dart
+index eab8b69..7ecff00 100644
+--- a/lib/my_page.dart
++++ b/lib/my_page.dart
+@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
+ 
+ import 'app_interactions.dart';
+ import 'app_ui.dart';
++import 'arc_chapter_downloads.dart';
++import 'arc_sources.dart';
++import 'direct_file_import.dart';
+ import 'bookmark_library_page.dart';
+ import 'reading_statistics_page.dart';
+ import 'catalog.dart';
+@@ -14,7 +17,6 @@ import 'pages.dart' show SettingsPage;
+ import 'ui_notifiers.dart';
+ import 'updates/app_updates.dart';
+ import 'updates/update_page.dart';
+-import 'wenku_features.dart';
+ 
+ class MyPage extends StatelessWidget {
+   const MyPage({
+@@ -34,7 +36,6 @@ class MyPage extends StatelessWidget {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final features = WenkuFeaturesScope.maybeOf(context);
+     final updates = AppUpdatesScope.maybeOf(context);
+     return GlassHeaderLayout(
+       showHeader: showHeader,
+@@ -49,126 +50,51 @@ class MyPage extends StatelessWidget {
+               context,
+             ).copyWith(bottom: DockLayout.scrollPaddingOf(context)),
+             children: [
+-              AnimatedBuilder(
+-                animation: Listenable.merge([
+-                  features?.account ?? state.bookmarkChanges,
+-                  ?features?.shelfSync,
+-                ]),
+-                builder: (context, _) {
+-                  final account = features?.account;
+-                  final profile = account?.profile;
+-                  return ContentPanel(
+-                    key: const ValueKey('my-account'),
+-                    onTap: account == null
+-                        ? null
+-                        : () => pushNovelPage<void>(
+-                            context,
+-                            WenkuAccountPage(
+-                              account: account,
+-                              state: state,
+-                              repository: repository,
+-                            ),
+-                            reduceMotion: state.reduceMotion,
+-                          ),
+-                    child: Row(
+-                      children: [
+-                        ClipRRect(
+-                          borderRadius: BorderRadius.circular(16),
+-                          child: account?.authenticated == true
+-                              ? SizedBox(
+-                                  width: 56,
+-                                  height: 56,
+-                                  child: account?.avatar == null
+-                                      ? const ArchiveIcon(
+-                                          CupertinoIcons.person_crop_circle,
+-                                          size: 40,
+-                                        )
+-                                      : Image.memory(
+-                                          account!.avatar!,
+-                                          fit: BoxFit.cover,
+-                                          cacheWidth:
+-                                              (56 *
+-                                                      MediaQuery.devicePixelRatioOf(
+-                                                        context,
+-                                                      ))
+-                                                  .ceil(),
+-                                          errorBuilder: (_, _, _) =>
+-                                              const ArchiveIcon(
+-                                                CupertinoIcons
+-                                                    .person_crop_circle,
+-                                                size: 40,
+-                                              ),
+-                                        ),
+-                                )
+-                              : Image.asset(
+-                                  'assets/branding/app-icon.png',
+-                                  width: 56,
+-                                  height: 56,
+-                                  cacheWidth:
+-                                      (56 *
+-                                              MediaQuery.devicePixelRatioOf(
+-                                                context,
+-                                              ))
+-                                          .ceil(),
+-                                  cacheHeight:
+-                                      (56 *
+-                                              MediaQuery.devicePixelRatioOf(
+-                                                context,
+-                                              ))
+-                                          .ceil(),
+-                                ),
+-                        ),
+-                        const SizedBox(width: 16),
+-                        Expanded(
+-                          child: Column(
+-                            crossAxisAlignment: CrossAxisAlignment.start,
+-                            children: [
+-                              AppText(
+-                                account?.authenticated == true
+-                                    ? profile?.displayName ?? '文库账号'
+-                                    : '登录文库账号',
+-                                style: const TextStyle(
+-                                  fontSize: 20,
+-                                  fontWeight: FontWeight.w600,
+-                                ),
+-                              ),
+-                              const SizedBox(height: 7),
+-                              AppText(
+-                                account?.authenticated == true
+-                                    ? profile == null
+-                                          ? '账号已连接'
+-                                          : '${profile.score} 积分 · ${profile.rank}${features?.shelfSync == null
+-                                                ? ''
+-                                                : features!.shelfSync!.syncing
+-                                                ? '\n书架正在同步'
+-                                                : features.shelfSync!.error != null
+-                                                ? '\n书架待同步 · ${features.shelfSync!.error}'
+-                                                : features.shelfSync!.syncedAt != null
+-                                                ? '\n书架已与文库同步'
+-                                                : ''}'
+-                                    : '轻小说文库账号 · 云书架与每日签到',
+-                                style: TextStyle(
+-                                  fontSize: 12,
+-                                  height: 1.6,
+-                                  color: Theme.of(
+-                                    context,
+-                                  ).colorScheme.onSurfaceVariant,
+-                                ),
+-                              ),
+-                            ],
+-                          ),
+-                        ),
+-                        const SizedBox(width: 8),
+-                        const ArchiveIcon(
+-                          CupertinoIcons.chevron_right,
+-                          size: 14,
+-                        ),
+-                      ],
+-                    ),
+-                  );
+-                },
++              FeatureEntry(
++                key: const ValueKey('arc-book-sources'),
++                title: '书源管理',
++                subtitle: '导入 Legado JSON，测试搜索、目录和正文',
++                icon: CupertinoIcons.globe,
++                onTap: () => pushNovelPage<void>(
++                  context,
++                  const ArcSourceManagerPage(),
++                  reduceMotion: state.reduceMotion,
++                ),
+               ),
+-              const SizedBox(height: 24),
++              const SizedBox(height: 14),
++              if (repository is OfflineNovelRepository &&
++                  (repository as OfflineNovelRepository).local != null) ...[
++                FeatureEntry(
++                  key: const ValueKey('arc-downloads'),
++                  title: '下载管理',
++                  subtitle: '暂停、续传和导出整本书籍',
++                  icon: CupertinoIcons.cloud_download,
++                  onTap: () => pushNovelPage<void>(
++                    context,
++                    ArcChapterDownloadPage(
++                      books: (repository as OfflineNovelRepository).local!,
++                      library: state,
++                    ),
++                    reduceMotion: state.reduceMotion,
++                  ),
++                ),
++                const SizedBox(height: 14),
++                FeatureEntry(
++                  key: const ValueKey('arc-import-link'),
++                  title: '链接导入',
++                  subtitle: '把 EPUB / TXT 文件直链加入书架',
++                  icon: CupertinoIcons.link,
++                  onTap: () => pushNovelPage<bool>(
++                    context,
++                    ArcLinkImportPage(
++                      books: (repository as OfflineNovelRepository).local!,
++                      library: state,
++                    ),
++                    reduceMotion: state.reduceMotion,
++                  ),
++                ),
++                const SizedBox(height: 14),
++              ],
+               FeatureEntry(
+                 key: const ValueKey('my-statistics'),
+                 title: '统计',
+diff --git a/lib/pages.dart b/lib/pages.dart
+index 0a5f47e..d02db52 100644
+--- a/lib/pages.dart
++++ b/lib/pages.dart
+@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
+ import 'app_ui.dart';
+ import 'app_window_insets.dart';
+ import 'app_search_field.dart';
++import 'arc_catalog_search.dart';
+ import 'setting_menu.dart';
+ import 'cover_images.dart';
+ import 'font_settings_page.dart';
+@@ -175,15 +176,16 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+   LocalBookStore? get _localBooks => widget.repository is OfflineNovelRepository
+       ? (widget.repository as OfflineNovelRepository).local
+       : null;
+-  late final _shelfSearch = NovelFeedController(
++  late final _shelfCatalog = ArcCatalogSearch(
+     LibrarySearchRepository(
+       source: widget.repository,
+       state: widget.state,
+       local: _localBooks,
+       cachedOnly: () => _navigation.readableShelfOnly,
+     ),
+-    search: true,
+-  )..searchField = BookSearchField.title;
++  );
++  late final _shelfSearch = NovelFeedController(_shelfCatalog, search: true)
++    ..searchField = BookSearchField.title;
+   late final _localSearch = NovelFeedController(
+     LibrarySearchRepository(
+       source: widget.repository,
+@@ -435,6 +437,30 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+     }
+   }
+ 
++  void _openArcEdition(BuildContext context, Novel book, Object cover) {
++    final edition = _shelfCatalog.edition(book.id);
++    final local = _localBooks;
++    if (edition == null || local == null) return;
++    unawaited(pushNovelPage<void>(
++      context,
++      ArcEditionPage(
++        book: book,
++        edition: edition,
++        coverHeroTag: cover,
++        store: local,
++        library: widget.state,
++        onRead: (page, imported) => openDetail(
++          page, imported, widget.state, widget.repository,
++          entry: ReadingEntry.local,
++        ),
++      ),
++      reduceMotion: widget.state.reduceMotion,
++      paperFlight: true,
++      slot: 'detail',
++      explorationKey: ('online-edition', book.id),
++    ));
++  }
++
+   void _focusOpenedSearch() {
+     if (!_searchFocusPending ||
+         !_searchOpen ||
+@@ -642,6 +668,9 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+                                   state: widget.state,
+                                   repository: widget.repository,
+                                   onOpenBook: _dismissSearchKeyboard,
++                                  remoteEdition: _searchScope == 1
++                                      ? _shelfCatalog.edition : null,
++                                  openRemoteEdition: _openArcEdition,
+                                   allowBlockedTags: _searchScope == 0,
+                                   showSources:
+                                       _searchScope == 1 &&
+@@ -653,7 +682,7 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+                                       ? _recallSearch
+                                       : null,
+                                   emptyQueryTitle: switch (_searchScope) {
+-                                    1 => '书架中的书籍',
++                                    1 => '搜索在线书源与本地书架',
+                                     2 => '本地书籍',
+                                     _ => '你可能会喜欢',
+                                   },
+@@ -3209,8 +3238,11 @@ class SettingsPage extends StatelessWidget {
+             key: const ValueKey('settings-start-page'),
+             icon: CupertinoIcons.house,
+             label: '启动页面',
+-            value: state.startPage,
+-            options: {for (final page in AppStartPage.values) page: page.label},
++            value: state.startPage.index == 0 ? AppStartPage.shelf : state.startPage,
++            options: {
++              for (final page in AppStartPage.values)
++                if (page.index != 0) page: page.label,
++            },
+             reduceMotion: state.reduceMotion,
+             onChanged: (page) =>
+                 _savePreference(context, () => state.setStartPage(page)),
+@@ -3242,8 +3274,8 @@ class SettingsPage extends StatelessWidget {
+             icon: CupertinoIcons.wifi_slash,
+             title: '离线适配',
+             description: state.combinedShelf
+-                ? '断网后隐藏发现，书架保留已缓存的收藏和本地书籍'
+-                : '断网后隐藏发现，书架只显示已缓存的收藏',
++                ? '断网后书架显示已缓存的收藏和本地书籍'
++                : '断网后书架显示已缓存的收藏',
+             value: state.adaptWhenOffline,
+             onChanged: (value) =>
+                 state.setNavigationMode(adaptWhenOffline: value),
+@@ -3735,11 +3767,15 @@ class InlineSearchResults extends StatelessWidget {
+     this.showSources = false,
+     this.fromCache = false,
+     this.allowBlockedTags = false,
++    this.remoteEdition,
++    this.openRemoteEdition,
+   });
+   final LibraryState state;
+   final NovelRepository repository;
+   final NovelFeedController feed;
+   final VoidCallback onOpenBook;
++  final ArcEdition? Function(int)? remoteEdition;
++  final void Function(BuildContext, Novel, Object)? openRemoteEdition;
+   final ValueChanged<String>? onRecall;
+   final String emptyQueryTitle;
+   final bool showSources, fromCache, allowBlockedTags;
+@@ -4098,29 +4134,35 @@ class InlineSearchResults extends StatelessWidget {
+               return FeedFooter(feed: feed, horizontalPadding: 0);
+             }
+             final book = books[index - 1];
++            final edition = remoteEdition?.call(book.id);
++            final hero = CoverHeroTag(context, book.id);
+             return LoadedContentItem(
+               key: ValueKey(book.id),
+               index: index,
+               placeholder: const BookRowSkeleton(),
+               child: NovelRow(
+                 novel: book,
+-                sourceLabel: showSources
++                sourceLabel: edition?.badge ?? (showSources
+                     ? bookshelfSource(
+                         book.id,
+                         repository is OfflineNovelRepository
+                             ? repository as OfflineNovelRepository
+                             : null,
+                       )
+-                    : null,
+-                coverHeroTag: CoverHeroTag(context, book.id),
++                    : null),
++                coverHeroTag: hero,
+                 onTap: () {
+                   onOpenBook();
++                  if (edition != null && openRemoteEdition != null) {
++                    openRemoteEdition!(context, book, hero);
++                    return;
++                  }
+                   openDetail(
+                     context,
+                     book,
+                     state,
+                     repository,
+-                    coverHeroTag: CoverHeroTag(context, book.id),
++                    coverHeroTag: hero,
+                     fromCache: fromCache,
+                   );
+                 },
+diff --git a/lib/reading_export_theme.dart b/lib/reading_export_theme.dart
+index 353e4c5..cb302d7 100644
+--- a/lib/reading_export_theme.dart
++++ b/lib/reading_export_theme.dart
+@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart';
+ 
+ import 'reading_visual_theme.dart';
+ 
+-const readingExportBrandName = '轻小说文库';
++const readingExportBrandName = 'Arc Reader';
+ 
+ /// Resolve artwork once for a surface's snapshot. An artwork date does not add
+ /// a recorded date to the content; dateless excerpts can still follow the season.
+@@ -11,15 +11,6 @@ String readingExportArt(
+   DateTime? at,
+   bool portrait = false,
+ }) {
+-  if (theme == ReadingVisualTheme.editorial) {
+-    final season = switch ((at ?? DateTime.now()).month) {
+-      3 || 4 || 5 => 'spring',
+-      6 || 7 || 8 => 'summer',
+-      9 || 10 || 11 => 'autumn',
+-      _ => 'winter',
+-    };
+-    return 'assets/report/char_season_$season.webp';
+-  }
+   final style = readingExportTheme(theme);
+   return portrait ? style.portraitArtAsset : style.artAsset;
+ }
+@@ -63,8 +54,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.archive,
+         label: '阅读档案',
+         description: '人物档案 · 书库索引',
+-        artAsset: 'assets/report/char_cover.webp',
+-        portraitArtAsset: 'assets/report/char_cover.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_archive_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_archive_117.webp',
+         backgroundValue: 0xfff4f3ef,
+         foregroundValue: 0xff24312e,
+         mutedValue: 0xff697670,
+@@ -75,8 +66,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.shelf,
+         label: '雾港书页',
+         description: '雾港场景 · 冷灰书页',
+-        artAsset: 'assets/report/scene_mist_harbor.webp',
+-        portraitArtAsset: 'assets/report/scene_mist_harbor_portrait.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_shelf_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_shelf_117.webp',
+         backgroundValue: 0xff141e26,
+         foregroundValue: 0xffe5ece9,
+         mutedValue: 0xffa5b5ba,
+@@ -87,8 +78,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.editorial,
+         label: '四季手帐',
+         description: '四季风景 · 阅读手帖',
+-        artAsset: 'assets/report/char_season_spring.webp',
+-        portraitArtAsset: 'assets/report/char_season_spring.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_editorial_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_editorial_117.webp',
+         backgroundValue: 0xfff2efe8,
+         foregroundValue: 0xff373831,
+         mutedValue: 0xff817c6d,
+@@ -99,8 +90,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.constellation,
+         label: '夜读之城',
+         description: '台灯夜色 · 阅读时钟',
+-        artAsset: 'assets/report/char_night_desk.webp',
+-        portraitArtAsset: 'assets/report/char_night_desk.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_constellation_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_constellation_117.webp',
+         backgroundValue: 0xff0e1116,
+         foregroundValue: 0xffece5d4,
+         mutedValue: 0xff969c9f,
+@@ -111,8 +102,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.signal,
+         label: '纸上回声',
+         description: '黑白剪纸 · 纸鸟回声',
+-        artAsset: 'assets/report/char_papercut.webp',
+-        portraitArtAsset: 'assets/report/char_papercut.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_signal_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_signal_117.webp',
+         backgroundValue: 0xff272727,
+         foregroundValue: 0xfff2efe7,
+         mutedValue: 0xffb4b3aa,
+@@ -123,8 +114,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.score,
+         label: '三幕放映',
+         description: '胶片三幕 · 书页放映',
+-        artAsset: 'assets/report/char_pv_open.webp',
+-        portraitArtAsset: 'assets/report/char_pv_open.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_score_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_score_117.webp',
+         backgroundValue: 0xff0b0c0e,
+         foregroundValue: 0xffeee4ce,
+         mutedValue: 0xff8d939a,
+@@ -134,8 +125,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.ink,
+         label: '远山晨光',
+         description: '远山晨光 · 暖纸留白',
+-        artAsset: 'assets/report/scene_mountain_dawn.webp',
+-        portraitArtAsset: 'assets/report/scene_mountain_dawn_portrait.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_ink_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_ink_117.webp',
+         backgroundValue: 0xfff5f0e6,
+         foregroundValue: 0xff303b34,
+         mutedValue: 0xff6e796e,
+@@ -147,8 +138,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
+         identity: ReadingVisualTheme.festival,
+         label: '晴空来信',
+         description: '列车风景 · 旅途明信片',
+-        artAsset: 'assets/report/char_pv_train.webp',
+-        portraitArtAsset: 'assets/report/char_pv_train.webp',
++        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_festival_117.webp',
++        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_festival_117.webp',
+         backgroundValue: 0xffeff1e9,
+         foregroundValue: 0xff273e47,
+         mutedValue: 0xff697776,
+diff --git a/lib/reading_visual_theme.dart b/lib/reading_visual_theme.dart
+index 55036e0..baabc2a 100644
+--- a/lib/reading_visual_theme.dart
++++ b/lib/reading_visual_theme.dart
+@@ -92,7 +92,7 @@ enum ReadingVisualTheme {
+ 
+   /// UI-only thumbnail. Native widgets retain their full approved artwork;
+   /// reports and keepsakes use the separate export-asset registry.
+-  String get artAsset => 'assets/reading_previews/$name-117.webp';
++  String get artAsset => 'android/app/src/main/res/drawable-nodpi/reading_widget_art_${name}_117.webp';
+   Color get background => Color(backgroundValue);
+   Color get foreground => Color(inkValue);
+   Color get muted => Color(mutedValue);
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 40e6715..456902a 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+ # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+ # In Windows, build-name is used as the major, minor, and patch parts
+ # of the product and file versions while build-number is used as the build suffix.
+-version: 0.5.6+2277
++version: 2.0.0+9
+ 
+ environment:
+   sdk: ^3.11.3
+@@ -56,11 +56,14 @@ dependencies:
+   flutter_markdown_plus: ^1.0.12
+   markdown: ^7.3.0
+   url_launcher: ^6.3.3
++  file_picker: 10.3.10
+   dict_reader: 1.6.1
+   blockchain_utils: 6.0.0
+   dart_jieba: 1.0.1
+ 
+ dev_dependencies:
++  flutter_test:
++    sdk: flutter
+ 
+   # The "flutter_lints" package below contains a set of recommended lints to
+   # encourage good coding practices. The lint set provided by the package is
+@@ -84,15 +87,14 @@ flutter:
+   uses-material-design: true
+   assets:
+     - assets/branding/app-icon.png
+-    - assets/report/
+-    - assets/reading_previews/archive-117.webp
+-    - assets/reading_previews/shelf-117.webp
+-    - assets/reading_previews/editorial-117.webp
+-    - assets/reading_previews/constellation-117.webp
+-    - assets/reading_previews/signal-117.webp
+-    - assets/reading_previews/score-117.webp
+-    - assets/reading_previews/ink-117.webp
+-    - assets/reading_previews/festival-117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_archive_117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_shelf_117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_editorial_117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_constellation_117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_signal_117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_score_117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_ink_117.webp
++    - android/app/src/main/res/drawable-nodpi/reading_widget_art_festival_117.webp
+     - assets/fonts/OFL-BarlowCondensed.txt
+     - assets/fonts/OFL-NotoSerifSC.txt
+     - assets/fonts/OFL-SourceHanSerif.txt
+diff --git a/test/arc_reader_sources_test.dart b/test/arc_reader_sources_test.dart
+new file mode 100644
+index 0000000..db99c56
+--- /dev/null
++++ b/test/arc_reader_sources_test.dart
+@@ -0,0 +1,95 @@
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++import 'package:wenku8_flutter/arc_catalog_search.dart';
++import 'package:wenku8_flutter/book_search.dart';
++import 'package:wenku8_flutter/catalog.dart';
++import 'package:wenku8_flutter/arc_sources.dart';
++import 'package:wenku8_flutter/local_books.dart';
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  test('a source needs all three rule stages and a public HTTPS base', () {
++    final source = <String, dynamic>{
++      'bookSourceUrl': 'https://example.org/',
++      'searchUrl': 'https://example.org/search?q={{key}}',
++      'ruleSearch': {
++        'bookList': '@css:.book',
++        'name': '@css:.name',
++        'bookUrl': '@css:a@href',
++      },
++      'ruleToc': {
++        'chapterList': r'$.chapters[*]',
++        'chapterName': r'$.name',
++        'chapterUrl': r'$.url',
++      },
++      'ruleContent': {'content': '@css:article@text'},
++    };
++    expect(ArcLegadoSource.inspect(source)!.compatible, isTrue);
++    expect(
++      ArcLegadoSource.inspect({...source, 'ruleToc': {}})!.compatible,
++      isFalse,
++    );
++    expect(
++      ArcLegadoSource.inspect({
++        ...source,
++        'bookSourceUrl': 'https://example.org:8443/',
++      })!.compatible,
++      isFalse,
++    );
++  });
++
++  test(
++    'known web novels and Chinese classics search without a remote query',
++    () async {
++      SharedPreferences.setMockInitialValues({});
++      final catalog = ArcCatalogSearch(const DemoNovelRepository());
++      final web = await catalog.searchFilteredPage(
++        '蠱真人',
++        field: BookSearchField.title,
++      );
++      final book = web.items.singleWhere((book) => book.title == '蛊真人');
++      expect(catalog.edition(book.id)?.download, isFalse);
++      final classic = await catalog.searchFilteredPage(
++        '西游记',
++        field: BookSearchField.title,
++      );
++      expect(
++        classic.items.where(
++          (book) => catalog.edition(book.id)?.download == true,
++        ),
++        hasLength(2),
++      );
++    },
++  );
++
++  for (final (variable, title) in [
++    ('ARC_TEST_WIKISOURCE_EPUB', '西遊記'),
++    ('ARC_TEST_OPEN_FICTION_EPUB', '雪月'),
++  ]) {
++    final path = Platform.environment[variable];
++    test(
++      '$title downloads enter the actual local store and reopen offline',
++      () async {
++        final directory = await Directory.systemTemp.createTemp('arc-reader-');
++        addTearDown(() => directory.delete(recursive: true));
++        final store = LocalBookStore(directory);
++        addTearDown(store.dispose);
++        await store.load();
++        final imported = await store.importFile('$title.epub', path!);
++        expect(imported.title, contains(title));
++        expect(imported.chapters.length, greaterThan(8));
++        expect((await store.importFile('$title.epub', path)).id, imported.id);
++        final reopened = LocalBookStore(directory);
++        addTearDown(reopened.dispose);
++        await reopened.load();
++        final book = reopened.book(imported.id)!;
++        final body = await reopened.chapterContent(book.id, book.chapters[7]);
++        expect(body.trim().length, greaterThan(100));
++      },
++      skip: path == null ? 'Set $variable to an actual downloaded EPUB' : false,
++    );
++  }
++}
