@@ -1,0 +1,95 @@
+name: Arc Reader v1.7.0 ARM64
+on:
+  push:
+    branches: [arc-reader-v1.7.0]
+    paths:
+      - reader-local-v17/**
+      - .github/workflows/reader-v17-build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: P5UEDGK/Wenku8_Flutter
+          ref: e3f82709f562808e66cb6ee0ed5fddad28f4b507
+          path: upstream
+          persist-credentials: false
+      - name: Apply release source
+        run: |
+          python3 reader-local-v11/patch_reader.py upstream
+          python3 reader-local-v12/patch_v12.py upstream reader-local-v12
+          python3 reader-local-v13/patch_v13.py upstream reader-local-v13
+          python3 reader-local-v14/patch_v14.py upstream reader-local-v14
+          python3 reader-local-v15/patch_v15.py upstream reader-local-v15
+          python3 reader-local-v16/patch_v16.py upstream reader-local-v16
+          git -C upstream apply ../reader-local-v17/source.patch
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.5'
+          channel: stable
+          cache: true
+      - name: Configure release signing when available
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ARC_READER_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ARC_READER_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ARC_READER_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ARC_READER_KEY_ALIAS }}
+        run: |
+          umask 077
+          if [[ -z "$KEYSTORE_BASE64" || -z "$STORE_PASSWORD" ||
+                -z "$KEY_PASSWORD" || -z "$KEY_ALIAS" ]]; then
+            echo 'ORG_GRADLE_PROJECT_arcReaderUnsignedStaging=true' >> "$GITHUB_ENV"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/arc-reader.jks"
+          {
+            printf 'storeFile=%s\n' "$RUNNER_TEMP/arc-reader.jks"
+            printf 'storePassword=%s\n' "$STORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+          } > upstream/android/key.properties
+      - name: Dependencies and static checks
+        working-directory: upstream
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/arc_sources.dart lib/arc_publisher_catalog.dart lib/multi_source_page.dart test/arc_reader_sources_test.dart
+      - name: Verify source rules and local imports
+        working-directory: upstream
+        run: flutter test test/arc_reader_sources_test.dart test/local_books_test.dart
+      - name: Build Android ARM64
+        working-directory: upstream
+        run: flutter build apk --release --target-platform android-arm64
+      - name: Check APK identity and fixed signing
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          apk=upstream/build/app/outputs/flutter-apk/app-release.apk
+          test -s "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='8' versionName='1.7.0'" "$RUNNER_TEMP/apk-info"
+          mkdir -p dist
+          if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
+            cp "$apk" dist/ArcReader-v1.7.0-ARM64-UNSIGNED.apk
+          else
+            "$tools/apksigner" verify --print-certs "$apk" |
+              grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
+            cp "$apk" dist/ArcReader-v1.7.0-arm64.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArcReader-v1.7.0-ARM64
+          path: dist/*.apk
+          if-no-files-found: error

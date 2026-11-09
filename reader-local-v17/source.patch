@@ -1,0 +1,1524 @@
+diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
+index 81e3cb9..bd5ab60 100644
+--- a/android/app/build.gradle.kts
++++ b/android/app/build.gradle.kts
+@@ -1,3 +1,5 @@
++import java.security.KeyStore
++import java.security.MessageDigest
+ import java.util.Properties
+ 
+ plugins {
+@@ -11,6 +13,7 @@ val releaseKeyFile = rootProject.file("key.properties")
+ val releaseKeys = Properties().apply {
+     if (releaseKeyFile.isFile) releaseKeyFile.inputStream().use { load(it) }
+ }
++val unsignedStaging = providers.gradleProperty("arcReaderUnsignedStaging").orNull == "true"
+ val readerPreview = providers.gradleProperty("wenkuReaderPreview").orNull == "true"
+ val catalogProbe = providers.gradleProperty("wenkuCatalogProbe").orNull == "true"
+ check(!catalogProbe || readerPreview) { "Account read probes are restricted to the reader preview" }
+@@ -79,11 +82,13 @@ android {
+                 applicationIdSuffix = ".reader_preview"
+                 manifestPlaceholders["wenkuAppLabel"] = "文库 · 阅读预览"
+             }
+-            // Local previews remain install-compatible. Public distributions
+-            // use an owner's untracked key.properties, never an embedded key.
+-            signingConfig = signingConfigs.getByName(
+-                if (releaseKeyFile.isFile && !readerPreview) "distribution" else "debug"
+-            )
++            signingConfig = if (readerPreview) {
++                signingConfigs.getByName("debug")
++            } else if (unsignedStaging) {
++                null
++            } else {
++                signingConfigs.findByName("distribution")
++            }
+         }
+     }
+ 
+@@ -107,6 +112,27 @@ android {
+     }
+ }
+ 
++tasks.matching { it.name == "preReleaseBuild" }.configureEach {
++    doFirst {
++        if (!readerPreview && !unsignedStaging) {
++            check(releaseKeyFile.isFile) {
++                "Arc Reader release signing requires android/key.properties"
++            }
++            val store = KeyStore.getInstance(
++                rootProject.file(releaseKeys.getProperty("storeFile")),
++                releaseKeys.getProperty("storePassword").toCharArray(),
++            )
++            val certificate = requireNotNull(store.getCertificate(releaseKeys.getProperty("keyAlias")))
++            val fingerprint = MessageDigest.getInstance("SHA-256")
++                .digest(certificate.encoded)
++                .joinToString("") { "%02x".format(it) }
++            check(fingerprint == "c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9") {
++                "Release signing key differs from the Arc Reader upgrade certificate"
++            }
++        }
++    }
++}
++
+ flutter {
+     source = "../.."
+ }
+diff --git a/lib/arc_publisher_catalog.dart b/lib/arc_publisher_catalog.dart
+new file mode 100644
+index 0000000..974b3fe
+--- /dev/null
++++ b/lib/arc_publisher_catalog.dart
+@@ -0,0 +1,39 @@
++/// Small, verified title index. These are publisher links, not download URLs.
++class ArcPublisherBook {
++  const ArcPublisherBook(
++    this.title,
++    this.author,
++    this.edition,
++    this.address, {
++    this.aliases = const [],
++  });
++
++  final String title;
++  final String author;
++  final String edition;
++  final String address;
++  final List<String> aliases;
++
++  static const titles = [
++    ArcPublisherBook(
++      '仙逆',
++      '耳根',
++      '纵横中文网 · 简中',
++      'https://m.zongheng.com/book/1501652',
++    ),
++    ArcPublisherBook(
++      '诡秘之主',
++      '爱潜水的乌贼',
++      '起点中文网 · 简中',
++      'https://www.qidian.com/book/1010868264/',
++      aliases: ['詭秘之主', 'Lord of Mysteries'],
++    ),
++    ArcPublisherBook(
++      '蛊真人',
++      '蛊真人',
++      'WebNovel · 英译',
++      'https://www.webnovel.com/book/7996858406002505/',
++      aliases: ['蠱真人', 'Reverend Insanity'],
++    ),
++  ];
++}
+diff --git a/lib/arc_sources.dart b/lib/arc_sources.dart
+index f487f9c..2051c7e 100644
+--- a/lib/arc_sources.dart
++++ b/lib/arc_sources.dart
+@@ -28,19 +28,34 @@ class ArcLegadoSource {
+     final errors = <String>[];
+     final base = Uri.tryParse(raw['bookSourceUrl'] as String);
+     if (base == null || base.scheme != 'https' || base.host.isEmpty ||
++        base.userInfo.isNotEmpty ||
++        base.port != 443 ||
++        base.host == 'localhost' ||
++        base.host.endsWith('.local') ||
+         InternetAddress.tryParse(base.host) != null) {
+       errors.add('仅支持公开 HTTPS 站点');
+     }
+     final search = (raw['searchUrl'] ?? '').toString();
+     if (!search.contains('{{key}}')) errors.add('缺少 {{key}} 搜索参数');
+-    if (search.contains('{') &&
+-        !(search.replaceAll('{{key}}','').contains('{') == false)) {
++    final template = search.replaceAll('{{key}}', 'arc');
++    if (template.contains('{') || template.contains('}')) {
+       errors.add('暂不支持动态 URL 脚本/请求体');
+     }
+-    final rules = raw['ruleSearch'];
+-    if (rules is! Map || rules['bookList'] is! String ||
+-        rules['name'] is! String || rules['bookUrl'] is! String) {
+-      errors.add('缺少基础搜索规则');
++    const requiredRules = {
++      'ruleSearch': ['bookList', 'name', 'bookUrl'],
++      'ruleToc': ['chapterList', 'chapterName', 'chapterUrl'],
++      'ruleContent': ['content'],
++    };
++    for (final entry in requiredRules.entries) {
++      final group = raw[entry.key];
++      if (group is! Map ||
++          entry.value.any(
++            (field) =>
++                group[field] is! String ||
++                (group[field] as String).trim().isEmpty,
++          )) {
++        errors.add('缺少 ${entry.key} 必填规则');
++      }
+     }
+     for (final kind in ['ruleSearch','ruleBookInfo','ruleToc','ruleContent']) {
+       final group = raw[kind];
+@@ -159,7 +174,7 @@ class ArcLegadoLite {
+   dynamic _jsonpath(dynamic value, String raw) {
+     String expression = raw.trim();
+     if (expression.startsWith('@json:')) {
+-      expression = expression.substring(6);
++      expression = expression.substring(6).trim();
+     }
+     if (expression == r'$') return value;
+     if (!expression.startsWith(r'$.')) return null;
+@@ -183,7 +198,14 @@ class ArcLegadoLite {
+   }
+ 
+   bool _isJsonRule(String rule) =>
+-      rule.startsWith(r'$.') || rule.startsWith('@json:');
++      rule.trim() == r'$' ||
++      rule.trimLeft().startsWith(r'$.') ||
++      rule.trimLeft().startsWith('@json:');
++
++  String _css(String rule) {
++    final value = rule.trim();
++    return value.startsWith('@css:') ? value.substring(5) : value;
++  }
+ 
+   String _selector(String rule) {
+     var q = rule.trim();
+@@ -205,14 +227,15 @@ class ArcLegadoLite {
+       return result is List ? result : result == null ? [] : [result];
+     }
+     final doc = html_parser.parse(input is String ? input : '');
+-    return doc.querySelectorAll(_selector(rule.split('@').first));
++    return doc.querySelectorAll(_selector(_css(rule).split('@').first));
+   }
+ 
+   String _string(dynamic input, String rule) {
+     if (_isJsonRule(rule)) {
+       return (_jsonpath(input, rule) ?? '').toString().trim();
+     }
+-    final parts = rule.split('@');
++    if (rule.trim().isEmpty) return '';
++    final parts = _css(rule).split('@');
+     final attribute = parts.length > 1 ? parts.last : 'text';
+     final selector = _selector(parts.length > 1
+         ? parts.sublist(0, parts.length - 1).join(' ')
+@@ -259,10 +282,16 @@ class ArcLegadoLite {
+     final info = source.raw['ruleBookInfo'];
+     var toc = book.url;
+     if (info is Map && info['tocUrl'] is String) {
+-      final path = _string(html_parser.parse(details), info['tocUrl'] as String);
+-      if (path.isNotEmpty) toc = _safe(path, book.url);
++      final rule = info['tocUrl'] as String;
++      if (rule.trim().isNotEmpty) {
++        final data = _isJsonRule(rule)
++            ? jsonDecode(details)
++            : html_parser.parse(details);
++        final path = _string(data, rule);
++        if (path.isNotEmpty) toc = _safe(path, book.url);
++      }
+     }
+-    final tocBody = await _get(toc);
++    final tocBody = toc == book.url ? details : await _get(toc);
+     final rules = Map<String, dynamic>.from(source.raw['ruleToc'] as Map);
+     final listRule = (rules['chapterList'] ?? '').toString();
+     final data = _isJsonRule(listRule)
+@@ -296,13 +325,13 @@ class ArcSourceRegistry extends ChangeNotifier {
+   ArcSourceRegistry._();
+   static final instance = ArcSourceRegistry._();
+   final _sources = <ArcLegadoSource>[];
+-  bool _loaded = false;
++  Future<void>? _loading;
+   List<ArcLegadoSource> get sources => List.unmodifiable(_sources);
+   static const key = 'arc_reader_legado_sources_v1';
+ 
+-  Future<void> load() async {
+-    if (_loaded) return;
+-    _loaded = true;
++  Future<void> load() => _loading ??= _restore();
++
++  Future<void> _restore() async {
+     final prefs = await SharedPreferences.getInstance();
+     final raw = prefs.getString(key);
+     if (raw == null) return;
+@@ -325,17 +354,19 @@ class ArcSourceRegistry extends ChangeNotifier {
+     if (input.length > 2*1024*1024) {
+       throw const FormatException('书源 JSON 不得超过 2MB');
+     }
++    await load();
+     final data = jsonDecode(input);
+     final items = data is List ? data : [data];
+     var added = 0;
+     for (final item in items) {
+-      if (item is! Map || _sources.length >= 100) continue;
++      if (item is! Map) continue;
+       final entry = ArcLegadoSource.inspect(Map<String,dynamic>.from(item));
+       if (entry == null) continue;
+       final index = _sources.indexWhere((e) => e.id == entry.id);
+       if (index >= 0) {
++        entry.enabled = entry.compatible && _sources[index].enabled;
+         _sources[index] = entry;
+-      } else {
++      } else if (_sources.length < 100) {
+         _sources.add(entry);
+         added++;
+       }
+@@ -460,55 +491,154 @@ class _ArcSourceManagerPageState extends State<ArcSourceManagerPage> {
+     }
+   }
+ 
++  Future<void> _diagnose(ArcLegadoSource source) async {
++    var keyword = '';
++    final confirmed = await showDialog<bool>(
++      context: context,
++      builder: (dialog) => AlertDialog(
++        title: Text('测试 ${source.name}'),
++        content: TextField(
++          autofocus: true,
++          onChanged: (value) => keyword = value.trim(),
++          onSubmitted: (_) => Navigator.pop(dialog, true),
++          decoration: const InputDecoration(hintText: '输入该书源已有的书名'),
++        ),
++        actions: [
++          TextButton(
++            onPressed: () => Navigator.pop(dialog, false),
++            child: const Text('取消'),
++          ),
++          FilledButton(
++            onPressed: () => Navigator.pop(dialog, true),
++            child: const Text('测试'),
++          ),
++        ],
++      ),
++    );
++    if (!mounted || confirmed != true || keyword.isEmpty || busy) return;
++    setState(() {
++      busy = true;
++      note = '正在测试 ${source.name}…';
++    });
++    final engine = ArcLegadoLite(
++      ArcLegadoSource(source.raw, source.issues, enabled: true),
++    );
++    var stage = '搜索';
++    try {
++      final books = await engine.search(keyword);
++      if (books.isEmpty) throw const FormatException('未返回匹配书目');
++      final book = books.firstWhere(
++        (book) => book.title.contains(keyword),
++        orElse: () => books.first,
++      );
++      stage = '目录';
++      final chapters = await engine.chapters(book);
++      if (chapters.isEmpty) throw const FormatException('未读到章节');
++      stage = '首章正文';
++      await engine.content(chapters.first);
++      if (mounted)
++        setState(
++          () => note = '《${book.title}》可搜索，找到 ${chapters.length} 章，首章正文可读取',
++        );
++    } catch (error) {
++      if (mounted) setState(() => note = '${source.name} · ${stage}失败：$error');
++    } finally {
++      if (mounted) setState(() => busy = false);
++    }
++  }
++
+   @override
+   Widget build(BuildContext context) => Scaffold(
+-    appBar:AppBar(title:const Text('书源管理')),
+-    body:AnimatedBuilder(
+-      animation:manager,
+-      builder:(context,_) => ListView(
+-        padding:const EdgeInsets.fromLTRB(18,12,18,28),
+-        children:[
+-          Row(children:[
+-            Expanded(child:JellyTapSurface(onTap:busy?null:_local,
+-              child:const Padding(padding:EdgeInsets.all(13),
+-                child:Row(children:[
+-                  Icon(CupertinoIcons.doc),SizedBox(width:8),
+-                  Text('本地导入'),
+-                ])))),
+-            Expanded(child:JellyTapSurface(onTap:busy?null:_network,
+-              child:const Padding(padding:EdgeInsets.all(13),
+-                child:Row(children:[
+-                  Icon(CupertinoIcons.cloud_download),SizedBox(width:8),
+-                  Text('网络导入'),
+-                ])))),
+-          ]),
+-          if(busy) const LinearProgressIndicator(minHeight:2),
+-          if(note!=null)Padding(padding:const EdgeInsets.all(12),
+-            child:Text(note!)),
+-          const SizedBox(height:12),
+-          const Text('兼容范围：简单 GET + CSS/JSONPath。JS、WebView、XPath、正则和登录规则不会执行。',
+-            style:TextStyle(fontSize:12,color:Colors.grey)),
+-          const SizedBox(height:12),
+-          for(final source in manager.sources)
+-            Card(child:ListTile(
+-              title:Text(source.name, maxLines:1,
+-                overflow:TextOverflow.ellipsis),
+-              subtitle:Text(source.compatible
+-                  ? (source.enabled ? '已启用 · 基础解析' : '基础规则兼容 · 待启用')
+-                  : '暂不兼容：${source.issues.join('；')}',
+-                maxLines:3,overflow:TextOverflow.ellipsis),
+-              trailing:Row(mainAxisSize:MainAxisSize.min,children:[
+-                Switch(value:source.enabled,onChanged:source.compatible
+-                  ? (v)=>manager.toggle(source,v) : null),
+-                IconButton(
+-                  icon:const Icon(CupertinoIcons.trash,size:17),
+-                  tooltip:'删除书源',
+-                  onPressed:()=>manager.remove(source)),
+-              ]),
+-            )),
+-          if(manager.sources.isEmpty)
+-            const Padding(padding:EdgeInsets.all(24),
+-              child:Center(child:Text('尚未导入书源'))),
++    appBar: AppBar(title: const Text('书源管理')),
++    body: AnimatedBuilder(
++      animation: manager,
++      builder: (context, _) => ListView(
++        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
++        children: [
++          Row(
++            children: [
++              Expanded(
++                child: JellyTapSurface(
++                  onTap: busy ? null : _local,
++                  child: const Padding(
++                    padding: EdgeInsets.all(13),
++                    child: Row(
++                      children: [
++                        Icon(CupertinoIcons.doc),
++                        SizedBox(width: 8),
++                        Text('本地导入'),
++                      ],
++                    ),
++                  ),
++                ),
++              ),
++              Expanded(
++                child: JellyTapSurface(
++                  onTap: busy ? null : _network,
++                  child: const Padding(
++                    padding: EdgeInsets.all(13),
++                    child: Row(
++                      children: [
++                        Icon(CupertinoIcons.cloud_download),
++                        SizedBox(width: 8),
++                        Text('网络导入'),
++                      ],
++                    ),
++                  ),
++                ),
++              ),
++            ],
++          ),
++          if (busy) const LinearProgressIndicator(minHeight: 2),
++          if (note != null)
++            Padding(padding: const EdgeInsets.all(12), child: Text(note!)),
++          const SizedBox(height: 12),
++          const Text(
++            '兼容范围：简单 GET + CSS/JSONPath。JS、WebView、XPath、正则和登录规则不会执行。',
++            style: TextStyle(fontSize: 12, color: Colors.grey),
++          ),
++          const SizedBox(height: 12),
++          for (final source in manager.sources)
++            Card(
++              child: ListTile(
++                title: Text(
++                  source.name,
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                ),
++                onTap: source.compatible && !busy
++                    ? () => _diagnose(source)
++                    : null,
++                subtitle: Text(
++                  source.compatible
++                      ? (source.enabled ? '已启用 · 点此测试' : '待启用 · 点此测试')
++                      : '暂不兼容：${source.issues.join('；')}',
++                  maxLines: 3,
++                  overflow: TextOverflow.ellipsis,
++                ),
++                trailing: Row(
++                  mainAxisSize: MainAxisSize.min,
++                  children: [
++                    Switch(
++                      value: source.enabled,
++                      onChanged: source.compatible
++                          ? (v) => manager.toggle(source, v)
++                          : null,
++                    ),
++                    IconButton(
++                      icon: const Icon(CupertinoIcons.trash, size: 17),
++                      tooltip: '删除书源',
++                      onPressed: () => manager.remove(source),
++                    ),
++                  ],
++                ),
++              ),
++            ),
++          if (manager.sources.isEmpty)
++            const Padding(
++              padding: EdgeInsets.all(24),
++              child: Center(child: Text('尚未导入书源')),
++            ),
+         ],
+       ),
+     ),
+diff --git a/lib/multi_source_page.dart b/lib/multi_source_page.dart
+index 175995c..150d1ec 100644
+--- a/lib/multi_source_page.dart
++++ b/lib/multi_source_page.dart
+@@ -2,6 +2,7 @@ import 'dart:async';
+ import 'dart:convert';
+ import 'dart:io';
+ 
++import 'package:crypto/crypto.dart';
+ import 'package:flutter/cupertino.dart';
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+@@ -13,14 +14,26 @@ import 'arc_sources.dart';
+ import 'arc_chapter_downloads.dart';
+ import 'arc_opds.dart';
+ import 'app_interactions.dart';
+-import 'app_interactions.dart';
++import 'app_language.dart';
++import 'arc_publisher_catalog.dart';
+ import 'direct_file_import.dart';
+ import 'book_search.dart';
+ import 'catalog.dart';
+ import 'library_state.dart';
+ import 'local_books.dart';
+ 
+-enum _ArcSource { wenku, wikisource, gutenberg, wenshuoge, opds, legado, google, openLibrary }
++enum _ArcSource {
++  wenku,
++  wikisource,
++  gutenberg,
++  wenshuoge,
++  opds,
++  legado,
++  publisher,
++  openFiction,
++  google,
++  openLibrary,
++}
+ 
+ extension _ArcLabel on _ArcSource {
+   String get label => switch (this) {
+@@ -30,22 +43,43 @@ extension _ArcLabel on _ArcSource {
+     _ArcSource.wenshuoge => '文硕阁',
+     _ArcSource.opds => 'OPDS',
+     _ArcSource.legado => '自定义',
++    _ArcSource.publisher => '网文官方书目',
++    _ArcSource.openFiction => '开放授权小说',
+     _ArcSource.google => 'Google Books',
+     _ArcSource.openLibrary => 'Open Library',
+   };
+ }
+ 
+-/// Only catalogue results actually returned by a provider are presented as
+-/// matches. Official site buttons are explicit fallback searches, not hits.
+ class _ArcResult {
+-  const _ArcResult(this.title, this.author, this.source,
+-      {this.url, this.novel, this.epub = false, this.rule});
++  const _ArcResult(
++    this.title,
++    this.author,
++    this.source, {
++    this.url,
++    this.novel,
++    this.epub = false,
++    this.rule,
++    this.aliases = const [],
++    this.edition,
++    this.checksum,
++  });
+   final String title, author;
+   final _ArcSource source;
+   final Uri? url;
+   final Novel? novel;
+   final ArcRuleBook? rule;
+   final bool epub;
++  final List<String> aliases;
++  final String? edition, checksum;
++
++  bool get canImport => epub || rule != null;
++  String get actionLabel => switch (this) {
++    _ when epub => '下载入库',
++    _ when rule != null => '目录与下载',
++    _ when novel != null => '阅读',
++    _ when source == _ArcSource.publisher => '官网',
++    _ => '查看书目',
++  };
+ }
+ 
+ class ArcMultiSourcePage extends StatefulWidget {
+@@ -69,6 +103,7 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+   final searchFocus = FocusNode(debugLabel: 'arc-multisource-search');
+   List<_ArcResult> results = const [];
+   String sourceFilter = '全部';
++  bool importableOnly = false;
+   String _sourceLabel(_ArcResult book) =>
+       book.rule?.source.name ?? book.source.label;
+   static Future<List<dynamic>>? _wenshuoge;
+@@ -88,17 +123,25 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+     super.dispose();
+   }
+ 
+-  String _plain(String term) => term.toLowerCase().replaceAll(
+-    RegExp(r'[\s《》〈〉【】（）“”"‘’·:：，,。.!！?？—_]'), '');
++  String _plain(String term) => ChineseText.convert(
++    term,
++    const Locale('zh', 'TW'),
++  ).toLowerCase().replaceAll(RegExp(r'[\s《》〈〉【】（）“”"‘’·:：，,。.!！?？—_]'), '');
++  static const _snowmoonPath =
++      '/SaberOnGo/public-domain-books-translation/releases/download/'
++      'snowmoon-v0.0.2/Snowmoon_zh-Hans_v0.0.2.epub';
++
+   bool _relevant(String value, String keyword) {
+     final t = _plain(value), q = _plain(keyword);
+     return q.isNotEmpty && t.contains(q);
+   }
+   int _rank(_ArcResult book, String keyword) {
+     final title = _plain(book.title), q = _plain(keyword);
+-    if (title == q) return 0;
++    if (title == q || book.aliases.any((alias) => _plain(alias) == q)) return 0;
+     if (title.startsWith(q)) return 1;
+-    if (title.contains(q)) return 2;
++    if (title.contains(q) ||
++        book.aliases.any((alias) => _relevant(alias, keyword)))
++      return 2;
+     if (_relevant(book.author, keyword)) return 3;
+     return 4;
+   }
+@@ -143,6 +186,31 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+       case _ArcSource.legado:
+         // Custom rules are queried as separate source-specific futures.
+         return const [];
++      case _ArcSource.publisher:
++        return [
++          for (final book in ArcPublisherBook.titles)
++            _ArcResult(
++              book.title,
++              book.author,
++              source,
++              url: Uri.parse(book.address),
++              edition: book.edition,
++              aliases: book.aliases,
++            ),
++        ].where((book) => _rank(book, keyword) < 4).toList();
++      case _ArcSource.openFiction:
++        final book = _ArcResult(
++          '雪月',
++          '维塔利克·布特林',
++          source,
++          aliases: const ['Snowmoon', 'Vitalik Buterin'],
++          edition: 'LifeBook 书坊 · 授权简中 EPUB',
++          epub: true,
++          url: Uri.https('github.com', _snowmoonPath),
++          checksum:
++              '76cfc68cf625c619d83678f786b41b7b602d2de66e77d275e35462b2dc72068d',
++        );
++        return _rank(book, keyword) < 4 ? [book] : const [];
+       case _ArcSource.wenku:
+         final page = await widget.wenku.searchFilteredPage(
+           keyword, field: BookSearchField.title, page: 1);
+@@ -155,22 +223,48 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+                 url: Uri.https('www.wenku8.net','/book/${book.id}.htm')),
+         ];
+       case _ArcSource.wikisource:
+-        final result = await _json(Uri.https('zh.wikisource.org','/w/api.php',{
+-          'action':'query','list':'search','srsearch':keyword,
+-          'srnamespace':'0','srwhat':'title','srlimit':'30',
+-          'format':'json','formatversion':'2',
+-        }));
+-        final hits = (result['query'] as Map?)?['search'];
+-        if (hits is! List) return const [];
++        final result = await _json(
++          Uri.https('zh.wikisource.org', '/w/api.php', {
++            'action': 'query',
++            'list': 'search|prefixsearch',
++            'srsearch': 'intitle:$keyword',
++            'srnamespace': '0',
++            'srprop': '',
++            'srlimit': '25',
++            'pssearch': keyword,
++            'psnamespace': '0',
++            'pslimit': '15',
++            'format': 'json',
++            'formatversion': '2',
++          }),
++        );
++        if (result['error'] case final Map error) {
++          throw FormatException('维基文库：${error['code']}');
++        }
++        final query = result['query'];
++        if (query is! Map) return const [];
++        final hits = [
++          if (query['search'] case final List list) ...list,
++          if (query['prefixsearch'] case final List list) ...list,
++        ];
++        final titles = <String>{};
+         return [
+-          for(final row in hits)
+-            if (row is Map && row['title'] is String &&
+-                _relevant(row['title'] as String, keyword))
+-              _ArcResult(row['title'] as String,'',source,epub:true,
+-                url:Uri.https('ws-export.wmcloud.org','/',{
+-                  'lang':'zh','page':row['title'] as String,
+-                  'format':'epub-3','credits':'0',
+-                })),
++          for (final row in hits.whereType<Map>())
++            if (row['title'] case final String title)
++              if (!title.contains('/') &&
++                  _relevant(title, keyword) &&
++                  titles.add(_plain(title)))
++                _ArcResult(
++                  title,
++                  '',
++                  source,
++                  epub: true,
++                  url: Uri.https('ws-export.wmcloud.org', '/', {
++                    'lang': 'zh',
++                    'page': title,
++                    'format': 'epub-3',
++                  }),
++                ),
+         ];
+       case _ArcSource.gutenberg:
+         final result = await _json(Uri.https('gutendex.com','/books/',{
+@@ -205,11 +299,12 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+           if (id is! int || title is! String) continue;
+           if (!_relevant(title, keyword)) continue;
+           if (!seen.add(_plain(title))) continue;
+-          final url = Uri.https('raw.githubusercontent.com',
+-            '/zhpelo/wenshuoge/main/ebookfiles/$id/文硕阁_$title.epub');
+-          found.add(_ArcResult(title, '中文公版书目录', source,
+-            url:url, epub:true));
+-          if (found.length>=45) break;
++          final url = Uri.https(
++            'raw.githubusercontent.com',
++            '/zhpelo/wenshuoge/main/ebookfiles/$id/文硕阁_$title.epub',
++          );
++          found.add(_ArcResult(title, '', source, url: url, epub: true));
++          if (found.length >= 45) break;
+         }
+         return found;
+       case _ArcSource.opds:
+@@ -274,9 +369,11 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+     });
+     final seen = <String>{};
+     return [
+-      for(final book in ranked)
+-        if(_rank(book,keyword)<4 &&
+-           seen.add('${book.source.index}|${_plain(book.title)}|${_plain(book.author)}'))
++      for (final book in ranked)
++        if (_rank(book, keyword) < 4 &&
++            seen.add(
++              '${book.rule?.source.id ?? book.source.name}|${_plain(book.title)}|${_plain(book.author)}',
++            ))
+           book,
+     ];
+   }
+@@ -284,64 +381,89 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+   Future<void> _search() async {
+     final keyword = query.text.trim();
+     if(keyword.isEmpty || searching || downloading!=null) return;
+-    await ArcSourceRegistry.instance.load();
+     final ticket = ++generation;
+     setState(() {
+       searching=true; lastQuery=keyword; message=null; results=const [];
+     });
+     final received = <_ArcResult>[];
+-    var failures = 0;
++    final failed = <String>[];
++
++    Future<void> searchSource(
++      String name,
++      Future<List<_ArcResult>> Function() fetch,
++    ) async {
++      try {
++        final items = await fetch().timeout(const Duration(seconds: 24));
++        if (!mounted || ticket != generation) return;
++        received.addAll(items);
++        setState(() => results = _sortResults(received, keyword));
++      } catch (_) {
++        failed.add(name);
++      }
++    }
++
+     try {
+-      final tasks = <Future<void>>[
++      await Future.wait([
++        ArcSourceRegistry.instance.load(),
++        ChineseText.prepare(),
++      ]);
++      if (!mounted || ticket != generation) return;
++      final custom = ArcSourceRegistry.instance.sources
++          .where((source) => source.enabled && source.compatible)
++          .iterator;
++
++      Future<void> searchCustomSources() async {
++        while (mounted && ticket == generation && custom.moveNext()) {
++          final source = custom.current;
++          await searchSource(
++            source.name,
++            () async => [
++              for (final book in await ArcLegadoLite(source).search(keyword))
++                _ArcResult(
++                  book.title,
++                  book.author,
++                  _ArcSource.legado,
++                  rule: book,
++                ),
++            ],
++          );
++        }
++      }
++
++      await Future.wait([
+         for(final source in _ArcSource.values)
+           if (source != _ArcSource.legado)
+-          _find(source,keyword)
+-            .timeout(const Duration(seconds: 24))
+-            .then((items) {
+-              if(!mounted || ticket!=generation) return;
+-              received.addAll(items);
+-              setState(() {
+-                results = _sortResults(received,keyword);
+-                message=null;
+-              });
+-            })
+-            .catchError((Object _) { failures++; }),
+-        for (final config in ArcSourceRegistry.instance.sources)
+-          if (config.enabled && config.compatible)
+-            ArcLegadoLite(config).search(keyword)
+-              .timeout(const Duration(seconds:24))
+-              .then((books) {
+-                if (!mounted || ticket!=generation) return;
+-                received.addAll([
+-                  for (final book in books)
+-                    if (_relevant(book.title,keyword) ||
+-                        _relevant(book.author,keyword))
+-                      _ArcResult(book.title,book.author,_ArcSource.legado,
+-                        rule:book),
+-                ]);
+-                setState(() => results=_sortResults(received,keyword));
+-              }).catchError((Object _) {failures++;}),
+-      ];
+-      await Future.wait(tasks);
++            searchSource(source.label, () => _find(source, keyword)),
++        for (var i = 0; i < 4; i++) searchCustomSources(),
++      ]);
+       if(!mounted || ticket!=generation) return;
+-      setState(() {
+-        results = _sortResults(received,keyword);
+-        message = results.isEmpty
+-          ? '未找到可直接阅读或下载的匹配作品'
+-          : failures>0 ? '部分书源暂不可用，已显示可用结果' : null;
+-      });
++      final summary =
++          received.any((book) => book.canImport || book.novel != null)
++          ? null
++          : results.isEmpty
++          ? '没有匹配书目'
++          : '仅找到书目或官网入口，暂无可下载版本';
++      final failures = failed.isEmpty
++          ? null
++          : '暂不可用：${failed.take(3).join('、')}${failed.length > 3 ? ' 等 ${failed.length} 个书源' : ''}';
++      final details = [summary, failures].whereType<String>().join('。');
++      setState(() => message = details.isEmpty ? null : details);
+     } catch (_) {
+-      if(mounted && ticket==generation) setState(() =>
+-        message='书源暂不可用，可尝试文件直链入库');
++      if (mounted && ticket == generation) {
++        setState(() => message = '书源初始化失败，可尝试本地导入');
++      }
+     } finally {
+       if(mounted && ticket==generation) setState(() => searching=false);
+     }
+   }
+ 
+-  bool _trustedEpub(Uri uri,_ArcSource source) {
+-    if(uri.scheme!='https' || uri.userInfo.isNotEmpty) return false;
+-    return switch(source) {
++  bool _trustedEpub(Uri uri, _ArcSource source) {
++    if (uri.scheme != 'https' || uri.userInfo.isNotEmpty || uri.port != 443)
++      return false;
++    return switch (source) {
+       _ArcSource.wikisource => uri.host == 'ws-export.wmcloud.org',
++      _ArcSource.openFiction =>
++        uri.host == 'github.com' && uri.path == _snowmoonPath,
+       _ArcSource.gutenberg => uri.host == 'www.gutenberg.org' ||
+         uri.host == 'gutenberg.org',
+       _ArcSource.opds => uri.host == 'www.gutenberg.org' ||
+@@ -354,6 +476,36 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+     };
+   }
+ 
++  Future<HttpClientResponse> _requestBook(
++    HttpClient client,
++    Uri link,
++    _ArcSource source,
++  ) async {
++    var address = link;
++    for (var redirects = 0; redirects <= 3; redirects++) {
++      final request = await client
++          .getUrl(address)
++          .timeout(const Duration(seconds: 25));
++      request.followRedirects = false;
++      request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/1.7');
++      final reply = await request.close().timeout(const Duration(seconds: 45));
++      if (!reply.isRedirect) return reply;
++      final location = reply.headers.value(HttpHeaders.locationHeader);
++      if (location == null) break;
++      final next = address.resolve(location);
++      final releaseAsset =
++          source == _ArcSource.openFiction &&
++          next.scheme == 'https' &&
++          next.port == 443 &&
++          next.userInfo.isEmpty &&
++          next.host == 'release-assets.githubusercontent.com';
++      if (!_trustedEpub(next, source) && !releaseAsset) break;
++      await reply.drain<void>().timeout(const Duration(seconds: 10));
++      address = next;
++    }
++    throw const FormatException('书源下载地址发生无法验证的跳转');
++  }
++
+   Future<void> _download(_ArcResult book) async {
+     final link=book.url;
+     if(link==null || !_trustedEpub(link,book.source) || downloading!=null)return;
+@@ -361,16 +513,19 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+     final client=HttpClient()..connectionTimeout=const Duration(seconds:15);
+     File? temp;
+     try {
+-      final req=await client.getUrl(link).timeout(const Duration(seconds:25));
+-      req.headers.set(HttpHeaders.userAgentHeader,'ArcReader/1.4');
+-      final reply=await req.close().timeout(const Duration(seconds:45));
+-      if(reply.statusCode!=200) throw HttpException('下载失败 HTTP ${reply.statusCode}');
+-      const limit=120*1024*1024;
+-      if(reply.contentLength>limit) throw const FormatException('文件超过 120 MB');
+-      final dir=await getTemporaryDirectory();
+-      temp=File('${dir.path}/arc-book-${DateTime.now().microsecondsSinceEpoch}.epub');
+-      final output=temp.openWrite();
+-      var total=0;
++      final reply = await _requestBook(client, link, book.source);
++      if (reply.statusCode != HttpStatus.ok) {
++        throw HttpException('下载失败 HTTP ${reply.statusCode}');
++      }
++      const limit = 120 * 1024 * 1024;
++      if (reply.contentLength > limit)
++        throw const FormatException('文件超过 120 MB');
++      final dir = await getTemporaryDirectory();
++      temp = File(
++        '${dir.path}/arc-book-${DateTime.now().microsecondsSinceEpoch}.epub',
++      );
++      final output = temp.openWrite();
++      var total = 0;
+       try {
+         await for(final chunk in reply.timeout(const Duration(seconds:60))) {
+           total+=chunk.length;
+@@ -389,6 +544,11 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+         magic[2]!=3 || magic[3]!=4) {
+         throw const FormatException('网站未返回合法 EPUB');
+       }
++      if (book.checksum case final expected?) {
++        if ((await sha256.bind(temp.openRead()).first).toString() != expected) {
++          throw const FormatException('文件校验未通过，请稍后重试');
++        }
++      }
+       final clean=book.title.replaceAll(RegExp(r'[\\/:*?"<>|]'),'_');
+       final fileName='${clean.length>80?clean.substring(0,80):clean}.epub';
+       final novel=await widget.books.importFile(fileName,temp.path);
+@@ -425,11 +585,14 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+     if(book.novel case final novel?) {
+       if(widget.onOpenWenku!=null){widget.onOpenWenku!(context,novel);return;}
+     }
+-    if(book.url case final uri?) {
+-      if(uri.scheme!='https')return;
+-      try { await launchUrl(uri, mode:LaunchMode.externalApplication); }
+-      catch(_) {
+-        if(mounted)setState(()=>message='无法打开来源网页');
++    if (book.url case final uri?) {
++      if (uri.scheme != 'https') return;
++      try {
++        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
++          throw StateError('No external browser');
++        }
++      } catch (_) {
++        if (mounted) setState(() => message = '无法打开来源网页');
+       }
+     }
+   }
+@@ -443,31 +606,36 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+         type: MaterialType.transparency,
+         child: Padding(
+           padding: const EdgeInsets.all(18),
+-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+-            const Padding(
+-              padding: EdgeInsets.only(bottom: 14),
+-              child: Text('书源与导入', style: TextStyle(
+-                fontSize: 17, fontWeight: FontWeight.w700)),
+-            ),
+-            GlassMenuItem(
+-              label: '书源管理 · Legado JSON',
+-              onPressed: () => Navigator.pop(sheet, 'sources'),
+-            ),
+-            GlassMenuItem(
+-              label: '下载管理 · 断点续传',
+-              onPressed: () => Navigator.pop(sheet, 'downloads'),
+-            ),
+-            GlassMenuItem(
+-              label: 'EPUB / TXT 文件链接入库',
+-              onPressed: () => Navigator.pop(sheet, 'link'),
+-            ),
+-            const Divider(height: 18),
+-            for (final site in ['聚合书目', '起点', '纵横', '番茄', '七猫'])
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              const Padding(
++                padding: EdgeInsets.only(bottom: 14),
++                child: Text(
++                  '书源与导入',
++                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
++                ),
++              ),
+               GlassMenuItem(
+-                label: '$site · 官方检索',
+-                onPressed: () => Navigator.pop(sheet, site),
++                label: '书源管理 · Legado JSON',
++                onPressed: () => Navigator.pop(sheet, 'sources'),
+               ),
+-          ]),
++              GlassMenuItem(
++                label: '下载管理 · 断点续传',
++                onPressed: () => Navigator.pop(sheet, 'downloads'),
++              ),
++              GlassMenuItem(
++                label: 'EPUB / TXT 文件链接入库',
++                onPressed: () => Navigator.pop(sheet, 'link'),
++              ),
++              const Divider(height: 18),
++              for (final site in ['聚合书目', '起点', '纵横', '番茄', '七猫'])
++                GlassMenuItem(
++                  label: '$site · 官方检索',
++                  onPressed: () => Navigator.pop(sheet, site),
++                ),
++            ],
++          ),
+         ),
+       ),
+     );
+@@ -518,12 +686,17 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final theme=Theme.of(context), colors=theme.colorScheme;
+-    final displayed = results.where((book)=>
+-      sourceFilter=='全部' || _sourceLabel(book)==sourceFilter).toList();
+-    final route=ModalRoute.of(context);
+-    final clock=route?.animation;
+-    final body=PopScope<void>(
++    final theme = Theme.of(context), colors = theme.colorScheme;
++    final displayed = results
++        .where(
++          (book) =>
++              (sourceFilter == '全部' || _sourceLabel(book) == sourceFilter) &&
++              (!importableOnly || book.canImport),
++        )
++        .toList();
++    final route = ModalRoute.of(context);
++    final clock = route?.animation;
++    final body = PopScope<void>(
+       canPop: !panelOpen,
+       onPopInvokedWithResult:(popped,_) {
+         if(!popped && panelOpen)_closeSearch();
+@@ -557,146 +730,272 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
+             ),
+           ],
+         ),
+-        body:SafeArea(child:Stack(children:[
+-          Column(children:[
+-            Padding(padding:const EdgeInsets.fromLTRB(16,10,16,8),
+-              child:JellyTapSurface(onTap:_openSearch,
+-                child:Container(height:58,padding:const EdgeInsets.symmetric(horizontal:18),
+-                  decoration:BoxDecoration(
+-                    color:colors.surfaceContainerLow,
+-                    borderRadius:BorderRadius.circular(22)),
+-                  child:Row(children:[
+-                    const Icon(CupertinoIcons.search,size:22),
+-                    const SizedBox(width:14),
+-                    Expanded(child:Text(
+-                      query.text.isEmpty?'书名、作者':query.text,
+-                      maxLines:1,overflow:TextOverflow.ellipsis,
+-                      style:theme.textTheme.titleMedium?.copyWith(
+-                        color:query.text.isEmpty?colors.onSurfaceVariant:colors.onSurface))),
+-                    const Icon(CupertinoIcons.arrow_right,size:19),
+-                  ])),
+-              )),
+-            if(searching)const LinearProgressIndicator(minHeight:2),
+-            if(message!=null)
+-              Padding(padding:const EdgeInsets.fromLTRB(18,5,18,0),
+-                child:Text(message!,style:theme.textTheme.bodySmall)),
+-            Expanded(child:displayed.isEmpty
+-              ? Center(child: lastQuery==null
+-                  ? Icon(CupertinoIcons.book,size:45,
+-                      color:colors.onSurfaceVariant.withValues(alpha:.45))
+-                  : const SizedBox.shrink())
+-              : ListView.builder(
+-                padding:const EdgeInsets.fromLTRB(12,4,12,12),
+-                itemCount:displayed.length,
+-                itemBuilder:(context,index) {
+-                  final book=displayed[index];
+-                  return Padding(padding:const EdgeInsets.only(bottom:8),
+-                    child:JellyTapSurface(
+-                      onTap:downloading!=null?null:()=>_openResult(book),
+-                      child:Container(
+-                        padding:const EdgeInsets.fromLTRB(12,12,12,12),
+-                        decoration:BoxDecoration(
+-                          color:colors.surfaceContainerLow,
+-                          borderRadius:BorderRadius.circular(16)),
+-                        child:Row(children:[
+-                          Container(width:48,height:65,
+-                            decoration:BoxDecoration(color:colors.surfaceContainerHighest,
+-                              borderRadius:BorderRadius.circular(10)),
+-                            child:const Icon(CupertinoIcons.book,size:21)),
+-                          const SizedBox(width:12),
+-                          Expanded(child:Column(
+-                            crossAxisAlignment:CrossAxisAlignment.start,
+-                            children:[
+-                              Text(book.title,maxLines:2,
+-                                overflow:TextOverflow.ellipsis,
+-                                style:theme.textTheme.titleSmall?.copyWith(
+-                                  fontWeight:FontWeight.w700)),
+-                              const SizedBox(height:5),
+-                              Text([if(book.author.isNotEmpty)book.author,
+-                                    _sourceLabel(book)].join(' · '),
+-                                maxLines:1,overflow:TextOverflow.ellipsis,
+-                                style:theme.textTheme.bodySmall?.copyWith(
+-                                  color:colors.onSurfaceVariant)),
+-                              if(downloading==book.title)
+-                                Padding(padding:const EdgeInsets.only(top:8),
+-                                  child:LinearProgressIndicator(
+-                                    value:percent==0?null:percent/100)),
+-                            ])),
+-                          const SizedBox(width:9),
+-                          Text(book.epub?'入库':book.novel!=null || book.rule!=null?'阅读':'查看',
+-                            style:theme.textTheme.bodySmall?.copyWith(
+-                              fontWeight:FontWeight.w700)),
+-                          const SizedBox(width:4),
+-                          const Icon(CupertinoIcons.chevron_right,size:14),
+-                        ]),
+-                      )),
+-                  );
+-                },
+-              )),
+-            if(lastQuery!=null && results.isEmpty && !searching)
+-              Padding(
+-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+-                child: TextButton.icon(
+-                  onPressed: _showSourceTools,
+-                  icon: const Icon(CupertinoIcons.ellipsis_circle, size:18),
+-                  label: const Text('其他来源与文件入库'),
++        body: SafeArea(
++          child: Stack(
++            children: [
++              Column(
++                children: [
++                  Padding(
++                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
++                    child: JellyTapSurface(
++                      onTap: _openSearch,
++                      child: Container(
++                        height: 58,
++                        padding: const EdgeInsets.symmetric(horizontal: 18),
++                        decoration: BoxDecoration(
++                          color: colors.surfaceContainerLow,
++                          borderRadius: BorderRadius.circular(22),
++                        ),
++                        child: Row(
++                          children: [
++                            const Icon(CupertinoIcons.search, size: 22),
++                            const SizedBox(width: 14),
++                            Expanded(
++                              child: Text(
++                                query.text.isEmpty ? '书名、作者' : query.text,
++                                maxLines: 1,
++                                overflow: TextOverflow.ellipsis,
++                                style: theme.textTheme.titleMedium?.copyWith(
++                                  color: query.text.isEmpty
++                                      ? colors.onSurfaceVariant
++                                      : colors.onSurface,
++                                ),
++                              ),
++                            ),
++                            const Icon(CupertinoIcons.arrow_right, size: 19),
++                          ],
++                        ),
++                      ),
++                    ),
++                  ),
++                  if (lastQuery != null)
++                    Padding(
++                      padding: const EdgeInsets.symmetric(horizontal: 16),
++                      child: Align(
++                        alignment: Alignment.centerLeft,
++                        child: FilterChip(
++                          label: const Text('仅显示可入库'),
++                          selected: importableOnly,
++                          onSelected: (value) =>
++                              setState(() => importableOnly = value),
++                        ),
++                      ),
++                    ),
++                  if (searching) const LinearProgressIndicator(minHeight: 2),
++                  if (message != null)
++                    Padding(
++                      padding: const EdgeInsets.fromLTRB(18, 5, 18, 0),
++                      child: Text(message!, style: theme.textTheme.bodySmall),
++                    ),
++                  Expanded(
++                    child: displayed.isEmpty
++                        ? Center(
++                            child: lastQuery == null
++                                ? Icon(
++                                    CupertinoIcons.book,
++                                    size: 45,
++                                    color: colors.onSurfaceVariant.withValues(
++                                      alpha: .45,
++                                    ),
++                                  )
++                                : !searching &&
++                                      (importableOnly || sourceFilter != '全部')
++                                ? const Text('当前筛选没有结果')
++                                : const SizedBox.shrink(),
++                          )
++                        : ListView.builder(
++                            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
++                            itemCount: displayed.length,
++                            itemBuilder: (context, index) {
++                              final book = displayed[index];
++                              return Padding(
++                                padding: const EdgeInsets.only(bottom: 8),
++                                child: JellyTapSurface(
++                                  onTap: downloading != null
++                                      ? null
++                                      : () => _openResult(book),
++                                  child: Container(
++                                    padding: const EdgeInsets.fromLTRB(
++                                      12,
++                                      12,
++                                      12,
++                                      12,
++                                    ),
++                                    decoration: BoxDecoration(
++                                      color: colors.surfaceContainerLow,
++                                      borderRadius: BorderRadius.circular(16),
++                                    ),
++                                    child: Row(
++                                      children: [
++                                        Container(
++                                          width: 48,
++                                          height: 65,
++                                          decoration: BoxDecoration(
++                                            color:
++                                                colors.surfaceContainerHighest,
++                                            borderRadius: BorderRadius.circular(
++                                              10,
++                                            ),
++                                          ),
++                                          child: const Icon(
++                                            CupertinoIcons.book,
++                                            size: 21,
++                                          ),
++                                        ),
++                                        const SizedBox(width: 12),
++                                        Expanded(
++                                          child: Column(
++                                            crossAxisAlignment:
++                                                CrossAxisAlignment.start,
++                                            children: [
++                                              Text(
++                                                book.title,
++                                                maxLines: 2,
++                                                overflow: TextOverflow.ellipsis,
++                                                style: theme
++                                                    .textTheme
++                                                    .titleSmall
++                                                    ?.copyWith(
++                                                      fontWeight:
++                                                          FontWeight.w700,
++                                                    ),
++                                              ),
++                                              const SizedBox(height: 5),
++                                              Text(
++                                                [
++                                                  if (book.author.isNotEmpty)
++                                                    book.author,
++                                                  book.edition ??
++                                                      _sourceLabel(book),
++                                                ].join(' · '),
++                                                maxLines: 1,
++                                                overflow: TextOverflow.ellipsis,
++                                                style: theme.textTheme.bodySmall
++                                                    ?.copyWith(
++                                                      color: colors
++                                                          .onSurfaceVariant,
++                                                    ),
++                                              ),
++                                              if (downloading == book.title)
++                                                Padding(
++                                                  padding:
++                                                      const EdgeInsets.only(
++                                                        top: 8,
++                                                      ),
++                                                  child:
++                                                      LinearProgressIndicator(
++                                                        value: percent == 0
++                                                            ? null
++                                                            : percent / 100,
++                                                      ),
++                                                ),
++                                            ],
++                                          ),
++                                        ),
++                                        const SizedBox(width: 9),
++                                        Text(
++                                          book.actionLabel,
++                                          style: theme.textTheme.bodySmall
++                                              ?.copyWith(
++                                                fontWeight: FontWeight.w700,
++                                              ),
++                                        ),
++                                        const SizedBox(width: 4),
++                                        const Icon(
++                                          CupertinoIcons.chevron_right,
++                                          size: 14,
++                                        ),
++                                      ],
++                                    ),
++                                  ),
++                                ),
++                              );
++                            },
++                          ),
++                  ),
++                  if (lastQuery != null && results.isEmpty && !searching)
++                    Padding(
++                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
++                      child: TextButton.icon(
++                        onPressed: _showSourceTools,
++                        icon: const Icon(
++                          CupertinoIcons.ellipsis_circle,
++                          size: 18,
++                        ),
++                        label: const Text('其他来源与文件入库'),
++                      ),
++                    ),
++                ],
++              ),
++              Positioned.fill(
++                child: IgnorePointer(
++                  ignoring: !panelOpen,
++                  child: AnimatedOpacity(
++                    duration: NovelMotion.enter,
++                    opacity: panelOpen ? 1 : 0,
++                    child: GestureDetector(
++                      onTap: _closeSearch,
++                      child: ColoredBox(
++                        color: Colors.black.withValues(alpha: .14),
++                      ),
++                    ),
++                  ),
+                 ),
+               ),
+-          ]),
+-          Positioned.fill(child:IgnorePointer(
+-            ignoring:!panelOpen,
+-            child:AnimatedOpacity(
+-              duration:NovelMotion.enter,
+-              opacity:panelOpen?1:0,
+-              child:GestureDetector(
+-                onTap:_closeSearch,
+-                child:ColoredBox(color:Colors.black.withValues(alpha:.14))),
+-            ),
+-          )),
+-          AnimatedPositioned(
+-            duration:NovelMotion.enter,curve:NovelMotion.settle,
+-            top:12,
+-            right:panelOpen?12:-MediaQuery.sizeOf(context).width,
+-            width:MediaQuery.sizeOf(context).width-24,
+-            child:IgnorePointer(
+-              ignoring:!panelOpen,
+-              child:Material(
+-                elevation:12,
+-                borderRadius:BorderRadius.circular(22),
+-                clipBehavior:Clip.antiAlias,
+-                color:colors.surface,
+-                child:Padding(
+-                  padding:const EdgeInsets.all(14),
+-                  child:Row(children:[
+-                    Expanded(child:TextField(
+-                      controller:query,
+-                      focusNode:searchFocus,
+-                      onChanged:(_)=>setState((){}),
+-                      textInputAction:TextInputAction.search,
+-                      onSubmitted:(_)=>_closeSearch(submit:true),
+-                      decoration:InputDecoration(
+-                        hintText:'搜索书名、作者',
+-                        prefixIcon:const Icon(CupertinoIcons.search),
+-                        border:OutlineInputBorder(
+-                          borderRadius:BorderRadius.circular(17)),
+-                        isDense:true,
++              AnimatedPositioned(
++                duration: NovelMotion.enter,
++                curve: NovelMotion.settle,
++                top: 12,
++                right: panelOpen ? 12 : -MediaQuery.sizeOf(context).width,
++                width: MediaQuery.sizeOf(context).width - 24,
++                child: IgnorePointer(
++                  ignoring: !panelOpen,
++                  child: Material(
++                    elevation: 12,
++                    borderRadius: BorderRadius.circular(22),
++                    clipBehavior: Clip.antiAlias,
++                    color: colors.surface,
++                    child: Padding(
++                      padding: const EdgeInsets.all(14),
++                      child: Row(
++                        children: [
++                          Expanded(
++                            child: TextField(
++                              controller: query,
++                              focusNode: searchFocus,
++                              onChanged: (_) => setState(() {}),
++                              textInputAction: TextInputAction.search,
++                              onSubmitted: (_) => _closeSearch(submit: true),
++                              decoration: InputDecoration(
++                                hintText: '搜索书名、作者',
++                                prefixIcon: const Icon(CupertinoIcons.search),
++                                border: OutlineInputBorder(
++                                  borderRadius: BorderRadius.circular(17),
++                                ),
++                                isDense: true,
++                              ),
++                            ),
++                          ),
++                          const SizedBox(width: 8),
++                          IconButton(
++                            tooltip: '搜索',
++                            onPressed: () => _closeSearch(submit: true),
++                            icon: const Icon(CupertinoIcons.arrow_right),
++                          ),
++                          IconButton(
++                            tooltip: '关闭',
++                            onPressed: _closeSearch,
++                            icon: const Icon(CupertinoIcons.xmark),
++                          ),
++                        ],
+                       ),
+-                    )),
+-                    const SizedBox(width:8),
+-                    IconButton(
+-                      tooltip:'搜索',
+-                      onPressed:()=>_closeSearch(submit:true),
+-                      icon:const Icon(CupertinoIcons.arrow_right)),
+-                    IconButton(
+-                      tooltip:'关闭',
+-                      onPressed:_closeSearch,
+-                      icon:const Icon(CupertinoIcons.xmark)),
+-                  ]),
++                    ),
++                  ),
+                 ),
+               ),
+-            ),
++            ],
+           ),
+-        ])),
++        ),
+       ),
+     );
+     // A small gel return on push/pop, gated by accessible reduced-motion flags.
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 549c003..ead4236 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+ # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+ # In Windows, build-name is used as the major, minor, and patch parts
+ # of the product and file versions while build-number is used as the build suffix.
+-version: 1.6.0+7
++version: 1.7.0+8
+ 
+ environment:
+   sdk: ^3.11.3
+diff --git a/test/arc_reader_sources_test.dart b/test/arc_reader_sources_test.dart
+new file mode 100644
+index 0000000..5324525
+--- /dev/null
++++ b/test/arc_reader_sources_test.dart
+@@ -0,0 +1,67 @@
++import 'dart:io';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:wenku8_flutter/arc_sources.dart';
++import 'package:wenku8_flutter/local_books.dart';
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  test('a source needs all three rule stages and a public HTTPS base', () {
++    final source = <String, dynamic>{
++      'bookSourceUrl': 'https://example.org/',
++      'searchUrl': 'https://example.org/search?q={{key}}',
++      'ruleSearch': {
++        'bookList': '@css:.book',
++        'name': '@css:.name',
++        'bookUrl': '@css:a@href',
++      },
++      'ruleToc': {
++        'chapterList': r'$.chapters[*]',
++        'chapterName': r'$.name',
++        'chapterUrl': r'$.url',
++      },
++      'ruleContent': {'content': '@css:article@text'},
++    };
++    expect(ArcLegadoSource.inspect(source)!.compatible, isTrue);
++    expect(
++      ArcLegadoSource.inspect({...source, 'ruleToc': {}})!.compatible,
++      isFalse,
++    );
++    expect(
++      ArcLegadoSource.inspect({
++        ...source,
++        'bookSourceUrl': 'https://example.org:8443/',
++      })!.compatible,
++      isFalse,
++    );
++  });
++
++  for (final (variable, title) in [
++    ('ARC_TEST_WIKISOURCE_EPUB', '西遊記'),
++    ('ARC_TEST_OPEN_FICTION_EPUB', '雪月'),
++  ]) {
++    final path = Platform.environment[variable];
++    test(
++      '$title downloads enter the actual local store and reopen offline',
++      () async {
++        final directory = await Directory.systemTemp.createTemp('arc-reader-');
++        addTearDown(() => directory.delete(recursive: true));
++        final store = LocalBookStore(directory);
++        addTearDown(store.dispose);
++        await store.load();
++        final imported = await store.importFile('$title.epub', path!);
++        expect(imported.title, contains(title));
++        expect(imported.chapters.length, greaterThan(8));
++        expect((await store.importFile('$title.epub', path)).id, imported.id);
++        final reopened = LocalBookStore(directory);
++        addTearDown(reopened.dispose);
++        await reopened.load();
++        final book = reopened.book(imported.id)!;
++        final body = await reopened.chapterContent(book.id, book.chapters[7]);
++        expect(body.trim().length, greaterThan(100));
++      },
++      skip: path == null ? 'Set $variable to an actual downloaded EPUB' : false,
++    );
++  }
++}
