@@ -1,4 +1,4 @@
-name: Arc Reader Native v2.1.0 ARM64
+name: Arc Reader Native v2.2.0 ARM64
 on:
   push:
     branches: [arc-reader-native]
@@ -94,7 +94,7 @@ jobs:
           else
             echo '::warning::The optional open-fiction test fixture is unreachable.'
           fi
-          flutter test test/arc_reader_sources_test.dart
+          flutter test test/arc_reader_sources_test.dart test/arc_navigation_test.dart
       - name: Build Android ARM64
         working-directory: upstream
         run: flutter build apk --release --target-platform android-arm64
@@ -104,17 +104,17 @@ jobs:
           apk=upstream/build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "name='com.c666249.arc_reader' versionCode='10' versionName='2.1.0'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='11' versionName='2.2.0'" "$RUNNER_TEMP/apk-info"
           mkdir -p dist
           if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
-            cp "$apk" dist/ArcReader-Native-v2.1.0-ARM64-UNSIGNED.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.0-ARM64-UNSIGNED.apk
           else
             "$tools/apksigner" verify --print-certs "$apk" |
               grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
-            cp "$apk" dist/ArcReader-Native-v2.1.0-arm64.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.0-arm64.apk
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ArcReader-Native-v2.1.0-ARM64
+          name: ArcReader-Native-v2.2.0-ARM64
           path: dist/*.apk
           if-no-files-found: error
