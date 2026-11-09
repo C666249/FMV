@@ -286,7 +286,7 @@ index 0000000..9e2a7bf
 +    var reached = 0;
 +    Future<void> fetch(Future<List<ArcEdition>> Function() source) async {
 +      try {
-+        final books = await source().timeout(const Duration(seconds: 9));
++        final books = await source().timeout(const Duration(seconds: 6));
 +        reached++;
 +        remote.addAll(books.where(match));
 +      } catch (_) {
@@ -294,7 +294,7 @@ index 0000000..9e2a7bf
 +      }
 +    }
 +
-+    final deadline = DateTime.now().add(const Duration(seconds: 12));
++    final deadline = DateTime.now().add(const Duration(seconds: 8));
 +    Future<void> searchCustom() async {
 +      while (DateTime.now().isBefore(deadline) && configured.moveNext()) {
 +        final source = configured.current;
@@ -317,8 +317,8 @@ index 0000000..9e2a7bf
 +      if (!exactKnown && field != BookSearchField.author)
 +        fetch(() => _wikisource(query)),
 +      if (!exactKnown) fetch(() => _gutenberg(query)),
-+      for (var i = 0; i < 3; i++) searchCustom(),
-+    ]).timeout(const Duration(seconds: 12), onTimeout: () => []);
++      for (var i = 0; i < 4; i++) searchCustom(),
++    ]).timeout(const Duration(seconds: 8), onTimeout: () => []);
 +    if (localBooks.isEmpty && known.isEmpty && remote.isEmpty && reached == 0) {
 +      throw const FormatException('在线书源暂不可用。可重试或在「我的」里管理书源。');
 +    }
@@ -1677,7 +1677,7 @@ new file mode 100644
 index 0000000..afc6ae8
 --- /dev/null
 +++ b/lib/arc_sources.dart
-@@ -0,0 +1,985 @@
+@@ -0,0 +1,1049 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -1755,7 +1755,14 @@ index 0000000..afc6ae8
 +        if (kind != 'ruleBookInfo') errors.add('缺少 $kind');
 +        continue;
 +      }
-+      for (final value in group.values) {
++      final usedFields = switch (kind) {
++        'ruleSearch' => ['bookList', 'name', 'bookUrl', 'author'],
++        'ruleBookInfo' => ['tocUrl'],
++        'ruleToc' => ['chapterList', 'chapterName', 'chapterUrl', 'nextTocUrl', 'chapterCount'],
++        _ => ['content', 'nextContentUrl'],
++      };
++      for (final key in usedFields) {
++        final value = group[key];
 +        if (value is! String) continue;
 +        final q = value.toLowerCase();
 +        if (q.contains('@js:') ||
@@ -1768,11 +1775,8 @@ index 0000000..afc6ae8
 +        }
 +        if (q.contains('@xpath:') ||
 +            q.startsWith('//') ||
-+            q.contains('##') ||
-+            q.startsWith('@@') ||
-+            q.contains('||') ||
-+            q.contains('&&')) {
-+          errors.add('含 XPath / 正则或组合规则，暂不支持');
++            q.startsWith('@@')) {
++          errors.add('含 XPath 规则，暂不支持');
 +        }
 +      }
 +    }
@@ -1819,9 +1823,14 @@ index 0000000..afc6ae8
 +/// A deliberately conservative portable Dart rule interpreter.
 +/// No JavaScript, cookies, login, WebView, CAPTCHA or paywall extraction.
 +class ArcLegadoLite {
-+  ArcLegadoLite(this.source);
++  ArcLegadoLite(this.source, {this.onBytes});
 +  final ArcLegadoSource source;
++  final void Function(int bytes)? onBytes;
 +  static final _requestSlots = <String, DateTime>{};
++  static final HttpClient _client = HttpClient()
++    ..connectionTimeout = const Duration(seconds: 5)
++    ..idleTimeout = const Duration(seconds: 20);
++  static final _responseCache = <Uri, (DateTime, String)>{};
 +
 +  Uri _safe(String link, [Uri? parent]) {
 +    final host = Uri.parse(source.website);
@@ -1836,41 +1845,41 @@ index 0000000..afc6ae8
 +  }
 +
 +  Future<String> _get(Uri url) async {
++    final cached = _responseCache[url];
++    if (cached != null && DateTime.now().difference(cached.$1).inSeconds < 90) {
++      return cached.$2;
++    }
 +    final now = DateTime.now();
 +    final next = _requestSlots[url.host];
 +    final start = next != null && next.isAfter(now) ? next : now;
-+    _requestSlots[url.host] = start.add(const Duration(milliseconds: 650));
++    _requestSlots[url.host] = start.add(const Duration(milliseconds: 420));
 +    if (start.isAfter(now)) await Future<void>.delayed(start.difference(now));
-+    final client = HttpClient()
-+      ..connectionTimeout = const Duration(seconds: 12);
-+    try {
-+      final request = await client
-+          .getUrl(url)
-+          .timeout(const Duration(seconds: 18));
-+      request.followRedirects = false;
-+      request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.1');
-+      final response = await request.close().timeout(
-+        const Duration(seconds: 20),
-+      );
-+      if (response.isRedirect) throw const FormatException('书源重定向，停止访问');
-+      if (response.statusCode != 200) {
-+        throw HttpException('书源返回 HTTP ${response.statusCode}');
-+      }
-+      const max = 3 * 1024 * 1024;
-+      if (response.contentLength > max) {
-+        throw const FormatException('书源正文过大');
-+      }
-+      final bytes = <int>[];
-+      await for (final chunk in response.timeout(const Duration(seconds: 25))) {
-+        bytes.addAll(chunk);
-+        if (bytes.length > max) {
-+          throw const FormatException('书源正文超出限制');
-+        }
-+      }
-+      return utf8.decode(bytes, allowMalformed: false);
-+    } finally {
-+      client.close(force: true);
++    final request = await _client.getUrl(url).timeout(const Duration(seconds: 8));
++    request.followRedirects = false;
++    request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.2.3');
++    final response = await request.close().timeout(const Duration(seconds: 10));
++    if (response.isRedirect) throw const FormatException('书源重定向，停止访问');
++    if (response.statusCode != 200) {
++      throw HttpException('书源返回 HTTP ${response.statusCode}');
 +    }
++    const max = 3 * 1024 * 1024;
++    if (response.contentLength > max) {
++      throw const FormatException('书源正文过大');
++    }
++    final bytes = <int>[];
++    await for (final chunk in response.timeout(const Duration(seconds: 13))) {
++      bytes.addAll(chunk);
++      onBytes?.call(chunk.length);
++      if (bytes.length > max) throw const FormatException('书源正文超出限制');
++    }
++    final body = utf8.decode(bytes, allowMalformed: false);
++    if (bytes.length <= 256 * 1024) {
++      if (_responseCache.length >= 48) {
++        _responseCache.remove(_responseCache.keys.first);
++      }
++      _responseCache[url] = (DateTime.now(), body);
++    }
++    return body;
 +  }
 +
 +  dynamic _jsonpath(dynamic value, String raw) {
@@ -1935,10 +1944,44 @@ index 0000000..afc6ae8
 +          : [result];
 +    }
 +    final doc = html_parser.parse(input is String ? input : '');
-+    return doc.querySelectorAll(_selector(_css(rule).split('@').first));
++    final chain = _css(rule).split('##').first.split('@');
++    final css = chain.map(_selector).join(' ').trim();
++    try {
++      return doc.querySelectorAll(css);
++    } catch (_) {
++      return const [];
++    }
 +  }
 +
 +  String _string(dynamic input, String rule) {
++    // Safe subset of Legado: || first nonempty, && join, ## regex replacement.
++    // Never evaluate third-party JavaScript.
++    if (rule.contains('||')) {
++      for (final part in rule.split('||')) {
++        final value = _string(input, part);
++        if (value.isNotEmpty) return value;
++      }
++      return '';
++    }
++    if (rule.contains('&&')) {
++      return rule.split('&&').map((part) => _string(input, part))
++          .where((part) => part.isNotEmpty).join('\n');
++    }
++    final fragments = rule.split('##');
++    final value = _plainString(input, fragments.first);
++    if (fragments.length < 2 || fragments[1].isEmpty ||
++        fragments[1].length > 180 || value.length > 180000) return value;
++    try {
++      final regex = RegExp(fragments[1]);
++      final replacement = fragments.length > 2
++          ? fragments[2].split('###').first : '';
++      return value.replaceAll(regex, replacement).trim();
++    } catch (_) {
++      return value;
++    }
++  }
++
++  String _plainString(dynamic input, String rule) {
 +    if (_isJsonRule(rule)) {
 +      return (_jsonpath(input, rule) ?? '').toString().trim();
 +    }
@@ -2371,6 +2414,7 @@ index 0000000..afc6ae8
 +  final manager = ArcSourceRegistry.instance;
 +  bool busy = false;
 +  String filter = '';
++  int sourceFilter = 1; // Default: show compatible sources only.
 +  String? note;
 +  @override
 +  void initState() {
@@ -2539,13 +2583,15 @@ index 0000000..afc6ae8
 +      builder: (context, _) {
 +        final all = manager.sources;
 +        final query = filter.trim().toLowerCase();
-+        final visible = query.isEmpty
-+            ? all
-+            : all.where((source) =>
-+                source.name.toLowerCase().contains(query) ||
-+                source.website.toLowerCase().contains(query) ||
-+                (source.raw['bookSourceGroup'] ?? '').toString()
-+                    .toLowerCase().contains(query)).toList();
++        final visible = all.where((source) {
++          if (sourceFilter == 1 && !source.compatible) return false;
++          if (sourceFilter == 2 && !source.enabled) return false;
++          return query.isEmpty ||
++              source.name.toLowerCase().contains(query) ||
++              source.website.toLowerCase().contains(query) ||
++              (source.raw['bookSourceGroup'] ?? '').toString()
++                  .toLowerCase().contains(query);
++        }).toList();
 +        final compatible = all.where((source) => source.compatible).length;
 +        return ListView.builder(
 +          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
@@ -2602,13 +2648,31 @@ index 0000000..afc6ae8
 +                    onChanged: (value) => setState(() => filter = value),
 +                  ),
 +                  const SizedBox(height: 10),
++                  Wrap(spacing: 8, runSpacing: 4, children: [
++                    ChoiceChip(
++                      label: const Text('仅兼容'),
++                      selected: sourceFilter == 1,
++                      onSelected: (_) => setState(() => sourceFilter = 1),
++                    ),
++                    ChoiceChip(
++                      label: const Text('已启用'),
++                      selected: sourceFilter == 2,
++                      onSelected: (_) => setState(() => sourceFilter = 2),
++                    ),
++                    ChoiceChip(
++                      label: const Text('全部'),
++                      selected: sourceFilter == 0,
++                      onSelected: (_) => setState(() => sourceFilter = 0),
++                    ),
++                  ]),
++                  const SizedBox(height: 10),
 +                  Text(
 +                    '共 ${all.length} 条书源 · ${compatible} 条规则兼容',
 +                    style: const TextStyle(fontSize: 13),
 +                  ),
 +                  const SizedBox(height: 6),
 +                  const Text(
-+                    '已内置书源合集，默认禁用未验证书源。支持导入不超过 24MB 的 JSON；仅执行简单 GET + CSS/JSONPath。',
++                    '默认仅看兼容规则。支持简单 GET、CSS/JSONPath、正则替换及备用/组合规则；不执行 JS。',
 +                    style: TextStyle(fontSize: 12, color: Colors.grey),
 +                  ),
 +                  if (visible.isEmpty)
@@ -3881,7 +3945,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.2+13
++version: 2.2.3+14
  
  environment:
    sdk: ^3.11.3
