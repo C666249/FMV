@@ -1,5 +1,5 @@
 name: Arc Reader v1.4.0 · Reading dashboard and multi-source library
-# Dedicated free-provider search, user-controlled external sources and on-device stats.
+# Revised: validated Widget nesting in search/list and 28-day activity calendar.
 
 on:
   push:
