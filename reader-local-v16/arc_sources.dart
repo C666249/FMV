@@ -187,9 +187,15 @@ class ArcLegadoLite {
 
   String _selector(String rule) {
     var q = rule.trim();
-    q = q.replaceAll(RegExp(r'\bclass\.([a-zA-Z0-9_-]+)'), r'.$1');
-    q = q.replaceAll(RegExp(r'\bid\.([a-zA-Z0-9_-]+)'), r'#$1');
-    q = q.replaceAll(RegExp(r'\btag\.([a-zA-Z0-9_-]+)'), r'$1');
+    q = q.replaceAllMapped(
+      RegExp(r'\bclass\.([a-zA-Z0-9_-]+)'),
+      (m) => '.${m.group(1)}');
+    q = q.replaceAllMapped(
+      RegExp(r'\bid\.([a-zA-Z0-9_-]+)'),
+      (m) => '#${m.group(1)}');
+    q = q.replaceAllMapped(
+      RegExp(r'\btag\.([a-zA-Z0-9_-]+)'),
+      (m) => m.group(1)!);
     return q;
   }
 
