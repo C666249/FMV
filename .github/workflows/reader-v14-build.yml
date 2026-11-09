@@ -1,0 +1,106 @@
+name: Arc Reader v1.4.0 · Reading dashboard and multi-source library
+# Dedicated free-provider search, user-controlled external sources and on-device stats.
+
+on:
+  push:
+    branches: [reader-local-v1]
+    paths:
+      - ".github/workflows/reader-v14-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arc-reader-v14
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - name: Read app-specific overlays
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read validated original GPL-3 source
+        uses: actions/checkout@v4
+        with:
+          repository: P5UEDGK/Wenku8_Flutter
+          ref: e3f82709f562808e66cb6ee0ed5fddad28f4b507
+          path: upstream
+          persist-credentials: false
+
+      - name: Apply 1.1 local reader and 1.2 online books overlays
+        run: |
+          python3 reader-local-v11/patch_reader.py upstream
+          python3 reader-local-v12/patch_v12.py upstream reader-local-v12
+
+      - name: Apply 1.3 search quality and interaction overlay
+        run: python3 reader-local-v13/patch_v13.py upstream reader-local-v13
+
+      - name: Apply v1.4.0 multi-source catalog and reading stats
+        run: python3 reader-local-v14/patch_v14.py upstream reader-local-v14
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Flutter 3.41.5
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.41.5"
+          channel: stable
+          cache: true
+      - name: Resolve packages
+        working-directory: upstream
+        run: flutter pub get
+      - name: Analyze online-book and local UI code
+        working-directory: upstream
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/multi_source_page.dart lib/reading_stats.dart lib/reading_dashboard.dart lib/pages.dart lib/my_page.dart lib/main.dart lib/app_ui.dart
+      - name: Verify identity and network permission
+        working-directory: upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml").read_text()
+          gradle = Path("android/app/build.gradle.kts").read_text()
+          my = Path("lib/my_page.dart").read_text()
+          assert "android.permission.INTERNET" in manifest
+          assert "android.permission.MANAGE_EXTERNAL_STORAGE" in manifest
+          assert 'applicationId = "com.c666249.arc_reader"' in gradle
+          assert "version: 1.4.0+5" in Path("pubspec.yaml").read_text()
+          assert 'ArcMultiSourcePage' in Path('lib/pages.dart').read_text()
+          assert 'ArcReadingDashboard' in Path('lib/my_page.dart').read_text()
+          assert 'class ArcReaderSession' in Path('lib/reading_stats.dart').read_text()
+          assert 'url_launcher: ^6.3.2' in Path('pubspec.yaml').read_text()
+          assert "登录文库账号" not in my
+          assert "my-account" not in my
+          print("App ID, account-free UI, permissions and version verified")
+          PY
+      - name: Build ARM64 release APK staging
+        working-directory: upstream
+        run: |
+          flutter build apk --release --target-platform android-arm64 --build-name 1.4.0 --build-number 5
+          test -s build/app/outputs/flutter-apk/app-release.apk
+      - name: Export install metadata for fixed signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build-output
+          cp upstream/build/app/outputs/flutter-apk/app-release.apk build-output/ArcReader-v1.4.0-STAGING-RESIGN.apk
+          SIGNER_JAR="$(find "$ANDROID_HOME/build-tools" -name 'apksigner.jar' | sort -V | tail -1)"
+          test -f "$SIGNER_JAR"
+          cp "$SIGNER_JAR" build-output/apksigner.jar
+          AAPT_BIN="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name 'aapt' -type f | sort -V | tail -1)"
+          "$AAPT_BIN" dump badging build-output/ArcReader-v1.4.0-STAGING-RESIGN.apk | head -3 > build-output/APK-identity.txt
+          "$AAPT_BIN" dump permissions build-output/ArcReader-v1.4.0-STAGING-RESIGN.apk > build-output/APK-permissions.txt
+          sha256sum build-output/ArcReader-v1.4.0-STAGING-RESIGN.apk > build-output/STAGING-SHA256SUMS.txt
+      - name: Upload ARM64 staging (do not install before fixed signing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArcReader-v1.4.0-ARM64-staging-fixed-signing-required
+          path: build-output/
+          if-no-files-found: error
+          retention-days: 10
