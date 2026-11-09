@@ -1,5 +1,5 @@
 diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
-index 3e8b867..0292f43 100644
+index ba025d6..60e9146 100644
 --- a/android/app/build.gradle.kts
 +++ b/android/app/build.gradle.kts
 @@ -1,3 +1,5 @@
@@ -14,27 +14,29 @@ index 3e8b867..0292f43 100644
  }
 +val unsignedStaging = providers.gradleProperty("arcReaderUnsignedStaging").orNull == "true"
  val readerPreview = providers.gradleProperty("wenkuReaderPreview").orNull == "true"
- 
- android {
-@@ -30,12 +33,12 @@ android {
+ val catalogProbe = providers.gradleProperty("wenkuCatalogProbe").orNull == "true"
+ check(!catalogProbe || readerPreview) { "Account read probes are restricted to the reader preview" }
+@@ -34,12 +37,12 @@ android {
+     }
  
      defaultConfig {
-         // Public source previews must not replace an installed distribution.
--        applicationId = "org.mewx.wenku8_flutter.source_preview"
+-        applicationId = "org.mewx.wenku8_flutter"
 +        applicationId = "com.c666249.arc_reader"
          minSdk = flutter.minSdkVersion
          targetSdk = flutter.targetSdkVersion
          versionCode = flutter.versionCode
          versionName = flutter.versionName
--        manifestPlaceholders["wenkuAppLabel"] = "轻小说文库 · 源码预览"
+-        manifestPlaceholders["wenkuAppLabel"] = "轻小说文库"
 +        manifestPlaceholders["wenkuAppLabel"] = "Arc Reader"
+         testInstrumentationRunner = "org.mewx.wenku8_flutter.SessionFixtureInstrumentation"
+         if (catalogProbe) testInstrumentationRunner = "org.mewx.wenku8_flutter.CatalogReadInstrumentation"
          // AGP otherwise builds upstream desktop utilities too, including the
-         // DRM tool whose encryption code is intentionally disabled in this app.
-         externalNativeBuild.cmake.targets.addAll(listOf("mobi", "wenku_mobi"))
-@@ -64,9 +67,11 @@ android {
+@@ -79,11 +82,11 @@ android {
+                 applicationIdSuffix = ".reader_preview"
+                 manifestPlaceholders["wenkuAppLabel"] = "文库 · 阅读预览"
              }
-             // Local previews remain install-compatible. Public distributions
-             // use an owner's untracked key.properties, never an embedded key.
+-            // Local previews remain install-compatible. Public distributions
+-            // use an owner's untracked key.properties, never an embedded key.
 -            signingConfig = signingConfigs.getByName(
 -                if (releaseKeyFile.isFile && !readerPreview) "distribution" else "debug"
 -            )
@@ -46,7 +48,7 @@ index 3e8b867..0292f43 100644
          }
      }
  
-@@ -88,6 +93,27 @@ android {
+@@ -107,6 +110,27 @@ android {
      }
  }
  
@@ -75,20 +77,20 @@ index 3e8b867..0292f43 100644
      source = "../.."
  }
 diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
-index eeecb74..b2bb845 100644
+index 75a970d..eaae0e2 100644
 --- a/android/app/src/main/AndroidManifest.xml
 +++ b/android/app/src/main/AndroidManifest.xml
-@@ -6,7 +6,6 @@
+@@ -4,7 +4,6 @@
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 -    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
      <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
      <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
-     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+     <application
 diff --git a/lib/arc_catalog_search.dart b/lib/arc_catalog_search.dart
 new file mode 100644
-index 0000000..d5935c4
+index 0000000..0e5a844
 --- /dev/null
 +++ b/lib/arc_catalog_search.dart
 @@ -0,0 +1,546 @@
@@ -627,7 +629,7 @@ index 0000000..d5935c4
 +          const SizedBox(height: 24),
 +          if (busy) const LinearProgressIndicator(),
 +          if (error case final message?) AppText(message),
-+          FilledButton(
++          GlassTextButton(
 +            onPressed: busy ? null : _activate,
 +            child: AppText(
 +              imported != null ? '已入库 · 开始阅读' : widget.edition.action,
@@ -2012,10 +2014,10 @@ index 0000000..dcff470
 +  }
 +}
 diff --git a/lib/epub_image_styles.dart b/lib/epub_image_styles.dart
-index a86e5dc..90f80bc 100644
+index b777495..4141000 100644
 --- a/lib/epub_image_styles.dart
 +++ b/lib/epub_image_styles.dart
-@@ -168,7 +168,9 @@ Map<Element, Map<String, String>> epubStyleProperties(
+@@ -82,7 +82,9 @@ Map<Element, LocalImageLayout> epubImageStyles(
              apply(image, rule.declarationGroup, specificity);
            }
          } on FormatException {
@@ -2023,9 +2025,9 @@ index a86e5dc..90f80bc 100644
 +          // Ignore invalid selectors and keep the chapter.
 +        } on UnimplementedError {
 +          // Dynamic CSS states are unavailable in the offline reader.
-         } on UnimplementedError {
-           // html's selector evaluator throws this for valid CSS it cannot
-           // match, such as :hover, :target, :nth-of-type and ::marker.
+         }
+       }
+     }
 diff --git a/lib/home_navigation.dart b/lib/home_navigation.dart
 index 4c8a8bc..67e65f8 100644
 --- a/lib/home_navigation.dart
@@ -2044,988 +2046,21 @@ index 4c8a8bc..67e65f8 100644
  
    int destination(int current) => tabs.contains(current)
        ? current
-diff --git a/lib/lan_handoff_widgets.dart b/lib/lan_handoff_widgets.dart
-new file mode 100644
-index 0000000..a7ef9bb
---- /dev/null
-+++ b/lib/lan_handoff_widgets.dart
-@@ -0,0 +1,49 @@
-+import 'package:flutter/material.dart';
-+import 'catalog.dart';
-+import 'library_state.dart';
-+import 'lan_reading_sync.dart';
-+
-+// Intentionally does not insert any inherited LAN service.
-+class LanSyncScope extends StatelessWidget {
-+  const LanSyncScope({super.key, this.sync, required this.child});
-+  final LanReadingSync? sync;
-+  final Widget child;
-+  static LanReadingSync? maybeOf(BuildContext context) => null;
-+  @override
-+  Widget build(BuildContext context) => child;
-+}
-+
-+// Replaces the optional nearby-device toast with a transparent pass-through.
-+class LanHandoffMonitor extends StatelessWidget {
-+  const LanHandoffMonitor({
-+    super.key,
-+    required this.handoff,
-+    required this.onContinue,
-+    required this.reduceMotion,
-+    required this.noticeWrapper,
-+    required this.child,
-+  });
-+  final DisabledLanHandoff? handoff;
-+  final Future<void> Function(LanHandoffReceipt) onContinue;
-+  final bool reduceMotion;
-+  final Widget Function(Widget) noticeWrapper;
-+  final Widget child;
-+  @override
-+  Widget build(BuildContext context) => child;
-+}
-+
-+class LanSendBookSheet extends StatelessWidget {
-+  const LanSendBookSheet({
-+    super.key,
-+    required this.sync,
-+    required this.book,
-+    required this.position,
-+    required this.reduceMotion,
-+  });
-+  final LanReadingSync sync;
-+  final Novel book;
-+  final ReadingPosition position;
-+  final bool reduceMotion;
-+  @override
-+  Widget build(BuildContext context) => const SizedBox.shrink();
-+}
-diff --git a/lib/lan_reading_page.dart b/lib/lan_reading_page.dart
-new file mode 100644
-index 0000000..06412d4
---- /dev/null
-+++ b/lib/lan_reading_page.dart
-@@ -0,0 +1,13 @@
-+import 'package:flutter/material.dart';
-+import 'lan_reading_sync.dart';
-+
-+// No entry point can reach this placeholder in Arc Reader; the LAN scope is null.
-+class LanReadingPage extends StatelessWidget {
-+  const LanReadingPage({super.key, required this.sync, required this.reduceMotion});
-+  final LanReadingSync sync;
-+  final bool reduceMotion;
-+  @override
-+  Widget build(BuildContext context) => const Scaffold(
-+    body: Center(child: Text('本地阅读器无需局域网服务')),
-+  );
-+}
-diff --git a/lib/lan_reading_sync.dart b/lib/lan_reading_sync.dart
-new file mode 100644
-index 0000000..41a14ca
---- /dev/null
-+++ b/lib/lan_reading_sync.dart
-@@ -0,0 +1,38 @@
-+import 'package:shared_preferences/shared_preferences.dart';
-+import 'catalog.dart';
-+import 'library_state.dart';
-+import 'local_books.dart';
-+
-+// Arc Reader's LAN feature is intentionally disabled: no socket permission,
-+// background discovery, or network state is required in this local-only build.
-+class LanHandoffReceipt {
-+  const LanHandoffReceipt({this.online});
-+  final Object? online;
-+}
-+
-+class LocalHandoffResolution {
-+  const LocalHandoffResolution({required this.book, required this.position});
-+  final Novel book;
-+  final ReadingPosition position;
-+}
-+
-+class DisabledLanHandoff {
-+  LanHandoffReceipt? get received => null;
-+  Future<LocalHandoffResolution> resolveReceipt(LanHandoffReceipt receipt) async =>
-+      throw const FormatException('Arc Reader does not use LAN handoff');
-+  void dismissReceipt() {}
-+}
-+
-+class LanReadingSync {
-+  LanReadingSync({
-+    required LibraryState state,
-+    required SharedPreferences preferences,
-+    required LocalBookStore? books,
-+    required NovelRepository repository,
-+  }) : books = books, repository = repository;
-+  final LocalBookStore? books;
-+  final NovelRepository repository;
-+  final DisabledLanHandoff handoff = DisabledLanHandoff();
-+  Future<void> initialize() async {}
-+  void dispose() {}
-+}
-diff --git a/lib/listening/custom_tts.dart b/lib/listening/custom_tts.dart
-new file mode 100644
-index 0000000..7a25841
---- /dev/null
-+++ b/lib/listening/custom_tts.dart
-@@ -0,0 +1,247 @@
-+import 'dart:async';
-+import 'dart:convert';
-+import 'dart:io';
-+import 'dart:typed_data' show BytesBuilder;
-+import 'package:flutter/foundation.dart';
-+import 'package:flutter/services.dart';
-+import 'package:xml/xml.dart';
-+import 'edge_tts.dart';
-+import 'models.dart';
-+
-+enum SpeechAuthentication { none, subscriptionKey, bearer }
-+
-+class CustomSpeechConfig {
-+  const CustomSpeechConfig({
-+    required this.endpoint,
-+    required this.voiceId,
-+    required this.namespace,
-+    this.locale = 'zh-CN',
-+    this.label = '自定义音色',
-+    this.authentication = SpeechAuthentication.none,
-+    this.secret = '',
-+  });
-+  final Uri endpoint;
-+  final String voiceId, namespace, locale, label, secret;
-+  final SpeechAuthentication authentication;
-+  SpeechVoice get voice => SpeechVoice(
-+    id: voiceId,
-+    label: label,
-+    source: ListeningSource.custom,
-+    locale: locale,
-+    engine: namespace,
-+  );
-+  void validate() {
-+    if (endpoint.scheme != 'https' ||
-+        endpoint.host.isEmpty ||
-+        endpoint.userInfo.isNotEmpty ||
-+        endpoint.hasFragment ||
-+        endpoint.toString().length > 2048) {
-+      throw const FormatException('请填写完整的 HTTPS 语音合成地址');
-+    }
-+    if (!RegExp(r'^[A-Za-z0-9_.-]{1,160}$').hasMatch(voiceId) ||
-+        !RegExp(
-+          r'^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$',
-+        ).hasMatch(locale) ||
-+        namespace.isEmpty ||
-+        label.trim().isEmpty ||
-+        label.length > 80) {
-+      throw const FormatException('请检查音色 ID、语言代码和名称');
-+    }
-+    if (secret.length > 8192 ||
-+        RegExp(r'[\r\n\x00]').hasMatch(secret) ||
-+        (authentication != SpeechAuthentication.none &&
-+            secret.trim().isEmpty)) {
-+      throw const FormatException('请填写有效的密钥或令牌');
-+    }
-+  }
-+
-+  Map<String, Object> toSecureRecord() => {
-+    'endpoint': endpoint.toString(),
-+    'voice': voiceId,
-+    'namespace': namespace,
-+    'locale': locale,
-+    'label': label,
-+    'authentication': authentication.name,
-+    'secret': secret,
-+  };
-+  factory CustomSpeechConfig.fromSecureRecord(Map<String, dynamic> json) {
-+    final config = CustomSpeechConfig(
-+      endpoint: Uri.parse(json['endpoint']),
-+      voiceId: json['voice'],
-+      namespace: json['namespace'],
-+      locale: json['locale'],
-+      label: json['label'],
-+      authentication: SpeechAuthentication.values.firstWhere(
-+        (a) => a.name == json['authentication'],
-+      ),
-+      secret: json['secret'],
-+    );
-+    config.validate();
-+    return config;
-+  }
-+}
-+
-+abstract interface class SpeechConfigStorage {
-+  Future<String?> read();
-+  Future<void> write(String? value);
-+}
-+
-+class AndroidSpeechConfigStorage implements SpeechConfigStorage {
-+  static const channel = MethodChannel('org.mewx.wenku8/custom_speech');
-+  @override
-+  Future<String?> read() => channel.invokeMethod<String>('read');
-+  @override
-+  Future<void> write(String? value) =>
-+      channel.invokeMethod<void>('write', value);
-+}
-+
-+class CustomSpeechSettings extends ChangeNotifier {
-+  CustomSpeechSettings({SpeechConfigStorage? storage})
-+    : storage = storage ?? AndroidSpeechConfigStorage();
-+  final SpeechConfigStorage storage;
-+  CustomSpeechConfig? config;
-+  String? error;
-+  Future<void> load() async {
-+    try {
-+      final record = await storage.read();
-+      config = record == null
-+          ? null
-+          : CustomSpeechConfig.fromSecureRecord(jsonDecode(record));
-+      error = null;
-+    } catch (_) {
-+      error = '无法读取本机语音配置，请重新保存接口';
-+    }
-+    notifyListeners();
-+  }
-+
-+  Future<void> save(CustomSpeechConfig? value) async {
-+    value?.validate();
-+    await storage.write(
-+      value == null ? null : jsonEncode(value.toSecureRecord()),
-+    );
-+    config = value;
-+    error = null;
-+    notifyListeners();
-+  }
-+}
-+
-+/// Microsoft REST SSML protocol. Never forward credentials on redirects or log
-+/// endpoint response bodies (which may echo submitted text or credentials).
-+class CustomSpeechClient {
-+  CustomSpeechClient({HttpClient Function()? clientFactory})
-+    : clientFactory = clientFactory ?? HttpClient.new;
-+  final HttpClient Function() clientFactory;
-+  String ssml(String text, CustomSpeechConfig config) {
-+    final builder = XmlBuilder();
-+    builder.element(
-+      'speak',
-+      attributes: {
-+        'version': '1.0',
-+        'xmlns': 'http://www.w3.org/2001/10/synthesis',
-+        'xml:lang': config.locale,
-+      },
-+      nest: () => builder.element(
-+        'voice',
-+        attributes: {'name': config.voiceId},
-+        nest: () => builder.text(speechText(text)),
-+      ),
-+    );
-+    return builder.buildDocument().toXmlString();
-+  }
-+
-+  Future<Uint8List> synthesize(
-+    String text,
-+    CustomSpeechConfig config,
-+    SpeechCancellation cancellation,
-+  ) async {
-+    config.validate();
-+    cancellation.check();
-+    final client = clientFactory()
-+      ..connectionTimeout = const Duration(seconds: 12);
-+    final detach = cancellation.onCancel(() => client.close(force: true));
-+    try {
-+      final request = await cancellation.wait(
-+        client.postUrl(config.endpoint).timeout(const Duration(seconds: 15)),
-+      );
-+      request.followRedirects = false;
-+      request.headers.set(
-+        HttpHeaders.contentTypeHeader,
-+        'application/ssml+xml; charset=utf-8',
-+      );
-+      request.headers.set(
-+        'X-Microsoft-OutputFormat',
-+        'audio-24khz-48kbitrate-mono-mp3',
-+      );
-+      request.headers.set(HttpHeaders.userAgentHeader, 'Wenku8-Flutter');
-+      switch (config.authentication) {
-+        case SpeechAuthentication.none:
-+          break;
-+        case SpeechAuthentication.subscriptionKey:
-+          request.headers.set('Ocp-Apim-Subscription-Key', config.secret);
-+        case SpeechAuthentication.bearer:
-+          request.headers.set(
-+            HttpHeaders.authorizationHeader,
-+            'Bearer ${config.secret}',
-+          );
-+      }
-+      request.add(utf8.encode(ssml(text, config)));
-+      final response = await cancellation.wait(
-+        request.close().timeout(const Duration(seconds: 25)),
-+      );
-+      if (response.statusCode != 200) {
-+        throw SpeechFailure(switch (response.statusCode) {
-+          401 || 403 => '自定义接口认证失败，请检查密钥或令牌',
-+          404 => '自定义接口地址不存在，请检查完整的合成 URL',
-+          429 => '自定义接口请求过于频繁，请稍后重试',
-+          301 || 302 || 307 || 308 => '接口发生重定向，请填写最终的 HTTPS 合成地址',
-+          _ => '自定义语音接口返回 ${response.statusCode}，请检查接口与音色配置',
-+        });
-+      }
-+      final bytes = BytesBuilder(copy: false);
-+      await for (final chunk in response.timeout(const Duration(seconds: 25))) {
-+        cancellation.check();
-+        bytes.add(chunk);
-+        if (bytes.length > 16 * 1024 * 1024) {
-+          throw const SpeechFailure('自定义接口返回的音频过大');
-+        }
-+      }
-+      final data = bytes.takeBytes();
-+      if (data.length <= 100 ||
-+          !((data[0] == 0x49 && data[1] == 0x44 && data[2] == 0x33) ||
-+              (data[0] == 0xff && data[1] & 0xe0 == 0xe0))) {
-+        throw const SpeechFailure('接口没有返回 MP3 音频，请选择 Microsoft SSML 兼容接口');
-+      }
-+      return data;
-+    } on SpeechFailure {
-+      rethrow;
-+    } on TimeoutException {
-+      cancellation.check();
-+      throw const SpeechFailure('自定义语音接口超时', kind: SpeechFailureKind.timeout);
-+    } on SpeechCancelled {
-+      rethrow;
-+    } catch (_) {
-+      cancellation.check();
-+      throw const SpeechFailure('自定义语音接口连接失败，请检查网络与地址');
-+    } finally {
-+      detach();
-+      client.close(force: true);
-+    }
-+  }
-+}
-+
-+CustomSpeechConfig makeCustomSpeechConfig({
-+  required String endpoint,
-+  required String voice,
-+  required String locale,
-+  required String label,
-+  required SpeechAuthentication authentication,
-+  required String secret,
-+}) => CustomSpeechConfig(
-+  endpoint: Uri.parse(endpoint.trim()),
-+  voiceId: voice.trim(),
-+  namespace: EdgeSpeechClient.connectionId(),
-+  locale: locale.trim(),
-+  label: label.trim(),
-+  authentication: authentication,
-+  secret: secret.trim(),
-+);
-diff --git a/lib/listening/custom_tts_page.dart b/lib/listening/custom_tts_page.dart
-new file mode 100644
-index 0000000..56c7d14
---- /dev/null
-+++ b/lib/listening/custom_tts_page.dart
-@@ -0,0 +1,293 @@
-+import 'dart:io';
-+import 'package:flutter/cupertino.dart';
-+import 'package:flutter/material.dart';
-+import 'package:just_audio/just_audio.dart';
-+import 'package:path_provider/path_provider.dart';
-+import '../app_interactions.dart';
-+import '../app_ui.dart';
-+import 'controller.dart';
-+import 'custom_tts.dart';
-+import 'models.dart';
-+
-+class CustomSpeechPage extends StatefulWidget {
-+  const CustomSpeechPage({
-+    super.key,
-+    required this.settings,
-+    required this.controller,
-+    this.client,
-+  });
-+  final CustomSpeechSettings settings;
-+  final ListeningController controller;
-+  final CustomSpeechClient? client;
-+  @override
-+  State<CustomSpeechPage> createState() => _CustomSpeechPageState();
-+}
-+
-+class _CustomSpeechPageState extends State<CustomSpeechPage> {
-+  final _endpoint = TextEditingController(),
-+      _voice = TextEditingController(),
-+      _locale = TextEditingController(),
-+      _label = TextEditingController(),
-+      _secret = TextEditingController();
-+  SpeechAuthentication _auth = SpeechAuthentication.none;
-+  SpeechCancellation? _previewCancel;
-+  bool _previewing = false;
-+  bool _busy = false;
-+  String? _error;
-+  @override
-+  void initState() {
-+    super.initState();
-+    final config = widget.settings.config;
-+    _endpoint.text = config?.endpoint.toString() ?? '';
-+    _voice.text = config?.voiceId ?? 'zh-CN-XiaoxiaoNeural';
-+    _locale.text = config?.locale ?? 'zh-CN';
-+    _label.text = config?.label ?? '自定义音色';
-+    _auth = config?.authentication ?? SpeechAuthentication.none;
-+    _secret.text = config?.secret ?? '';
-+    _error = widget.settings.error;
-+  }
-+
-+  CustomSpeechConfig _draft() {
-+    final config = makeCustomSpeechConfig(
-+      endpoint: _endpoint.text,
-+      voice: _voice.text,
-+      locale: _locale.text,
-+      label: _label.text,
-+      authentication: _auth,
-+      secret: _auth == SpeechAuthentication.none ? '' : _secret.text,
-+    );
-+    config.validate();
-+    return config;
-+  }
-+
-+  Future<void> _run(Future<void> Function() work) async {
-+    if (_busy) return;
-+    setState(() {
-+      _busy = true;
-+      _error = null;
-+    });
-+    try {
-+      await work();
-+    } on SpeechCancelled {
-+      // Stopping a preview or leaving this page is not an interface failure.
-+    } catch (failure) {
-+      if (mounted) {
-+        setState(
-+          () => _error = failure is FormatException
-+              ? failure.message
-+              : failure is SpeechFailure
-+              ? failure.message
-+              : '接口操作未完成，请检查配置后重试',
-+        );
-+      }
-+    } finally {
-+      if (mounted) setState(() => _busy = false);
-+    }
-+  }
-+
-+  Future<void> _save() => _run(() async {
-+    final config = _draft();
-+    await widget.settings.save(config);
-+    await widget.controller.setVoice(config.voice);
-+    if (mounted) Navigator.pop(context);
-+  });
-+  Future<void> _preview() => _run(() async {
-+    final draft = _draft();
-+    final cancel = _previewCancel = SpeechCancellation();
-+    _previewing = true;
-+    Directory? folder;
-+    AudioPlayer? player;
-+    try {
-+      await cancel.wait(widget.controller.pause());
-+      final bytes = await cancel.wait(
-+        (widget.client ?? CustomSpeechClient()).synthesize(
-+          '你好，欢迎来到轻小说文库。让故事陪伴每一次阅读。',
-+          draft,
-+          cancel,
-+        ),
-+      );
-+      cancel.check();
-+      folder = await Directory(
-+        (await getTemporaryDirectory()).path,
-+      ).createTemp('wenku-speech-preview-');
-+      final file = File('${folder.path}/sample.mp3');
-+      await file.writeAsBytes(bytes, flush: true);
-+      cancel.check();
-+      player = AudioPlayer();
-+      await cancel.wait(player.setFilePath(file.path));
-+      cancel.check();
-+      await cancel.wait(player.play());
-+    } finally {
-+      try {
-+        await player?.dispose();
-+      } finally {
-+        if (folder != null) {
-+          await folder
-+              .delete(recursive: true)
-+              .catchError((Object _) => folder!);
-+        }
-+        _previewCancel = null;
-+        _previewing = false;
-+      }
-+    }
-+  });
-+  Future<void> _reset() => _run(() async {
-+    await widget.controller.setVoice(defaultEdgeVoice);
-+    await widget.settings.save(null);
-+    if (mounted) {
-+      showNovelFeedback(context, '已移除自定义接口，使用自然在线');
-+      Navigator.pop(context);
-+    }
-+  });
-+  @override
-+  void dispose() {
-+    _previewCancel?.cancel();
-+    for (final c in [_endpoint, _voice, _locale, _label, _secret]) {
-+      c.dispose();
-+    }
-+    super.dispose();
-+  }
-+
-+  Widget _field(
-+    String title,
-+    TextEditingController controller, {
-+    String? hint,
-+    bool secret = false,
-+  }) => Padding(
-+    padding: const EdgeInsets.only(bottom: 18),
-+    child: Column(
-+      crossAxisAlignment: CrossAxisAlignment.stretch,
-+      children: [
-+        AppText(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-+        const SizedBox(height: 8),
-+        CupertinoTextField(
-+          controller: controller,
-+          enabled: !_busy,
-+          placeholder: hint,
-+          obscureText: secret,
-+          autocorrect: false,
-+          enableSuggestions: !secret,
-+          keyboardType: title.contains('地址')
-+              ? TextInputType.url
-+              : TextInputType.text,
-+          style: TextStyle(
-+            fontSize: 14,
-+            color: Theme.of(context).colorScheme.onSurface,
-+          ),
-+          padding: const EdgeInsets.all(14),
-+          decoration: BoxDecoration(
-+            color: Theme.of(
-+              context,
-+            ).colorScheme.onSurface.withValues(alpha: .045),
-+            borderRadius: BorderRadius.circular(ArchiveDesign.panelRadius),
-+          ),
-+        ),
-+      ],
-+    ),
-+  );
-+  @override
-+  Widget build(BuildContext context) => Scaffold(
-+    body: Atmosphere(
-+      child: GlassHeaderLayout(
-+        header: ArchiveHeaderBar(
-+          leading: GlassIconButton(
-+            icon: CupertinoIcons.back,
-+            label: '返回',
-+            onPressed: () => Navigator.pop(context),
-+          ),
-+          title: const ArchiveRouteTitle(
-+            title: '自定义语音接口',
-+            code: 'READER / SPEECH ENDPOINT',
-+          ),
-+        ),
-+        body: ListView(
-+          padding: EdgeInsets.fromLTRB(
-+            24,
-+            MediaQuery.paddingOf(context).top +
-+                FrostedHeader.toolbarHeight +
-+                20,
-+            24,
-+            MediaQuery.paddingOf(context).bottom + 24,
-+          ),
-+          children: [
-+            const ArchiveSection(
-+              title: '用自己的声音服务',
-+              code: 'MICROSOFT SSML / HTTPS',
-+            ),
-+            const SizedBox(height: 14),
-+            const AppText(
-+              '支持 Microsoft Azure 及兼容的 SSML 合成接口。填写完整的 POST 地址，输出格式为 MP3。',
-+              style: TextStyle(height: 1.65),
-+            ),
-+            const SizedBox(height: 22),
-+            _field(
-+              '合成地址',
-+              _endpoint,
-+              hint: 'https://服务地址/cognitiveservices/v1',
-+            ),
-+            _field('音色 ID', _voice),
-+            _field('显示名称', _label),
-+            _field('语言', _locale),
-+            const AppText(
-+              '认证方式',
-+              style: TextStyle(fontWeight: FontWeight.w600),
-+            ),
-+            const SizedBox(height: 8),
-+            AppControls.segments<SpeechAuthentication>(
-+              context,
-+              groupValue: _auth,
-+              children: const {
-+                SpeechAuthentication.none: AppText('无认证'),
-+                SpeechAuthentication.subscriptionKey: AppText('Azure Key'),
-+                SpeechAuthentication.bearer: AppText('Bearer'),
-+              },
-+              onValueChanged: (value) {
-+                if (!_busy && value != null) setState(() => _auth = value);
-+              },
-+            ),
-+            const SizedBox(height: 18),
-+            AnimatedOptionSection(
-+              expanded: _auth != SpeechAuthentication.none,
-+              child: _field(
-+                _auth == SpeechAuthentication.subscriptionKey ? '订阅密钥' : '访问令牌',
-+                _secret,
-+                secret: true,
-+              ),
-+            ),
-+            if (_error != null)
-+              Padding(
-+                padding: const EdgeInsets.only(bottom: 14),
-+                child: AppText(
-+                  _error!,
-+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-+                ),
-+              ),
-+            GlassPillButton(
-+              icon: CupertinoIcons.checkmark,
-+              label: _busy && !_previewing ? '正在保存' : '保存并使用',
-+              onPressed: _busy ? null : _save,
-+            ),
-+            GlassTextButton(
-+              onPressed: _busy ? null : _preview,
-+              child: AppText(_previewing ? '正在试听' : '试听接口'),
-+            ),
-+            if (_previewing)
-+              GlassTextButton(
-+                onPressed: () => _previewCancel?.cancel(),
-+                child: const AppText('停止试听'),
-+              ),
-+            const AppText(
-+              '试听会发送一条测试句；接口可能按提供方规则计费。密钥仅加密保存在本机，不进入书库备份与云同步。',
-+              style: TextStyle(fontSize: 12, height: 1.6),
-+            ),
-+            if (widget.settings.config != null)
-+              GlassTextButton(
-+                onPressed: _busy ? null : _reset,
-+                child: const AppText('移除自定义接口'),
-+              ),
-+          ],
-+        ),
-+      ),
-+    ),
-+  );
-+}
-diff --git a/lib/local_book_batch_page.dart b/lib/local_book_batch_page.dart
-new file mode 100644
-index 0000000..29b1c59
---- /dev/null
-+++ b/lib/local_book_batch_page.dart
-@@ -0,0 +1,287 @@
-+import 'package:flutter/cupertino.dart';
-+
-+import 'app_interactions.dart';
-+import 'app_search_field.dart';
-+import 'app_ui.dart';
-+import 'book_collection_layout.dart';
-+import 'catalog.dart';
-+import 'feature_pages.dart';
-+import 'library_state.dart';
-+import 'local_book_removal.dart';
-+import 'local_books.dart';
-+
-+Future<void> openLocalBookBatch(
-+  BuildContext context, {
-+  required LocalBookStore books,
-+  required LibraryState library,
-+  Set<int> selected = const {},
-+}) => pushNovelPage<void>(
-+  context,
-+  LocalBookBatchPage(books: books, library: library, selected: selected),
-+  reduceMotion: library.reduceMotion,
-+);
-+
-+class LocalBookBatchPage extends StatefulWidget {
-+  const LocalBookBatchPage({
-+    super.key,
-+    required this.books,
-+    required this.library,
-+    this.selected = const {},
-+  });
-+  final LocalBookStore books;
-+  final LibraryState library;
-+  final Set<int> selected;
-+  @override
-+  State<LocalBookBatchPage> createState() => _LocalBookBatchPageState();
-+}
-+
-+class _LocalBookBatchPageState extends State<LocalBookBatchPage> {
-+  final _query = TextEditingController();
-+  late final _selected = {...widget.selected};
-+  bool _busy = false;
-+  (int, int)? _progress;
-+  String? _error;
-+
-+  @override
-+  void dispose() {
-+    _query.dispose();
-+    super.dispose();
-+  }
-+
-+  void _toggle(int id) => setState(() {
-+    _selected.contains(id) ? _selected.remove(id) : _selected.add(id);
-+  });
-+
-+  Future<void> _remove(Set<int> ids) async {
-+    if (_busy || ids.isEmpty) return;
-+    FocusScope.of(context).unfocus();
-+    setState(() {
-+      _busy = true;
-+      _error = null;
-+    });
-+    try {
-+      final result = await chooseLocalBooksRemoval(
-+        context,
-+        ids: ids,
-+        books: widget.books,
-+        library: widget.library,
-+        onProgress: (done, total) {
-+          if (mounted) setState(() => _progress = (done, total));
-+        },
-+      );
-+      if (!mounted || result == null) return;
-+      setState(() {
-+        _selected.removeAll(result.removed);
-+        if (result.failed.isNotEmpty) {
-+          _error = '${result.failed.length} 本未能完成，已保留选择，请重试。';
-+        }
-+      });
-+      if (result.removed.isNotEmpty) {
-+        showNovelFeedback(
-+          context,
-+          result.choice == LocalBookRemoval.shelfOnly
-+              ? '已移出 ${result.removed.length} 本书'
-+              : '已删除 ${result.removed.length} 本书的本机文件',
-+        );
-+      }
-+    } catch (_) {
-+      if (mounted) setState(() => _error = '移除未完成，书籍选择已保留，请重试。');
-+    } finally {
-+      if (mounted) {
-+        setState(() {
-+          _busy = false;
-+          _progress = null;
-+        });
-+      }
-+    }
-+  }
-+
-+  @override
-+  Widget build(BuildContext context) => AnimatedBuilder(
-+    animation: Listenable.merge([
-+      widget.books,
-+      widget.library.shelfViewChanges,
-+    ]),
-+    builder: (context, _) {
-+      final all = widget.books.books
-+          .where((book) => widget.library.localBookVisible(book.id))
-+          .toList(growable: false);
-+      final term = _query.text.trim().toLowerCase();
-+      final visible = all
-+          .where(
-+            (book) =>
-+                '${book.title}\n${book.author}'.toLowerCase().contains(term),
-+          )
-+          .toList();
-+      final selected = _selected.intersection(all.map((b) => b.id).toSet());
-+      final allSelected =
-+          visible.isNotEmpty &&
-+          visible.every((book) => selected.contains(book.id));
-+      return PopScope(
-+        canPop: !_busy,
-+        child: ArchiveFeaturePage(
-+          title: '批量整理',
-+          code: 'LOCAL / ORGANIZE',
-+          canPop: !_busy,
-+          actions: [
-+            GlassTextButton(
-+              key: const ValueKey('local-batch-all'),
-+              compact: true,
-+              onPressed: _busy || visible.isEmpty
-+                  ? null
-+                  : () => setState(() {
-+                      final ids = visible.map((book) => book.id);
-+                      allSelected
-+                          ? _selected.removeAll(ids)
-+                          : _selected.addAll(ids);
-+                    }),
-+              child: AppText(allSelected ? '取消全选' : '全选'),
-+            ),
-+          ],
-+          child: Column(
-+            children: [
-+              Expanded(
-+                child: CustomScrollView(
-+                  slivers: [
-+                    SliverPadding(
-+                      padding: featurePadding(context).copyWith(bottom: 12),
-+                      sliver: SliverToBoxAdapter(
-+                        child: Column(
-+                          crossAxisAlignment: CrossAxisAlignment.stretch,
-+                          children: [
-+                            AppSearchField(
-+                              inputKey: const ValueKey('local-batch-search'),
-+                              controller: _query,
-+                              hint: '搜索本地书名、作者',
-+                              onChanged: (_) => setState(() {}),
-+                            ),
-+                            const SizedBox(height: 12),
-+                            Row(
-+                              children: [
-+                                Expanded(
-+                                  child: AppText(
-+                                    '${visible.length} 本 · 已选 ${selected.length} 本',
-+                                    style: const TextStyle(fontSize: 12),
-+                                  ),
-+                                ),
-+                                if (selected.isNotEmpty)
-+                                  GlassTextButton(
-+                                    compact: true,
-+                                    onPressed: _busy
-+                                        ? null
-+                                        : () => setState(_selected.clear),
-+                                    child: const AppText('清空选择'),
-+                                  ),
-+                              ],
-+                            ),
-+                            FeatureError(_error),
-+                            if (visible.isEmpty)
-+                              Padding(
-+                                padding: const EdgeInsets.symmetric(
-+                                  vertical: 28,
-+                                ),
-+                                child: AppText(
-+                                  all.isEmpty ? '没有可整理的本地书籍。' : '没有符合关键词的书籍。',
-+                                ),
-+                              ),
-+                          ],
-+                        ),
-+                      ),
-+                    ),
-+                    SliverPadding(
-+                      padding: const EdgeInsets.symmetric(horizontal: 24),
-+                      sliver: BookCollectionSliver(
-+                        itemCount: visible.length,
-+                        itemBuilder: (context, index) {
-+                          final book = visible[index],
-+                              chosen = selected.contains(book.id);
-+                          return Padding(
-+                            padding: const EdgeInsets.only(bottom: 12),
-+                            child: Semantics(
-+                              selected: chosen,
-+                              child: ContentPanel(
-+                                key: ValueKey('local-batch-book-${book.id}'),
-+                                onTap: _busy ? null : () => _toggle(book.id),
-+                                child: Row(
-+                                  children: [
-+                                    NovelCover(book, width: 40, height: 56),
-+                                    const SizedBox(width: 12),
-+                                    Expanded(child: _BookLabel(book)),
-+                                    const SizedBox(width: 8),
-+                                    Icon(
-+                                      chosen
-+                                          ? CupertinoIcons.checkmark_circle_fill
-+                                          : CupertinoIcons.circle,
-+                                      size: 23,
-+                                    ),
-+                                  ],
-+                                ),
-+                              ),
-+                            ),
-+                          );
-+                        },
-+                      ),
-+                    ),
-+                  ],
-+                ),
-+              ),
-+              SafeArea(
-+                top: false,
-+                child: Padding(
-+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-+                  child: SizedBox(
-+                    width: double.infinity,
-+                    child: GlassPillButton(
-+                      key: const ValueKey('local-batch-remove'),
-+                      icon: CupertinoIcons.trash,
-+                      label: switch (_progress) {
-+                        (final done, final total) => '正在处理 $done/$total',
-+                        null =>
-+                          selected.isEmpty
-+                              ? '请选择书籍'
-+                              : '移除 ${selected.length} 本书',
-+                      },
-+                      onPressed: _busy || selected.isEmpty
-+                          ? null
-+                          : () => _remove(selected),
-+                    ),
-+                  ),
-+                ),
-+              ),
-+            ],
-+          ),
-+        ),
-+      );
-+    },
-+  );
-+}
-+
-+class _BookLabel extends StatelessWidget {
-+  const _BookLabel(this.book);
-+  final Novel book;
-+  @override
-+  Widget build(BuildContext context) => Column(
-+    crossAxisAlignment: CrossAxisAlignment.start,
-+    children: [
-+      AppText(
-+        book.title,
-+        maxLines: 2,
-+        overflow: TextOverflow.ellipsis,
-+        style: const TextStyle(
-+          fontSize: 14,
-+          fontWeight: FontWeight.w600,
-+          height: 1.5,
-+        ),
-+      ),
-+      if (book.author.isNotEmpty) ...[
-+        const SizedBox(height: 4),
-+        AppText(
-+          book.author,
-+          maxLines: 1,
-+          overflow: TextOverflow.ellipsis,
-+          style: const TextStyle(fontSize: 12),
-+        ),
-+      ],
-+    ],
-+  );
-+}
 diff --git a/lib/main.dart b/lib/main.dart
-index c9a56ed..c2fdd6d 100644
+index b284ec4..85471d0 100644
 --- a/lib/main.dart
 +++ b/lib/main.dart
-@@ -30,13 +30,8 @@ import 'performance_preferences.dart';
- import 'haptic_preferences.dart';
+@@ -28,9 +28,7 @@ import 'performance_preferences.dart';
  import 'touch_sampling.dart';
  import 'updates/app_updates.dart';
--import 'updates/ios_update_platform.dart';
--import 'updates/harmony_update_platform.dart';
  import 'updates/update_page.dart';
 -import 'wenku_account.dart';
  import 'wenku_features.dart';
 -import 'wenku_shelf_sync.dart';
--import 'publication_catalog.dart';
- import 'lan_reading_sync.dart';
- import 'lan_handoff_widgets.dart';
- import 'reader_handoff_navigation.dart';
-@@ -58,6 +53,10 @@ Future<void> main() async {
+ 
+ Future<void> main() async {
+   final binding = WidgetsFlutterBinding.ensureInitialized();
+@@ -39,6 +37,10 @@ Future<void> main() async {
    // Do not hold the first frame while Android is applying window insets.
    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
    final state = await LibraryState.load();
@@ -3033,20 +2068,31 @@ index c9a56ed..c2fdd6d 100644
 +  if (!preferences.containsKey('combinedShelf')) {
 +    await state.setNavigationMode(combinedShelf: true);
 +  }
-   if (state.appPalette.source == AppPaletteSource.system ||
-       !state.appPalette.themedIcon) {
-     await state.refreshSystemPalette();
-@@ -79,9 +78,6 @@ Future<void> main() async {
+   if (chineseLocale(
+         state.language.locale ?? binding.platformDispatcher.locale,
+       ).countryCode !=
+@@ -56,19 +58,7 @@ Future<void> main() async {
        WidgetsBinding.instance.platformDispatcher.platformBrightness,
    };
    SystemChrome.setSystemUIOverlayStyle(novelSystemUiStyle(brightness));
--  final WenkuAccount? account = LocalPlatform.fileActions
+-  final account = defaultTargetPlatform == TargetPlatform.android
 -      ? WenkuAccount()
 -      : null;
-   const remote = LegacyWenkuRepository();
-   final repository = LocalPlatform.fileActions
-       ? await openApplicationLibrary(remote: remote, network: network)
-@@ -93,20 +89,6 @@ Future<void> main() async {
+-  final remote = LegacyWenkuRepository(
+-    publicationRequest: account?.readPublication,
+-    publicationSessionKey: account == null
+-        ? null
+-        : () => (
+-            account.sessionRevision,
+-            account.publicationRevision,
+-            account.authenticated,
+-          ),
+-  );
++  final remote = LegacyWenkuRepository();
+   final repository = defaultTargetPlatform == TargetPlatform.android
+       ? OfflineNovelRepository(
+           remote: remote,
+@@ -80,20 +70,6 @@ Future<void> main() async {
    if (repository is OfflineNovelRepository && repository.local != null) {
      await reconcileLocalSeries(repository.local!, state);
    }
@@ -3055,7 +2101,7 @@ index c9a56ed..c2fdd6d 100644
 -          account: account,
 -          // The authenticated novellist response already contains book metadata.
 -          // Reuse its adapter, pagination and the existing account session.
--          publications: remote as PublicationCatalog,
+-          publications: remote,
 -          shelfSync: WenkuShelfSync(
 -            account: account,
 -            library: state,
@@ -3064,10 +2110,10 @@ index c9a56ed..c2fdd6d 100644
 -          )..start(),
 -        )
 -      : null;
-   final customSpeech = LocalPlatform.listening ? CustomSpeechSettings() : null;
-   await customSpeech?.load();
-   final listening = LocalPlatform.listening
-@@ -125,26 +107,8 @@ Future<void> main() async {
+   final customSpeech = defaultTargetPlatform == TargetPlatform.android
+       ? CustomSpeechSettings()
+       : null;
+@@ -114,12 +90,8 @@ Future<void> main() async {
      NovelApp(
        state: state,
        repository: repository,
@@ -3076,25 +2122,11 @@ index c9a56ed..c2fdd6d 100644
        network: network,
 -      updates: defaultTargetPlatform == TargetPlatform.android
 -          ? AppUpdates(preferences: await SharedPreferences.getInstance())
--          : LocalPlatform.ios
--          ? AppUpdates(
--              preferences: await SharedPreferences.getInstance(),
--              platform: IOSUpdatePlatform(),
--              packageUpdates: false,
--              notificationAssetExtension: '.ipa',
--            )
--          : LocalPlatform.harmony
--          ? AppUpdates(
--              preferences: await SharedPreferences.getInstance(),
--              platform: HarmonyUpdatePlatform(),
--              packageUpdates: false,
--              notificationAssetExtension: '.hap',
--            )
 -          : null,
      ),
    );
    if (listening != null) {
-@@ -152,7 +116,6 @@ Future<void> main() async {
+@@ -127,7 +99,6 @@ Future<void> main() async {
      // frame. A service-created engine also gets a handler, with no auto-play.
      unawaited(prepareListeningService(listening).catchError((Object _) {}));
    }
@@ -3102,17 +2134,17 @@ index c9a56ed..c2fdd6d 100644
  }
  
  class NovelApp extends StatefulWidget {
-@@ -671,7 +634,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
+@@ -206,7 +177,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
+         final typefaceChanged = _lastTypeface != state.appFontId;
          _lastTypeface = state.appFontId;
          return MaterialApp(
-           navigatorKey: _navigator,
 -          title: '轻小说文库',
 +          title: 'Arc Reader',
            locale: state.language.locale ?? _systemLocale,
            supportedLocales: const [
              Locale('zh', 'CN'),
 diff --git a/lib/my_page.dart b/lib/my_page.dart
-index eab8b69..7ecff00 100644
+index fafdb1b..ab5ea44 100644
 --- a/lib/my_page.dart
 +++ b/lib/my_page.dart
 @@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
@@ -3123,9 +2155,9 @@ index eab8b69..7ecff00 100644
 +import 'arc_sources.dart';
 +import 'direct_file_import.dart';
  import 'bookmark_library_page.dart';
- import 'reading_statistics_page.dart';
  import 'catalog.dart';
-@@ -14,7 +17,6 @@ import 'pages.dart' show SettingsPage;
+ import 'feature_pages.dart';
+@@ -12,7 +15,6 @@ import 'pages.dart' show SettingsPage;
  import 'ui_notifiers.dart';
  import 'updates/app_updates.dart';
  import 'updates/update_page.dart';
@@ -3133,7 +2165,7 @@ index eab8b69..7ecff00 100644
  
  class MyPage extends StatelessWidget {
    const MyPage({
-@@ -34,7 +36,6 @@ class MyPage extends StatelessWidget {
+@@ -32,7 +34,6 @@ class MyPage extends StatelessWidget {
  
    @override
    Widget build(BuildContext context) {
@@ -3141,9 +2173,9 @@ index eab8b69..7ecff00 100644
      final updates = AppUpdatesScope.maybeOf(context);
      return GlassHeaderLayout(
        showHeader: showHeader,
-@@ -49,126 +50,51 @@ class MyPage extends StatelessWidget {
+@@ -47,121 +48,51 @@ class MyPage extends StatelessWidget {
                context,
-             ).copyWith(bottom: DockLayout.scrollPaddingOf(context)),
+             ).copyWith(bottom: MediaQuery.paddingOf(context).bottom + 120),
              children: [
 -              AnimatedBuilder(
 -                animation: Listenable.merge([
@@ -3175,7 +2207,7 @@ index eab8b69..7ecff00 100644
 -                                  width: 56,
 -                                  height: 56,
 -                                  child: account?.avatar == null
--                                      ? const ArchiveIcon(
+-                                      ? const Icon(
 -                                          CupertinoIcons.person_crop_circle,
 -                                          size: 40,
 -                                        )
@@ -3188,12 +2220,10 @@ index eab8b69..7ecff00 100644
 -                                                        context,
 -                                                      ))
 -                                                  .ceil(),
--                                          errorBuilder: (_, _, _) =>
--                                              const ArchiveIcon(
--                                                CupertinoIcons
--                                                    .person_crop_circle,
--                                                size: 40,
--                                              ),
+-                                          errorBuilder: (_, _, _) => const Icon(
+-                                            CupertinoIcons.person_crop_circle,
+-                                            size: 40,
+-                                          ),
 -                                        ),
 -                                )
 -                              : Image.asset(
@@ -3255,10 +2285,7 @@ index eab8b69..7ecff00 100644
 -                          ),
 -                        ),
 -                        const SizedBox(width: 8),
--                        const ArchiveIcon(
--                          CupertinoIcons.chevron_right,
--                          size: 14,
--                        ),
+-                        const Icon(CupertinoIcons.chevron_right, size: 14),
 -                      ],
 -                    ),
 -                  );
@@ -3309,22 +2336,22 @@ index eab8b69..7ecff00 100644
 +                ),
 +                const SizedBox(height: 14),
 +              ],
-               FeatureEntry(
-                 key: const ValueKey('my-statistics'),
-                 title: '统计',
+               ActiveListenableBuilder(
+                 listenable: state.bookmarkChanges,
+                 builder: (context) {
 diff --git a/lib/pages.dart b/lib/pages.dart
-index 0a5f47e..d02db52 100644
+index 251c6c1..75d6414 100644
 --- a/lib/pages.dart
 +++ b/lib/pages.dart
-@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
+@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
+ 
  import 'app_ui.dart';
- import 'app_window_insets.dart';
  import 'app_search_field.dart';
 +import 'arc_catalog_search.dart';
  import 'setting_menu.dart';
  import 'cover_images.dart';
  import 'font_settings_page.dart';
-@@ -175,15 +176,16 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -120,15 +121,16 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
    LocalBookStore? get _localBooks => widget.repository is OfflineNovelRepository
        ? (widget.repository as OfflineNovelRepository).local
        : null;
@@ -3337,14 +2364,13 @@ index 0a5f47e..d02db52 100644
        cachedOnly: () => _navigation.readableShelfOnly,
      ),
 -    search: true,
--  )..searchField = BookSearchField.title;
-+  );
+   );
 +  late final _shelfSearch = NovelFeedController(_shelfCatalog, search: true)
 +    ..searchField = BookSearchField.title;
    late final _localSearch = NovelFeedController(
      LibrarySearchRepository(
        source: widget.repository,
-@@ -435,6 +437,30 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -355,6 +357,29 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
      }
    }
  
@@ -3362,7 +2388,6 @@ index 0a5f47e..d02db52 100644
 +        library: widget.state,
 +        onRead: (page, imported) => openDetail(
 +          page, imported, widget.state, widget.repository,
-+          entry: ReadingEntry.local,
 +        ),
 +      ),
 +      reduceMotion: widget.state.reduceMotion,
@@ -3375,54 +2400,29 @@ index 0a5f47e..d02db52 100644
    void _focusOpenedSearch() {
      if (!_searchFocusPending ||
          !_searchOpen ||
-@@ -642,6 +668,9 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
-                                   state: widget.state,
-                                   repository: widget.repository,
-                                   onOpenBook: _dismissSearchKeyboard,
-+                                  remoteEdition: _searchScope == 1
-+                                      ? _shelfCatalog.edition : null,
-+                                  openRemoteEdition: _openArcEdition,
-                                   allowBlockedTags: _searchScope == 0,
-                                   showSources:
-                                       _searchScope == 1 &&
-@@ -653,7 +682,7 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
-                                       ? _recallSearch
-                                       : null,
-                                   emptyQueryTitle: switch (_searchScope) {
--                                    1 => '书架中的书籍',
-+                                    1 => '搜索在线书源与本地书架',
-                                     2 => '本地书籍',
-                                     _ => '你可能会喜欢',
-                                   },
-@@ -3209,8 +3238,11 @@ class SettingsPage extends StatelessWidget {
-             key: const ValueKey('settings-start-page'),
-             icon: CupertinoIcons.house,
-             label: '启动页面',
--            value: state.startPage,
--            options: {for (final page in AppStartPage.values) page: page.label},
-+            value: state.startPage.index == 0 ? AppStartPage.shelf : state.startPage,
-+            options: {
-+              for (final page in AppStartPage.values)
-+                if (page.index != 0) page: page.label,
-+            },
-             reduceMotion: state.reduceMotion,
-             onChanged: (page) =>
-                 _savePreference(context, () => state.setStartPage(page)),
-@@ -3242,8 +3274,8 @@ class SettingsPage extends StatelessWidget {
-             icon: CupertinoIcons.wifi_slash,
-             title: '离线适配',
-             description: state.combinedShelf
--                ? '断网后隐藏发现，书架保留已缓存的收藏和本地书籍'
--                : '断网后隐藏发现，书架只显示已缓存的收藏',
-+                ? '断网后书架显示已缓存的收藏和本地书籍'
-+                : '断网后书架显示已缓存的收藏',
-             value: state.adaptWhenOffline,
-             onChanged: (value) =>
-                 state.setNavigationMode(adaptWhenOffline: value),
-@@ -3735,11 +3767,15 @@ class InlineSearchResults extends StatelessWidget {
+@@ -531,6 +556,9 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+                                 state: widget.state,
+                                 repository: widget.repository,
+                                 onOpenBook: _dismissSearchKeyboard,
++                                remoteEdition: _searchScope == 1
++                                    ? _shelfCatalog.edition : null,
++                                openRemoteEdition: _openArcEdition,
+                                 showSources:
+                                     _searchScope == 1 &&
+                                     widget.state.combinedShelf,
+@@ -541,7 +569,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+                                     ? _recallSearch
+                                     : null,
+                                 emptyQueryTitle: switch (_searchScope) {
+-                                  1 => '书架中的书籍',
++                                  1 => '搜索在线书源与本地书架',
+                                   2 => '本地书籍',
+                                   _ => '你可能会喜欢',
+                                 },
+@@ -2843,11 +2871,15 @@ class InlineSearchResults extends StatelessWidget {
+     this.emptyQueryTitle = '你可能会喜欢',
      this.showSources = false,
      this.fromCache = false,
-     this.allowBlockedTags = false,
 +    this.remoteEdition,
 +    this.openRemoteEdition,
    });
@@ -3434,8 +2434,8 @@ index 0a5f47e..d02db52 100644
 +  final void Function(BuildContext, Novel, Object)? openRemoteEdition;
    final ValueChanged<String>? onRecall;
    final String emptyQueryTitle;
-   final bool showSources, fromCache, allowBlockedTags;
-@@ -4098,29 +4134,35 @@ class InlineSearchResults extends StatelessWidget {
+   final bool showSources, fromCache;
+@@ -2973,29 +3005,35 @@ class InlineSearchResults extends StatelessWidget {
                return FeedFooter(feed: feed, horizontalPadding: 0);
              }
              final book = books[index - 1];
@@ -3475,188 +2475,28 @@ index 0a5f47e..d02db52 100644
                      fromCache: fromCache,
                    );
                  },
-diff --git a/lib/reading_export_theme.dart b/lib/reading_export_theme.dart
-index 353e4c5..cb302d7 100644
---- a/lib/reading_export_theme.dart
-+++ b/lib/reading_export_theme.dart
-@@ -2,7 +2,7 @@ import 'package:flutter/painting.dart';
- 
- import 'reading_visual_theme.dart';
- 
--const readingExportBrandName = '轻小说文库';
-+const readingExportBrandName = 'Arc Reader';
- 
- /// Resolve artwork once for a surface's snapshot. An artwork date does not add
- /// a recorded date to the content; dateless excerpts can still follow the season.
-@@ -11,15 +11,6 @@ String readingExportArt(
-   DateTime? at,
-   bool portrait = false,
- }) {
--  if (theme == ReadingVisualTheme.editorial) {
--    final season = switch ((at ?? DateTime.now()).month) {
--      3 || 4 || 5 => 'spring',
--      6 || 7 || 8 => 'summer',
--      9 || 10 || 11 => 'autumn',
--      _ => 'winter',
--    };
--    return 'assets/report/char_season_$season.webp';
--  }
-   final style = readingExportTheme(theme);
-   return portrait ? style.portraitArtAsset : style.artAsset;
- }
-@@ -63,8 +54,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.archive,
-         label: '阅读档案',
-         description: '人物档案 · 书库索引',
--        artAsset: 'assets/report/char_cover.webp',
--        portraitArtAsset: 'assets/report/char_cover.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_archive_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_archive_117.webp',
-         backgroundValue: 0xfff4f3ef,
-         foregroundValue: 0xff24312e,
-         mutedValue: 0xff697670,
-@@ -75,8 +66,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.shelf,
-         label: '雾港书页',
-         description: '雾港场景 · 冷灰书页',
--        artAsset: 'assets/report/scene_mist_harbor.webp',
--        portraitArtAsset: 'assets/report/scene_mist_harbor_portrait.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_shelf_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_shelf_117.webp',
-         backgroundValue: 0xff141e26,
-         foregroundValue: 0xffe5ece9,
-         mutedValue: 0xffa5b5ba,
-@@ -87,8 +78,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.editorial,
-         label: '四季手帐',
-         description: '四季风景 · 阅读手帖',
--        artAsset: 'assets/report/char_season_spring.webp',
--        portraitArtAsset: 'assets/report/char_season_spring.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_editorial_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_editorial_117.webp',
-         backgroundValue: 0xfff2efe8,
-         foregroundValue: 0xff373831,
-         mutedValue: 0xff817c6d,
-@@ -99,8 +90,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.constellation,
-         label: '夜读之城',
-         description: '台灯夜色 · 阅读时钟',
--        artAsset: 'assets/report/char_night_desk.webp',
--        portraitArtAsset: 'assets/report/char_night_desk.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_constellation_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_constellation_117.webp',
-         backgroundValue: 0xff0e1116,
-         foregroundValue: 0xffece5d4,
-         mutedValue: 0xff969c9f,
-@@ -111,8 +102,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.signal,
-         label: '纸上回声',
-         description: '黑白剪纸 · 纸鸟回声',
--        artAsset: 'assets/report/char_papercut.webp',
--        portraitArtAsset: 'assets/report/char_papercut.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_signal_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_signal_117.webp',
-         backgroundValue: 0xff272727,
-         foregroundValue: 0xfff2efe7,
-         mutedValue: 0xffb4b3aa,
-@@ -123,8 +114,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.score,
-         label: '三幕放映',
-         description: '胶片三幕 · 书页放映',
--        artAsset: 'assets/report/char_pv_open.webp',
--        portraitArtAsset: 'assets/report/char_pv_open.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_score_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_score_117.webp',
-         backgroundValue: 0xff0b0c0e,
-         foregroundValue: 0xffeee4ce,
-         mutedValue: 0xff8d939a,
-@@ -134,8 +125,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.ink,
-         label: '远山晨光',
-         description: '远山晨光 · 暖纸留白',
--        artAsset: 'assets/report/scene_mountain_dawn.webp',
--        portraitArtAsset: 'assets/report/scene_mountain_dawn_portrait.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_ink_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_ink_117.webp',
-         backgroundValue: 0xfff5f0e6,
-         foregroundValue: 0xff303b34,
-         mutedValue: 0xff6e796e,
-@@ -147,8 +138,8 @@ ReadingExportTheme readingExportTheme(ReadingVisualTheme theme) =>
-         identity: ReadingVisualTheme.festival,
-         label: '晴空来信',
-         description: '列车风景 · 旅途明信片',
--        artAsset: 'assets/report/char_pv_train.webp',
--        portraitArtAsset: 'assets/report/char_pv_train.webp',
-+        artAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_festival_117.webp',
-+        portraitArtAsset: 'android/app/src/main/res/drawable-nodpi/reading_widget_art_festival_117.webp',
-         backgroundValue: 0xffeff1e9,
-         foregroundValue: 0xff273e47,
-         mutedValue: 0xff697776,
-diff --git a/lib/reading_visual_theme.dart b/lib/reading_visual_theme.dart
-index 55036e0..baabc2a 100644
---- a/lib/reading_visual_theme.dart
-+++ b/lib/reading_visual_theme.dart
-@@ -92,7 +92,7 @@ enum ReadingVisualTheme {
- 
-   /// UI-only thumbnail. Native widgets retain their full approved artwork;
-   /// reports and keepsakes use the separate export-asset registry.
--  String get artAsset => 'assets/reading_previews/$name-117.webp';
-+  String get artAsset => 'android/app/src/main/res/drawable-nodpi/reading_widget_art_${name}_117.webp';
-   Color get background => Color(backgroundValue);
-   Color get foreground => Color(inkValue);
-   Color get muted => Color(mutedValue);
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 40e6715..456902a 100644
+index ff766bd..8571c6c 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
  # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
--version: 0.5.6+2277
+-version: 0.4.1+88
 +version: 2.0.0+9
  
  environment:
    sdk: ^3.11.3
-@@ -56,11 +56,14 @@ dependencies:
-   flutter_markdown_plus: ^1.0.12
-   markdown: ^7.3.0
-   url_launcher: ^6.3.3
+@@ -38,6 +38,8 @@ dependencies:
+   cupertino_icons: ^1.0.8
+   shared_preferences: ^2.5.5
+   path_provider: ^2.1.6
++  url_launcher: ^6.3.3
 +  file_picker: 10.3.10
-   dict_reader: 1.6.1
-   blockchain_utils: 6.0.0
-   dart_jieba: 1.0.1
- 
- dev_dependencies:
-+  flutter_test:
-+    sdk: flutter
- 
-   # The "flutter_lints" package below contains a set of recommended lints to
-   # encourage good coding practices. The lint set provided by the package is
-@@ -84,15 +87,14 @@ flutter:
-   uses-material-design: true
-   assets:
-     - assets/branding/app-icon.png
--    - assets/report/
--    - assets/reading_previews/archive-117.webp
--    - assets/reading_previews/shelf-117.webp
--    - assets/reading_previews/editorial-117.webp
--    - assets/reading_previews/constellation-117.webp
--    - assets/reading_previews/signal-117.webp
--    - assets/reading_previews/score-117.webp
--    - assets/reading_previews/ink-117.webp
--    - assets/reading_previews/festival-117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_archive_117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_shelf_117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_editorial_117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_constellation_117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_signal_117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_score_117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_ink_117.webp
-+    - android/app/src/main/res/drawable-nodpi/reading_widget_art_festival_117.webp
-     - assets/fonts/OFL-BarlowCondensed.txt
-     - assets/fonts/OFL-NotoSerifSC.txt
-     - assets/fonts/OFL-SourceHanSerif.txt
+   xml: ^7.0.1
+   audio_service: ^0.18.19
+   audio_session: ^0.2.2
 diff --git a/test/arc_reader_sources_test.dart b/test/arc_reader_sources_test.dart
 new file mode 100644
 index 0000000..db99c56

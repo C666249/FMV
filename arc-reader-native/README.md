@@ -1,6 +1,6 @@
 # Arc Reader Native 2.0
 
-This branch starts directly from [the upstream Wenku8 Flutter source at ebcd7f1](https://github.com/mikufoxxx/Wenku8_Flutter/tree/ebcd7f1891b54a92fc045c372974d70ec829f10a). The build applies one patch to the upstream checkout. It uses the original bookshelf search entry, expansion animation, search results, cover flight, book reader and file import.
+This branch starts from [the buildable upstream Wenku8 Flutter fork snapshot at 104ec2e](https://github.com/kyougoto/Wenku8_Flutter/tree/104ec2ee76d42e4cd1c14575e650ac44d2f20c9b). It applies one patch to the original app source. The newer public snapshot in the upstream repository omits modules required to compile. This branch uses the original bookshelf search entry, expansion animation, search results, cover flight, book reader and file import.
 
 - The bookshelf search queries the local shelf and multiple online sources for titles and authors. The original search tab and animation widgets are preserved.
 - Built-in results include verified publisher entries, four Chinese classics, Project Gutenberg, Chinese Wikisource and the licensed Chinese EPUB of Snowmoon. The publisher entries show the official editions for 仙逆, 诡秘之主 and 蛊真人, whose WebNovel edition is in English.
@@ -19,4 +19,3 @@ Use Flutter 3.41.5, JDK 17 and Android SDK 36. Clone the pinned upstream commit,
 | [NovelVerse](https://github.com/sssst1118/novel-verse), [Shuka](https://github.com/seizue/Shuka) | Chapter and EPUB pipeline references. Source rules and book rights need separate checks. |
 | [Gutendex](https://github.com/garethbjohnson/gutendex), [WS Export](https://wikisource.org/wiki/Wikisource:WS_Export), [LifeBook](https://github.com/SaberOnGo/public-domain-books-translation), [文硕阁](https://github.com/zhpelo/wenshuoge) | Catalogue and download adapters run on-device. Only four curated classics from 文硕阁 are indexed. |
 
-The public snapshot omits separate Flutter artwork files. This branch uses the matching artwork already shipped in the original Android widget resources for reading theme previews and report exports.
