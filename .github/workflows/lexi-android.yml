@@ -39,16 +39,8 @@ jobs:
           if [ -n "$KEY_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$ALIAS" ] && [ -n "$KEY_PASS" ]; then
             echo "$KEY_B64" | base64 -d > "$KEY_FILE"
             echo "Using existing fixed signing identity"
-          elif [ -z "$KEY_B64" ] && [ -z "$STORE_PASS" ] && [ -z "$ALIAS" ] && [ -z "$KEY_PASS" ]; then
-            STORE_PASS="$(openssl rand -hex 20)"
-            KEY_PASS="$STORE_PASS"
-            ALIAS="lexi"
-            keytool -genkeypair -keystore "$KEY_FILE" -storepass "$STORE_PASS" -keypass "$KEY_PASS" -alias "$ALIAS" -keyalg RSA -keysize 3072 -validity 9125 -dname "CN=Lexi Personal CET6,OU=Private Apps,O=Personal,L=Local,ST=None,C=US"
-            cp "$KEY_FILE" dist/signing-backup/lexi-release.jks
-            printf 'LEXI_STORE_PASSWORD=%s\nLEXI_KEY_ALIAS=%s\nLEXI_KEY_PASSWORD=%s\n' "$STORE_PASS" "$ALIAS" "$KEY_PASS" > dist/signing-backup/credentials-KEEP-PRIVATE.txt
-            echo "::warning::First signing key generated! Download the signing backup and configure GitHub Secrets!"
           else
-            echo "::error::Signing secrets incomplete; refusing key rotation"
+            echo "::error::Fixed release signing secrets missing or incomplete; refusing incompatible APK"
             exit 1
           fi
           echo "::add-mask::$STORE_PASS"
@@ -68,13 +60,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
+          grep -q "versionCode='2'" dist/package.txt
+          grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.0.0-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.1.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.0.0-SIGNED-APK
+          name: Lexi-CET6-v1.1.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.0.0-SIGNED.apk
+            dist/Lexi-CET6-v1.1.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
