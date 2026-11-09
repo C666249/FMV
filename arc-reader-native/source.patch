@@ -95,7 +95,7 @@ new file mode 100644
 index 0000000..9e2a7bf
 --- /dev/null
 +++ b/lib/arc_catalog_search.dart
-@@ -0,0 +1,565 @@
+@@ -0,0 +1,623 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -146,11 +146,21 @@ index 0000000..9e2a7bf
 +      : '打开官网';
 +}
 +
++class _ArcPagedQuery {
++  _ArcPagedQuery(this.sources);
++  final List<ArcLegadoSource> sources;
++  final pages = <List<Novel>>[];
++  final pending = <Novel>[];
++  final ids = <int>{};
++  int sourceIndex = 0;
++  bool staticSearchComplete = false;
++}
++
 +class ArcCatalogSearch extends NovelRepository {
 +  ArcCatalogSearch(this.shelf);
 +  final NovelRepository shelf;
 +  final _editions = <int, ArcEdition>{};
-+  final _searches = <(String, BookSearchField), Future<List<Novel>>>{};
++  final _searches = <(String, BookSearchField), _ArcPagedQuery>{};
 +  static const _snowmoon =
 +      'https://github.com/SaberOnGo/public-domain-books-translation/releases/download/'
 +      'snowmoon-v0.0.2/Snowmoon_zh-Hans_v0.0.2.epub';
@@ -190,17 +200,62 @@ index 0000000..9e2a7bf
 +      );
 +    }
 +    final key = (query.trim(), field);
-+    if (page == 1 || refresh || !_searches.containsKey(key)) {
++    await ArcSourceRegistry.instance.load();
++    if (refresh || !_searches.containsKey(key)) {
 +      _searches.remove(key);
-+      _searches[key] = _lookup(key.$1, field);
++      final ordered = ArcSourceRegistry.instance.rankedSources
++          .where((s) => s.enabled && s.compatible).toList();
++      _searches[key] = _ArcPagedQuery(ordered);
 +      if (_searches.length > 8) _searches.remove(_searches.keys.first);
 +    }
-+    return NovelPage.fromItems(await _searches[key]!, page);
++    final state = _searches[key]!;
++    // Every page represents newly discovered editions. Search new sources
++    // only when the user scrolls down into the next result page.
++    while (state.pages.length < page) {
++      var checked = 0;
++      while (state.pending.isEmpty &&
++          (!state.staticSearchComplete ||
++              state.sourceIndex < state.sources.length) &&
++          checked < 3) {
++        const perBatch = 6;
++        final batch = state.sources.skip(state.sourceIndex)
++            .take(perBatch).toList();
++        state.sourceIndex += batch.length;
++        final includeStatic = !state.staticSearchComplete;
++        state.staticSearchComplete = true;
++        final results = await _lookup(
++          key.$1, field, chosen: batch, includeStatic: includeStatic,
++        );
++        for (final novel in results) {
++          if (state.ids.add(novel.id)) state.pending.add(novel);
++        }
++        checked++;
++      }
++      final take = state.pending.take(20).toList();
++      state.pending.removeRange(0, take.length);
++      state.pages.add(take);
++      if (take.isEmpty) break;
++    }
++    final items = page <= state.pages.length
++        ? state.pages[page - 1] : const <Novel>[];
++    final hasMore = state.pending.isNotEmpty ||
++        state.sourceIndex < state.sources.length;
++    return NovelPage(
++      items: List.unmodifiable(items),
++      page: page,
++      // An explicit forward cursor keeps scroll-triggered loadMore active
++      // even when the current batch has fewer than 20 results.
++      totalPages: hasMore ? page + 1 : page,
++    );
 +  }
 +
-+  Future<List<Novel>> _lookup(String query, BookSearchField field) async {
++  Future<List<Novel>> _lookup(
++    String query, BookSearchField field, {
++    List<ArcLegadoSource>? chosen,
++    bool includeStatic = true,
++  }) async {
 +    final localPattern = BookSearch(query, field: field);
-+    final local = shelf.list().then(
++    final local = includeStatic ? shelf.list().then(
 +      (books) => books
 +          .where(
 +            (book) => localPattern.matches(
@@ -211,7 +266,7 @@ index 0000000..9e2a7bf
 +          )
 +          .toList(),
 +      onError: (Object _) => <Novel>[],
-+    );
++    ) : Future<List<Novel>>.value(<Novel>[]);
 +    await ChineseText.prepare();
 +    final pattern = BookSearch(_normalized(query), field: field);
 +    bool match(ArcEdition edition) => [edition.title, ...edition.aliases].any(
@@ -279,8 +334,10 @@ index 0000000..9e2a7bf
 +        );
 +    final localBooks = await local;
 +    await ArcSourceRegistry.instance.load();
-+    final configured = ArcSourceRegistry.instance.sources
-+        .where((source) => source.enabled && source.compatible)
++    final configured = (chosen ??
++            ArcSourceRegistry.instance.rankedSources.where(
++              (source) => source.enabled && source.compatible,
++            ).take(6).toList())
 +        .iterator;
 +    final remote = <ArcEdition>[];
 +    var reached = 0;
@@ -314,12 +371,13 @@ index 0000000..9e2a7bf
 +    }
 +
 +    await Future.wait<void>([
-+      if (!exactKnown && field != BookSearchField.author)
++      if (includeStatic && !exactKnown && field != BookSearchField.author)
 +        fetch(() => _wikisource(query)),
-+      if (!exactKnown) fetch(() => _gutenberg(query)),
++      if (includeStatic && !exactKnown) fetch(() => _gutenberg(query)),
 +      for (var i = 0; i < 4; i++) searchCustom(),
 +    ]).timeout(const Duration(seconds: 8), onTimeout: () => []);
-+    if (localBooks.isEmpty && known.isEmpty && remote.isEmpty && reached == 0) {
++    if (includeStatic && localBooks.isEmpty && known.isEmpty &&
++        remote.isEmpty && reached == 0) {
 +      throw const FormatException('在线书源暂不可用。可重试或在「我的」里管理书源。');
 +    }
 +
@@ -343,7 +401,7 @@ index 0000000..9e2a7bf
 +      ...localBooks,
 +      for (final result in [
 +        ...online,
-+        ...known,
++        if (includeStatic) ...known,
 +        ...remote.where((edition) => edition.rule == null),
 +      ])
 +        if (seen.add('${result.source}|${_normalized(result.title)}'))

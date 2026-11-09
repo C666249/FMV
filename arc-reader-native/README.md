@@ -34,3 +34,6 @@ Android release package `com.c666249.arc_reader`, version code `15`. The distrib
 
 - Book-source manager adds explicit bulk enable/disable for compatible sources, preserving per-source overrides and disallowing unsupported rules.
 - Prioritizes the three tested built-in adapters over unverified community rules; brand popularity never counts as an online functionality test.
+
+- Search feeds now request at most six enabled source adapters per batch and load further source batches as the user scrolls, instead of firing thousands of requests upfront.
+- Result pagination retains each batch separately, so the next page can contain fewer than 20 items without skipping results. Existing loading animations remain in use.
