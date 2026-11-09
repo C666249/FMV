@@ -381,7 +381,7 @@ public class MainActivity extends Activity {
      */
     private void setExpanded(boolean expand,boolean animate){
         if(drawer==null||drawerContent==null)return;
-        if(drawerAnimator!=null){drawerAnimator.cancel();drawerAnimator=null;}
+        if(drawerAnimator!=null){ValueAnimator previous=drawerAnimator;drawerAnimator=null;previous.cancel();}
         drawerExpanded=expand;
         int actual=drawer.getHeight();
         int available=drawer.getWidth();
