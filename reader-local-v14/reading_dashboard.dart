@@ -80,7 +80,7 @@ class ArcReadingDashboard extends StatelessWidget {
                             ),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                  ),
+                   )),
             ]);
           }),
           const SizedBox(height: 8),
