@@ -1677,15 +1677,17 @@ new file mode 100644
 index 0000000..afc6ae8
 --- /dev/null
 +++ b/lib/arc_sources.dart
-@@ -0,0 +1,913 @@
+@@ -0,0 +1,985 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
 +import 'package:file_picker/file_picker.dart';
 +import 'package:flutter/cupertino.dart';
 +import 'package:flutter/material.dart';
++import 'package:flutter/services.dart' show rootBundle;
 +import 'package:html/dom.dart' as dom;
 +import 'package:html/parser.dart' as html_parser;
++import 'package:crypto/crypto.dart' show sha256;
 +import 'package:shared_preferences/shared_preferences.dart';
 +
 +import 'app_ui.dart';
@@ -2228,11 +2230,13 @@ index 0000000..afc6ae8
 +  ArcSourceRegistry._();
 +  static final instance = ArcSourceRegistry._();
 +  final _sources = <ArcLegadoSource>[];
++  final _bundledSources = <ArcLegadoSource>[];
 +  final _builtIns = [arcShuhaigeSource(), arcD8Source(), arcSuduSource()];
 +  Future<void>? _loading;
 +  List<ArcLegadoSource> get sources =>
-+      List.unmodifiable([..._builtIns, ..._sources]);
++      List.unmodifiable([..._builtIns, ..._sources, ..._bundledSources]);
 +  bool isBuiltIn(ArcLegadoSource source) => _builtIns.contains(source);
++  bool isBundled(ArcLegadoSource source) => _bundledSources.contains(source);
 +  bool _sameBuiltIn(ArcLegadoSource source) =>
 +      _builtIns.any((item) => _host(item) == _host(source));
 +  static String? _host(ArcLegadoSource source) =>
@@ -2242,6 +2246,10 @@ index 0000000..afc6ae8
 +      ? 'arc_reader_shuhaige_enabled'
 +      : 'arc_reader_source_enabled_${_host(source)}';
 +  static const key = 'arc_reader_legado_sources_v1';
++  static const maxSources = 4096;
++  static const maxImportBytes = 24 * 1024 * 1024;
++  static String _bundleKey(ArcLegadoSource source) =>
++      'arc_reader_bundle_enabled_${sha256.convert(utf8.encode(source.id))}';
 +
 +  Future<void> load() => _loading ??= _restore();
 +
@@ -2251,30 +2259,56 @@ index 0000000..afc6ae8
 +      source.enabled = prefs.getBool(_builtInKey(source)) ?? true;
 +    }
 +    final raw = prefs.getString(key);
-+    if (raw == null) {
-+      notifyListeners();
-+      return;
++    if (raw != null) {
++      try {
++        final items = jsonDecode(raw);
++        if (items is List) {
++          for (final item in items) {
++            if (item is! Map || item['raw'] is! Map) continue;
++            final config = ArcLegadoSource.inspect(
++              Map<String, dynamic>.from(item['raw'] as Map),
++              enabled: item['enabled'] == true,
++            );
++            if (config != null && _sources.length < maxSources &&
++                !_sameBuiltIn(config)) {
++              _sources.add(config);
++            }
++          }
++        }
++      } catch (_) {}
 +    }
++    // Preinstalled rules are not copied to SharedPreferences: this prevents
++    // a multi-megabyte preference write and keeps existing local settings.
 +    try {
-+      final items = jsonDecode(raw);
-+      if (items is! List) return;
-+      for (final item in items) {
-+        if (item is! Map || item['raw'] is! Map) continue;
-+        final config = ArcLegadoSource.inspect(
-+          Map<String, dynamic>.from(item['raw'] as Map),
-+          enabled: item['enabled'] == true,
-+        );
-+        if (config != null && _sources.length < 100 && !_sameBuiltIn(config)) {
-+          _sources.add(config);
++      final bundledJson = await rootBundle.loadString(
++        'assets/arc_legado_bundle.json',
++      );
++      final bundle = jsonDecode(bundledJson);
++      final known = <String>{
++        for (final source in [..._builtIns, ..._sources]) source.id,
++      };
++      if (bundle is List) {
++        for (final item in bundle) {
++          if (item is! Map || item['bookSourceUrl'] is! String) continue;
++          final source = ArcLegadoSource.inspect(
++            Map<String, dynamic>.from(item),
++          );
++          if (source == null || !known.add(source.id) ||
++              _bundledSources.length >= 3000) continue;
++          source.enabled = source.compatible &&
++              (prefs.getBool(_bundleKey(source)) ?? false);
++          _bundledSources.add(source);
 +        }
 +      }
-+    } catch (_) {}
++    } catch (_) {
++      // The built-in and user-imported sources remain available without asset.
++    }
 +    notifyListeners();
 +  }
 +
 +  Future<int> importJson(String input) async {
-+    if (input.length > 2 * 1024 * 1024) {
-+      throw const FormatException('书源 JSON 不得超过 2MB');
++    if (utf8.encode(input).length > maxImportBytes) {
++      throw const FormatException('书源 JSON 不得超过 24MB');
 +    }
 +    await load();
 +    final data = jsonDecode(input);
@@ -2283,12 +2317,13 @@ index 0000000..afc6ae8
 +    for (final item in items) {
 +      if (item is! Map) continue;
 +      final entry = ArcLegadoSource.inspect(Map<String, dynamic>.from(item));
-+      if (entry == null || _sameBuiltIn(entry)) continue;
++      if (entry == null || _sameBuiltIn(entry) ||
++          _bundledSources.any((saved) => saved.id == entry.id)) continue;
 +      final index = _sources.indexWhere((e) => e.id == entry.id);
 +      if (index >= 0) {
 +        entry.enabled = entry.compatible && _sources[index].enabled;
 +        _sources[index] = entry;
-+      } else if (_sources.length < 100) {
++      } else if (_sources.length < maxSources) {
 +        _sources.add(entry);
 +        added++;
 +      }
@@ -2300,9 +2335,11 @@ index 0000000..afc6ae8
 +  Future<void> toggle(ArcLegadoSource source, bool value) async {
 +    if (!source.compatible) return;
 +    source.enabled = value;
-+    if (isBuiltIn(source)) {
++    if (isBuiltIn(source) || isBundled(source)) {
 +      final prefs = await SharedPreferences.getInstance();
-+      await prefs.setBool(_builtInKey(source), value);
++      await prefs.setBool(
++        isBuiltIn(source) ? _builtInKey(source) : _bundleKey(source), value,
++      );
 +      notifyListeners();
 +    } else {
 +      await save();
@@ -2333,6 +2370,7 @@ index 0000000..afc6ae8
 +class _ArcSourceManagerPageState extends State<ArcSourceManagerPage> {
 +  final manager = ArcSourceRegistry.instance;
 +  bool busy = false;
++  String filter = '';
 +  String? note;
 +  @override
 +  void initState() {
@@ -2360,8 +2398,8 @@ index 0000000..afc6ae8
 +      );
 +      if (result == null || result.files.isEmpty) return;
 +      final file = result.files.single;
-+      if (file.size > 2 * 1024 * 1024) {
-+        throw const FormatException('书源文件超过 2MB');
++      if (file.size > ArcSourceRegistry.maxImportBytes) {
++        throw const FormatException('书源文件超过 24MB');
 +      }
 +      final bytes = file.bytes;
 +      if (bytes == null) throw const FormatException('无法读取选中的书源文件');
@@ -2422,11 +2460,11 @@ index 0000000..afc6ae8
 +      if (reply.isRedirect || reply.statusCode != 200) {
 +        throw const FormatException('下载失败或发生跳转');
 +      }
-+      const max = 2 * 1024 * 1024;
++      const max = ArcSourceRegistry.maxImportBytes;
 +      final bytes = <int>[];
 +      await for (final chunk in reply.timeout(const Duration(seconds: 25))) {
 +        bytes.addAll(chunk);
-+        if (bytes.length > max) throw const FormatException('文件超过 2MB');
++        if (bytes.length > max) throw const FormatException('文件超过 24MB');
 +      }
 +      await _importText(utf8.decode(bytes));
 +    } catch (e) {
@@ -2498,54 +2536,92 @@ index 0000000..afc6ae8
 +    appBar: AppBar(title: const Text('书源管理')),
 +    body: AnimatedBuilder(
 +      animation: manager,
-+      builder: (context, _) => ListView(
-+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
-+        children: [
-+          Row(
-+            children: [
-+              Expanded(
-+                child: JellyTapSurface(
-+                  onTap: busy ? null : _local,
-+                  child: const Padding(
-+                    padding: EdgeInsets.all(13),
-+                    child: Row(
-+                      children: [
-+                        Icon(CupertinoIcons.doc),
-+                        SizedBox(width: 8),
-+                        Text('本地导入'),
-+                      ],
-+                    ),
++      builder: (context, _) {
++        final all = manager.sources;
++        final query = filter.trim().toLowerCase();
++        final visible = query.isEmpty
++            ? all
++            : all.where((source) =>
++                source.name.toLowerCase().contains(query) ||
++                source.website.toLowerCase().contains(query) ||
++                (source.raw['bookSourceGroup'] ?? '').toString()
++                    .toLowerCase().contains(query)).toList();
++        final compatible = all.where((source) => source.compatible).length;
++        return ListView.builder(
++          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
++          itemCount: visible.length + 1,
++          itemBuilder: (context, index) {
++            if (index == 0) {
++              return Column(
++                crossAxisAlignment: CrossAxisAlignment.stretch,
++                children: [
++                  Row(
++                    children: [
++                      Expanded(
++                        child: JellyTapSurface(
++                          onTap: busy ? null : _local,
++                          child: const Padding(
++                            padding: EdgeInsets.all(13),
++                            child: Row(
++                              children: [
++                                Icon(CupertinoIcons.doc),
++                                SizedBox(width: 8),
++                                Text('本地导入'),
++                              ],
++                            ),
++                          ),
++                        ),
++                      ),
++                      Expanded(
++                        child: JellyTapSurface(
++                          onTap: busy ? null : _network,
++                          child: const Padding(
++                            padding: EdgeInsets.all(13),
++                            child: Row(
++                              children: [
++                                Icon(CupertinoIcons.cloud_download),
++                                SizedBox(width: 8),
++                                Text('网络导入'),
++                              ],
++                            ),
++                          ),
++                        ),
++                      ),
++                    ],
 +                  ),
-+                ),
-+              ),
-+              Expanded(
-+                child: JellyTapSurface(
-+                  onTap: busy ? null : _network,
-+                  child: const Padding(
-+                    padding: EdgeInsets.all(13),
-+                    child: Row(
-+                      children: [
-+                        Icon(CupertinoIcons.cloud_download),
-+                        SizedBox(width: 8),
-+                        Text('网络导入'),
-+                      ],
++                  if (busy) const LinearProgressIndicator(minHeight: 2),
++                  if (note != null)
++                    Padding(padding: const EdgeInsets.all(12), child: Text(note!)),
++                  const SizedBox(height: 12),
++                  TextField(
++                    decoration: const InputDecoration(
++                      prefixIcon: Icon(CupertinoIcons.search),
++                      hintText: '搜索书源名称或网址',
++                      border: OutlineInputBorder(),
 +                    ),
++                    onChanged: (value) => setState(() => filter = value),
 +                  ),
-+                ),
-+              ),
-+            ],
-+          ),
-+          if (busy) const LinearProgressIndicator(minHeight: 2),
-+          if (note != null)
-+            Padding(padding: const EdgeInsets.all(12), child: Text(note!)),
-+          const SizedBox(height: 12),
-+          const Text(
-+            '兼容范围：简单 GET + CSS/JSONPath。JS、WebView、XPath、正则和登录规则不会执行。',
-+            style: TextStyle(fontSize: 12, color: Colors.grey),
-+          ),
-+          const SizedBox(height: 12),
-+          for (final source in manager.sources)
-+            Card(
++                  const SizedBox(height: 10),
++                  Text(
++                    '共 ${all.length} 条书源 · ${compatible} 条规则兼容',
++                    style: const TextStyle(fontSize: 13),
++                  ),
++                  const SizedBox(height: 6),
++                  const Text(
++                    '已内置书源合集，默认禁用未验证书源。支持导入不超过 24MB 的 JSON；仅执行简单 GET + CSS/JSONPath。',
++                    style: TextStyle(fontSize: 12, color: Colors.grey),
++                  ),
++                  if (visible.isEmpty)
++                    const Padding(
++                      padding: EdgeInsets.all(24),
++                      child: Center(child: Text('没有匹配的书源')),
++                    ),
++                  const SizedBox(height: 10),
++                ],
++              );
++            }
++            final source = visible[index - 1];
++            return Card(
 +              child: ListTile(
 +                title: Text(
 +                  source.name,
@@ -2571,7 +2647,7 @@ index 0000000..afc6ae8
 +                          ? (v) => manager.toggle(source, v)
 +                          : null,
 +                    ),
-+                    if (!manager.isBuiltIn(source))
++                    if (!manager.isBuiltIn(source) && !manager.isBundled(source))
 +                      IconButton(
 +                        icon: const Icon(CupertinoIcons.trash, size: 17),
 +                        tooltip: '删除书源',
@@ -2580,14 +2656,10 @@ index 0000000..afc6ae8
 +                  ],
 +                ),
 +              ),
-+            ),
-+          if (manager.sources.isEmpty)
-+            const Padding(
-+              padding: EdgeInsets.all(24),
-+              child: Center(child: Text('尚未导入书源')),
-+            ),
-+        ],
-+      ),
++            );
++          },
++        );
++      },
 +    ),
 +  );
 +}
@@ -3809,7 +3881,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.1+12
++version: 2.2.2+13
  
  environment:
    sdk: ^3.11.3

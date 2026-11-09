@@ -1,4 +1,4 @@
-name: Arc Reader Native v2.2.1 ARM64
+name: Arc Reader Native v2.2.2 ARM64
 on:
   push:
     branches: [arc-reader-native]
@@ -40,6 +40,29 @@ jobs:
         run: |
           python3 arc-reader-native/hydrate_v056.py upstream donor-source donor-artwork
           git -C upstream apply ../arc-reader-native/source.patch
+      - name: Bundle the supplied Legado book source catalog
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          parts = sorted(Path("arc-reader-native/bundled").glob("part-*.json"))
+          assert len(parts) == 12, f"Expected 12 sanitized source files, got {len(parts)}"
+          sources = []
+          for path in parts:
+              content = json.loads(path.read_text(encoding="utf-8"))
+              assert isinstance(content, list) and len(content) == 220, path
+              sources.extend(content)
+          assert len(sources) == 2640
+          asset = Path("upstream/assets/arc_legado_bundle.json")
+          asset.parent.mkdir(exist_ok=True, parents=True)
+          asset.write_text(json.dumps(sources, ensure_ascii=False, separators=(',', ':')), encoding="utf-8")
+          spec = Path("upstream/pubspec.yaml")
+          content = spec.read_text(encoding="utf-8")
+          needle = "  assets:\n"
+          assert needle in content
+          spec.write_text(content.replace(needle, needle + "    - assets/arc_legado_bundle.json\n", 1), encoding="utf-8")
+          print(f"Bundled {len(sources)} sanitized Legado entries into Flutter assets")
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -104,17 +127,17 @@ jobs:
           apk=upstream/build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "name='com.c666249.arc_reader' versionCode='12' versionName='2.2.1'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='13' versionName='2.2.2'" "$RUNNER_TEMP/apk-info"
           mkdir -p dist
           if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
-            cp "$apk" dist/ArcReader-Native-v2.2.1-ARM64-UNSIGNED.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.2-ARM64-UNSIGNED.apk
           else
             "$tools/apksigner" verify --print-certs "$apk" |
               grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
-            cp "$apk" dist/ArcReader-Native-v2.2.1-arm64.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.2-arm64.apk
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ArcReader-Native-v2.2.1-ARM64
+          name: ArcReader-Native-v2.2.2-ARM64
           path: dist/*.apk
           if-no-files-found: error
