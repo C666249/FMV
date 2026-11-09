@@ -23,3 +23,6 @@ Android release package `com.c666249.arc_reader`, version code `14`. The distrib
 - Default compatible-only source filter, plus enabled/all chips.
 - Adds safe rule fallbacks, concatenation and regex substitution, not JS, WebView or signed dynamic APIs.
 - Reuses network connections, limits search wait and caches recent small responses to reduce repeated chapter fetches.
+
+- Animated shared book, detail and chapter loading skeletons with a low-contrast shimmer (honours reduced-motion).
+- Each active online book download reports received bytes and sampled transfer speed, alongside chapter progress.

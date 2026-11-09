@@ -666,7 +666,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,743 @@
+@@ -0,0 +1,797 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -700,6 +700,10 @@ index 0000000..dd7d63f
 +  String status;
 +  int completed;
 +  String error;
++  int transferredBytes = 0;
++  double speedBytesPerSecond = 0;
++  DateTime? speedSampleAt;
++  int speedSampleBytes = 0;
 +  String? finalTxt;
 +  String? finalEpub;
 +
@@ -847,7 +851,26 @@ index 0000000..dd7d63f
 +    job.error = '';
 +    try {
 +      await _save();
-+      final provider = ArcLegadoLite(job.book.source);
++      job.speedBytesPerSecond = 0;
++      job.speedSampleAt = null;
++      job.speedSampleBytes = 0;
++      final provider = ArcLegadoLite(job.book.source, onBytes: (size) {
++        job.transferredBytes += size;
++        job.speedSampleBytes += size;
++        final now = DateTime.now();
++        final previous = job.speedSampleAt;
++        if (previous == null) {
++          job.speedSampleAt = now;
++        } else {
++          final elapsed = now.difference(previous).inMilliseconds;
++          if (elapsed >= 500) {
++            job.speedBytesPerSecond = job.speedSampleBytes * 1000 / elapsed;
++            job.speedSampleBytes = 0;
++            job.speedSampleAt = now;
++            notifyListeners();
++          }
++        }
++      });
 +      if (job.chapters.isEmpty) {
 +        final chapters = await provider.chapters(job.book);
 +        if (chapters.isEmpty) throw const FormatException('无法获得章节目录');
@@ -1082,10 +1105,19 @@ index 0000000..dd7d63f
 +
 +class _ArcChapterDownloadPageState extends State<ArcChapterDownloadPage> {
 +  final queue = ArcChapterQueue.instance;
++  Timer? ticker;
 +  @override
 +  void initState() {
 +    super.initState();
 +    unawaited(queue.load());
++    ticker = Timer.periodic(const Duration(seconds: 1), (_) {
++      if (mounted) setState(() {});
++    });
++  }
++  @override
++  void dispose() {
++    ticker?.cancel();
++    super.dispose();
 +  }
 +
 +  Future<void> _export(ArcChapterJob job, bool epub) async {
@@ -1104,6 +1136,21 @@ index 0000000..dd7d63f
 +          context,
 +        ).showSnackBar(SnackBar(content: Text('导出失败：$e')));
 +    }
++  }
++
++  String _formatBytes(num bytes) {
++    if (bytes >= 1024 * 1024) return (bytes / 1048576).toStringAsFixed(2) + ' MB';
++    if (bytes >= 1024) return (bytes / 1024).toStringAsFixed(1) + ' KB';
++    return bytes.toInt().toString() + ' B';
++  }
++
++  String _jobSpeed(ArcChapterJob job) {
++    final last = job.speedSampleAt;
++    final stalled = last == null ||
++        DateTime.now().difference(last) > const Duration(seconds: 3);
++    final current = stalled ? 0 : job.speedBytesPerSecond;
++    return '速度 ' + _formatBytes(current) + '/s · 已接收 ' +
++        _formatBytes(job.transferredBytes);
 +  }
 +
 +  String _status(ArcChapterJob job) => switch (job.status) {
@@ -1175,6 +1222,7 @@ index 0000000..dd7d63f
 +                    ? '等待目录'
 +                    : '${job.completed} / ${job.count} 章',
 +                error: job.error,
++                speed: job.status == 'running' ? _jobSpeed(job) : null,
 +                actions: [
 +                  if (job.status == 'running' || job.status == 'queued')
 +                    TextButton(
@@ -1240,6 +1288,7 @@ index 0000000..dd7d63f
 +    required String details,
 +    required List<Widget> actions,
 +    String error = '',
++    String? speed,
 +  }) => Padding(
 +    padding: const EdgeInsets.only(bottom: 12),
 +    child: ContentPanel(
@@ -1252,6 +1301,11 @@ index 0000000..dd7d63f
 +          ),
 +          const SizedBox(height: 6),
 +          AppText('$status · $details'),
++          if (speed != null)
++            Padding(
++              padding: const EdgeInsets.only(top: 6),
++              child: AppText(speed, style: const TextStyle(fontSize: 12)),
++            ),
 +          const SizedBox(height: 10),
 +          LinearProgressIndicator(value: progress ?? 0),
 +          if (error.isNotEmpty)
@@ -4409,3 +4463,134 @@ diff --git a/lib/local_book_batch_page.dart b/lib/local_book_batch_page.dart
                                  ),
                                ),
                            ],
+diff --git a/lib/loading_ui.dart b/lib/loading_ui.dart
+--- a/lib/loading_ui.dart
++++ b/lib/loading_ui.dart
+@@ -55,45 +55,90 @@
+     );
+   }
+ }
+ 
+-/// Static placeholders: no shimmer, repeating ticker, filter or loading mascot.
+-/// Decorative shapes have one accessible loading label, not separate controls.
+-class LoadingSkeleton extends StatelessWidget {
+-  const LoadingSkeleton({
+-    super.key,
+-    required this.layout,
+-    this.topInset = 0,
+-    this.label = '正在加载',
+-  });
+-  final SkeletonLayout layout;
+-  final double topInset;
+-  final String label;
+-
+-  @override
+-  Widget build(BuildContext context) => Semantics(
+-    label: label,
+-    liveRegion: true,
+-    child: IgnorePointer(
+-      child: ExcludeSemantics(
+-        child: ClipRect(
+-          child: RepaintBoundary(
+-            child: CustomPaint(
+-              key: ValueKey('skeleton-${layout.name}'),
+-              painter: _SkeletonPainter(
+-                layout: layout,
+-                top: topInset,
+-                ink: Theme.of(context).colorScheme.onSurface,
+-                dark: Theme.of(context).brightness == Brightness.dark,
+-                base: Theme.of(context).brightness == Brightness.dark
+-                    ? Theme.of(
+-                            context,
+-                          ).extension<AppTonalColors>()?.glassSurface ??
+-                          ArchiveDesign.darkSurface
+-                    : Theme.of(context).extension<AppTonalColors>()?.milk ??
+-                          ArchiveDesign.milk,
+-              ),
+-              child: const SizedBox.expand(),
++/// Loading placeholders animated with a gentle left-to-right shimmer.
++class LoadingSkeleton extends StatefulWidget {
++  const LoadingSkeleton({
++    super.key,
++    required this.layout,
++    this.topInset = 0,
++    this.label = '正在加载',
++  });
++  final SkeletonLayout layout;
++  final double topInset;
++  final String label;
++
++  @override
++  State<LoadingSkeleton> createState() => _LoadingSkeletonState();
++}
++
++class _LoadingSkeletonState extends State<LoadingSkeleton>
++    with SingleTickerProviderStateMixin {
++  late final AnimationController _shine = AnimationController(
++    vsync: this,
++    duration: const Duration(milliseconds: 1500),
++  );
++
++  @override
++  void didChangeDependencies() {
++    super.didChangeDependencies();
++    if (MediaQuery.disableAnimationsOf(context)) {
++      _shine.stop();
++    } else if (!_shine.isAnimating) {
++      _shine.repeat();
++    }
++  }
++
++  @override
++  void dispose() {
++    _shine.dispose();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) => Semantics(
++    label: widget.label,
++    liveRegion: true,
++    child: IgnorePointer(
++      child: ExcludeSemantics(
++        child: ClipRect(
++          child: RepaintBoundary(
++            child: AnimatedBuilder(
++              animation: _shine,
++              child: CustomPaint(
++                key: ValueKey('skeleton-${widget.layout.name}'),
++                painter: _SkeletonPainter(
++                  layout: widget.layout,
++                  top: widget.topInset,
++                  ink: Theme.of(context).colorScheme.onSurface,
++                  dark: Theme.of(context).brightness == Brightness.dark,
++                  base: Theme.of(context).brightness == Brightness.dark
++                      ? Theme.of(context).extension<AppTonalColors>()?.glassSurface ??
++                            ArchiveDesign.darkSurface
++                      : Theme.of(context).extension<AppTonalColors>()?.milk ??
++                            ArchiveDesign.milk,
++                ),
++                child: const SizedBox.expand(),
++              ),
++              builder: (context, child) {
++                if (MediaQuery.disableAnimationsOf(context)) return child!;
++                final progress = _shine.value * 3 - 1.5;
++                return ShaderMask(
++                  blendMode: BlendMode.srcATop,
++                  shaderCallback: (bounds) => LinearGradient(
++                    begin: Alignment(progress - 1, 0),
++                    end: Alignment(progress + 0.6, 0),
++                    colors: const [
++                      Color(0x18FFFFFF),
++                      Color(0xCCFFFFFF),
++                      Color(0x18FFFFFF),
++                    ],
++                    stops: const [0, 0.5, 1],
++                  ).createShader(bounds),
++                  child: child,
++                );
++              },
+             ),
+           ),
+         ),
+       ),
