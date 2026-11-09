@@ -171,3 +171,27 @@ class ArcReadingDashboard extends StatelessWidget {
     ));
   }
 }
+
+/// Short, non-disruptive elastic rebound on returning from settings/details.
+/// Uses the parent Navigator's secondary animation and respects reduce motion.
+class ArcReturnJelly extends StatelessWidget {
+  const ArcReturnJelly({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final route = ModalRoute.of(context);
+    final motion = route?.secondaryAnimation;
+    if (motion == null || MediaQuery.disableAnimationsOf(context)) return child;
+    return AnimatedBuilder(
+      animation: motion,
+      child: child,
+      builder: (context, content) {
+        final response = NovelMotion.jelly(1-motion.value);
+        return Transform.scale(
+          scale: 1+0.018*response,
+          child: content,
+        );
+      },
+    );
+  }
+}
