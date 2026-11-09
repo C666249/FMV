@@ -4201,7 +4201,7 @@ index 0a5f47e..a16dd42 100644
            onPressed:
                repository is OfflineNovelRepository &&
                    !isLoading &&
-@@ -5635,10 +5637,30 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
+@@ -5635,10 +5637,52 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
      ],
    );
  
@@ -4219,7 +4219,29 @@ index 0a5f47e..a16dd42 100644
 +        final offline = repository as OfflineNovelRepository;
 +        final books = offline.local;
 +        if (books == null) return;
-+        final job = await ArcChapterQueue.instance.queue(rule, books, state);
++        final format = await showGlassMenu<String>(
++          context: context,
++          reduceMotion: _reduceMotion,
++          builder: (menuContext) => Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            children: [
++              GlassMenuItem(
++                label: 'EPUB · 推荐，保留章节排版',
++                onPressed: () => Navigator.pop(menuContext, 'epub'),
++              ),
++              GlassMenuItem(
++                order: 1,
++                label: 'TXT · 兼容纯文本',
++                onPressed: () => Navigator.pop(menuContext, 'txt'),
++              ),
++            ],
++          ),
++        );
++        if (!mounted || format == null) return;
++        final job = await ArcChapterQueue.instance.queue(
++          rule, books, state, format: format,
++        );
 +        if (mounted) {
 +          showNovelFeedback(
 +            context,
@@ -4232,7 +4254,7 @@ index 0a5f47e..a16dd42 100644
        await showJellySheet<void>(
          context: context,
          reduceMotion: _reduceMotion,
-@@ -5648,6 +5670,8 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
+@@ -5648,6 +5692,8 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
            novel: novel,
          ),
        );
@@ -4250,7 +4272,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.5+16
++version: 2.2.6+17
  
  environment:
    sdk: ^3.11.3
