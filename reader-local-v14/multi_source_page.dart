@@ -394,7 +394,6 @@ class _ArcMultiSourcePageState extends State<ArcMultiSourcePage> {
                     const Icon(CupertinoIcons.arrow_right,size:19),
                   ])),
               )),
-            ),
             if(searching)const LinearProgressIndicator(minHeight:2),
             if(message!=null)
               Padding(padding:const EdgeInsets.fromLTRB(18,5,18,0),
