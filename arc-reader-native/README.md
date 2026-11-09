@@ -31,3 +31,6 @@ Android release package `com.c666249.arc_reader`, version code `15`. The distrib
 - Three bounded concurrent chapter workers with a paced single-host request queue.
 - Resume scans actual chapter files, persists one shared checkpoint per eight completed chapters, and writes each chapter atomically.
 - One failed chapter retains successfully downloaded siblings and allows retry.
+
+- Book-source manager adds explicit bulk enable/disable for compatible sources, preserving per-source overrides and disallowing unsupported rules.
+- Prioritizes the three tested built-in adapters over unverified community rules; brand popularity never counts as an online functionality test.

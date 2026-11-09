@@ -1764,7 +1764,7 @@ new file mode 100644
 index 0000000..afc6ae8
 --- /dev/null
 +++ b/lib/arc_sources.dart
-@@ -0,0 +1,1049 @@
+@@ -0,0 +1,1151 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -2376,6 +2376,7 @@ index 0000000..afc6ae8
 +      ? 'arc_reader_shuhaige_enabled'
 +      : 'arc_reader_source_enabled_${_host(source)}';
 +  static const key = 'arc_reader_legado_sources_v1';
++  static const bulkEnabledKey = 'arc_reader_bundled_bulk_enabled_v1';
 +  static const maxSources = 4096;
 +  static const maxImportBytes = 24 * 1024 * 1024;
 +  static String _bundleKey(ArcLegadoSource source) =>
@@ -2407,6 +2408,7 @@ index 0000000..afc6ae8
 +        }
 +      } catch (_) {}
 +    }
++    final bulkEnabled = prefs.getBool(bulkEnabledKey) ?? false;
 +    // Preinstalled rules are not copied to SharedPreferences: this prevents
 +    // a multi-megabyte preference write and keeps existing local settings.
 +    try {
@@ -2426,7 +2428,7 @@ index 0000000..afc6ae8
 +          if (source == null || !known.add(source.id) ||
 +              _bundledSources.length >= 3000) continue;
 +          source.enabled = source.compatible &&
-+              (prefs.getBool(_bundleKey(source)) ?? false);
++              (prefs.getBool(_bundleKey(source)) ?? bulkEnabled);
 +          _bundledSources.add(source);
 +        }
 +      }
@@ -2460,6 +2462,49 @@ index 0000000..afc6ae8
 +    }
 +    await save();
 +    return added;
++  }
++
++  // Explicit user action only: do not activate unverified incompatible rules.
++  // Source searches are still bounded and paged, even after enabling all.
++  Future<int> setAllCompatible(bool enabled) async {
++    await load();
++    final prefs = await SharedPreferences.getInstance();
++    await prefs.setBool(bulkEnabledKey, enabled);
++    var count = 0;
++    for (final source in _builtIns) {
++      if (!source.compatible) continue;
++      source.enabled = enabled;
++      await prefs.setBool(_builtInKey(source), enabled);
++      count++;
++    }
++    for (final source in _bundledSources) {
++      if (!source.compatible) continue;
++      source.enabled = enabled;
++      // Clear legacy per-source override so the new bulk default wins.
++      if (prefs.containsKey(_bundleKey(source))) {
++        await prefs.remove(_bundleKey(source));
++      }
++      count++;
++    }
++    for (final source in _sources) {
++      if (!source.compatible) continue;
++      source.enabled = enabled;
++      count++;
++    }
++    await save();
++    return count;
++  }
++
++  // Tested built-in sources are ranked first. For imported rules, the list
++  // order is not a fabricated popularity or reliability measurement.
++  List<ArcLegadoSource> get rankedSources {
++    final all = sources.toList();
++    all.sort((a, b) {
++      final aRank = isBuiltIn(a) ? 0 : a.compatible ? 1 : 2;
++      final bRank = isBuiltIn(b) ? 0 : b.compatible ? 1 : 2;
++      return aRank.compareTo(bRank);
++    });
++    return all;
 +  }
 +
 +  Future<void> toggle(ArcLegadoSource source, bool value) async {
@@ -2507,6 +2552,43 @@ index 0000000..afc6ae8
 +  void initState() {
 +    super.initState();
 +    unawaited(manager.load());
++  }
++
++  Future<void> _bulkToggle(bool value) async {
++    if (busy) return;
++    final count = manager.sources.where((s) => s.compatible).length;
++    final accepted = await showDialog<bool>(
++      context: context,
++      builder: (dialog) => AlertDialog(
++        title: Text(value ? '启用全部兼容书源？' : '停用全部兼容书源？'),
++        content: Text(
++          '将${value ? '启用' : '停用'} $count 个可解析书源。'
++          '不兼容的规则不会被强制执行；搜索仍按批次请求，'
++          '但启用更多书源可能增加请求量。'
++        ),
++        actions: [
++          TextButton(
++            onPressed: () => Navigator.of(dialog).pop(false),
++            child: const Text('取消'),
++          ),
++          FilledButton(
++            onPressed: () => Navigator.of(dialog).pop(true),
++            child: const Text('确定'),
++          ),
++        ],
++      ),
++    );
++    if (!mounted || accepted != true) return;
++    setState(() => busy = true);
++    try {
++      final changed = await manager.setAllCompatible(value);
++      if (mounted) setState(() => note =
++          '已${value ? '启用' : '停用'} $changed 条兼容书源，搜索采用按需分批模式');
++    } catch (e) {
++      if (mounted) setState(() => note = '批量操作失败：$e');
++    } finally {
++      if (mounted) setState(() => busy = false);
++    }
 +  }
 +
 +  Future<void> _importText(String text) async {
@@ -2668,7 +2750,7 @@ index 0000000..afc6ae8
 +    body: AnimatedBuilder(
 +      animation: manager,
 +      builder: (context, _) {
-+        final all = manager.sources;
++        final all = manager.rankedSources;
 +        final query = filter.trim().toLowerCase();
 +        final visible = all.where((source) {
 +          if (sourceFilter == 1 && !source.compatible) return false;
@@ -2752,6 +2834,26 @@ index 0000000..afc6ae8
 +                      onSelected: (_) => setState(() => sourceFilter = 0),
 +                    ),
 +                  ]),
++                  const SizedBox(height: 10),
++                  Row(
++                    children: [
++                      Expanded(
++                        child: OutlinedButton.icon(
++                          icon: const Icon(CupertinoIcons.check_mark_circled),
++                          label: const Text('全部启用'),
++                          onPressed: busy ? null : () => _bulkToggle(true),
++                        ),
++                      ),
++                      const SizedBox(width: 8),
++                      Expanded(
++                        child: OutlinedButton.icon(
++                          icon: const Icon(CupertinoIcons.clear_circled),
++                          label: const Text('全部停用'),
++                          onPressed: busy ? null : () => _bulkToggle(false),
++                        ),
++                      ),
++                    ],
++                  ),
 +                  const SizedBox(height: 10),
 +                  Text(
 +                    '共 ${all.length} 条书源 · ${compatible} 条规则兼容',
