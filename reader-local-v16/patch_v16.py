@@ -230,11 +230,11 @@ swap('lib/multi_source_page.dart',
      "            Expanded(child:results.isEmpty",
      "            Expanded(child:displayed.isEmpty")
 swap('lib/multi_source_page.dart',
-     "                 itemCount:results.length,",
-     "                 itemCount:displayed.length,")
+     "itemCount:results.length,",
+     "itemCount:displayed.length,")
 swap('lib/multi_source_page.dart',
-     "                   final book=results[index];",
-     "                   final book=displayed[index];")
+     "final book=results[index];",
+     "final book=displayed[index];")
 swap('lib/multi_source_page.dart',
      """                                     book.source.label].join(' · '),""",
      """                                     _sourceLabel(book)].join(' · '),""")
