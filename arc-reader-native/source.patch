@@ -724,7 +724,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,830 @@
+@@ -0,0 +1,862 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -736,6 +736,7 @@ index 0000000..dd7d63f
 +import 'package:path_provider/path_provider.dart';
 +import 'package:shared_preferences/shared_preferences.dart';
 +
++import 'app_interactions.dart';
 +import 'app_ui.dart';
 +import 'arc_sources.dart';
 +import 'feature_pages.dart';
@@ -750,6 +751,7 @@ index 0000000..dd7d63f
 +    this.status = 'queued',
 +    this.completed = 0,
 +    this.error = '',
++    this.format = 'epub',
 +    List<ArcRuleChapter>? chapters,
 +  }) : chapters = chapters ?? <ArcRuleChapter>[];
 +  final String id;
@@ -758,6 +760,7 @@ index 0000000..dd7d63f
 +  String status;
 +  int completed;
 +  String error;
++  String format;
 +  int transferredBytes = 0;
 +  double speedBytesPerSecond = 0;
 +  DateTime? speedSampleAt;
@@ -776,6 +779,7 @@ index 0000000..dd7d63f
 +    'status': status == 'running' ? 'paused' : status,
 +    'completed': completed,
 +    'error': error,
++    'format': format,
 +    'chapters': [
 +      for (final c in chapters) {'title': c.title, 'url': c.url.toString()},
 +    ],
@@ -818,6 +822,7 @@ index 0000000..dd7d63f
 +        },
 +        completed: (raw['completed'] as num?)?.toInt() ?? 0,
 +        error: (raw['error'] ?? '').toString(),
++        format: raw['format'] == 'txt' ? 'txt' : 'epub',
 +        chapters: items,
 +      )
 +      ..finalTxt = raw['finalTxt'] as String?
@@ -869,8 +874,9 @@ index 0000000..dd7d63f
 +  Future<ArcChapterJob> queue(
 +    ArcRuleBook book,
 +    LocalBookStore books,
-+    LibraryState library,
-+  ) async {
++    LibraryState library, {
++    String format = 'epub',
++  }) async {
 +    await load();
 +    final id = _id(book);
 +    ArcChapterJob job = jobs.firstWhere(
@@ -882,6 +888,7 @@ index 0000000..dd7d63f
 +      },
 +    );
 +    if (job.status == 'complete') return job;
++    job.format = format == 'txt' ? 'txt' : 'epub';
 +    job.status = 'queued';
 +    job.error = '';
 +    await _save();
@@ -998,7 +1005,7 @@ index 0000000..dd7d63f
 +          }
 +        }
 +      }
-+      await Future.wait<void>([for (var i = 0; i < 3; i++) worker()]);
++      await Future.wait<void>([for (var i = 0; i < 4; i++) worker()]);
 +      await _save();
 +      if (firstFailure != null && job.status != 'paused') {
 +        throw firstFailure!;
@@ -1052,7 +1059,11 @@ index 0000000..dd7d63f
 +      );
 +      job.finalTxt = txt.path;
 +      job.finalEpub = epub.path;
-+      final novel = await books.importFile('$title.epub', epub.path);
++      final useText = job.format == 'txt';
++      final novel = await books.importFile(
++        '$title.${useText ? 'txt' : 'epub'}',
++        useText ? txt.path : epub.path,
++      );
 +      await library.setLocalBookHidden(novel.id, false);
 +      job.status = 'complete';
 +      job.error = '';
@@ -1250,7 +1261,7 @@ index 0000000..dd7d63f
 +      job.count == 0
 +          ? '正在获取目录'
 +          : job.completed >= job.count
-+          ? '正在生成 EPUB 并导入'
++          ? '正在生成电子书并导入'
 +          : '下载中',
 +    'paused' => '已暂停',
 +    'complete' => '已导入书架',
@@ -1307,7 +1318,7 @@ index 0000000..dd7d63f
 +            for (final job in queue.jobs)
 +              _downloadCard(
 +                title: job.book.title,
-+                status: '${job.book.source.name} · ${_status(job)}',
++                status: '${job.book.source.name} · ${_status(job)} · ${job.format.toUpperCase()}',
 +                progress: job.fraction,
 +                details: job.count == 0
 +                    ? '等待目录'
@@ -1431,10 +1442,31 @@ index 0000000..dd7d63f
 +  ).chapters(widget.book);
 +
 +  void _download() async {
++    final format = await showGlassMenu<String>(
++      context: context,
++      reduceMotion: widget.library.reduceMotion,
++      builder: (menu) => Column(
++        mainAxisSize: MainAxisSize.min,
++        crossAxisAlignment: CrossAxisAlignment.stretch,
++        children: [
++          GlassMenuItem(
++            label: 'EPUB · 推荐，保留章节排版',
++            onPressed: () => Navigator.pop(menu, 'epub'),
++          ),
++          GlassMenuItem(
++            order: 1,
++            label: 'TXT · 兼容纯文本',
++            onPressed: () => Navigator.pop(menu, 'txt'),
++          ),
++        ],
++      ),
++    );
++    if (!mounted || format == null) return;
 +    await ArcChapterQueue.instance.queue(
 +      widget.book,
 +      widget.books,
 +      widget.library,
++      format: format,
 +    );
 +    if (!mounted) return;
 +    await Navigator.of(context).push(
@@ -1822,10 +1854,11 @@ new file mode 100644
 index 0000000..afc6ae8
 --- /dev/null
 +++ b/lib/arc_sources.dart
-@@ -0,0 +1,1151 @@
+@@ -0,0 +1,1164 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
++import 'dart:typed_data';
 +import 'package:file_picker/file_picker.dart';
 +import 'package:flutter/cupertino.dart';
 +import 'package:flutter/material.dart';
@@ -1997,13 +2030,23 @@ index 0000000..afc6ae8
 +    final now = DateTime.now();
 +    final next = _requestSlots[url.host];
 +    final start = next != null && next.isAfter(now) ? next : now;
-+    _requestSlots[url.host] = start.add(const Duration(milliseconds: 260));
++    _requestSlots[url.host] = start.add(const Duration(milliseconds: 180));
 +    if (start.isAfter(now)) await Future<void>.delayed(start.difference(now));
 +    final request = await _client.getUrl(url).timeout(const Duration(seconds: 8));
 +    request.followRedirects = false;
-+    request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.2.3');
++    request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.2.5');
 +    final response = await request.close().timeout(const Duration(seconds: 10));
 +    if (response.isRedirect) throw const FormatException('书源重定向，停止访问');
++    if (response.statusCode == 429 || response.statusCode == 503) {
++      // Share server backoff across workers so retries do not amplify rate limits.
++      final hint = int.tryParse(response.headers.value('retry-after') ?? '');
++      final seconds = (hint ?? 3).clamp(2, 30);
++      final until = DateTime.now().add(Duration(seconds: seconds));
++      final previous = _requestSlots[url.host];
++      if (previous == null || previous.isBefore(until)) {
++        _requestSlots[url.host] = until;
++      }
++    }
 +    if (response.statusCode != 200) {
 +      throw HttpException('书源返回 HTTP ${response.statusCode}');
 +    }
@@ -2011,14 +2054,16 @@ index 0000000..afc6ae8
 +    if (response.contentLength > max) {
 +      throw const FormatException('书源正文过大');
 +    }
-+    final bytes = <int>[];
++    final bytes = BytesBuilder(copy: false);
++    var received = 0;
 +    await for (final chunk in response.timeout(const Duration(seconds: 13))) {
-+      bytes.addAll(chunk);
++      bytes.add(chunk);
++      received += chunk.length;
 +      onBytes?.call(chunk.length);
-+      if (bytes.length > max) throw const FormatException('书源正文超出限制');
++      if (received > max) throw const FormatException('书源正文超出限制');
 +    }
-+    final body = utf8.decode(bytes, allowMalformed: false);
-+    if (bytes.length <= 256 * 1024) {
++    final body = utf8.decode(bytes.takeBytes(), allowMalformed: false);
++    if (received <= 256 * 1024) {
 +      if (_responseCache.length >= 48) {
 +        _responseCache.remove(_responseCache.keys.first);
 +      }
@@ -4205,7 +4250,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.4+15
++version: 2.2.5+16
  
  environment:
    sdk: ^3.11.3

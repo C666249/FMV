@@ -1,4 +1,4 @@
-# Arc Reader Native 2.2.4
+# Arc Reader Native 2.2.5
 
 This release starts from the [official Wenku8 Flutter v0.5.6 tag](https://github.com/mikufoxxx/Wenku8_Flutter/releases/tag/v0.5.6), commit `24a31d1`. The public tag is a partial source snapshot. The build restores missing Dart modules and Android import, LAN, and speech plugins from [Wenku8 Flutter Next](https://github.com/yingxue6688/Wenku8_Flutter_Next/tree/50deba87938a188e5616c81e81be6a1db1b27d21) and missing preview and report art from the [Myfel1ne archive](https://github.com/Myfel1ne/Wenku8_Flutter/tree/1f54fa09f6aba16f810d47e77caa76235d519e0d). Both are pinned in the workflow. The official snapshot supplies the shelf, search and book-opening animation code.
 
@@ -26,6 +26,14 @@ Android release package `com.c666249.arc_reader`, version code `15`. The distrib
 
 - Animated shared book, detail and chapter loading skeletons with a low-contrast shimmer (honours reduced-motion).
 - Each active online book download reports received bytes and sampled transfer speed, alongside chapter progress.
+
+## 2.2.5 faster offline books
+
+- Download menu allows choosing EPUB (default recommendation) or TXT, persisted per task across relaunches. Both formats remain exportable from the download center.
+- Four bounded parallel chapter workers, a 180 ms same-host request spacing, and shared backoff for HTTP 429/503 responses.
+- Replaces repeated growable byte-list copies with a bounded BytesBuilder for chapter response streaming; retains 3 MiB response and 45 MiB book size limits.
+- Keeps offline books and chapter checkpoints in app-private storage; no extra public Downloads-folder copy or repeated folder picker.
+- Version 2.2.5+16 preserves package and signing certificate identity. CI may emit an UNSIGNED staging APK until release secrets are configured; sign with the backed-up fixed release keystore before installation.
 
 ## 2.2.4 download pipeline
 - Three bounded concurrent chapter workers with a paced single-host request queue.
