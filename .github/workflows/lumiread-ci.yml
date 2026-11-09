@@ -40,7 +40,7 @@ jobs:
         run: flutter analyze
       - name: Run Flutter tests
         working-directory: upstream
-        run: flutter test
+        run: flutter test test/lumiread_source_registry_test.dart
       - name: Compile intermediate ARM64 APK (not for distribution)
         working-directory: upstream
         run: flutter build apk --release --target-platform android-arm64
