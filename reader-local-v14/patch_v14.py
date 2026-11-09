@@ -81,8 +81,8 @@ swap('lib/my_page.dart',
               ActiveListenableBuilder(
                 listenable: state.bookmarkChanges,""")
 swap('lib/app_ui.dart',
-     "       : NovelMotion.exit;\n}",
-     "       : NovelMotion.enter;\n}")
+     "      : NovelMotion.exit;\n}",
+     "      : NovelMotion.enter;\n}")
 swap('pubspec.yaml',
      "version: 1.3.0+4",
      "version: 1.4.0+5")
