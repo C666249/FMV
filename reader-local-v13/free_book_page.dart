@@ -44,7 +44,7 @@ class _OpenBookPageState extends State<OpenBookPage> {
   }
 
   String normalizeTitle(String text) => text.toLowerCase().replaceAll(
-    RegExp(r'[\\s\\u3000《》〈〉【】\\[\\]（）()“”"‘’·:：，,。.!！?？—_\\-]'), '');
+    RegExp(r'[\s《》〈〉【】（）“”"‘’·:：，,。.!！?？—_]'), '');
 
   bool titleMatches(String title, String keyword) {
     final normalized = normalizeTitle(title);
@@ -397,7 +397,7 @@ class _OpenBookPageState extends State<OpenBookPage> {
                     onChanged: (_) => setState(() {}),
                     onSubmitted: (_) => closeSearchPanel(submit: true),
                     decoration: InputDecoration(
-                      hintText: '输入准确的书名或作者',
+                      hintText: source == OpenBookSource.wikisource ? '输入准确作品名称' : '书名或作者',
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: IconButton(
                         tooltip: '清空关键词',
@@ -414,7 +414,7 @@ class _OpenBookPageState extends State<OpenBookPage> {
                   ),
                   const SizedBox(height: 12),
                   Row(children: [
-                    Expanded(child: Text('按真实书名排序，自动过滤无关文章',
+                    Expanded(child: Text('只展示相关作品，拒绝无关全文命中',
                       maxLines: 2,
                       style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant))),
                     const SizedBox(width: 8),
