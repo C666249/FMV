@@ -42,7 +42,11 @@ swap('lib/pages.dart',
             GlassIconButton(
               key: const ValueKey('shelf-search-entry'),""")
 swap('lib/pages.dart',
+     "              key: const ValueKey('shelf-search-entry'),\n"
+     "              icon: CupertinoIcons.search,\n"
      "              label: '搜索书架',",
+     "              key: const ValueKey('shelf-search-entry'),\n"
+     "              icon: CupertinoIcons.search,\n"
      "              label: '搜索已导入的书籍',")
 swap('lib/pages.dart',
      "    GlassDockItem(CupertinoIcons.person_crop_circle, '我的'),",
