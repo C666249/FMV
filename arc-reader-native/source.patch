@@ -1,5 +1,5 @@
 diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
-index 3e8b867..0292f43 100644
+index 3e8b867..23822af 100644
 --- a/android/app/build.gradle.kts
 +++ b/android/app/build.gradle.kts
 @@ -1,3 +1,5 @@
@@ -16,8 +16,12 @@ index 3e8b867..0292f43 100644
  val readerPreview = providers.gradleProperty("wenkuReaderPreview").orNull == "true"
  
  android {
-@@ -30,12 +33,12 @@ android {
+@@ -28,14 +31,16 @@ android {
+         jvmTarget = JavaVersion.VERSION_17.toString()
+     }
  
++    packaging.resources.merges += "META-INF/DEPENDENCIES"
++
      defaultConfig {
          // Public source previews must not replace an installed distribution.
 -        applicationId = "org.mewx.wenku8_flutter.source_preview"
@@ -31,7 +35,7 @@ index 3e8b867..0292f43 100644
          // AGP otherwise builds upstream desktop utilities too, including the
          // DRM tool whose encryption code is intentionally disabled in this app.
          externalNativeBuild.cmake.targets.addAll(listOf("mobi", "wenku_mobi"))
-@@ -64,9 +67,11 @@ android {
+@@ -64,9 +69,11 @@ android {
              }
              // Local previews remain install-compatible. Public distributions
              // use an owner's untracked key.properties, never an embedded key.
@@ -46,7 +50,7 @@ index 3e8b867..0292f43 100644
          }
      }
  
-@@ -88,6 +93,27 @@ android {
+@@ -88,6 +95,27 @@ android {
      }
  }
  
