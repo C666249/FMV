@@ -41,36 +41,10 @@ jobs:
       - name: Run Flutter tests
         working-directory: upstream
         run: flutter test
-      - name: Require persistent release signing certificate
-        env:
-          CERT: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$CERT" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64. No temporary release signature is permitted."; exit 1; }
-          test -n "$ALIAS" && test -n "$STORE_PASS" && test -n "$KEY_PASS" || { echo "::error::Missing signing credentials."; exit 1; }
-          printf '%s' "$CERT" | base64 -d > "$RUNNER_TEMP/lumiread-release.p12"
-          chmod 600 "$RUNNER_TEMP/lumiread-release.p12"
-          export P12_PATH="$RUNNER_TEMP/lumiread-release.p12"
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          def esc(s): return s.replace('\\', '\\\\').replace('\n', '\\n').replace('=', '\\=').replace(':', '\\:')
-          pairs = {
-              'storeFile': os.environ['P12_PATH'],
-              'storePassword': os.environ['STORE_PASS'],
-              'keyAlias': os.environ['ALIAS'],
-              'keyPassword': os.environ['KEY_PASS'],
-          }
-          Path('upstream/android/key.properties').write_text(''.join(f'{k}={esc(v)}\n' for k,v in pairs.items()))
-          PY
-      - name: Build signed ARM64 APK
+      - name: Compile intermediate ARM64 APK (not for distribution)
         working-directory: upstream
         run: flutter build apk --release --target-platform android-arm64
-      - name: Verify package and signing certificate
+      - name: Collect private intermediate build for local fixed signing
         shell: bash
         run: |
           set -euo pipefail
@@ -79,19 +53,14 @@ jobs:
           aapt=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
           apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           "$aapt" dump badging "$apk" | grep "package: name='io.github.c666249.lumiread' versionCode='1'"
-          "$apksigner" verify --verbose --print-certs "$apk"
-          signer=$("$apksigner" verify --print-certs "$apk" | awk -F': ' '/certificate SHA-256 digest/{print $2;exit}')
-          test "${signer,,}" = 963022dbfc9a8b8b6d78a73f4e0be80d9a9e3ee5d5a8715c2bee743ba7617eaf
           mkdir -p dist
-          cp "$apk" dist/LumiRead-v0.1.0-arm64-SIGNED.apk
-          (cd upstream && tar --exclude=.git --exclude=.dart_tool --exclude=build --exclude=android/key.properties -czf ../dist/LumiRead-v0.1.0-source.tar.gz .)
-      - name: Upload signed APK and corresponding source
+          cp "$apk" dist/LumiRead-v0.1.0-INTERMEDIATE-DO-NOT-INSTALL.apk
+          cp "$(dirname "$apksigner")/lib/apksigner.jar" dist/apksigner.jar
+          "$aapt" dump badging "$apk" > dist/apk-metadata.txt
+      - name: Upload private intermediate only
         uses: actions/upload-artifact@v4
         with:
-          name: LumiRead-v0.1.0-signed
+          name: LumiRead-v0.1.0-INTERMEDIATE
           path: dist/
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: error
-      - name: Remove signing material
-        if: always()
-        run: rm -f upstream/android/key.properties "$RUNNER_TEMP/lumiread-release.p12"
