@@ -281,7 +281,7 @@ class _OpenBookPageState extends State<OpenBookPage> {
                         padding: const EdgeInsets.symmetric(horizontal: 12)),
                       child: isActive ? const SizedBox(width: 18, height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2)) : const Text('入库')),
-                  ]))),
+                  ])),
               );
             },
           )),
