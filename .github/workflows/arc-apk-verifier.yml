@@ -1,0 +1,27 @@
+name: Export Android APK signature verifier
+on:
+  push:
+    branches: [arc-reader-native]
+    paths:
+      - .github/workflows/arc-apk-verifier.yml
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Package Android SDK apksigner for offline certificate verification
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          mkdir -p verifier
+          cp -R "$tools/lib" verifier/
+          cp "$tools/apksigner" verifier/
+          java -jar verifier/lib/apksigner.jar version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arc-apk-verifier
+          path: verifier/
+          if-no-files-found: error
