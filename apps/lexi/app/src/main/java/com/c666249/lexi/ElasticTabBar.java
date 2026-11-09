@@ -101,6 +101,7 @@ public final class ElasticTabBar extends FrameLayout {
         float startCenter=startX+startW/2;
         float targetCenter=centerFor(idx);
         float targetWidth=slot();
+        final float initialWidth=startW;
         float travel=targetCenter-startCenter;
         selected=idx;
         if(!withMotion||!ValueAnimator.areAnimatorsEnabled()){
@@ -114,7 +115,7 @@ public final class ElasticTabBar extends FrameLayout {
             double bulge=Math.sin(Math.PI*p)*Math.min(dp(28),Math.abs(travel)*.24);
             double recoil=Math.sin(2*Math.PI*p)*(1-p)*travel*.045;
             float center=(float)(startCenter+travel*ease+recoil);
-            float w=(float)(startW+(targetWidth-startW)*ease+bulge);
+            float w=(float)(initialWidth+(targetWidth-initialWidth)*ease+bulge);
             setThumb(center-w/2,w);
             thumb.setScaleY((float)(1-.045*Math.sin(Math.PI*p)));
             if(p>=.60f)updateLabels(selected);
