@@ -1,5 +1,5 @@
 diff --git a/android/app/build.gradle.kts b/android/app/build.gradle.kts
-index ba025d6..60e9146 100644
+index 3e8b867..0292f43 100644
 --- a/android/app/build.gradle.kts
 +++ b/android/app/build.gradle.kts
 @@ -1,3 +1,5 @@
@@ -14,29 +14,27 @@ index ba025d6..60e9146 100644
  }
 +val unsignedStaging = providers.gradleProperty("arcReaderUnsignedStaging").orNull == "true"
  val readerPreview = providers.gradleProperty("wenkuReaderPreview").orNull == "true"
- val catalogProbe = providers.gradleProperty("wenkuCatalogProbe").orNull == "true"
- check(!catalogProbe || readerPreview) { "Account read probes are restricted to the reader preview" }
-@@ -34,12 +37,12 @@ android {
-     }
+ 
+ android {
+@@ -30,12 +33,12 @@ android {
  
      defaultConfig {
--        applicationId = "org.mewx.wenku8_flutter"
+         // Public source previews must not replace an installed distribution.
+-        applicationId = "org.mewx.wenku8_flutter.source_preview"
 +        applicationId = "com.c666249.arc_reader"
          minSdk = flutter.minSdkVersion
          targetSdk = flutter.targetSdkVersion
          versionCode = flutter.versionCode
          versionName = flutter.versionName
--        manifestPlaceholders["wenkuAppLabel"] = "轻小说文库"
+-        manifestPlaceholders["wenkuAppLabel"] = "轻小说文库 · 源码预览"
 +        manifestPlaceholders["wenkuAppLabel"] = "Arc Reader"
-         testInstrumentationRunner = "org.mewx.wenku8_flutter.SessionFixtureInstrumentation"
-         if (catalogProbe) testInstrumentationRunner = "org.mewx.wenku8_flutter.CatalogReadInstrumentation"
          // AGP otherwise builds upstream desktop utilities too, including the
-@@ -79,11 +82,11 @@ android {
-                 applicationIdSuffix = ".reader_preview"
-                 manifestPlaceholders["wenkuAppLabel"] = "文库 · 阅读预览"
+         // DRM tool whose encryption code is intentionally disabled in this app.
+         externalNativeBuild.cmake.targets.addAll(listOf("mobi", "wenku_mobi"))
+@@ -64,9 +67,11 @@ android {
              }
--            // Local previews remain install-compatible. Public distributions
--            // use an owner's untracked key.properties, never an embedded key.
+             // Local previews remain install-compatible. Public distributions
+             // use an owner's untracked key.properties, never an embedded key.
 -            signingConfig = signingConfigs.getByName(
 -                if (releaseKeyFile.isFile && !readerPreview) "distribution" else "debug"
 -            )
@@ -48,7 +46,7 @@ index ba025d6..60e9146 100644
          }
      }
  
-@@ -107,6 +110,27 @@ android {
+@@ -88,6 +93,27 @@ android {
      }
  }
  
@@ -77,23 +75,23 @@ index ba025d6..60e9146 100644
      source = "../.."
  }
 diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
-index 75a970d..eaae0e2 100644
+index eeecb74..b2bb845 100644
 --- a/android/app/src/main/AndroidManifest.xml
 +++ b/android/app/src/main/AndroidManifest.xml
-@@ -4,7 +4,6 @@
+@@ -6,7 +6,6 @@
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 -    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
      <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
      <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
-     <application
+     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 diff --git a/lib/arc_catalog_search.dart b/lib/arc_catalog_search.dart
 new file mode 100644
-index 0000000..0e5a844
+index 0000000..a0991be
 --- /dev/null
 +++ b/lib/arc_catalog_search.dart
-@@ -0,0 +1,546 @@
+@@ -0,0 +1,550 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -324,7 +322,11 @@ index 0000000..0e5a844
 +    final seen = <String>{};
 +    return [
 +      ...localBooks,
-+      for (final result in [...known, ...remote])
++      for (final result in [
++        ...remote.where((edition) => edition.rule != null),
++        ...known,
++        ...remote.where((edition) => edition.rule == null),
++      ])
 +        if (seen.add('${result.source}|${_normalized(result.title)}'))
 +          _remember(result),
 +    ];
@@ -629,7 +631,7 @@ index 0000000..0e5a844
 +          const SizedBox(height: 24),
 +          if (busy) const LinearProgressIndicator(),
 +          if (error case final message?) AppText(message),
-+          GlassTextButton(
++          FilledButton(
 +            onPressed: busy ? null : _activate,
 +            child: AppText(
 +              imported != null ? '已入库 · 开始阅读' : widget.edition.action,
@@ -1118,10 +1120,10 @@ index 0000000..390317a
 +}
 diff --git a/lib/arc_publisher_catalog.dart b/lib/arc_publisher_catalog.dart
 new file mode 100644
-index 0000000..974b3fe
+index 0000000..77f83cd
 --- /dev/null
 +++ b/lib/arc_publisher_catalog.dart
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,57 @@
 +/// Small, verified title index. These are publisher links, not download URLs.
 +class ArcPublisherBook {
 +  const ArcPublisherBook(
@@ -1153,6 +1155,24 @@ index 0000000..974b3fe
 +      aliases: ['詭秘之主', 'Lord of Mysteries'],
 +    ),
 +    ArcPublisherBook(
++      '道诡异仙',
++      '狐尾的笔',
++      '得间免费小说 · 平台阅读',
++      'https://staticm.idejian.com/book/13364060',
++    ),
++    ArcPublisherBook(
++      '求魔',
++      '耳根',
++      '得间免费小说 · 平台阅读',
++      'https://www.idejian.com/book/12385364/',
++    ),
++    ArcPublisherBook(
++      '诡秘之主',
++      '爱潜水的乌贼',
++      '得间免费小说 · 平台阅读',
++      'https://www.idejian.com/book/12380864/',
++    ),
++    ArcPublisherBook(
 +      '蛊真人',
 +      '蛊真人',
 +      'WebNovel · 英译',
@@ -1163,16 +1183,17 @@ index 0000000..974b3fe
 +}
 diff --git a/lib/arc_sources.dart b/lib/arc_sources.dart
 new file mode 100644
-index 0000000..2051c7e
+index 0000000..936697a
 --- /dev/null
 +++ b/lib/arc_sources.dart
-@@ -0,0 +1,646 @@
+@@ -0,0 +1,789 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
 +import 'package:file_picker/file_picker.dart';
 +import 'package:flutter/cupertino.dart';
 +import 'package:flutter/material.dart';
++import 'package:html/dom.dart' as dom;
 +import 'package:html/parser.dart' as html_parser;
 +import 'package:shared_preferences/shared_preferences.dart';
 +
@@ -1191,12 +1212,16 @@ index 0000000..2051c7e
 +  String get id => website;
 +  bool get compatible => issues.isEmpty;
 +
-+  static ArcLegadoSource? inspect(Map<String, dynamic> raw,
-+      {bool enabled = false}) {
++  static ArcLegadoSource? inspect(
++    Map<String, dynamic> raw, {
++    bool enabled = false,
++  }) {
 +    if (raw['bookSourceUrl'] is! String) return null;
 +    final errors = <String>[];
 +    final base = Uri.tryParse(raw['bookSourceUrl'] as String);
-+    if (base == null || base.scheme != 'https' || base.host.isEmpty ||
++    if (base == null ||
++        base.scheme != 'https' ||
++        base.host.isEmpty ||
 +        base.userInfo.isNotEmpty ||
 +        base.port != 443 ||
 +        base.host == 'localhost' ||
@@ -1226,7 +1251,12 @@ index 0000000..2051c7e
 +        errors.add('缺少 ${entry.key} 必填规则');
 +      }
 +    }
-+    for (final kind in ['ruleSearch','ruleBookInfo','ruleToc','ruleContent']) {
++    for (final kind in [
++      'ruleSearch',
++      'ruleBookInfo',
++      'ruleToc',
++      'ruleContent',
++    ]) {
 +      final group = raw[kind];
 +      if (group is! Map) {
 +        if (kind != 'ruleBookInfo') errors.add('缺少 $kind');
@@ -1235,25 +1265,33 @@ index 0000000..2051c7e
 +      for (final value in group.values) {
 +        if (value is! String) continue;
 +        final q = value.toLowerCase();
-+        if (q.contains('@js:') || q.contains('js:') ||
-+            q.contains('webview') || q.contains('javascript:') ||
-+            q.contains('java.') || q.contains('eval(')) {
++        if (q.contains('@js:') ||
++            q.contains('js:') ||
++            q.contains('webview') ||
++            q.contains('javascript:') ||
++            q.contains('java.') ||
++            q.contains('eval(')) {
 +          errors.add('含 JS / WebView 规则，暂不执行');
 +        }
-+        if (q.contains('@xpath:') || q.startsWith('//') ||
-+            q.contains('##') || q.startsWith('@@') ||
-+            q.contains('||') || q.contains('&&')) {
++        if (q.contains('@xpath:') ||
++            q.startsWith('//') ||
++            q.contains('##') ||
++            q.startsWith('@@') ||
++            q.contains('||') ||
++            q.contains('&&')) {
 +          errors.add('含 XPath / 正则或组合规则，暂不支持');
 +        }
 +      }
 +    }
 +    final extra = raw['searchUrl']?.toString().toLowerCase() ?? '';
-+    if (extra.contains('method') || extra.contains('post') ||
-+        extra.contains('charset') || extra.contains('gbk')) {
++    if (extra.contains('method') ||
++        extra.contains('post') ||
++        extra.contains('charset') ||
++        extra.contains('gbk')) {
 +      errors.add('暂不支持 POST / GBK 搜索');
 +    }
 +    // A small and predictable subset, never run untrusted JavaScript.
-+    for (final key in ['ruleToc','ruleContent']) {
++    for (final key in ['ruleToc', 'ruleContent']) {
 +      final field = raw[key];
 +      if (field is! Map) continue;
 +      for (final entry in field.values) {
@@ -1262,12 +1300,14 @@ index 0000000..2051c7e
 +        }
 +      }
 +    }
-+    return ArcLegadoSource(raw, errors.toSet().toList(),
-+        enabled: enabled && errors.isEmpty);
++    return ArcLegadoSource(
++      raw,
++      errors.toSet().toList(),
++      enabled: enabled && errors.isEmpty,
++    );
 +  }
 +
-+  Map<String, dynamic> toJson() =>
-+      {'raw': raw, 'enabled': enabled};
++  Map<String, dynamic> toJson() => {'raw': raw, 'enabled': enabled};
 +}
 +
 +class ArcRuleBook {
@@ -1293,9 +1333,11 @@ index 0000000..2051c7e
 +  Uri _safe(String link, [Uri? parent]) {
 +    final host = Uri.parse(source.website);
 +    final url = (parent ?? host).resolve(link);
-+    if (url.scheme != 'https' || url.host != host.host ||
++    if (url.scheme != 'https' ||
++        url.host != host.host ||
 +        url.hasPort && url.port != 443 ||
-+        url.userInfo.isNotEmpty || url.fragment.isNotEmpty) {
++        url.userInfo.isNotEmpty ||
++        url.fragment.isNotEmpty) {
 +      throw const FormatException('书源请求不得跨越原站域名或使用非 HTTPS');
 +    }
 +    return url;
@@ -1304,8 +1346,7 @@ index 0000000..2051c7e
 +  Future<String> _get(Uri url) async {
 +    final last = _lastRequest;
 +    if (last != null) {
-+      final remaining = 650 -
-+          DateTime.now().difference(last).inMilliseconds;
++      final remaining = 650 - DateTime.now().difference(last).inMilliseconds;
 +      if (remaining > 0) {
 +        await Future<void>.delayed(Duration(milliseconds: remaining));
 +      }
@@ -1314,12 +1355,14 @@ index 0000000..2051c7e
 +    final client = HttpClient()
 +      ..connectionTimeout = const Duration(seconds: 12);
 +    try {
-+      final request = await client.getUrl(url)
++      final request = await client
++          .getUrl(url)
 +          .timeout(const Duration(seconds: 18));
 +      request.followRedirects = false;
-+      request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/1.6');
-+      final response = await request.close()
-+          .timeout(const Duration(seconds: 20));
++      request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.1');
++      final response = await request.close().timeout(
++        const Duration(seconds: 20),
++      );
 +      if (response.isRedirect) throw const FormatException('书源重定向，停止访问');
 +      if (response.statusCode != 200) {
 +        throw HttpException('书源返回 HTTP ${response.statusCode}');
@@ -1329,15 +1372,16 @@ index 0000000..2051c7e
 +        throw const FormatException('书源正文过大');
 +      }
 +      final bytes = <int>[];
-+      await for (final chunk in response.timeout(
-+          const Duration(seconds: 25))) {
++      await for (final chunk in response.timeout(const Duration(seconds: 25))) {
 +        bytes.addAll(chunk);
 +        if (bytes.length > max) {
 +          throw const FormatException('书源正文超出限制');
 +        }
 +      }
 +      return utf8.decode(bytes, allowMalformed: false);
-+    } finally { client.close(force: true); }
++    } finally {
++      client.close(force: true);
++    }
 +  }
 +
 +  dynamic _jsonpath(dynamic value, String raw) {
@@ -1349,8 +1393,7 @@ index 0000000..2051c7e
 +    if (!expression.startsWith(r'$.')) return null;
 +    dynamic current = value;
 +    for (final token in expression.substring(2).split('.')) {
-+      final match = RegExp(r'^([^\[\]]+)(?:\[(\*|\d+)\])?$')
-+          .firstMatch(token);
++      final match = RegExp(r'^([^\[\]]+)(?:\[(\*|\d+)\])?$').firstMatch(token);
 +      if (match == null) return null;
 +      if (current is! Map) return null;
 +      current = current[match.group(1)];
@@ -1380,20 +1423,27 @@ index 0000000..2051c7e
 +    var q = rule.trim();
 +    q = q.replaceAllMapped(
 +      RegExp(r'\bclass\.([a-zA-Z0-9_-]+)'),
-+      (m) => '.${m.group(1)}');
++      (m) => '.${m.group(1)}',
++    );
 +    q = q.replaceAllMapped(
 +      RegExp(r'\bid\.([a-zA-Z0-9_-]+)'),
-+      (m) => '#${m.group(1)}');
++      (m) => '#${m.group(1)}',
++    );
 +    q = q.replaceAllMapped(
 +      RegExp(r'\btag\.([a-zA-Z0-9_-]+)'),
-+      (m) => m.group(1)!);
++      (m) => m.group(1)!,
++    );
 +    return q;
 +  }
 +
 +  List<dynamic> _list(dynamic input, String rule) {
 +    if (_isJsonRule(rule)) {
 +      final result = _jsonpath(input, rule);
-+      return result is List ? result : result == null ? [] : [result];
++      return result is List
++          ? result
++          : result == null
++          ? []
++          : [result];
 +    }
 +    final doc = html_parser.parse(input is String ? input : '');
 +    return doc.querySelectorAll(_selector(_css(rule).split('@').first));
@@ -1406,28 +1456,49 @@ index 0000000..2051c7e
 +    if (rule.trim().isEmpty) return '';
 +    final parts = _css(rule).split('@');
 +    final attribute = parts.length > 1 ? parts.last : 'text';
-+    final selector = _selector(parts.length > 1
-+        ? parts.sublist(0, parts.length - 1).join(' ')
-+        : rule);
++    final selector = _selector(
++      parts.length > 1 ? parts.sublist(0, parts.length - 1).join(' ') : rule,
++    );
 +    dynamic node = input;
 +    if (selector.trim().isNotEmpty) {
-+      try { node = input.querySelector(selector); }
-+      catch (_) { node = null; }
++      try {
++        node = input.querySelector(selector);
++      } catch (_) {
++        node = null;
++      }
 +    }
 +    if (node == null) return '';
-+    if (attribute == 'href' || attribute == 'src' ||
-+        attribute == 'content') {
++    if (attribute == 'href' ||
++        attribute == 'src' ||
++        attribute == 'content' ||
++        attribute.startsWith('data-')) {
 +      return (node.attributes?[attribute] ?? '').toString().trim();
 +    }
 +    if (attribute == 'html') return node.innerHtml?.toString() ?? '';
++    if (attribute == 'ownText' && node is dom.Element) {
++      return node.nodes
++          .whereType<dom.Text>()
++          .map((text) => text.data)
++          .join()
++          .trim();
++    }
++    if (attribute == 'paragraphs' && node is dom.Element) {
++      final paragraphs = node
++          .querySelectorAll('p')
++          .map((paragraph) => paragraph.text.trim())
++          .where((text) => text.isNotEmpty)
++          .join('\n\n');
++      if (paragraphs.isNotEmpty) return paragraphs;
++    }
 +    return (node.text ?? '').toString().trim();
 +  }
 +
 +  Future<List<ArcRuleBook>> search(String keyword) async {
 +    if (!source.enabled || !source.compatible) return const [];
 +    final urlTemplate = (source.raw['searchUrl'] ?? '').toString();
-+    final url = _safe(urlTemplate.replaceAll(
-+        '{{key}}', Uri.encodeQueryComponent(keyword)));
++    final url = _safe(
++      urlTemplate.replaceAll('{{key}}', Uri.encodeQueryComponent(keyword)),
++    );
 +    final response = await _get(url);
 +    final group = Map<String, dynamic>.from(source.raw['ruleSearch'] as Map);
 +    final listRule = (group['bookList'] ?? '').toString();
@@ -1440,7 +1511,7 @@ index 0000000..2051c7e
 +      final bookUrl = _string(item, (group['bookUrl'] ?? '').toString());
 +      if (title.isEmpty || bookUrl.isEmpty) continue;
 +      try {
-+        output.add(ArcRuleBook(title, author, _safe(bookUrl,url), source));
++        output.add(ArcRuleBook(title, author, _safe(bookUrl, url), source));
 +      } catch (_) {}
 +    }
 +    return output;
@@ -1460,26 +1531,53 @@ index 0000000..2051c7e
 +        if (path.isNotEmpty) toc = _safe(path, book.url);
 +      }
 +    }
-+    final tocBody = toc == book.url ? details : await _get(toc);
 +    final rules = Map<String, dynamic>.from(source.raw['ruleToc'] as Map);
 +    final listRule = (rules['chapterList'] ?? '').toString();
-+    final data = _isJsonRule(listRule)
-+        ? jsonDecode(tocBody) : tocBody;
-+    final entries = _list(data,listRule);
++    final nextRule = (rules['nextTocUrl'] ?? '').toString();
++    final countRule = (rules['chapterCount'] ?? '').toString();
++    final visited = <Uri>{};
++    final seen = <Uri>{};
 +    final items = <ArcRuleChapter>[];
-+    for (final item in entries.take(3000)) {
-+      final title = _string(item, (rules['chapterName'] ?? '').toString());
-+      final path = _string(item, (rules['chapterUrl'] ?? '').toString());
-+      if (title.isEmpty || path.isEmpty) continue;
-+      try { items.add(ArcRuleChapter(title, _safe(path, toc))); }
-+      catch (_) {}
++    int? expectedCount;
++    var address = toc;
++    while (true) {
++      if (visited.length >= 40 || !visited.add(address)) {
++        throw const FormatException('目录分页异常，请重试');
++      }
++      final body = address == book.url ? details : await _get(address);
++      final data = _isJsonRule(listRule) ? jsonDecode(body) : body;
++      final parsed = data is String ? html_parser.parse(data) : data;
++      if (visited.length == 1 && countRule.isNotEmpty) {
++        expectedCount = int.tryParse(_string(parsed, countRule));
++        if (expectedCount == null || expectedCount <= 0) {
++          throw const FormatException('书源未提供有效的目录总数');
++        }
++      }
++      for (final item in _list(data, listRule)) {
++        final title = _string(item, (rules['chapterName'] ?? '').toString());
++        final path = _string(item, (rules['chapterUrl'] ?? '').toString());
++        if (title.isEmpty || path.isEmpty) continue;
++        try {
++          final url = _safe(path, address);
++          if (seen.add(url)) items.add(ArcRuleChapter(title, url));
++        } on FormatException {
++          // Skip navigation links that do not stay on the source host.
++        }
++      }
++      if (items.length > 4000) throw const FormatException('目录章节过多');
++      final next = _string(parsed, nextRule);
++      if (next.isEmpty) break;
++      address = _safe(next, address);
++    }
++    if (expectedCount != null && expectedCount != items.length) {
++      throw FormatException('目录不完整：已读 ${items.length} / $expectedCount 条');
 +    }
 +    return items;
 +  }
 +
 +  Future<String> content(ArcRuleChapter chapter) async {
 +    final body = await _get(_safe(chapter.url.toString()));
-+    final rules = Map<String,dynamic>.from(source.raw['ruleContent'] as Map);
++    final rules = Map<String, dynamic>.from(source.raw['ruleContent'] as Map);
 +    final rule = (rules['content'] ?? '').toString();
 +    final data = _isJsonRule(rule) ? jsonDecode(body) : html_parser.parse(body);
 +    final result = _string(data, rule);
@@ -1490,37 +1588,77 @@ index 0000000..2051c7e
 +  }
 +}
 +
++/// The site exposes its search, catalog, and chapter content as HTML.
++/// The built-in entry stores selectors and URLs only.
++ArcLegadoSource arcShuhaigeSource({
++  bool enabled = true,
++}) => ArcLegadoSource.inspect({
++  'bookSourceName': '书海阁',
++  'bookSourceUrl': 'https://book.washai.net/',
++  'searchUrl': '/book/bookclass.html?k={{key}}',
++  'ruleSearch': {
++    'bookList': '#bookList .classBookCard',
++    'name': '.classBookTitle a@text',
++    'author': '.classBookAuthor a@text',
++    'bookUrl': '.classBookTitle a@href',
++  },
++  'ruleBookInfo': {'tocUrl': '#allIndexLink@href'},
++  'ruleToc': {
++    'chapterList': '#bookIndexList li[data-index-id]',
++    'chapterName': 'a@ownText',
++    'chapterUrl': 'a@href',
++    'chapterCount': '#indexPager@data-total',
++    'nextTocUrl': 'link[rel="next"]@href',
++  },
++  'ruleContent': {
++    'content':
++        '#showReading .readChapterPrimaryBlock .readChapterAppendBody@paragraphs',
++  },
++}, enabled: enabled)!;
++
 +class ArcSourceRegistry extends ChangeNotifier {
 +  ArcSourceRegistry._();
 +  static final instance = ArcSourceRegistry._();
 +  final _sources = <ArcLegadoSource>[];
++  final _shuhaige = arcShuhaigeSource();
 +  Future<void>? _loading;
-+  List<ArcLegadoSource> get sources => List.unmodifiable(_sources);
++  List<ArcLegadoSource> get sources =>
++      List.unmodifiable([_shuhaige, ..._sources]);
++  bool isBuiltIn(ArcLegadoSource source) => identical(source, _shuhaige);
++  bool _sameBuiltIn(ArcLegadoSource source) =>
++      Uri.tryParse(source.website)?.host == 'book.washai.net';
++  static const _builtInKey = 'arc_reader_shuhaige_enabled';
 +  static const key = 'arc_reader_legado_sources_v1';
 +
 +  Future<void> load() => _loading ??= _restore();
 +
 +  Future<void> _restore() async {
 +    final prefs = await SharedPreferences.getInstance();
++    _shuhaige.enabled = prefs.getBool(_builtInKey) ?? true;
 +    final raw = prefs.getString(key);
-+    if (raw == null) return;
++    if (raw == null) {
++      notifyListeners();
++      return;
++    }
 +    try {
 +      final items = jsonDecode(raw);
 +      if (items is! List) return;
 +      for (final item in items) {
 +        if (item is! Map || item['raw'] is! Map) continue;
 +        final config = ArcLegadoSource.inspect(
-+          Map<String,dynamic>.from(item['raw'] as Map),
-+          enabled:item['enabled']==true,
++          Map<String, dynamic>.from(item['raw'] as Map),
++          enabled: item['enabled'] == true,
 +        );
-+        if(config!=null && _sources.length<100) _sources.add(config);
++        if (config != null && _sources.length < 100 && !_sameBuiltIn(config)) {
++          _sources.add(config);
++        }
 +      }
 +    } catch (_) {}
 +    notifyListeners();
 +  }
 +
 +  Future<int> importJson(String input) async {
-+    if (input.length > 2*1024*1024) {
++    if (input.length > 2 * 1024 * 1024) {
 +      throw const FormatException('书源 JSON 不得超过 2MB');
 +    }
 +    await load();
@@ -1529,8 +1667,8 @@ index 0000000..2051c7e
 +    var added = 0;
 +    for (final item in items) {
 +      if (item is! Map) continue;
-+      final entry = ArcLegadoSource.inspect(Map<String,dynamic>.from(item));
-+      if (entry == null) continue;
++      final entry = ArcLegadoSource.inspect(Map<String, dynamic>.from(item));
++      if (entry == null || _sameBuiltIn(entry)) continue;
 +      final index = _sources.indexWhere((e) => e.id == entry.id);
 +      if (index >= 0) {
 +        entry.enabled = entry.compatible && _sources[index].enabled;
@@ -1547,7 +1685,13 @@ index 0000000..2051c7e
 +  Future<void> toggle(ArcLegadoSource source, bool value) async {
 +    if (!source.compatible) return;
 +    source.enabled = value;
-+    await save();
++    if (isBuiltIn(source)) {
++      final prefs = await SharedPreferences.getInstance();
++      await prefs.setBool(_builtInKey, value);
++      notifyListeners();
++    } else {
++      await save();
++    }
 +  }
 +
 +  Future<void> remove(ArcLegadoSource source) async {
@@ -1557,8 +1701,10 @@ index 0000000..2051c7e
 +
 +  Future<void> save() async {
 +    final prefs = await SharedPreferences.getInstance();
-+    await prefs.setString(key,
-+        jsonEncode(_sources.map((e) => e.toJson()).toList()));
++    await prefs.setString(
++      key,
++      jsonEncode(_sources.map((e) => e.toJson()).toList()),
++    );
 +    notifyListeners();
 +  }
 +}
@@ -1582,8 +1728,7 @@ index 0000000..2051c7e
 +  Future<void> _importText(String text) async {
 +    try {
 +      final count = await manager.importJson(text);
-+      if (mounted) setState(() =>
-+          note = '导入 $count 个新书源，部分复杂规则会保留但禁用');
++      if (mounted) setState(() => note = '导入 $count 个新书源，部分复杂规则会保留但禁用');
 +    } catch (e) {
 +      if (mounted) setState(() => note = '导入失败：$e');
 +    }
@@ -1594,69 +1739,86 @@ index 0000000..2051c7e
 +    setState(() => busy = true);
 +    try {
 +      final result = await FilePicker.platform.pickFiles(
-+        type: FileType.custom, allowedExtensions: ['json'], withData:true);
++        type: FileType.custom,
++        allowedExtensions: ['json'],
++        withData: true,
++      );
 +      if (result == null || result.files.isEmpty) return;
 +      final file = result.files.single;
-+      if (file.size > 2*1024*1024) {
++      if (file.size > 2 * 1024 * 1024) {
 +        throw const FormatException('书源文件超过 2MB');
 +      }
 +      final bytes = file.bytes;
 +      if (bytes == null) throw const FormatException('无法读取选中的书源文件');
 +      await _importText(utf8.decode(bytes));
 +    } catch (e) {
-+      if (mounted) setState(() => note='读取失败：$e');
++      if (mounted) setState(() => note = '读取失败：$e');
 +    } finally {
-+      if(mounted) setState(() => busy = false);
++      if (mounted) setState(() => busy = false);
 +    }
 +  }
 +
 +  Future<void> _network() async {
 +    final input = TextEditingController();
 +    final url = await showDialog<String>(
-+      context:context,
-+      builder:(dialog)=>AlertDialog(
++      context: context,
++      builder: (dialog) => AlertDialog(
 +        title: const Text('网络导入 JSON'),
-+        content:TextField(controller:input,autofocus:true,
-+          keyboardType:TextInputType.url,
-+          decoration:const InputDecoration(hintText:'https://.../sources.json')),
-+        actions:[
-+          TextButton(onPressed:()=>Navigator.pop(dialog),
-+            child:const Text('取消')),
-+          FilledButton(onPressed:()=>Navigator.pop(dialog,input.text),
-+            child:const Text('导入')),
++        content: TextField(
++          controller: input,
++          autofocus: true,
++          keyboardType: TextInputType.url,
++          decoration: const InputDecoration(
++            hintText: 'https://.../sources.json',
++          ),
++        ),
++        actions: [
++          TextButton(
++            onPressed: () => Navigator.pop(dialog),
++            child: const Text('取消'),
++          ),
++          FilledButton(
++            onPressed: () => Navigator.pop(dialog, input.text),
++            child: const Text('导入'),
++          ),
 +        ],
 +      ),
 +    );
 +    input.dispose();
-+    if(url==null || url.isEmpty || busy) return;
++    if (url == null || url.isEmpty || busy) return;
 +    final uri = Uri.tryParse(url);
-+    if(uri==null || uri.scheme!='https' || uri.host.isEmpty ||
-+      uri.hasPort && uri.port != 443 || uri.userInfo.isNotEmpty ||
-+      uri.host=='localhost' || InternetAddress.tryParse(uri.host)!=null) {
-+      setState(()=>note='仅支持公开 HTTPS JSON 地址');
++    if (uri == null ||
++        uri.scheme != 'https' ||
++        uri.host.isEmpty ||
++        uri.hasPort && uri.port != 443 ||
++        uri.userInfo.isNotEmpty ||
++        uri.host == 'localhost' ||
++        InternetAddress.tryParse(uri.host) != null) {
++      setState(() => note = '仅支持公开 HTTPS JSON 地址');
 +      return;
 +    }
-+    setState(()=>busy=true);
-+    final client=HttpClient()..connectionTimeout=const Duration(seconds:12);
++    setState(() => busy = true);
++    final client = HttpClient()
++      ..connectionTimeout = const Duration(seconds: 12);
 +    try {
-+      final req=await client.getUrl(uri).timeout(const Duration(seconds:18));
-+      req.followRedirects=false;
-+      final reply=await req.close().timeout(const Duration(seconds:20));
-+      if(reply.isRedirect || reply.statusCode!=200) {
++      final req = await client.getUrl(uri).timeout(const Duration(seconds: 18));
++      req.followRedirects = false;
++      final reply = await req.close().timeout(const Duration(seconds: 20));
++      if (reply.isRedirect || reply.statusCode != 200) {
 +        throw const FormatException('下载失败或发生跳转');
 +      }
-+      const max=2*1024*1024;
-+      final bytes=<int>[];
-+      await for(final chunk in reply.timeout(const Duration(seconds:25))) {
++      const max = 2 * 1024 * 1024;
++      final bytes = <int>[];
++      await for (final chunk in reply.timeout(const Duration(seconds: 25))) {
 +        bytes.addAll(chunk);
-+        if(bytes.length>max)throw const FormatException('文件超过 2MB');
++        if (bytes.length > max) throw const FormatException('文件超过 2MB');
 +      }
 +      await _importText(utf8.decode(bytes));
-+    } catch(e) {
-+      if(mounted)setState(()=>note='导入失败：$e');
++    } catch (e) {
++      if (mounted) setState(() => note = '导入失败：$e');
 +    } finally {
-+      client.close(force:true);
-+      if(mounted)setState(()=>busy=false);
++      client.close(force: true);
++      if (mounted) setState(() => busy = false);
 +    }
 +  }
 +
@@ -1794,11 +1956,12 @@ index 0000000..2051c7e
 +                          ? (v) => manager.toggle(source, v)
 +                          : null,
 +                    ),
-+                    IconButton(
-+                      icon: const Icon(CupertinoIcons.trash, size: 17),
-+                      tooltip: '删除书源',
-+                      onPressed: () => manager.remove(source),
-+                    ),
++                    if (!manager.isBuiltIn(source))
++                      IconButton(
++                        icon: const Icon(CupertinoIcons.trash, size: 17),
++                        tooltip: '删除书源',
++                        onPressed: () => manager.remove(source),
++                      ),
 +                  ],
 +                ),
 +              ),
@@ -2013,21 +2176,6 @@ index 0000000..dcff470
 +    );
 +  }
 +}
-diff --git a/lib/epub_image_styles.dart b/lib/epub_image_styles.dart
-index b777495..4141000 100644
---- a/lib/epub_image_styles.dart
-+++ b/lib/epub_image_styles.dart
-@@ -82,7 +82,9 @@ Map<Element, LocalImageLayout> epubImageStyles(
-             apply(image, rule.declarationGroup, specificity);
-           }
-         } on FormatException {
--          /* An unsupported selector does not discard the chapter. */
-+          // Ignore invalid selectors and keep the chapter.
-+        } on UnimplementedError {
-+          // Dynamic CSS states are unavailable in the offline reader.
-         }
-       }
-     }
 diff --git a/lib/home_navigation.dart b/lib/home_navigation.dart
 index 4c8a8bc..67e65f8 100644
 --- a/lib/home_navigation.dart
@@ -2047,20 +2195,24 @@ index 4c8a8bc..67e65f8 100644
    int destination(int current) => tabs.contains(current)
        ? current
 diff --git a/lib/main.dart b/lib/main.dart
-index b284ec4..85471d0 100644
+index c9a56ed..c2fdd6d 100644
 --- a/lib/main.dart
 +++ b/lib/main.dart
-@@ -28,9 +28,7 @@ import 'performance_preferences.dart';
+@@ -30,13 +30,8 @@ import 'performance_preferences.dart';
+ import 'haptic_preferences.dart';
  import 'touch_sampling.dart';
  import 'updates/app_updates.dart';
+-import 'updates/ios_update_platform.dart';
+-import 'updates/harmony_update_platform.dart';
  import 'updates/update_page.dart';
 -import 'wenku_account.dart';
  import 'wenku_features.dart';
 -import 'wenku_shelf_sync.dart';
- 
- Future<void> main() async {
-   final binding = WidgetsFlutterBinding.ensureInitialized();
-@@ -39,6 +37,10 @@ Future<void> main() async {
+-import 'publication_catalog.dart';
+ import 'lan_reading_sync.dart';
+ import 'lan_handoff_widgets.dart';
+ import 'reader_handoff_navigation.dart';
+@@ -58,6 +53,10 @@ Future<void> main() async {
    // Do not hold the first frame while Android is applying window insets.
    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
    final state = await LibraryState.load();
@@ -2068,31 +2220,20 @@ index b284ec4..85471d0 100644
 +  if (!preferences.containsKey('combinedShelf')) {
 +    await state.setNavigationMode(combinedShelf: true);
 +  }
-   if (chineseLocale(
-         state.language.locale ?? binding.platformDispatcher.locale,
-       ).countryCode !=
-@@ -56,19 +58,7 @@ Future<void> main() async {
+   if (state.appPalette.source == AppPaletteSource.system ||
+       !state.appPalette.themedIcon) {
+     await state.refreshSystemPalette();
+@@ -79,9 +78,6 @@ Future<void> main() async {
        WidgetsBinding.instance.platformDispatcher.platformBrightness,
    };
    SystemChrome.setSystemUIOverlayStyle(novelSystemUiStyle(brightness));
--  final account = defaultTargetPlatform == TargetPlatform.android
+-  final WenkuAccount? account = LocalPlatform.fileActions
 -      ? WenkuAccount()
 -      : null;
--  final remote = LegacyWenkuRepository(
--    publicationRequest: account?.readPublication,
--    publicationSessionKey: account == null
--        ? null
--        : () => (
--            account.sessionRevision,
--            account.publicationRevision,
--            account.authenticated,
--          ),
--  );
-+  final remote = LegacyWenkuRepository();
-   final repository = defaultTargetPlatform == TargetPlatform.android
-       ? OfflineNovelRepository(
-           remote: remote,
-@@ -80,20 +70,6 @@ Future<void> main() async {
+   const remote = LegacyWenkuRepository();
+   final repository = LocalPlatform.fileActions
+       ? await openApplicationLibrary(remote: remote, network: network)
+@@ -93,20 +89,6 @@ Future<void> main() async {
    if (repository is OfflineNovelRepository && repository.local != null) {
      await reconcileLocalSeries(repository.local!, state);
    }
@@ -2101,7 +2242,7 @@ index b284ec4..85471d0 100644
 -          account: account,
 -          // The authenticated novellist response already contains book metadata.
 -          // Reuse its adapter, pagination and the existing account session.
--          publications: remote,
+-          publications: remote as PublicationCatalog,
 -          shelfSync: WenkuShelfSync(
 -            account: account,
 -            library: state,
@@ -2110,10 +2251,10 @@ index b284ec4..85471d0 100644
 -          )..start(),
 -        )
 -      : null;
-   final customSpeech = defaultTargetPlatform == TargetPlatform.android
-       ? CustomSpeechSettings()
-       : null;
-@@ -114,12 +90,8 @@ Future<void> main() async {
+   final customSpeech = LocalPlatform.listening ? CustomSpeechSettings() : null;
+   await customSpeech?.load();
+   final listening = LocalPlatform.listening
+@@ -125,26 +107,8 @@ Future<void> main() async {
      NovelApp(
        state: state,
        repository: repository,
@@ -2122,11 +2263,25 @@ index b284ec4..85471d0 100644
        network: network,
 -      updates: defaultTargetPlatform == TargetPlatform.android
 -          ? AppUpdates(preferences: await SharedPreferences.getInstance())
+-          : LocalPlatform.ios
+-          ? AppUpdates(
+-              preferences: await SharedPreferences.getInstance(),
+-              platform: IOSUpdatePlatform(),
+-              packageUpdates: false,
+-              notificationAssetExtension: '.ipa',
+-            )
+-          : LocalPlatform.harmony
+-          ? AppUpdates(
+-              preferences: await SharedPreferences.getInstance(),
+-              platform: HarmonyUpdatePlatform(),
+-              packageUpdates: false,
+-              notificationAssetExtension: '.hap',
+-            )
 -          : null,
      ),
    );
    if (listening != null) {
-@@ -127,7 +99,6 @@ Future<void> main() async {
+@@ -152,7 +116,6 @@ Future<void> main() async {
      // frame. A service-created engine also gets a handler, with no auto-play.
      unawaited(prepareListeningService(listening).catchError((Object _) {}));
    }
@@ -2134,17 +2289,17 @@ index b284ec4..85471d0 100644
  }
  
  class NovelApp extends StatefulWidget {
-@@ -206,7 +177,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
-         final typefaceChanged = _lastTypeface != state.appFontId;
+@@ -671,7 +634,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
          _lastTypeface = state.appFontId;
          return MaterialApp(
+           navigatorKey: _navigator,
 -          title: '轻小说文库',
 +          title: 'Arc Reader',
            locale: state.language.locale ?? _systemLocale,
            supportedLocales: const [
              Locale('zh', 'CN'),
 diff --git a/lib/my_page.dart b/lib/my_page.dart
-index fafdb1b..ab5ea44 100644
+index eab8b69..7ecff00 100644
 --- a/lib/my_page.dart
 +++ b/lib/my_page.dart
 @@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
@@ -2155,9 +2310,9 @@ index fafdb1b..ab5ea44 100644
 +import 'arc_sources.dart';
 +import 'direct_file_import.dart';
  import 'bookmark_library_page.dart';
+ import 'reading_statistics_page.dart';
  import 'catalog.dart';
- import 'feature_pages.dart';
-@@ -12,7 +15,6 @@ import 'pages.dart' show SettingsPage;
+@@ -14,7 +17,6 @@ import 'pages.dart' show SettingsPage;
  import 'ui_notifiers.dart';
  import 'updates/app_updates.dart';
  import 'updates/update_page.dart';
@@ -2165,7 +2320,7 @@ index fafdb1b..ab5ea44 100644
  
  class MyPage extends StatelessWidget {
    const MyPage({
-@@ -32,7 +34,6 @@ class MyPage extends StatelessWidget {
+@@ -34,7 +36,6 @@ class MyPage extends StatelessWidget {
  
    @override
    Widget build(BuildContext context) {
@@ -2173,9 +2328,9 @@ index fafdb1b..ab5ea44 100644
      final updates = AppUpdatesScope.maybeOf(context);
      return GlassHeaderLayout(
        showHeader: showHeader,
-@@ -47,121 +48,51 @@ class MyPage extends StatelessWidget {
+@@ -49,126 +50,51 @@ class MyPage extends StatelessWidget {
                context,
-             ).copyWith(bottom: MediaQuery.paddingOf(context).bottom + 120),
+             ).copyWith(bottom: DockLayout.scrollPaddingOf(context)),
              children: [
 -              AnimatedBuilder(
 -                animation: Listenable.merge([
@@ -2207,7 +2362,7 @@ index fafdb1b..ab5ea44 100644
 -                                  width: 56,
 -                                  height: 56,
 -                                  child: account?.avatar == null
--                                      ? const Icon(
+-                                      ? const ArchiveIcon(
 -                                          CupertinoIcons.person_crop_circle,
 -                                          size: 40,
 -                                        )
@@ -2220,10 +2375,12 @@ index fafdb1b..ab5ea44 100644
 -                                                        context,
 -                                                      ))
 -                                                  .ceil(),
--                                          errorBuilder: (_, _, _) => const Icon(
--                                            CupertinoIcons.person_crop_circle,
--                                            size: 40,
--                                          ),
+-                                          errorBuilder: (_, _, _) =>
+-                                              const ArchiveIcon(
+-                                                CupertinoIcons
+-                                                    .person_crop_circle,
+-                                                size: 40,
+-                                              ),
 -                                        ),
 -                                )
 -                              : Image.asset(
@@ -2285,7 +2442,10 @@ index fafdb1b..ab5ea44 100644
 -                          ),
 -                        ),
 -                        const SizedBox(width: 8),
--                        const Icon(CupertinoIcons.chevron_right, size: 14),
+-                        const ArchiveIcon(
+-                          CupertinoIcons.chevron_right,
+-                          size: 14,
+-                        ),
 -                      ],
 -                    ),
 -                  );
@@ -2336,22 +2496,22 @@ index fafdb1b..ab5ea44 100644
 +                ),
 +                const SizedBox(height: 14),
 +              ],
-               ActiveListenableBuilder(
-                 listenable: state.bookmarkChanges,
-                 builder: (context) {
+               FeatureEntry(
+                 key: const ValueKey('my-statistics'),
+                 title: '统计',
 diff --git a/lib/pages.dart b/lib/pages.dart
-index 251c6c1..75d6414 100644
+index 0a5f47e..d02db52 100644
 --- a/lib/pages.dart
 +++ b/lib/pages.dart
-@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
- 
+@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
  import 'app_ui.dart';
+ import 'app_window_insets.dart';
  import 'app_search_field.dart';
 +import 'arc_catalog_search.dart';
  import 'setting_menu.dart';
  import 'cover_images.dart';
  import 'font_settings_page.dart';
-@@ -120,15 +121,16 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -175,15 +176,16 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
    LocalBookStore? get _localBooks => widget.repository is OfflineNovelRepository
        ? (widget.repository as OfflineNovelRepository).local
        : null;
@@ -2364,13 +2524,14 @@ index 251c6c1..75d6414 100644
        cachedOnly: () => _navigation.readableShelfOnly,
      ),
 -    search: true,
-   );
+-  )..searchField = BookSearchField.title;
++  );
 +  late final _shelfSearch = NovelFeedController(_shelfCatalog, search: true)
 +    ..searchField = BookSearchField.title;
    late final _localSearch = NovelFeedController(
      LibrarySearchRepository(
        source: widget.repository,
-@@ -355,6 +357,29 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -435,6 +437,30 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
      }
    }
  
@@ -2388,6 +2549,7 @@ index 251c6c1..75d6414 100644
 +        library: widget.state,
 +        onRead: (page, imported) => openDetail(
 +          page, imported, widget.state, widget.repository,
++          entry: ReadingEntry.local,
 +        ),
 +      ),
 +      reduceMotion: widget.state.reduceMotion,
@@ -2400,29 +2562,54 @@ index 251c6c1..75d6414 100644
    void _focusOpenedSearch() {
      if (!_searchFocusPending ||
          !_searchOpen ||
-@@ -531,6 +556,9 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
-                                 state: widget.state,
-                                 repository: widget.repository,
-                                 onOpenBook: _dismissSearchKeyboard,
-+                                remoteEdition: _searchScope == 1
-+                                    ? _shelfCatalog.edition : null,
-+                                openRemoteEdition: _openArcEdition,
-                                 showSources:
-                                     _searchScope == 1 &&
-                                     widget.state.combinedShelf,
-@@ -541,7 +569,7 @@ class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
-                                     ? _recallSearch
-                                     : null,
-                                 emptyQueryTitle: switch (_searchScope) {
--                                  1 => '书架中的书籍',
-+                                  1 => '搜索在线书源与本地书架',
-                                   2 => '本地书籍',
-                                   _ => '你可能会喜欢',
-                                 },
-@@ -2843,11 +2871,15 @@ class InlineSearchResults extends StatelessWidget {
-     this.emptyQueryTitle = '你可能会喜欢',
+@@ -642,6 +668,9 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+                                   state: widget.state,
+                                   repository: widget.repository,
+                                   onOpenBook: _dismissSearchKeyboard,
++                                  remoteEdition: _searchScope == 1
++                                      ? _shelfCatalog.edition : null,
++                                  openRemoteEdition: _openArcEdition,
+                                   allowBlockedTags: _searchScope == 0,
+                                   showSources:
+                                       _searchScope == 1 &&
+@@ -653,7 +682,7 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+                                       ? _recallSearch
+                                       : null,
+                                   emptyQueryTitle: switch (_searchScope) {
+-                                    1 => '书架中的书籍',
++                                    1 => '搜索在线书源与本地书架',
+                                     2 => '本地书籍',
+                                     _ => '你可能会喜欢',
+                                   },
+@@ -3209,8 +3238,11 @@ class SettingsPage extends StatelessWidget {
+             key: const ValueKey('settings-start-page'),
+             icon: CupertinoIcons.house,
+             label: '启动页面',
+-            value: state.startPage,
+-            options: {for (final page in AppStartPage.values) page: page.label},
++            value: state.startPage.index == 0 ? AppStartPage.shelf : state.startPage,
++            options: {
++              for (final page in AppStartPage.values)
++                if (page.index != 0) page: page.label,
++            },
+             reduceMotion: state.reduceMotion,
+             onChanged: (page) =>
+                 _savePreference(context, () => state.setStartPage(page)),
+@@ -3242,8 +3274,8 @@ class SettingsPage extends StatelessWidget {
+             icon: CupertinoIcons.wifi_slash,
+             title: '离线适配',
+             description: state.combinedShelf
+-                ? '断网后隐藏发现，书架保留已缓存的收藏和本地书籍'
+-                : '断网后隐藏发现，书架只显示已缓存的收藏',
++                ? '断网后书架显示已缓存的收藏和本地书籍'
++                : '断网后书架显示已缓存的收藏',
+             value: state.adaptWhenOffline,
+             onChanged: (value) =>
+                 state.setNavigationMode(adaptWhenOffline: value),
+@@ -3735,11 +3767,15 @@ class InlineSearchResults extends StatelessWidget {
      this.showSources = false,
      this.fromCache = false,
+     this.allowBlockedTags = false,
 +    this.remoteEdition,
 +    this.openRemoteEdition,
    });
@@ -2434,8 +2621,8 @@ index 251c6c1..75d6414 100644
 +  final void Function(BuildContext, Novel, Object)? openRemoteEdition;
    final ValueChanged<String>? onRecall;
    final String emptyQueryTitle;
-   final bool showSources, fromCache;
-@@ -2973,29 +3005,35 @@ class InlineSearchResults extends StatelessWidget {
+   final bool showSources, fromCache, allowBlockedTags;
+@@ -4098,29 +4134,35 @@ class InlineSearchResults extends StatelessWidget {
                return FeedFooter(feed: feed, horizontalPadding: 0);
              }
              final book = books[index - 1];
@@ -2476,33 +2663,39 @@ index 251c6c1..75d6414 100644
                    );
                  },
 diff --git a/pubspec.yaml b/pubspec.yaml
-index ff766bd..8571c6c 100644
+index 40e6715..f0333b8 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
  # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
--version: 0.4.1+88
-+version: 2.0.0+9
+-version: 0.5.6+2277
++version: 2.1.0+10
  
  environment:
    sdk: ^3.11.3
-@@ -38,6 +38,8 @@ dependencies:
-   cupertino_icons: ^1.0.8
-   shared_preferences: ^2.5.5
-   path_provider: ^2.1.6
-+  url_launcher: ^6.3.3
+@@ -56,11 +56,14 @@ dependencies:
+   flutter_markdown_plus: ^1.0.12
+   markdown: ^7.3.0
+   url_launcher: ^6.3.3
 +  file_picker: 10.3.10
-   xml: ^7.0.1
-   audio_service: ^0.18.19
-   audio_session: ^0.2.2
+   dict_reader: 1.6.1
+   blockchain_utils: 6.0.0
+   dart_jieba: 1.0.1
+ 
+ dev_dependencies:
++  flutter_test:
++    sdk: flutter
+ 
+   # The "flutter_lints" package below contains a set of recommended lints to
+   # encourage good coding practices. The lint set provided by the package is
 diff --git a/test/arc_reader_sources_test.dart b/test/arc_reader_sources_test.dart
 new file mode 100644
-index 0000000..db99c56
+index 0000000..337b0bc
 --- /dev/null
 +++ b/test/arc_reader_sources_test.dart
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,144 @@
 +import 'dart:io';
 +
 +import 'package:flutter_test/flutter_test.dart';
@@ -2512,6 +2705,13 @@ index 0000000..db99c56
 +import 'package:wenku8_flutter/catalog.dart';
 +import 'package:wenku8_flutter/arc_sources.dart';
 +import 'package:wenku8_flutter/local_books.dart';
++
++class _LiveHttpOverrides extends HttpOverrides {
++  @override
++  HttpClient createHttpClient(SecurityContext? context) =>
++      super.createHttpClient(context)
++        ..findProxy = (uri) => HttpClient.findProxyFromEnvironment(uri);
++}
 +
 +void main() {
 +  TestWidgetsFlutterBinding.ensureInitialized();
@@ -2549,7 +2749,9 @@ index 0000000..db99c56
 +  test(
 +    'known web novels and Chinese classics search without a remote query',
 +    () async {
-+      SharedPreferences.setMockInitialValues({});
++      SharedPreferences.setMockInitialValues({
++        'arc_reader_shuhaige_enabled': false,
++      });
 +      final catalog = ArcCatalogSearch(const DemoNovelRepository());
 +      final web = await catalog.searchFilteredPage(
 +        '蠱真人',
@@ -2568,6 +2770,46 @@ index 0000000..db99c56
 +        hasLength(2),
 +      );
 +    },
++  );
++
++  test(
++    'built-in Shuhai searches three real novels, follows catalogs and reads chapters',
++    () async {
++      await HttpOverrides.runWithHttpOverrides(() async {
++        final source = arcShuhaigeSource();
++        expect(source.compatible, isTrue);
++        final provider = ArcLegadoLite(source);
++        await Future.wait([
++          for (final (title, author, minimum) in [
++            ('诡秘之主', '爱潜水的乌贼', 1400),
++            ('道诡异仙', '狐尾的笔', 1000),
++            ('求魔', '耳根', 1600),
++          ])
++            () async {
++              final matches = await provider.search(title);
++              final book = matches.singleWhere(
++                (item) => item.title == title && item.author.contains(author),
++              );
++              final chapters = await provider.chapters(book);
++              expect(chapters.length, greaterThanOrEqualTo(minimum));
++              for (final index in [
++                0,
++                chapters.length ~/ 2,
++                chapters.length - 1,
++              ]) {
++                final text = await provider.content(chapters[index]);
++                expect(text.length, greaterThan(180));
++                expect(text, contains('\n\n'));
++              }
++              stdout.writeln(
++                '$title: ${chapters.length} entries, 3 chapters checked',
++              );
++            }(),
++        ]);
++      }, _LiveHttpOverrides());
++    },
++    skip: Platform.environment['ARC_TEST_SHUHAIGE'] != '1',
++    timeout: const Timeout(Duration(minutes: 4)),
 +  );
 +
 +  for (final (variable, title) in [

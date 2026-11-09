@@ -1,4 +1,4 @@
-name: Arc Reader Native v2.0.0 ARM64
+name: Arc Reader Native v2.1.0 ARM64
 on:
   push:
     branches: [arc-reader-native]
@@ -20,12 +20,25 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: kyougoto/Wenku8_Flutter
-          ref: 104ec2ee76d42e4cd1c14575e650ac44d2f20c9b
+          repository: mikufoxxx/Wenku8_Flutter
+          ref: 24a31d15093fbdab2131872fcfbd97d1801da98d
           path: upstream
           persist-credentials: false
-      - name: Apply release source
+      - uses: actions/checkout@v4
+        with:
+          repository: yingxue6688/Wenku8_Flutter_Next
+          ref: 50deba87938a188e5616c81e81be6a1db1b27d21
+          path: donor-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Myfel1ne/Wenku8_Flutter
+          ref: 1f54fa09f6aba16f810d47e77caa76235d519e0d
+          path: donor-artwork
+          persist-credentials: false
+      - name: Reconstruct official v0.5.6 source and apply Arc Reader changes
         run: |
+          python3 arc-reader-native/hydrate_v056.py upstream donor-source donor-artwork
           git -C upstream apply ../arc-reader-native/source.patch
       - uses: actions/setup-java@v4
         with:
@@ -83,17 +96,17 @@ jobs:
           apk=upstream/build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "name='com.c666249.arc_reader' versionCode='9' versionName='2.0.0'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='10' versionName='2.1.0'" "$RUNNER_TEMP/apk-info"
           mkdir -p dist
           if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
-            cp "$apk" dist/ArcReader-Native-v2.0.0-ARM64-UNSIGNED.apk
+            cp "$apk" dist/ArcReader-Native-v2.1.0-ARM64-UNSIGNED.apk
           else
             "$tools/apksigner" verify --print-certs "$apk" |
               grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
-            cp "$apk" dist/ArcReader-Native-v2.0.0-arm64.apk
+            cp "$apk" dist/ArcReader-Native-v2.1.0-arm64.apk
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ArcReader-Native-v2.0.0-ARM64
+          name: ArcReader-Native-v2.1.0-ARM64
           path: dist/*.apk
           if-no-files-found: error

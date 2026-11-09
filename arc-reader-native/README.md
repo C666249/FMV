@@ -1,21 +1,7 @@
-# Arc Reader Native 2.0
+# Arc Reader Native 2.1.0
 
-This branch starts from [the buildable upstream Wenku8 Flutter fork snapshot at 104ec2e](https://github.com/kyougoto/Wenku8_Flutter/tree/104ec2ee76d42e4cd1c14575e650ac44d2f20c9b). It applies one patch to the original app source. The newer public snapshot in the upstream repository omits modules required to compile. This branch uses the original bookshelf search entry, expansion animation, search results, cover flight, book reader and file import.
+This release starts from the [official Wenku8 Flutter v0.5.6 tag](https://github.com/mikufoxxx/Wenku8_Flutter/releases/tag/v0.5.6), commit `24a31d1`. The public tag is a partial source snapshot. The build restores missing Dart modules from [Wenku8 Flutter Next](https://github.com/yingxue6688/Wenku8_Flutter_Next/tree/50deba87938a188e5616c81e81be6a1db1b27d21) and missing preview and report art from the [Myfel1ne archive](https://github.com/Myfel1ne/Wenku8_Flutter/tree/1f54fa09f6aba16f810d47e77caa76235d519e0d). Both are pinned in the workflow. The official snapshot supplies the shelf, search and book-opening animation code.
 
-- The bookshelf search queries the local shelf and multiple online sources for titles and authors. The original search tab and animation widgets are preserved.
-- Built-in results include verified publisher entries, four Chinese classics, Project Gutenberg, Chinese Wikisource and the licensed Chinese EPUB of Snowmoon. The publisher entries show the official editions for 仙逆, 诡秘之主 and 蛊真人, whose WebNovel edition is in English.
-- Source management accepts compatible Legado JSON rules for sources the user has rights to access. Tap an imported source to check search, chapters and first-chapter content. HTTPS EPUB/TXT links and the original local import flow are available.
-- The app uses Android package `com.c666249.arc_reader`, version code 9 and the established signing certificate. Release signing checks the certificate against the established fingerprint. No key material is part of the patch.
+The original search UI queries the local shelf and the enabled online sources. The built-in Shuhai source searches the public catalog, follows its pagination and reads public chapter pages. Results are labelled by source and actions. Idejian entries open on the provider's platform. The application package includes selectors and links. The source manager lets users disable the built-in adapter or add compatible Legado rules.
 
-## Build
-
-Use Flutter 3.41.5, JDK 17 and Android SDK 36. Clone the pinned upstream commit, apply `source.patch` using Git, and set up `android/key.properties` with the established release keystore. Run `flutter pub get` and `flutter build apk --release --target-platform android-arm64`. The workflow also supports unsigned staging explicitly when the fixed signing secrets are unavailable.
-
-## Book source evaluation
-
-| Candidate | Integration |
-| --- | --- |
-| [Legado](https://github.com/gedoor/legado), [Tickmao Novel](https://github.com/tickmao/Novel) | Configuration formats. The app supports simple HTTPS GET, CSS and JSONPath with a source test. |
-| [NovelVerse](https://github.com/sssst1118/novel-verse), [Shuka](https://github.com/seizue/Shuka) | Chapter and EPUB pipeline references. Source rules and book rights need separate checks. |
-| [Gutendex](https://github.com/garethbjohnson/gutendex), [WS Export](https://wikisource.org/wiki/Wikisource:WS_Export), [LifeBook](https://github.com/SaberOnGo/public-domain-books-translation), [文硕阁](https://github.com/zhpelo/wenshuoge) | Catalogue and download adapters run on-device. Only four curated classics from 文硕阁 are indexed. |
-
+Android release package `com.c666249.arc_reader`, version code `10`. The distribution workflow enforces the same SHA-256 certificate as version 2.0.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
