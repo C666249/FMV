@@ -70,11 +70,11 @@ swap('lib/my_page.dart',
      "ArchiveMasthead(title: '书房', code: '04 / PRIVATE LIBRARY')",
      "ArchiveMasthead(title: '我的', code: '04 / PERSONAL READING')")
 swap('lib/my_page.dart',
-     "    return GlassHeaderLayout(\\n      showHeader: showHeader,",
-     "    return ArcReturnJelly(child: GlassHeaderLayout(\\n      showHeader: showHeader,")
+     "    return GlassHeaderLayout(\n      showHeader: showHeader,",
+     "    return ArcReturnJelly(child: GlassHeaderLayout(\n      showHeader: showHeader,")
 swap('lib/my_page.dart',
-     "      ),\\n    );\\n  }\\n}",
-     "      ),\\n    ));\\n  }\\n}")
+     "      ),\n    );\n  }\n}",
+     "      ),\n    ));\n  }\n}")
 swap('lib/my_page.dart',
      """            children: [
               ActiveListenableBuilder(
