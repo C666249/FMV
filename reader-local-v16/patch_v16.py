@@ -236,11 +236,11 @@ swap('lib/multi_source_page.dart',
      "final book=results[index];",
      "final book=displayed[index];")
 swap('lib/multi_source_page.dart',
-     """                                     book.source.label].join(' · '),""",
-     """                                     _sourceLabel(book)].join(' · '),""")
+     """book.source.label].join(' · '),""",
+     """_sourceLabel(book)].join(' · '),""")
 swap('lib/multi_source_page.dart',
-     """                           Text(book.epub?'入库':book.novel!=null?'阅读':'查看',""",
-     """                           Text(book.epub?'入库':book.novel!=null || book.rule!=null?'阅读':'查看',""")
+     """Text(book.epub?'入库':book.novel!=null?'阅读':'查看',""",
+     """Text(book.epub?'入库':book.novel!=null || book.rule!=null?'阅读':'查看',""")
 
 assert "ArcSourceRegistry.instance.load()" in (root/'lib/multi_source_page.dart').read_text()
 assert "assets/arc_catalog_wenshuoge.json" in (root/'pubspec.yaml').read_text()
