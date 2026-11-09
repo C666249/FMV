@@ -4144,7 +4144,7 @@ index 0a5f47e..a16dd42 100644
          }
          return false;
        },
-@@ -4098,29 +4092,37 @@ class InlineSearchResults extends StatelessWidget {
+@@ -4098,29 +4093,37 @@ class InlineSearchResults extends StatelessWidget {
                return FeedFooter(feed: feed, horizontalPadding: 0);
              }
              final book = books[index - 1];
@@ -4192,19 +4192,32 @@ index 0a5f47e..a16dd42 100644
                      fromCache: fromCache,
                    );
                  },
-@@ -5623,7 +5625,7 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
-         GlassIconButton(
-           key: const ValueKey('detail-cache'),
+@@ -5621,27 +5624,77 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
+     actions: [
+       if (!isLocalBook(novel.id))
++        GlassMenuAnchor(
++          key: _downloadAnchorKey,
++          child: GlassIconButton(
++            key: const ValueKey('detail-cache'),
+-        GlassIconButton(
+-          key: const ValueKey('detail-cache'),
            icon: CupertinoIcons.cloud_download,
++            label: _onlineRule == null ? '缓存图书' : '下载整本',
 -          label: '缓存图书',
-+          label: _onlineRule == null ? '缓存图书' : '下载整本',
            onPressed:
                repository is OfflineNovelRepository &&
                    !isLoading &&
-@@ -5635,10 +5637,52 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
+                   loadError == null &&
+                   novel.chapters.isNotEmpty
+               ? _openCache
+               : null,
++          ),
+         ),
      ],
    );
  
++  final GlobalKey _downloadAnchorKey = GlobalKey();
++
 +  ArcRuleBook? get _onlineRule => switch (repository) {
 +    OfflineNovelRepository(remote: final ArcOnlineRepository remote) =>
 +      remote.ruleFor(novel.id),
@@ -4219,9 +4232,12 @@ index 0a5f47e..a16dd42 100644
 +        final offline = repository as OfflineNovelRepository;
 +        final books = offline.local;
 +        if (books == null) return;
++        final anchor = _downloadAnchorKey.currentContext;
++        if (anchor == null) return;
 +        final format = await showGlassMenu<String>(
-+          context: context,
++          context: anchor,
 +          reduceMotion: _reduceMotion,
++          preferBelow: true,
 +          builder: (menuContext) => Column(
 +            mainAxisSize: MainAxisSize.min,
 +            crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -4254,7 +4270,10 @@ index 0a5f47e..a16dd42 100644
        await showJellySheet<void>(
          context: context,
          reduceMotion: _reduceMotion,
-@@ -5648,6 +5692,8 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
+         maxWidth: 720,
+         builder: (_) => OfflineVolumeCacheSheet(
+           repository: repository as OfflineNovelRepository,
+@@ -5648,6 +5701,8 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
            novel: novel,
          ),
        );
@@ -4272,7 +4291,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.6+17
++version: 2.2.7+18
  
  environment:
    sdk: ^3.11.3
