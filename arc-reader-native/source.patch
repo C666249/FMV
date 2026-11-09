@@ -666,7 +666,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,797 @@
+@@ -0,0 +1,830 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -881,36 +881,69 @@ index 0000000..dd7d63f
 +        await _save();
 +      }
 +      final folder = await _folder(job.id);
++      // Resume from verified chapter files. Three workers overlap network
++      // latency without issuing unbounded requests against source servers.
++      File chapterFile(int i) =>
++          File('${folder.path}/c${i.toString().padLeft(5, '0')}.txt');
++      final ready = List<bool>.filled(job.count, false);
++      var already = 0;
 +      for (var i = 0; i < job.count; i++) {
-+        if (job.status == 'paused') break;
-+        final part = File(
-+          '${folder.path}/c${i.toString().padLeft(5, '0')}.txt',
-+        );
++        final part = chapterFile(i);
 +        if (await part.exists() && await part.length() >= 20) {
-+          if (job.completed < i + 1) {
-+            job.completed = i + 1;
++          ready[i] = true;
++          already++;
++        }
++      }
++      job.completed = already;
++      await _save();
++      var nextIndex = 0;
++      var sinceCheckpoint = 0;
++      Object? firstFailure;
++      Future<void> worker() async {
++        while (job.status != 'paused' && firstFailure == null) {
++          if (nextIndex >= job.count) return;
++          final i = nextIndex++;
++          if (ready[i]) continue;
++          String? data;
++          Object? lastError;
++          for (var retry = 0; retry < 3; retry++) {
++            if (job.status == 'paused') return;
++            try {
++              data = await provider.content(job.chapters[i]);
++              break;
++            } catch (e) {
++              lastError = e;
++              if (retry < 2) {
++                await Future<void>.delayed(
++                  Duration(milliseconds: 950 * (retry + 1)),
++                );
++              }
++            }
++          }
++          if (data == null) {
++            firstFailure ??=
++                FormatException('第${i + 1}章失败（可续传）：$lastError');
++            return;
++          }
++          // The temporary file is never treated as a completed chapter.
++          final part = chapterFile(i);
++          final temporary = File('${part.path}.partial');
++          await temporary.writeAsString(data, encoding: utf8, flush: true);
++          await temporary.rename(part.path);
++          ready[i] = true;
++          job.completed++;
++          notifyListeners();
++          sinceCheckpoint++;
++          if (sinceCheckpoint >= 8) {
++            sinceCheckpoint = 0;
 +            await _save();
 +          }
-+          continue;
 +        }
-+        String? data;
-+        Object? lastError;
-+        for (var retry = 0; retry < 3; retry++) {
-+          try {
-+            data = await provider.content(job.chapters[i]);
-+            break;
-+          } catch (e) {
-+            lastError = e;
-+            if (retry < 2)
-+              await Future<void>.delayed(
-+                Duration(milliseconds: 900 * (retry + 1)),
-+              );
-+          }
-+        }
-+        if (data == null) throw FormatException('第${i + 1}章失败（可重试）：$lastError');
-+        await part.writeAsString(data, encoding: utf8, flush: true);
-+        job.completed = i + 1;
-+        await _save();
++      }
++      await Future.wait<void>([for (var i = 0; i < 3; i++) worker()]);
++      await _save();
++      if (firstFailure != null && job.status != 'paused') {
++        throw firstFailure!;
 +      }
 +      if (job.status == 'paused') {
 +        await _save();
@@ -1906,7 +1939,7 @@ index 0000000..afc6ae8
 +    final now = DateTime.now();
 +    final next = _requestSlots[url.host];
 +    final start = next != null && next.isAfter(now) ? next : now;
-+    _requestSlots[url.host] = start.add(const Duration(milliseconds: 420));
++    _requestSlots[url.host] = start.add(const Duration(milliseconds: 260));
 +    if (start.isAfter(now)) await Future<void>.delayed(start.difference(now));
 +    final request = await _client.getUrl(url).timeout(const Duration(seconds: 8));
 +    request.followRedirects = false;
@@ -3999,7 +4032,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.3+14
++version: 2.2.4+15
  
  environment:
    sdk: ^3.11.3

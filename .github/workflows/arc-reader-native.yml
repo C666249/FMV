@@ -1,4 +1,4 @@
-name: Arc Reader Native v2.2.3 ARM64
+name: Arc Reader Native v2.2.4 ARM64
 on:
   push:
     branches: [arc-reader-native]
@@ -127,17 +127,17 @@ jobs:
           apk=upstream/build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "name='com.c666249.arc_reader' versionCode='14' versionName='2.2.3'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='15' versionName='2.2.4'" "$RUNNER_TEMP/apk-info"
           mkdir -p dist
           if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
-            cp "$apk" dist/ArcReader-Native-v2.2.3-ARM64-UNSIGNED.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.4-ARM64-UNSIGNED.apk
           else
             "$tools/apksigner" verify --print-certs "$apk" |
               grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
-            cp "$apk" dist/ArcReader-Native-v2.2.3-arm64.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.4-arm64.apk
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ArcReader-Native-v2.2.3-ARM64
+          name: ArcReader-Native-v2.2.4-ARM64
           path: dist/*.apk
           if-no-files-found: error
