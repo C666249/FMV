@@ -644,10 +644,10 @@ index 0000000..a0991be
 +}
 diff --git a/lib/arc_chapter_downloads.dart b/lib/arc_chapter_downloads.dart
 new file mode 100644
-index 0000000..390317a
+index 0000000..3c271cb
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,470 @@
+@@ -0,0 +1,476 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -787,8 +787,8 @@ index 0000000..390317a
 +    _active.add(job.id);
 +    job.status='running';
 +    job.error='';
-+    await _save();
 +    try {
++      await _save();
 +      final provider=ArcLegadoLite(job.book.source);
 +      if(job.chapters.isEmpty) {
 +        final chapters=await provider.chapters(job.book);
@@ -875,6 +875,12 @@ index 0000000..390317a
 +    }finally{
 +      _active.remove(job.id);
 +      notifyListeners();
++      for(final next in jobs.reversed) {
++        if(next.status=='queued') {
++          unawaited(start(next,books,library));
++          break;
++        }
++      }
 +    }
 +  }
 +
