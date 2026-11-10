@@ -15,7 +15,7 @@
 | 层 | 目录 | 当前状态 |
 |---|---|---|
 | 总入口 | [`AGENTS.md`](AGENTS.md) + [`catalog/components.json`](catalog/components.json) | 可检索/机器可读 |
-| Motion 规则 | [`skills/fluid-motion-vault`](skills/fluid-motion-vault/SKILL.md) | **v3.1.0**，新增 FlowLedger 双档橡胶左滑/触觉/飞出/FLIP，以及原生 Tab 案例 |
+| Motion 规则 | [`skills/fluid-motion-vault`](skills/fluid-motion-vault/SKILL.md) | **v3.2.0**，新增 Wenku8 34 项官方源码模式与八条版式准则；保留 FlowLedger 双档橡胶左滑/触觉/飞出/FLIP，以及原生 Tab 案例 |
 | Design 规则 | [`baselines/apple-fluid-app-design-4.0.3.skill`](baselines/apple-fluid-app-design-4.0.3.skill) | 原样保留为基线 |
 | 组件复用 | [`skills/app-forge`](skills/app-forge/SKILL.md) | **v1.0.0** |
 | 跨平台计算 | [`packages/core`](packages/core/yield.mjs) | 纯 JS，可测试 |
@@ -68,3 +68,8 @@
 原始 5 份 UI-only Kotlin 对照文件从私人 FlowLedger 仓库固定 commit 提取；没有修改 FlowLedger 主仓库、锁定支付捕获、数据库或 Stable 签名。Web 案例可交互并有单测，但手机震动/原生帧率仍待目标机型验收。
 
 构建单文件演示：`python3 scripts/build-flowledger-demo.py`。原有 3.0.0 模式和 2.9.0 基线保持不变。
+
+
+## FMV v3.2.0 · Wenku8 Flutter 官方原版参考
+
+在原有 `skills/fluid-motion-vault/` 内增量升级：**34 个带官方源码固定链接的 Motion/控件案例**（8 玻璃、6 导航、4 搜索、7 封面、6 内容、3 阅读器），以及 [清晰学习报告](skills/fluid-motion-vault/references/case-studies/wenku8-flutter-v056.md) 与 [8 条布局/排版准则](skills/fluid-motion-vault/references/layout/wenku8-layout-system.md)。这批 `FMV-WK8-*` 是 `documented` 规范：只引用原版代码、截图，不把上游控件/资产重打包，也不声称已跨端验证。原 FMV 和 Stable 项目保留。
