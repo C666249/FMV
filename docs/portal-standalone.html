@@ -19,6 +19,8 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:poi
 @media(max-width:750px){.shell{display:block}.aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--stroke);padding:14px 21px;display:flex;align-items:center;justify-content:space-between}.brand{margin:0}.brand small,.nav-caption,.aside nav,.aside-bottom{display:none}.main{padding:25px 19px 68px}.topbar{margin-bottom:43px}.hero h1{font-size:39px;line-height:1.23}.trio{grid-template-columns:1fr}.skill{min-height:0;padding:18px 19px;display:grid;grid-template-columns:44px 1fr;gap:2px 12px}.skill .num,.skill .corner{display:none}.skill .glyph{grid-row:1 / 4;margin:3px 0}.skill h3{font-size:15px}.skill .ver{margin:0}.skill p{font-size:11px}.section{margin-top:50px}.pipeline{gap:3px;padding:13px 8px}.pipeline .step{font-size:9px}.pipeline .step b{font-size:9px}.package-head{display:block}.search{margin-top:16px;max-width:none}.assets{grid-template-columns:1fr 1fr;gap:9px}.asset{min-height:158px;padding:13px}.asset-top{margin-bottom:16px}.asset h3{font-size:12px}.asset p{font-size:10px}.lab{grid-template-columns:1fr}.footer{display:block}.footer span{display:block;margin-bottom:6px}}
 @media(max-width:385px){.assets{grid-template-columns:1fr}.pipeline{flex-wrap:wrap}.pipeline .step{min-width:85px}.pipeline .arrow{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.skill,.asset,.nav-link{transition:none!important}}
+
+.fmv-vector{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.nav-icon .fmv-vector,.brand-symbol .fmv-vector{width:21px;height:21px}.drag-handle .fmv-vector{width:19px;height:19px}.asset-icon .fmv-vector,.glyph .fmv-vector{width:24px;height:24px}.pipeline .arrow .fmv-vector{width:16px;height:16px}
 </style>
 <style>.fmv-flip-card{position:relative;perspective:1200px;min-height:200px;isolation:isolate;}
 .fmv-flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 420ms ease-in-out;}
@@ -28,28 +30,29 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:poi
 </style>
 </head>
 <body>
+<svg class="fmv-icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="fmv-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/></symbol><symbol id="fmv-library" viewBox="0 0 24 24"><path d="M4 4h7v16H4zM14 4h6v16h-6z"/></symbol><symbol id="fmv-spark" viewBox="0 0 24 24"><path d="m12 2 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/></symbol><symbol id="fmv-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol><symbol id="fmv-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="fmv-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol><symbol id="fmv-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="fmv-waves" viewBox="0 0 24 24"><path d="M3 8c3-4 6 4 9 0s6 4 9 0M3 16c3-4 6 4 9 0s6 4 9 0"/></symbol><symbol id="fmv-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="fmv-move" viewBox="0 0 24 24"><path d="M12 2v20m-4-16 4-4 4 4m-8 12 4 4 4-4"/></symbol></defs></svg>
 <div class="shell">
 <aside class="aside">
-  <a class="brand" href="#overview" aria-label="回到顶部"><span class="brand-symbol">◈</span><span><strong>Personal Stack</strong><small>APP ENGINEERING SYSTEM</small></span></a>
+  <a class="brand" href="#overview" aria-label="回到顶部"><span class="brand-symbol"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-activity"></use></svg></span><span><strong>Personal Stack</strong><small>APP ENGINEERING SYSTEM</small></span></a>
   <nav aria-label="主导航"><div class="nav-caption">WORKSPACE</div>
-    <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span>总览 Overview</a>
-    <a class="nav-link" href="#skills"><span class="nav-icon">◈</span>Skill 工作流</a>
-    <a class="nav-link" href="#library"><span class="nav-icon">▦</span>模块资产库</a>
-    <a class="nav-link" href="#playground"><span class="nav-icon">✧</span>交互动效实验室</a>
-    <a class="nav-link" href="#protocol"><span class="nav-icon">⌘</span>保护与维护</a>
+    <a class="nav-link active" href="#overview"><span class="nav-icon"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-home"></use></svg></span>总览 Overview</a>
+    <a class="nav-link" href="#skills"><span class="nav-icon"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-activity"></use></svg></span>Skill 工作流</a>
+    <a class="nav-link" href="#library"><span class="nav-icon"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-library"></use></svg></span>模块资产库</a>
+    <a class="nav-link" href="#playground"><span class="nav-icon"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-spark"></use></svg></span>交互动效实验室</a>
+    <a class="nav-link" href="#protocol"><span class="nav-icon"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-settings"></use></svg></span>保护与维护</a>
   </nav>
   <div class="aside-bottom"><div class="stack-row"><span class="alive"></span><strong>Stack 1.0 · Local Ready</strong></div><p>基于三份稳定项目蒸馏。原版 Stable 未被修改。</p></div>
 </aside>
 <main class="main">
-  <div class="topbar"><div class="crumb">工作空间&nbsp; / &nbsp;<b>技术资产总览</b></div><div class="top-actions"><span class="v-pill">FMV <b>3.0.0</b></span><a class="icon-btn" href="../AGENTS.md" aria-label="打开 Codex 总入口" title="Codex 总入口">↗</a></div></div>
+  <div class="topbar"><div class="crumb">工作空间&nbsp; / &nbsp;<b>技术资产总览</b></div><div class="top-actions"><span class="v-pill">FMV <b>3.0.0</b></span><a class="icon-btn" href="../AGENTS.md" aria-label="打开 Codex 总入口" title="Codex 总入口"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-arrow"></use></svg></a></div></div>
   <header class="hero" id="overview"><div class="hero-eyebrow">Your personal product infrastructure</div><h1>优秀的交互，<br><span>值得被反复使用。</span></h1><p class="hero-sub">把 Lunaxy、Nexa 和 LumiFloat 中打磨过的好设计，沉淀为可以被 AI 检索、被开发者调用、被真实项目继承的技术资产。一次积累，持续复用。</p><div class="hero-tags"><span class="tag"><b>3</b> 种 Skill 分工</span><span class="tag"><b>3</b> 个已独立提取模块</span><span class="tag">Android + Web</span><span class="tag">Stable 隔离保护</span></div></header>
   <section class="section" id="skills"><div class="section-head"><div><div class="eyebrow">01 / Architecture</div><h2>三个 Skill，一个完整工作流</h2></div><span class="section-note">从设计到交付</span></div>
     <div class="trio">
-      <a class="skill" href="../skills/fluid-motion-vault/SKILL.md"><span class="num">MOTION SYSTEM</span><span class="corner">↗</span><span class="glyph">≋</span><h3>Fluid Motion Vault</h3><p>怎么动？弹性、时序、物理手势、连续性。</p><span class="ver">VERSION 3.0.0</span></a>
-      <a class="skill" href="../baselines/apple-fluid-app-design-4.0.3.skill"><span class="num">DESIGN SYSTEM</span><span class="corner">↗</span><span class="glyph">◉</span><h3>Apple Fluid</h3><p>怎么设计？布局、质感、层次、体验规范。</p><span class="ver">VERSION 4.0.3 · ORIGINAL</span></a>
-      <a class="skill" href="../skills/app-forge/SKILL.md"><span class="num">IMPLEMENTATION KIT</span><span class="corner">↗</span><span class="glyph">▦</span><h3>App Forge</h3><p>怎么复用？真实源码、独立组件、测试与隔离。</p><span class="ver">VERSION 1.0.0 · NEW</span></a>
+      <a class="skill" href="../skills/fluid-motion-vault/SKILL.md"><span class="num">MOTION SYSTEM</span><span class="corner"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-arrow"></use></svg></span><span class="glyph"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-waves"></use></svg></span><h3>Fluid Motion Vault</h3><p>怎么动？弹性、时序、物理手势、连续性。</p><span class="ver">VERSION 3.0.0</span></a>
+      <a class="skill" href="../baselines/apple-fluid-app-design-4.0.3.skill"><span class="num">DESIGN SYSTEM</span><span class="corner"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-arrow"></use></svg></span><span class="glyph">◉</span><h3>Apple Fluid</h3><p>怎么设计？布局、质感、层次、体验规范。</p><span class="ver">VERSION 4.0.3 · ORIGINAL</span></a>
+      <a class="skill" href="../skills/app-forge/SKILL.md"><span class="num">IMPLEMENTATION KIT</span><span class="corner"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-arrow"></use></svg></span><span class="glyph"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-library"></use></svg></span><h3>App Forge</h3><p>怎么复用？真实源码、独立组件、测试与隔离。</p><span class="ver">VERSION 1.0.0 · NEW</span></a>
     </div>
-    <div class="pipeline"><div class="step"><b>需求</b><br>Intent</div><div class="arrow">→</div><div class="step"><b>检索规则</b><br>FMV / Design</div><div class="arrow">→</div><div class="step"><b>调用源码</b><br>App Forge</div><div class="arrow">→</div><div class="step"><b>隔离测试</b><br>Validation</div><div class="arrow">→</div><div class="step"><b>稳定集成</b><br>Integration</div></div>
+    <div class="pipeline"><div class="step"><b>需求</b><br>Intent</div><div class="arrow"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-right"></use></svg></div><div class="step"><b>检索规则</b><br>FMV / Design</div><div class="arrow"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-right"></use></svg></div><div class="step"><b>调用源码</b><br>App Forge</div><div class="arrow"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-right"></use></svg></div><div class="step"><b>隔离测试</b><br>Validation</div><div class="arrow"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-right"></use></svg></div><div class="step"><b>稳定集成</b><br>Integration</div></div>
   </section>
   <section class="section" id="library"><div class="package-head"><div><div class="eyebrow">02 / Component Vault</div><h2>资产目录</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索效果、项目或组件 ID" aria-label="搜索资产"></label></div>
     <div class="filters" aria-label="资产筛选"><button class="filter selected" data-filter="all">全部资产</button><button class="filter" data-filter="motion">动态交互</button><button class="filter" data-filter="gesture">物理手势</button><button class="filter" data-filter="background">沉浸背景</button><button class="filter" data-filter="capability">功能模块</button></div>
@@ -59,10 +62,10 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:poi
     <div class="lab">
       <div class="lab-card"><div class="lab-title">Elastic Reorder · 弹性让位</div><div class="lab-desc">长按右侧 ≡ 拖拽，其他项目会提前让开；键盘可用 ↑ ↓ 排序</div>
         <div class="list-demo" id="reorder-list">
-          <div class="drag-row" data-reorder-item data-id="a"><div class="song-art song-a">✦</div><div class="song-info"><strong>Between the Lines</strong><span>Ambient / 03:42</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Between the Lines，使用上下方向键排序" title="长按拖拽，或方向键移动">≡</button></div>
-          <div class="drag-row" data-reorder-item data-id="b"><div class="song-art song-b">◒</div><div class="song-info"><strong>Soft Motion</strong><span>R&B / 04:18</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Soft Motion，使用上下方向键排序">≡</button></div>
-          <div class="drag-row" data-reorder-item data-id="c"><div class="song-art song-c">♬</div><div class="song-info"><strong>Blue Hour</strong><span>Jazz / 03:27</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Blue Hour，使用上下方向键排序">≡</button></div>
-          <div class="drag-row" data-reorder-item data-id="d"><div class="song-art song-d">◈</div><div class="song-info"><strong>Silent Orbit</strong><span>Electronica / 05:04</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Silent Orbit，使用上下方向键排序">≡</button></div>
+          <div class="drag-row" data-reorder-item data-id="a"><div class="song-art song-a"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-spark"></use></svg></div><div class="song-info"><strong>Between the Lines</strong><span>Ambient / 03:42</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Between the Lines，使用上下方向键排序" title="长按拖拽，或方向键移动"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-menu"></use></svg></button></div>
+          <div class="drag-row" data-reorder-item data-id="b"><div class="song-art song-b">◒</div><div class="song-info"><strong>Soft Motion</strong><span>R&B / 04:18</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Soft Motion，使用上下方向键排序"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-menu"></use></svg></button></div>
+          <div class="drag-row" data-reorder-item data-id="c"><div class="song-art song-c">♬</div><div class="song-info"><strong>Blue Hour</strong><span>Jazz / 03:27</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Blue Hour，使用上下方向键排序"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-menu"></use></svg></button></div>
+          <div class="drag-row" data-reorder-item data-id="d"><div class="song-art song-d"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-activity"></use></svg></div><div class="song-info"><strong>Silent Orbit</strong><span>Electronica / 05:04</span></div><button class="drag-handle" data-reorder-handle aria-label="移动 Silent Orbit，使用上下方向键排序"><svg class="fmv-vector" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fmv-menu"></use></svg></button></div>
         </div><div class="live-status" id="reorder-status" role="status" aria-live="polite">状态：等待拖拽 · 演示不会修改任何真实歌单</div>
       </div>
       <div class="lab-card"><div class="lab-title">Dual-Face Card · 双面封面</div><div class="lab-desc">点击卡片，体验封面 ↔ 歌词翻转；连续点击可在途中反向</div>
@@ -273,7 +276,7 @@ const flip=createFlipCard(card,{front:card.querySelector('.fmv-flip-front'),back
 const btn=document.querySelector('#flip-btn');
 function toggle(){flip.flip();btn.textContent=flip.isBack?'返回封面 ↶':'翻转查看歌词 ↗';}
 btn.addEventListener('click',toggle);card.addEventListener('click',toggle);
-const iconByFamily={motion:'≋',gesture:'⌁',background:'✧',capability:'▦'};
+const iconByFamily={motion:'waves',gesture:'move',background:'spark',capability:'library'};
 const levelName={'extracted-beta':'独立代码 · Beta',documented:'动效规范',candidate:'待提取',verified:'已验证'};
 let records=[],filter='all';const list=document.querySelector('#assets');const search=document.querySelector('#search');
 function render(){
@@ -285,7 +288,7 @@ function render(){
   for(const x of view){
     const outer=document.createElement('article');outer.className='asset';
     const top=document.createElement('div');top.className='asset-top';
-    const icon=document.createElement('div');icon.className='asset-icon';icon.textContent=iconByFamily[x.family]||'◇';
+    const icon=document.createElement('div');icon.className='asset-icon';icon.innerHTML='<svg class="fmv-vector" aria-hidden="true" viewBox="0 0 24 24"><use href="#fmv-'+(iconByFamily[x.family]||'library')+'"></use></svg>';
     const mark=document.createElement('span');mark.className='asset-state'+(x.level==='extracted-beta'?' beta':'');mark.textContent=levelName[x.level]||x.level;top.append(icon,mark);
     const h=document.createElement('h3');h.textContent=x.name;
     const en=document.createElement('p');en.textContent=x.en;
