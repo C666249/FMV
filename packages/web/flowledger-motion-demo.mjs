@@ -3,18 +3,18 @@ const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const ledger=$('#ledger'),tabs=[...document.querySelectorAll('[data-tab]')],selection=$('#selection');
 const entries=[
-  {id:'t1',title:'蓝山咖啡',kind:'餐饮',time:'今天 15:38',amount:'- 38.00',icon:'☕',theme:'cafe'},
-  {id:'t2',title:'城市轨道交通',kind:'出行',time:'今天 08:15',amount:'- 6.00',icon:'⌁',theme:'rail'},
-  {id:'t3',title:'周末生活超市',kind:'生活',time:'昨天 20:21',amount:'- 146.80',icon:'✿',theme:'market'},
-  {id:'t4',title:'数字娱乐',kind:'娱乐',time:'昨天 18:40',amount:'- 68.00',icon:'✧',theme:'games'},
-  {id:'t5',title:'午后烘焙',kind:'餐饮',time:'周一 12:00',amount:'- 49.90',icon:'❋',theme:'misc'}
+  {id:'t1',title:'蓝山咖啡',kind:'餐饮',time:'今天 15:38',amount:'- 38.00',icon:'coffee',theme:'cafe'},
+  {id:'t2',title:'城市轨道交通',kind:'出行',time:'今天 08:15',amount:'- 6.00',icon:'train',theme:'rail'},
+  {id:'t3',title:'周末生活超市',kind:'生活',time:'昨天 20:21',amount:'- 146.80',icon:'market',theme:'market'},
+  {id:'t4',title:'数字娱乐',kind:'娱乐',time:'昨天 18:40',amount:'- 68.00',icon:'games',theme:'games'},
+  {id:'t5',title:'午后烘焙',kind:'餐饮',time:'周一 12:00',amount:'- 49.90',icon:'misc',theme:'misc'}
 ];
 let current=0,activeAnimation=null,hapticEnabled=true,toastTimer=0,occupied=false;
 function toast(text){const el=$('#toast');el.textContent=text;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),2200);}
 function vibrate(stage){if(!hapticEnabled||reduce.matches||!navigator.vibrate)return;try{navigator.vibrate(stage===2?[20,30,16]:9)}catch{}}
 function makeRow(data){
  const row=document.createElement('div');row.className='ledger-row';row.dataset.id=data.id;
- row.innerHTML=`<div class="underlay"><span class="hint">向左滑动 · 编辑 / 删除</span></div><div class="surface"><div class="merchant-icon ${data.theme}">${data.icon}</div><div class="merchant-copy"><strong>${data.title}</strong><small>${data.kind} · ${data.time}</small></div><div class="amount">${data.amount}</div></div>`;
+ row.innerHTML=`<div class="underlay"><span class="hint">向左滑动 · 编辑 / 删除</span></div><div class="surface"><div class="merchant-icon ${data.theme}"><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-${data.icon}"></use></svg></div><div class="merchant-copy"><strong>${data.title}</strong><small>${data.kind} · ${data.time}</small></div><div class="amount">${data.amount}</div></div>`;
  setupSwipe(row);return row;
 }
 function showRows(){ledger.innerHTML='';for(const x of entries)ledger.append(makeRow(x));if(!entries.length)ledger.innerHTML='<div class="ledger-empty">账单已整理完毕。<br>点击「恢复演示账单」重新体验。</div>';}
@@ -65,11 +65,11 @@ function switchTo(index,animate=true){if(index===current&&animate)return;const n
 }
 tabs.forEach((tab,index)=>tab.addEventListener('click',()=>switchTo(index)));
 $('#restore').addEventListener('click',()=>{if(occupied)return;entries.splice(0,entries.length,...[
-{id:'t1',title:'蓝山咖啡',kind:'餐饮',time:'今天 15:38',amount:'- 38.00',icon:'☕',theme:'cafe'},
-{id:'t2',title:'城市轨道交通',kind:'出行',time:'今天 08:15',amount:'- 6.00',icon:'⌁',theme:'rail'},
-{id:'t3',title:'周末生活超市',kind:'生活',time:'昨天 20:21',amount:'- 146.80',icon:'✿',theme:'market'},
-{id:'t4',title:'数字娱乐',kind:'娱乐',time:'昨天 18:40',amount:'- 68.00',icon:'✧',theme:'games'},
-{id:'t5',title:'午后烘焙',kind:'餐饮',time:'周一 12:00',amount:'- 49.90',icon:'❋',theme:'misc'}]);showRows();switchTo(0,false);toast('流水已恢复，可以再次左滑');});
+{id:'t1',title:'蓝山咖啡',kind:'餐饮',time:'今天 15:38',amount:'- 38.00',icon:'coffee',theme:'cafe'},
+{id:'t2',title:'城市轨道交通',kind:'出行',time:'今天 08:15',amount:'- 6.00',icon:'train',theme:'rail'},
+{id:'t3',title:'周末生活超市',kind:'生活',time:'昨天 20:21',amount:'- 146.80',icon:'market',theme:'market'},
+{id:'t4',title:'数字娱乐',kind:'娱乐',time:'昨天 18:40',amount:'- 68.00',icon:'games',theme:'games'},
+{id:'t5',title:'午后烘焙',kind:'餐饮',time:'周一 12:00',amount:'- 49.90',icon:'misc',theme:'misc'}]);showRows();switchTo(0,false);toast('流水已恢复，可以再次左滑');});
 $('#haptics').addEventListener('change',ev=>{hapticEnabled=ev.target.checked;toast(hapticEnabled?'触觉反馈已开启（取决于设备浏览器）':'触觉反馈已关闭');});
 $('#reduce-motion').textContent=reduce.matches?'已减少':'跟随系统';
 showRows();requestAnimationFrame(()=>switchTo(0,false));
