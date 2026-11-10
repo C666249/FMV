@@ -1,3 +1,10 @@
+## FMV 3.2.1 · Nexa disclosure glyph regression guard · 2026-11-10
+
+- 唯一推荐 Nexa 8×8px、2px 双线几何 Chevron，固定中心旋转 180°、420ms 一次轻越界；不允许 Unicode 字符/Emoji/默认字体图标替代。
+- 原 FMV Starter Showcase 的错误 Unicode 展开箭头已删除，改用 CSS 实体绘制；清理其它 Demo、Portal、FlowLedger Lab 的字符图标并换为 SVG。
+- 新增跨 FMV、App Forge、AGENTS 的 P0 icon policy 与代码级回归检查；提高版本号至 3.2.1。
+- 无更改原稳定版 App、业务逻辑、原有 FMV 模式 ID。
+
 ## FMV 3.2.0 · Wenku8 Flutter v0.5.6 原版组件与布局研究 · 2026-11-10
 
 - 原 FMV Skill 原地升级：新增 **34 个**官方源码链接的 documented 模式：Glass 8、Navigation 6、Search 4、Cover/Shelf 7、Content 6、Reader 3。
