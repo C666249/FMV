@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "1.1.0",
+  "catalogVersion": "1.2.0",
   "assets": [
     {
       "id": "FMV-DRAG-REORDER-001",
@@ -219,6 +219,550 @@
         "packages/core/flowledger-motion.mjs"
       ],
       "keywords": "删除 补齐 列表 动画 上移 FLIP 无闪烁 360ms"
+    },
+    {
+      "id": "FMV-WK8-GLASS-001",
+      "name": "玻璃交互面",
+      "en": "Interactive Liquid Glass Surface",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "玻璃交互面 Interactive Liquid Glass Surface 按钮闲置 → 按下 → 松手 LiquidGlass Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L663-L809"
+    },
+    {
+      "id": "FMV-WK8-GLASS-002",
+      "name": "图标按钮弹性触感",
+      "en": "Glass Icon Button Press Feedback",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "图标按钮弹性触感 Glass Icon Button Press Feedback 点击顶部云朵/返回/设置图标 GlassIconButton Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L834-L939"
+    },
+    {
+      "id": "FMV-WK8-GLASS-003",
+      "name": "按钮长成菜单",
+      "en": "Anchored Glass Menu Morph",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "按钮长成菜单 Anchored Glass Menu Morph 按钮点击 → 菜单展开 / 返回 GlassMenuAnchor / showGlassMenu Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L1968-L2096"
+    },
+    {
+      "id": "FMV-WK8-GLASS-004",
+      "name": "菜单行错峰释放",
+      "en": "Glass Menu Progressive Reveal",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "菜单行错峰释放 Glass Menu Progressive Reveal 锚定菜单展开后各选项显现 GlassMenuContents / GlassMenuItem Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L2208-L2328"
+    },
+    {
+      "id": "FMV-WK8-GLASS-005",
+      "name": "抽屉式玻璃 Sheet",
+      "en": "Anchored Jelly Sheet Transition",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "抽屉式玻璃 Sheet Anchored Jelly Sheet Transition 点击筛选/操作后打开设置面板 _showGlassOverlay / GlassOverlayTransition Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L2098-L2149"
+    },
+    {
+      "id": "FMV-WK8-GLASS-006",
+      "name": "药丸按钮和文字按钮",
+      "en": "Pill / Text Button Affordance",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "药丸按钮和文字按钮 Pill / Text Button Affordance 按下 CTA、选择细分操作 GlassPillButton / GlassTextButton Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L1147-L1349"
+    },
+    {
+      "id": "FMV-WK8-GLASS-007",
+      "name": "玻璃开关与滑块",
+      "en": "Glass Switch and Slider Contact",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "玻璃开关与滑块 Glass Switch and Slider Contact 拖动滑块、切换选项 AppGlassSwitch / AppGlassSlider Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/glass_controls.dart#L11-L281"
+    },
+    {
+      "id": "FMV-WK8-GLASS-008",
+      "name": "玻璃分段高亮",
+      "en": "Liquid Glass Segmented Control",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "glass",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
+      "code": [],
+      "keywords": "玻璃分段高亮 Liquid Glass Segmented Control 点击分类选项/搜索字段 AppGlassSegments<T> Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/glass_controls.dart#L282-L371"
+    },
+    {
+      "id": "FMV-WK8-NAV-001",
+      "name": "弹性玻璃 Dock",
+      "en": "Elastic Glass Dock Selection",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "navigation",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md",
+      "code": [],
+      "keywords": "弹性玻璃 Dock Elastic Glass Dock Selection 底部 Tab 选中或重新选中 GlassDock / _position / _press / _stretch Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/glass_dock.dart#L43-L215"
+    },
+    {
+      "id": "FMV-WK8-NAV-002",
+      "name": "速度驱动液体尾流",
+      "en": "Velocity Meniscus Stretch",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "navigation",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md",
+      "code": [],
+      "keywords": "速度驱动液体尾流 Velocity Meniscus Stretch 按住底栏滑动 → 放开 _move / _stretch Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/glass_dock.dart#L236-L355"
+    },
+    {
+      "id": "FMV-WK8-NAV-003",
+      "name": "选中项共用玻璃透镜",
+      "en": "Shared Dock Selection Lens",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "navigation",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md",
+      "code": [],
+      "keywords": "选中项共用玻璃透镜 Shared Dock Selection Lens Tab 指向另一项目 DockSelectionLens Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L808-L833"
+    },
+    {
+      "id": "FMV-WK8-NAV-004",
+      "name": "保留页面的斜向换片",
+      "en": "Retained Pane / Diagonal Archive Plane",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "navigation",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md",
+      "code": [],
+      "keywords": "保留页面的斜向换片 Retained Pane / Diagonal Archive Plane 切换发现/书架/本地页 _tabPlane / RetainedPane / ArchivePlaneTransition Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/pages.dart#L522-L580"
+    },
+    {
+      "id": "FMV-WK8-NAV-005",
+      "name": "毛玻璃固定顶栏",
+      "en": "Frosted Sticky Header + Feather Edge",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "navigation",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md",
+      "code": [],
+      "keywords": "毛玻璃固定顶栏 Frosted Sticky Header + Feather Edge 正文滚动穿过顶栏 ArchiveHeaderBar / FrostedHeader / GlassHeaderLayout Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L410-L559"
+    },
+    {
+      "id": "FMV-WK8-NAV-006",
+      "name": "底栏下沉边缘过渡",
+      "en": "Dock Underlay / Bottom Safe-Area Feather",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "navigation",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md",
+      "code": [],
+      "keywords": "底栏下沉边缘过渡 Dock Underlay / Bottom Safe-Area Feather 内容滚至 Dock 后面或手势区域 DockUnderlay Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_ui.dart#L564-L587"
+    },
+    {
+      "id": "FMV-WK8-SEARCH-001",
+      "name": "搜索键横向生长",
+      "en": "Search Icon → Full-width Jelly Bar",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "search",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-search.md",
+      "code": [],
+      "keywords": "搜索键横向生长 Search Icon → Full-width Jelly Bar 点击搜索按钮 → 顶栏全宽输入 _openSearch / _closeSearch Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/pages.dart#L408-L468"
+    },
+    {
+      "id": "FMV-WK8-SEARCH-002",
+      "name": "书名/作者/标签平滑切换",
+      "en": "Search-field Segmented Selection",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "search",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-search.md",
+      "code": [],
+      "keywords": "书名/作者/标签平滑切换 Search-field Segmented Selection 点击书名、作者、标签、ID _searchTabs / _selectSearchField Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/pages.dart#L937-L966"
+    },
+    {
+      "id": "FMV-WK8-SEARCH-003",
+      "name": "历史查询回填",
+      "en": "Search History Recall Without Route Jump",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "search",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-search.md",
+      "code": [],
+      "keywords": "历史查询回填 Search History Recall Without Route Jump 点击搜索历史条目 _recallSearch Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/pages.dart#L469-L503"
+    },
+    {
+      "id": "FMV-WK8-SEARCH-004",
+      "name": "保留主页的搜索叠层",
+      "en": "Search Plane Overlay / Retained Home",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "search",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-search.md",
+      "code": [],
+      "keywords": "保留主页的搜索叠层 Search Plane Overlay / Retained Home 展开搜索 → 展示筛选结果 → 收回 _buildWorkspace / ArchivePlaneTransition Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/pages.dart#L599-L819"
+    },
+    {
+      "id": "FMV-WK8-COVER-001",
+      "name": "封面同一身份飞向详情",
+      "en": "Shared Cover Hero Rect Flight",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "cover-shelf",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md",
+      "code": [],
+      "keywords": "封面同一身份飞向详情 Shared Cover Hero Rect Flight 点一本书 → 进入详情 PaperCoverRectTween / CoverHeroTag Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/motion_ui.dart#L105-L168"
+    },
+    {
+      "id": "FMV-WK8-COVER-002",
+      "name": "封面纸张弯曲与落位",
+      "en": "Paper Cover Bend / Landing Settle",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "cover-shelf",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md",
+      "code": [],
+      "keywords": "封面纸张弯曲与落位 Paper Cover Bend / Landing Settle 封面飞行接近落位 → 微弯回弹 PaperCoverFlight / PaperCoverBend / PaperCoverRender Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/motion_ui.dart#L264-L682"
+    },
+    {
+      "id": "FMV-WK8-COVER-003",
+      "name": "斜视角与遮挡同轨",
+      "en": "Cover Plane & Occlusion Continuity",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "cover-shelf",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md",
+      "code": [],
+      "keywords": "斜视角与遮挡同轨 Cover Plane & Occlusion Continuity 从倾斜书架封面飞向平面详情 PaperCoverPlane / occlusionFromHero Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/motion_ui.dart#L173-L263"
+    },
+    {
+      "id": "FMV-WK8-COVER-004",
+      "name": "图片真正解码后才入场",
+      "en": "Decoded Cover Arrival / No Skeleton Flash",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "cover-shelf",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md",
+      "code": [],
+      "keywords": "图片真正解码后才入场 Decoded Cover Arrival / No Skeleton Flash 封面图片加载完成 → 替代占位 CoverArrival Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/cover_arrival.dart#L9-L165"
+    },
+    {
+      "id": "FMV-WK8-COVER-005",
+      "name": "立体书架波浪与轮播",
+      "en": "3D Shelf Wave / File Carousel",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "cover-shelf",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md",
+      "code": [],
+      "keywords": "立体书架波浪与轮播 3D Shelf Wave / File Carousel 横向浏览书封 → 中心书本抬升/偏转 ArchiveFileCarousel / _WavePose Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/archive_wave.dart#L24-L770"
+    },
+    {
+      "id": "FMV-WK8-COVER-006",
+      "name": "惯性滑行与精准停格",
+      "en": "Friction → Detent Snap",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "cover-shelf",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md",
+      "code": [],
+      "keywords": "惯性滑行与精准停格 Friction → Detent Snap 滑动书架后松开 ArchiveScrollSimulation Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/archive_scroll_simulation.dart#L7-L93"
+    },
+    {
+      "id": "FMV-WK8-COVER-007",
+      "name": "封面可视区预热",
+      "en": "Viewport-Aware Cover Prewarm",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "cover-shelf",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md",
+      "code": [],
+      "keywords": "封面可视区预热 Viewport-Aware Cover Prewarm 临近下一本封面进入可视区 _LazyArchiveCover Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/archive_wave.dart#L948-L1089"
+    },
+    {
+      "id": "FMV-WK8-MOTION-001",
+      "name": "标题/细线逐层入场",
+      "en": "Archive Part Clip Reveal",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "content",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-content.md",
+      "code": [],
+      "keywords": "标题/细线逐层入场 Archive Part Clip Reveal 页面切换 → 标题、地址、分隔线陆续出现 ArchivePart / ArchiveReveal Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/archive_motion.dart#L31-L69"
+    },
+    {
+      "id": "FMV-WK8-MOTION-002",
+      "name": "异步结果批次级联",
+      "en": "Loaded Content Sequence",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "content",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-content.md",
+      "code": [],
+      "keywords": "异步结果批次级联 Loaded Content Sequence 搜索列表/目录一批数据到达 LoadedContentSequence / LoadedContentItem Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/motion_ui.dart#L1193-L1311"
+    },
+    {
+      "id": "FMV-WK8-MOTION-003",
+      "name": "依赖选项原位展开",
+      "en": "Animated Option Section",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "content",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-content.md",
+      "code": [],
+      "keywords": "依赖选项原位展开 Animated Option Section 开关启用 → 下方附属设置显现 AnimatedOptionSection Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/motion_ui.dart#L1312-L1376"
+    },
+    {
+      "id": "FMV-WK8-MOTION-004",
+      "name": "书架稳定对象补位",
+      "en": "Library Reflow Without Relayout Flash",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "content",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-content.md",
+      "code": [],
+      "keywords": "书架稳定对象补位 Library Reflow Without Relayout Flash 侧栏开详情、布局变宽、删除/筛选 LibraryReflowController / LibraryReflowRender Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/library_reflow.dart#L6-L353"
+    },
+    {
+      "id": "FMV-WK8-MOTION-005",
+      "name": "骨架图平滑交接正文",
+      "en": "Skeleton → Content Handoff",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "content",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-content.md",
+      "code": [],
+      "keywords": "骨架图平滑交接正文 Skeleton → Content Handoff 网络数据完成 → 实际页面被渲染 LoadingHandoff / _SkeletonRemainderRender Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/loading_handoff.dart#L6-L208"
+    },
+    {
+      "id": "FMV-WK8-MOTION-006",
+      "name": "悬浮状态提示收放",
+      "en": "Transient Feedback Notice",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "content",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-content.md",
+      "code": [],
+      "keywords": "悬浮状态提示收放 Transient Feedback Notice 操作成功/失败 → 小型反馈浮出收回 showNovelFeedback / NovelFeedbackNotice Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/app_interactions.dart#L128-L382"
+    },
+    {
+      "id": "FMV-WK8-READER-001",
+      "name": "阅读页抽屉与边距连续",
+      "en": "Reader Sheet Motion / Margin Clip",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "reader",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-reader.md",
+      "code": [],
+      "keywords": "阅读页抽屉与边距连续 Reader Sheet Motion / Margin Clip 阅读器选项 Sheet 打开/关闭 ReaderSheetMotion / ReaderPageMarginClipper Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/reader_sheet_motion.dart#L8-L313"
+    },
+    {
+      "id": "FMV-WK8-READER-002",
+      "name": "同一书页的翻页分层",
+      "en": "Reader Turn Part",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "reader",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-reader.md",
+      "code": [],
+      "keywords": "同一书页的翻页分层 Reader Turn Part 上一页→下一页 ReaderTurnPart / ReaderTurnScope Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/reader_turn_motion.dart#L154-L430"
+    },
+    {
+      "id": "FMV-WK8-READER-003",
+      "name": "阅读器跟随式浮动 Dock",
+      "en": "Reader Follow Dock",
+      "origin": "Wenku8 Flutter v0.5.6 · 24a31d1",
+      "family": "reader",
+      "platforms": [
+        "Flutter",
+        "Android/Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/wenku8-reader.md",
+      "code": [],
+      "keywords": "阅读器跟随式浮动 Dock Reader Follow Dock 读书时工具进入/退出 ReaderFollowDock / _ReaderFollowPlacement Wenku8 轻小说文库",
+      "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/reader_chrome.dart#L652-L801"
     }
   ]
 }
