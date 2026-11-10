@@ -1,10 +1,10 @@
-# Arc Reader Native 2.2.7
+# Arc Reader Native 2.2.8
 
 This release starts from the [official Wenku8 Flutter v0.5.6 tag](https://github.com/mikufoxxx/Wenku8_Flutter/releases/tag/v0.5.6), commit `24a31d1`. The public tag is a partial source snapshot. The build restores missing Dart modules and Android import, LAN, and speech plugins from [Wenku8 Flutter Next](https://github.com/yingxue6688/Wenku8_Flutter_Next/tree/50deba87938a188e5616c81e81be6a1db1b27d21) and missing preview and report art from the [Myfel1ne archive](https://github.com/Myfel1ne/Wenku8_Flutter/tree/1f54fa09f6aba16f810d47e77caa76235d519e0d). Both are pinned in the workflow. The official snapshot supplies the shelf, search and book-opening animation code.
 
 The original search UI queries the local shelf and the enabled online sources. Built-in Shuhai, D8 and Sudu rules search their public catalogs and read the chapters in the original reader, following directory and chapter pagination. Online favorites and local books share one shelf. The Download and Import tab opens the download center, which aggregates and reports chapter and task progress. Results are labelled by source and actions. Idejian entries open on the provider's platform. The application package includes selectors and links. The source manager lets users disable the built-in adapter or add compatible Legado rules.
 
-Android release package `com.c666249.arc_reader`, version code `18`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
+Android release package `com.c666249.arc_reader`, version code `19`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
 
 ## 2.2.1 minimal UI change
 
@@ -26,6 +26,14 @@ Android release package `com.c666249.arc_reader`, version code `18`. The distrib
 
 - Animated shared book, detail and chapter loading skeletons with a low-contrast shimmer (honours reduced-motion).
 - Each active online book download reports received bytes and sampled transfer speed, alongside chapter progress.
+
+## 2.2.8 persistent auto retry and user-configurable cooldown
+
+- Offline chapter tasks now remain queued or waiting after any failure; they re-attempt until the user explicitly pauses or removes them, persisting their next retry timestamp and failure count.
+- Download center offers server-aware exponential retry versus a user-set fixed 5–60 second retry interval (default 30 seconds). Failed tasks show a countdown and an immediate retry action.
+- Both modes leave the original successful download path untouched (650 ms existing host pacing, two existing workers), preserving download throughput on healthy sources.
+- HTTP 429 Retry-After remains respected even with a user-entered interval; the app cannot guarantee that a host rejecting requests will become available.
+- Pending tasks are restored automatically when the app relaunches; work only continues while Android keeps the Flutter process alive, not after a system force-stop. Package ID and release-signing certificate unchanged, versionCode 19.
 
 ## 2.2.7 anchored menus and resilient downloads
 

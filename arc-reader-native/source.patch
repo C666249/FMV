@@ -724,7 +724,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,900 @@
+@@ -0,0 +1,1044 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -762,6 +762,8 @@ index 0000000..dd7d63f
 +  String error;
 +  String retryNotice = '';
 +  String format;
++  int retryCount = 0;
++  DateTime? nextRetryAt;
 +  int transferredBytes = 0;
 +  double speedBytesPerSecond = 0;
 +  DateTime? speedSampleAt;
@@ -777,10 +779,12 @@ index 0000000..dd7d63f
 +    'author': book.author,
 +    'url': book.url.toString(),
 +    'source': book.source.raw,
-+    'status': status == 'running' ? 'paused' : status,
++    'status': status == 'running' ? 'queued' : status,
 +    'completed': completed,
 +    'error': error,
 +    'format': format,
++    'retryCount': retryCount,
++    'nextRetryAt': nextRetryAt?.toIso8601String(),
 +    'chapters': [
 +      for (final c in chapters) {'title': c.title, 'url': c.url.toString()},
 +    ],
@@ -818,7 +822,13 @@ index 0000000..dd7d63f
 +        id: (raw['id'] ?? '').toString(),
 +        book: book,
 +        status: switch (raw['status']) {
-+          'queued' || 'running' || null => 'paused',
++          'queued' || 'running' || null => 'queued',
++          'failed' => 'waiting',
++          'paused' when ((raw['error'] ?? '').toString().contains('HTTP 429') ||
++              (raw['error'] ?? '').toString().contains('HTTP 502') ||
++              (raw['error'] ?? '').toString().contains('书源限制批量访问') ||
++              (raw['error'] ?? '').toString().contains('书源服务器暂时故障'))
++              => 'waiting',
 +          final value => value.toString(),
 +        },
 +        completed: (raw['completed'] as num?)?.toInt() ?? 0,
@@ -826,6 +836,8 @@ index 0000000..dd7d63f
 +        format: raw['format'] == 'txt' ? 'txt' : 'epub',
 +        chapters: items,
 +      )
++      ..retryCount = (raw['retryCount'] as num?)?.toInt() ?? 0
++      ..nextRetryAt = DateTime.tryParse((raw['nextRetryAt'] ?? '').toString())
 +      ..finalTxt = raw['finalTxt'] as String?
 +      ..finalEpub = raw['finalEpub'] as String?;
 +  }
@@ -841,11 +853,94 @@ index 0000000..dd7d63f
 +  final _active = <String>{};
 +  Future<void> _writes = Future<void>.value();
 +  static const key = 'arc_reader_chapter_jobs_v1';
++  static const retryModeKey = 'arc_reader_retry_mode_v1';
++  static const retryIntervalKey = 'arc_reader_retry_interval_v1';
++  String retryMode = 'fixed';
++  int fixedRetrySeconds = 30;
++  final _retryTimers = <String, Timer>{};
++  LocalBookStore? _books;
++  LibraryState? _library;
 +
 +  Future<void> load() => _loading ??= _restore();
 +
++  Future<void> restoreAndResume(
++    LocalBookStore books,
++    LibraryState library,
++  ) async {
++    _books = books;
++    _library = library;
++    await load();
++    for (final job in jobs) {
++      if (job.status == 'waiting') {
++        _armRetry(job);
++      }
++    }
++    _runNext();
++  }
++
++  Future<void> setRetryMode(String value) async {
++    await load();
++    retryMode = value == 'server' ? 'server' : 'fixed';
++    ArcLegadoLite.configureDownloadRetry(retryMode, fixedRetrySeconds);
++    final prefs = await SharedPreferences.getInstance();
++    await prefs.setString(retryModeKey, retryMode);
++    notifyListeners();
++  }
++
++  Future<void> setFixedRetrySeconds(int value) async {
++    await load();
++    fixedRetrySeconds = value.clamp(5, 60).toInt();
++    ArcLegadoLite.configureDownloadRetry(retryMode, fixedRetrySeconds);
++    final prefs = await SharedPreferences.getInstance();
++    await prefs.setInt(retryIntervalKey, fixedRetrySeconds);
++    notifyListeners();
++  }
++
++  void _runNext() {
++    if (_active.isNotEmpty || _books == null || _library == null) return;
++    for (final job in jobs) {
++      if (job.status == 'queued') {
++        unawaited(start(job, _books!, _library!));
++        return;
++      }
++    }
++  }
++
++  void _armRetry(ArcChapterJob job) {
++    _retryTimers.remove(job.id)?.cancel();
++    if (job.status != 'waiting') return;
++    final until = job.nextRetryAt ?? DateTime.now();
++    final remaining = until.difference(DateTime.now());
++    final delay = remaining.isNegative ? Duration.zero : remaining;
++    _retryTimers[job.id] = Timer(delay, () {
++      _retryTimers.remove(job.id);
++      if (job.status != 'waiting') return;
++      job.status = 'queued';
++      job.nextRetryAt = null;
++      unawaited(_save().then((_) => _runNext()));
++    });
++  }
++
++  Future<void> _scheduleRetry(ArcChapterJob job, Object cause) async {
++    if (job.status == 'paused' || !jobs.contains(job)) return;
++    job.retryCount = (job.retryCount + 1).clamp(1, 1000000).toInt();
++    final seconds = retryMode == 'fixed'
++        ? fixedRetrySeconds
++        : (15 * (1 << (job.retryCount - 1).clamp(0, 4).toInt()))
++              .clamp(15, 240).toInt();
++    job.status = 'waiting';
++    job.error = cause.toString();
++    job.retryNotice = '等待自动重试（可立即重试）';
++    job.nextRetryAt = DateTime.now().add(Duration(seconds: seconds));
++    await _save();
++    _armRetry(job);
++  }
++
 +  Future<void> _restore() async {
 +    final prefs = await SharedPreferences.getInstance();
++    retryMode = prefs.getString(retryModeKey) == 'server' ? 'server' : 'fixed';
++    fixedRetrySeconds = (prefs.getInt(retryIntervalKey) ?? 30).clamp(5, 60).toInt();
++    ArcLegadoLite.configureDownloadRetry(retryMode, fixedRetrySeconds);
 +    try {
 +      final data = jsonDecode(prefs.getString(key) ?? '[]');
 +      if (data is List) {
@@ -889,11 +984,16 @@ index 0000000..dd7d63f
 +      },
 +    );
 +    if (job.status == 'complete') return job;
++    _books = books;
++    _library = library;
++    _retryTimers.remove(job.id)?.cancel();
 +    job.format = format == 'txt' ? 'txt' : 'epub';
 +    job.status = 'queued';
++    job.nextRetryAt = null;
++    job.retryCount = 0;
 +    job.error = '';
 +    await _save();
-+    unawaited(start(job, books, library));
++    _runNext();
 +    return job;
 +  }
 +
@@ -912,6 +1012,8 @@ index 0000000..dd7d63f
 +        job.status == 'running' ||
 +        job.status == 'complete')
 +      return;
++    _books = books;
++    _library = library;
 +    _active.add(job.id);
 +    job.status = 'running';
 +    job.error = '';
@@ -1002,18 +1104,6 @@ index 0000000..dd7d63f
 +          }
 +          if (data == null) {
 +            job.retryNotice = '';
-+            final message = lastError.toString();
-+            final limited = message.contains('HTTP 429');
-+            final unavailable = message.contains('HTTP 502') ||
-+                message.contains('HTTP 503') || message.contains('HTTP 504');
-+            if (limited || unavailable) {
-+              job.status = 'paused';
-+              job.error = limited
-+                  ? '书源限制批量访问（HTTP 429），已保存进度；稍后点继续'
-+                  : '书源服务器暂时故障，已保存进度；稍后点继续';
-+              notifyListeners();
-+              return;
-+            }
 +            firstFailure ??=
 +                FormatException('第${i + 1}章失败（可续传）：$lastError');
 +            return;
@@ -1025,6 +1115,7 @@ index 0000000..dd7d63f
 +          await temporary.rename(part.path);
 +          ready[i] = true;
 +          job.completed++;
++          job.retryCount = 0;
 +          notifyListeners();
 +          sinceCheckpoint++;
 +          if (sinceCheckpoint >= 8) {
@@ -1095,22 +1186,17 @@ index 0000000..dd7d63f
 +      await library.setLocalBookHidden(novel.id, false);
 +      job.status = 'complete';
 +      job.error = '';
++      job.nextRetryAt = null;
++      job.retryCount = 0;
 +      await _save();
 +    } catch (e) {
 +      if (job.status != 'paused') {
-+        job.status = 'failed';
-+        job.error = e.toString();
-+        await _save();
++        await _scheduleRetry(job, e);
 +      }
 +    } finally {
 +      _active.remove(job.id);
 +      notifyListeners();
-+      for (final next in jobs.reversed) {
-+        if (next.status == 'queued') {
-+          unawaited(start(next, books, library));
-+          break;
-+        }
-+      }
++      _runNext();
 +    }
 +  }
 +
@@ -1120,27 +1206,34 @@ index 0000000..dd7d63f
 +    LibraryState library,
 +  ) async {
 +    if (job.status == 'complete' || job.status == 'running') return;
++    _books = books;
++    _library = library;
++    _retryTimers.remove(job.id)?.cancel();
 +    job.status = 'queued';
++    job.nextRetryAt = null;
 +    job.error = '';
 +    job.retryNotice = '';
 +    await _save();
-+    await start(job, books, library);
++    _runNext();
 +  }
 +
 +  Future<void> pause(ArcChapterJob job) async {
-+    if (job.status == 'running' || job.status == 'queued') {
++    if (job.status == 'running' || job.status == 'queued' ||
++        job.status == 'waiting') {
++      _retryTimers.remove(job.id)?.cancel();
 +      job.status = 'paused';
++      job.nextRetryAt = null;
++      job.retryNotice = '';
 +      await _save();
 +    }
 +  }
 +
 +  Future<void> remove(ArcChapterJob job) async {
-+    if (_active.contains(job.id)) {
-+      await pause(job);
-+      return;
-+    }
++    _retryTimers.remove(job.id)?.cancel();
++    if (_active.contains(job.id)) await pause(job);
 +    jobs.remove(job);
 +    await _save();
++    _runNext();
 +  }
 +}
 +
@@ -1293,10 +1386,55 @@ index 0000000..dd7d63f
 +          ? '正在生成电子书并导入'
 +          : '下载中',
 +    'paused' => '已暂停',
++    'waiting' => '等待自动重试',
 +    'complete' => '已导入书架',
 +    'failed' => '下载失败',
 +    _ => '等待继续',
 +  };
++
++  Widget _retrySettings() => ContentPanel(
++    child: Column(
++      crossAxisAlignment: CrossAxisAlignment.stretch,
++      children: [
++        const AppText(
++          '失败后自动重试',
++          style: TextStyle(fontWeight: FontWeight.w700),
++        ),
++        const SizedBox(height: 10),
++        SegmentedButton<String>(
++          segments: const [
++            ButtonSegment(value: 'server', label: Text('服务器退避')),
++            ButtonSegment(value: 'fixed', label: Text('自定义间隔')),
++          ],
++          selected: {queue.retryMode},
++          onSelectionChanged: (modes) => queue.setRetryMode(modes.first),
++        ),
++        if (queue.retryMode == 'fixed') ...[
++          const SizedBox(height: 10),
++          AppText('每隔 ${queue.fixedRetrySeconds} 秒重试（5–60 秒）'),
++          Slider(
++            value: queue.fixedRetrySeconds.toDouble(),
++            min: 5,
++            max: 60,
++            divisions: 11,
++            label: '${queue.fixedRetrySeconds} 秒',
++            onChanged: (value) => queue.setFixedRetrySeconds(value.round()),
++          ),
++        ],
++        const AppText(
++          '正常下载速度不变。只有请求失败才计时；限流时仍遵守书源明确要求的 Retry-After。',
++          style: TextStyle(fontSize: 12),
++        ),
++      ],
++    ),
++  );
++
++  String _countdown(ArcChapterJob job) {
++    final until = job.nextRetryAt;
++    if (until == null) return '即将重试';
++    final seconds = until.difference(DateTime.now()).inSeconds;
++    return seconds <= 0 ? '即将重试' : '${seconds + 1} 秒后自动重试';
++  }
 +
 +  @override
 +  Widget build(BuildContext context) => ArchiveFeaturePage(
@@ -1343,6 +1481,8 @@ index 0000000..dd7d63f
 +              ),
 +            ),
 +            const SizedBox(height: 14),
++            _retrySettings(),
++            const SizedBox(height: 14),
 +            if (tasks == 0) const AppText('还没有下载任务'),
 +            for (final job in queue.jobs)
 +              _downloadCard(
@@ -1353,7 +1493,9 @@ index 0000000..dd7d63f
 +                    ? '等待目录'
 +                    : '${job.completed} / ${job.count} 章',
 +                error: job.error,
-+                notice: job.retryNotice,
++                notice: job.status == 'waiting'
++                    ? '${_countdown(job)} · ${job.retryNotice}'
++                    : job.retryNotice,
 +                speed: job.status == 'running' ? _jobSpeed(job) : null,
 +                actions: [
 +                  if (job.status == 'running' || job.status == 'queued')
@@ -1361,11 +1503,13 @@ index 0000000..dd7d63f
 +                      onPressed: () => queue.pause(job),
 +                      child: const Text('暂停'),
 +                    ),
-+                  if (job.status == 'paused' || job.status == 'failed')
++                  if (job.status == 'paused' || job.status == 'failed' ||
++                      job.status == 'waiting')
 +                    TextButton(
 +                      onPressed: () =>
 +                          queue.resume(job, widget.books, widget.library),
-+                      child: Text(job.status == 'paused' ? '继续' : '重试'),
++                      child: Text(job.status == 'waiting'
++                          ? '立即重试' : '继续'),
 +                    ),
 +                  if (job.status == 'complete') ...[
 +                    TextButton(
@@ -1892,7 +2036,7 @@ new file mode 100644
 index 0000000..afc6ae8
 --- /dev/null
 +++ b/lib/arc_sources.dart
-@@ -0,0 +1,1220 @@
+@@ -0,0 +1,1238 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -2047,6 +2191,19 @@ index 0000000..afc6ae8
 +  static final _hostCooldown = <String, DateTime>{};
 +  static final _hostFailures = <String, int>{};
 +  static final _hostSuccesses = <String, int>{};
++  static String _downloadRetryMode = 'fixed';
++  static int _fixedRetrySeconds = 30;
++
++  // Download settings apply to failures only, never to successful page requests.
++  static void configureDownloadRetry(String mode, int intervalSeconds) {
++    final previous = _downloadRetryMode;
++    _downloadRetryMode = mode == 'server' ? 'server' : 'fixed';
++    _fixedRetrySeconds = intervalSeconds.clamp(5, 60).toInt();
++    if (previous != _downloadRetryMode && _downloadRetryMode == 'fixed') {
++      // Restore the existing 650 ms successful-request schedule.
++      _hostPace.clear();
++    }
++  }
 +  static final HttpClient _client = HttpClient()
 +    ..connectionTimeout = const Duration(seconds: 5)
 +    ..idleTimeout = const Duration(seconds: 20);
@@ -2092,11 +2249,16 @@ index 0000000..afc6ae8
 +        status != 504) return;
 +    final failures = ((_hostFailures[host] ?? 0) + 1).clamp(1, 5).toInt();
 +    _hostFailures[host] = failures;
-+    final pace = _hostPace[host] ?? 650;
-+    _hostPace[host] = status == 429
-+        ? (pace * 1.7).round().clamp(1250, 6500).toInt()
-+        : (pace * 1.25).round().clamp(750, 3500).toInt();
-+    var seconds = status == 429
++    if (_downloadRetryMode == 'server') {
++      final pace = _hostPace[host] ?? 650;
++      _hostPace[host] = status == 429
++          ? (pace * 1.7).round().clamp(1250, 6500).toInt()
++          : (pace * 1.25).round().clamp(750, 3500).toInt();
++    }
++    // Fixed mode does not slow successful chapters; server mode adapts.
++    var seconds = _downloadRetryMode == 'fixed'
++        ? _fixedRetrySeconds
++        : status == 429
 +        ? 15 * (1 << (failures - 1).clamp(0, 3).toInt())
 +        : 3 * (1 << (failures - 1).clamp(0, 3).toInt());
 +    // The server's Retry-After (seconds or HTTP date) is a lower bound.
@@ -2125,7 +2287,7 @@ index 0000000..afc6ae8
 +    await _waitHostTurn(url.host);
 +    final request = await _client.getUrl(url).timeout(const Duration(seconds: 8));
 +    request.followRedirects = false;
-+    request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.2.7');
++    request.headers.set(HttpHeaders.userAgentHeader, 'ArcReader/2.2.8');
 +    final response = await request.close().timeout(const Duration(seconds: 12));
 +    if (response.isRedirect) throw const FormatException('书源重定向，停止访问');
 +    if (response.statusCode != 200) {
@@ -4385,7 +4547,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.7+18
++version: 2.2.8+19
  
  environment:
    sdk: ^3.11.3
