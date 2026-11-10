@@ -1416,7 +1416,7 @@ index 0000000..dd7d63f
 +              ),
 +            ),
 +            GlassMenuItem(
-+              icon: CupertinoIcons.clock_arrow_circlepath,
++              icon: CupertinoIcons.time,
 +              label: '服务器退避',
 +              selected: queue.retryMode == 'server',
 +              onPressed: () => unawaited(queue.setRetryMode('server')),
