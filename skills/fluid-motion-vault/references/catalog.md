@@ -44,7 +44,7 @@ Fluid Motion Vault 现在分为两类：
 
 ## FMV-DISCLOSURE-TODO-001 · Todo 弹性展开箭头（Todo Disclosure Chevron）
 别名：Todo Chevron、清单展开箭头、Accordion Arrow、Disclosure Arrow、下箭头旋转上箭头。  
-读取：[motion/todo-disclosure-chevron.md](motion/todo-disclosure-chevron.md)
+**唯一合规方案：Nexa 双线几何 Chevron，中心旋转，禁止字符图标。** 读取：[motion/todo-disclosure-chevron.md](motion/todo-disclosure-chevron.md) · [Icon Policy](icon-policy.md)
 
 ## FMV-DISCLOSURE-CASCADE-001 · 逐项级联抽屉展开（Progressive Disclosure Cascade）
 别名：Todo Checklist Cascade、逐项展开、逐级展开、一项项出来、Accordion Stagger、Drawer Cascade、Progressive Reveal。  

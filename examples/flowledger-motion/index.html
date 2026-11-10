@@ -3,6 +3,7 @@
 <meta name="theme-color" content="#f4f0eb"/><title>FlowLedger Motion Lab | FMV 3.1</title>
 <link rel="stylesheet" href="./style.css"/></head>
 <body>
+<svg class="fmv-vector-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="fl-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/></symbol><symbol id="fl-stats" viewBox="0 0 24 24"><path d="M3 18h18M6 15V9m6 6V4m6 11v-5"/></symbol><symbol id="fl-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="fl-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol><symbol id="fl-left" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol><symbol id="fl-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6M3 4v5h5"/></symbol><symbol id="fl-coffee" viewBox="0 0 24 24"><path d="M5 8h12v6a6 6 0 0 1-12 0Zm12 1h2a3 3 0 0 1 0 6h-2M8 3v3m5-3v3"/></symbol><symbol id="fl-train" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="16" rx="3"/><path d="M6 11h12m-9 5h1m4 0h1M8 19l-2 3m10-3 2 3"/></symbol><symbol id="fl-market" viewBox="0 0 24 24"><path d="M4 8h16l-2 13H6L4 8Zm-2 0 3-5h14l3 5M9 13h6"/></symbol><symbol id="fl-games" viewBox="0 0 24 24"><path d="M6 9h12l3 7a3 3 0 0 1-5 3l-2-2h-4l-2 2a3 3 0 0 1-5-3l3-7ZM8 12v4m-2-2h4m7-1h.1"/></symbol><symbol id="fl-misc" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM2 10l10-6 10 6M9 13v4m6-4v4"/></symbol></defs></svg>
 <div class="canvas">
   <aside class="editorial">
     <div class="mast"><span class="dot"></span>PERSONAL APP STACK <span class="slash">/</span> MOTION VAULT</div>
@@ -11,24 +12,24 @@
     <p class="lead">不只是左滑删除。触碰、受阻、越过档位、触觉确认、抛出，再让剩下的卡片自然归位。</p>
     <div class="features"><div><b>01</b><span>Elastic Segment</span><small>底部胶囊移动 / 420ms</small></div><div><b>02</b><span>Rubber Resistance</span><small>双档触觉阻力 / 指尖距离</small></div><div><b>03</b><span>Flight + FLIP</span><small>斜上飞出 / 连续补位</small></div></div>
     <div class="reference"><span>DNA SOURCE</span>FlowLedger v2.1.14 <small>Android View · 原生物理参数提炼</small></div>
-    <button id="restore" class="restore" type="button"><span>↺</span> 恢复演示账单</button>
+    <button id="restore" class="restore" type="button"><span><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-restore"></use></svg></span> 恢复演示账单</button>
   </aside>
   <main class="device-area">
     <section class="phone" aria-label="FlowLedger 交互动画预览">
       <header class="app-header"><div><span class="app-kicker">GOOD EVENING</span><h2>流向<span>·</span> 记账</h2><div class="app-subtitle">每一笔，都清晰可见。</div></div><div class="avatar" aria-hidden="true">L.</div></header>
       <div class="app-body">
         <section class="page active" data-page="0" aria-labelledby="nav0">
-          <div class="balance"><div class="balance-label">本月支出 <span class="live-dot"></span></div><div class="balance-number"><sup>¥</sup><span id="total">2,147.50</span></div><div class="balance-footer"><span>比上月节省 <b>12.8%</b></span><span class="spark">↗</span></div></div>
-          <div class="line-heading"><h3>近期流水</h3><small>向左滑动试试 <span class="arrow">←</span></small></div>
+          <div class="balance"><div class="balance-label">本月支出 <span class="live-dot"></span></div><div class="balance-number"><sup>¥</sup><span id="total">2,147.50</span></div><div class="balance-footer"><span>比上月节省 <b>12.8%</b></span><span class="spark"><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-arrow"></use></svg></span></div></div>
+          <div class="line-heading"><h3>近期流水</h3><small>向左滑动试试 <span class="arrow"><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-left"></use></svg></span></small></div>
           <div id="ledger" class="ledger" aria-label="可以左右拖拽的演示交易"></div>
           <p class="gesture-tip">轻滑至第一档编辑 · 继续左滑至第二档删除</p>
         </section>
         <section class="page" data-page="1" aria-labelledby="nav1"><div class="section-head">发现规律</div><h3 class="big-title">钱流向了<br/><i>什么地方？</i></h3><div class="stat-card"><div class="donut"><div class="hole"><small>本月消费</small><b>¥2,147</b></div></div><div class="legend"><span><i style="background:#d86e5f"></i>餐饮 <b>46%</b></span><span><i style="background:#202522"></i>交通 <b>28%</b></span><span><i style="background:#e8c2a3"></i>其他 <b>26%</b></span></div></div><p class="note">试试点击底部任意标签——注意同一个选中胶囊如何伸展、移动并回弹。</p></section>
         <section class="page" data-page="2" aria-labelledby="nav2"><div class="section-head">你的空间</div><h3 class="big-title">偏好与<br/><i>触感。</i></h3><div class="setting-row"><span>触觉反馈 <small>设备支持时轻震动</small></span><label class="switch"><input id="haptics" type="checkbox" checked/><span></span></label></div><div class="setting-row"><span>减少动态效果 <small>遵循系统偏好</small></span><span class="setting-value" id="reduce-motion">自动</span></div><div class="setting-row"><span>动画来源 <small>FlowLedger 2.1.14</small></span><span class="setting-value">FMV 3.1</span></div><div class="tip-card">这是一份独立视觉案例。没有接入支付监听、账户或数据库。</div></section>
       </div>
-      <nav class="bottom" aria-label="页面切换"><div id="selection" class="selection" aria-hidden="true"></div><button id="nav0" class="nav-item selected" data-tab="0" aria-current="page" type="button"><span class="nav-icon">⌂</span>首页</button><button id="nav1" class="nav-item" data-tab="1" type="button"><span class="nav-icon">◴</span>统计</button><button id="nav2" class="nav-item" data-tab="2" type="button"><span class="nav-icon">⚙</span>设置</button></nav>
+      <nav class="bottom" aria-label="页面切换"><div id="selection" class="selection" aria-hidden="true"></div><button id="nav0" class="nav-item selected" data-tab="0" aria-current="page" type="button"><span class="nav-icon"><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-home"></use></svg></span>首页</button><button id="nav1" class="nav-item" data-tab="1" type="button"><span class="nav-icon"><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-stats"></use></svg></span>统计</button><button id="nav2" class="nav-item" data-tab="2" type="button"><span class="nav-icon"><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-settings"></use></svg></span>设置</button></nav>
     </section>
-    <div class="under-phone"><span>DRAG ME</span><div class="finger">☝</div><span> &amp; RELEASE</span></div>
+    <div class="under-phone"><span>DRAG ME</span><div class="finger"><svg class="fl-svg-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#fl-left"></use></svg></div><span> &amp; RELEASE</span></div>
   </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>

@@ -4,7 +4,7 @@
 
 ## 角色
 
-- **FMV 3.2** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
+- **FMV 3.2.1** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
 - **Apple Fluid 4.0.3** (`baselines/apple-fluid-app-design-4.0.3.skill`)：怎么设计？布局、视觉层次、iOS 风格、质量验收。该文件原样留作只读基线；不要自动升版。
 - **App Forge 1.0** (`skills/app-forge/SKILL.md`)：怎么真正复用？源码、API、测试、依赖、版本化集成。
 - **统一目录** (`catalog/components.json`)：用户需求 → 搜索资产 → 阅读 Skill → 选择独立实现 → 测试 → 集成。
@@ -16,6 +16,12 @@
 - **可运行四页面样板**：`examples/starter-web/`，离线打包为 `docs/showcase.html`，不要将演示数据/模拟 Agent 结果作为真实工具返回。
 - **验证关卡**：`design/quality-gates.md` + `tests/validate_design.py`，视觉、性能、无障碍、真机都要分别报告。
 - **Android 移植**：先读 `design/android-porting.md`，现成 Web Demo ≠ Compose/Android 已实现。
+
+## P0：功能图标绝不使用文字字符
+
+全项目禁止将 Unicode 字符、Emoji、HTML 实体、CSS `content` 或 `Text`／`span` 文本作为功能图标。**必须**是 SVG/Canvas/CustomPainter/VectorDrawable/CSS border 等真实几何图形，参考 [FMV 强制 Icon Policy](skills/fluid-motion-vault/references/icon-policy.md)。
+
+遇到「Nexa 级项逐联、展开箭头旋转」，无条件采用 `FMV-DISCLOSURE-TODO-001` 的原版 8×8px 双边框几何，绕自身中心 180°、420ms 弹性过渡，不能退回字符箭头、两种字符互换或随意换形状。配合 `FMV-DISCLOSURE-CASCADE-001` 同步展开。此规则高于旧 Demo 和默认设计模板。
 
 ## 选择流程
 
@@ -38,7 +44,7 @@
 - “好看的 Agent 工具调用轨迹” → `APP-AGENT-PANEL-CANDIDATE`，尚未蒸馏成独立组件，不能假装已经可直接复用。
 
 
-## FlowLedger v2.1.14 — FMV 3.2 专用路由
+## FlowLedger v2.1.14 — FMV 3.2.1 专用路由
 
 用户提“底部 Tab 橡胶”“卡片左滑有阻力、两档震动”“删账单右上斜飞”“删除后下面自动补齐”时，优先依次阅读：
 1. `skills/fluid-motion-vault/references/motion/ledger-elastic-tab.md`
@@ -49,7 +55,7 @@
 按 `catalog/components.json` 找精确原生 Kotlin 源、Demo 和纯运动模型。`FlowLedger` 项目的业务删除回调不得被 FMV 组件包代替，绝不可修改支付监听、原账本、数据库与通知；只读参考固定 commit。Web/Android Haptic 不等价，未做真机测试不标记 verified。
 
 
-## FMV 3.2.0 · Wenku8 Flutter 原版 UI / Motion / Layout 路由
+## FMV 3.2.1.0 · Wenku8 Flutter 原版 UI / Motion / Layout 路由
 
 用户提「Wenku8 玻璃菜单从按钮长出来」「顶底栏 sticky 模糊」「页面切换小组件微晃」「封面飞向详情并弹性落位」「搜索栏下方书名/作者/标签切换」时，先读以下明确的参考文件：
 

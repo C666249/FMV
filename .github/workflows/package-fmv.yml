@@ -1,4 +1,4 @@
-name: Package FMV v3.2.0 Skill
+name: Package FMV v3.2.1 Skill
 on:
   push:
     branches: ['main', 'feature/**']
@@ -6,6 +6,7 @@ on:
       - 'skills/fluid-motion-vault/**'
       - 'catalog/components.json'
       - 'tests/validate_wenku8.py'
+      - 'tests/validate_icon_policy.py'
       - 'scripts/build-fmv-skill.py'
       - '.github/workflows/package-fmv.yml'
   workflow_dispatch:
@@ -22,13 +23,14 @@ jobs:
         run: |
           python3 tests/validate_catalog.py
           python3 tests/validate_wenku8.py
+          python3 tests/validate_icon_policy.py
       - name: Create portable .skill archive
         run: |
           python3 scripts/build-fmv-skill.py
           python3 - <<'PY'
           from pathlib import Path
           import zipfile
-          p=Path('dist/fluid-motion-vault-v3.2.0.skill')
+          p=Path('dist/fluid-motion-vault-v3.2.1.skill')
           assert p.is_file()
           with zipfile.ZipFile(p) as z:
               assert z.testzip() is None
@@ -37,6 +39,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Fluid-Motion-Vault-v3.2.0-skill
-          path: dist/fluid-motion-vault-v3.2.0.skill
+          name: Fluid-Motion-Vault-v3.2.1-skill
+          path: dist/fluid-motion-vault-v3.2.1.skill
           if-no-files-found: error

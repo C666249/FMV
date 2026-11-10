@@ -13,7 +13,7 @@
 
 因此视觉上像内容从折叠缝里**一层层被释放出来**，而不是整块突然出现，也不是每行彼此无关地淡入。
 
-这是 Vault 中标准的 **Checklist / Accordion / expandable group 多行内容展开**模式。与箭头配套时，组合 `FMV-DISCLOSURE-TODO-001`。
+这是 Vault 中标准的 **Checklist / Accordion / expandable group 多行内容展开**模式。出现展开箭头时，**强制**组合 `FMV-DISCLOSURE-TODO-001` 中 Nexa 原版 8×8 双边框几何 Chevron，禁止 Unicode 字符箭头或其它文字字形，参照 [全局图标规范](../icon-policy.md)。
 
 ## 源码蒸馏（Source Distillation）
 

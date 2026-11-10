@@ -2,7 +2,7 @@
 name: fluid-motion-vault
 description: UI 动效与动态背景模式库（Fluid Motion Vault）。用于选择、实现、适配和移植可复用的 UI 动效与背景视觉，包括控件状态变化、导航、卡片、数字、菜单、液体/果冻反馈，以及粒子场、GPU 环境背景等。Use for UI animation, micro-interactions, ambient backgrounds, particle fields, GPU visuals, and web-to-mobile motion porting.
 metadata:
-  version: "3.2.0"
+  version: "3.2.1"
   library: "Fluid Motion Vault｜流体动效库"
   language: "zh-CN + English terminology"
 ---
@@ -12,6 +12,12 @@ metadata:
 这是一个**以中文为主、关键技术术语保留英文**的 UI 动效 + 动态背景模式库。现在明确分为 `references/motion/` 与 `references/backgrounds/` 两类。
 
 使用本 Skill 时，不要只按“看起来很炫”来选动画，而要先判断：**哪个 UI 对象（Object）发生了什么状态变化（State Change），以及它在变化前后是否应该保持同一个对象身份（Object Identity）**。
+
+## P0 硬规则：所有功能图标必须是真实几何／矢量图形
+
+**全局禁止**以 Unicode 字符、Emoji、文字字形、HTML 实体或 CSS `content` 字符模拟功能图标，包括箭头、下拉、菜单、搜索、设置、星标和 Tab 图标。禁止 `Text('...')`、`<span>字符</span>`、`innerText` 等字符冒充图标；即使旧示例曾采用也不能复用。**必须**使用 SVG Path、CSS 边框几何、Canvas/CustomPainter、VectorDrawable 或形状吻合的真实图标资源。完整禁令：[Icon Policy](references/icon-policy.md)。
+
+**Nexa 展开箭头唯一默认**：`FMV-DISCLOSURE-TODO-001` 的原版几何 Chevron（8×8px 的 2px 双边框），**自身视觉中心**旋转 180°（CSS 45°→225°，420ms，一次轻微弹性越界），和 `FMV-DISCLOSURE-CASCADE-001` 同步展开。不得用字符箭头/三角形、文字字体或上下两个图标互换，不得退回「简单做一个向下符号」。缺少实现时应绘制 Path，不能使用字符兜底。此规则优先于旧 Demo、组件默认样式和通用建议。
 
 ## 使用流程（Workflow）
 
@@ -84,9 +90,9 @@ metadata:
 
 - **直接操控（Direct Manipulation）**：拖拽时尽量 1:1 跟手；松手后再使用 spring / snap。
 - **可中断（Interruptible）**：新输入应尽量能打断或重定向正在进行的动画。
-- **展开箭头默认规范**：标准 Disclosure / Accordion / 清单展开箭头优先使用 `FMV-DISCLOSURE-TODO-001` 的同一对象 180° 弹性旋转，不做 glyph swap 或生硬瞬时翻转。
+- **展开箭头强制规范**：必须使用 `FMV-DISCLOSURE-TODO-001` 的 Nexa 几何双边框 Chevron；绕自身中心旋转 180°、420ms 轻微弹性落位；**不允许文本字符箭头、Glyph 替换或两张上下图标交换**。交付前必须检查其图形来源、旋转中心和状态同步。
 - **逐项展开默认规范**：当展开的是多行子清单/设置组/工具调用明细时，优先使用 `FMV-DISCLOSURE-CASCADE-001`：先释放真实容器高度，再以有上限的 stagger 逐项 reveal；收起倒序回收；快速反向必须从当前高度与当前行状态 Retarget，不能重置后重播。
-- **Todo 组合规范**：用户说“像 Nexa Todo 那样展开”时，默认同时组合 `FMV-DISCLOSURE-TODO-001`（箭头）+ `FMV-DISCLOSURE-CASCADE-001`（内容），除非用户明确只要其中一部分。
+- **Todo 组合规范**：用户说“像 Nexa Todo 那样展开”时，**强制**组合 `FMV-DISCLOSURE-TODO-001`（几何箭头）+ `FMV-DISCLOSURE-CASCADE-001`（逐项抽屉），除非明确只要其中一部分；任何旧字符箭头示例都不再属于合格实现。
 - **语义优先（Semantics First）**：粒子、光效等装饰不能承担唯一的状态表达。
 - **高频操作克制**：频繁点击/切换不要默认使用很长的表现性动画，除非用户明确要求。
 - Web 端保留键盘/焦点行为；移动端保留合适触控范围和平台可访问性语义。

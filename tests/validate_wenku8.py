@@ -17,7 +17,7 @@ assert Counter(x["id"].split("-")[2] for x in assets) == EXPECTED
 assert len({x["id"] for x in assets}) == len(assets)
 
 skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-assert 'version: "3.2.0"' in skill
+assert 'version: "3.2.1"' in skill
 for path in [
     "references/case-studies/wenku8-flutter-v056.md",
     "references/layout/wenku8-layout-system.md",
@@ -57,4 +57,4 @@ for p in SKILL.rglob("*"):
     if p.is_file():
         assert p.suffix == ".md", "Unexpected bundled file: " + str(p)
 
-print("PASS: FMV 3.2.0, 34 pinned Wenku8 patterns, 8 layout rules, no copied upstream binaries")
+print("PASS: FMV 3.2.1, 34 pinned Wenku8 patterns, 8 layout rules, no copied upstream binaries")
