@@ -12,7 +12,7 @@ for entry in registry['assets']:
     assert (BASE/code).is_file(),f"Missing source code: {code}"
   if entry['level']=='candidate':assert entry['code']==[],entry
 fmv=(BASE/'skills/fluid-motion-vault/SKILL.md').read_text()
-assert 'version: "3.1.0"' in fmv
+assert 'version: "3.2.0"' in fmv
 for id in ('FMV-DRAG-REORDER-001','FMV-DRAG-YIELD-001','FMV-CARD-FLIP-001','FMV-NAV-LEDGER-TAB-001','FMV-GESTURE-LEDGER-SWIPE-001','FMV-CARD-LEDGER-FLIGHT-001','FMV-LIST-LEDGER-REFLOW-001'):
   assert id in fmv
 source=json.loads((BASE/'catalog/source-manifest.json').read_text())
@@ -22,4 +22,4 @@ for entry in source:
 for file in ['baselines/fluid-motion-vault-2.9.0.skill','baselines/apple-fluid-app-design-4.0.3.skill']:
  assert zipfile.is_zipfile(BASE/file)
  assert any(x['sha256']==hashlib.sha256((BASE/file).read_bytes()).hexdigest() for x in source)
-print(f"PASS: {len(registry['assets'])} catalog entries, FMV 3.1, 5 source baselines verified")
+print(f"PASS: {len(registry['assets'])} catalog entries, FMV 3.2, 5 source baselines verified")

@@ -1,3 +1,11 @@
+## FMV 3.2.0 · Wenku8 Flutter v0.5.6 原版组件与布局研究 · 2026-11-10
+
+- 原 FMV Skill 原地升级：新增 **34 个**官方源码链接的 documented 模式：Glass 8、Navigation 6、Search 4、Cover/Shelf 7、Content 6、Reader 3。
+- 新增中文版详尽学习报告、官方发现/阅读/设置页截图链接、八条 Editorial Archive 布局思想与迁移优先级；全量 pinned commit 来源及 Reduced Motion/交互约束。
+- `catalog/components.json` 机器索引拓展至 47 项；新增 `FMV-WK8-*` 专项来源字段。更新 AGENTS/Skill 导航、验证脚本，提供可重复打包的 `.skill`（ZIP）工件。
+- 此次不拷贝官方完整 Dart 源码、不把其截图或版权图像打包进 Skill；未做 Android 真机 1:1 动效验证，统一登记为 `documented`。
+- FMV 3.1、App Forge、Apple Fluid 基线和 Arc Reader/FlowLedger/Lunaxy 稳定业务源码均不修改。
+
 ## 2.1.0 · FlowLedger Motion DNA · FMV 3.1.0
 
 - **原有 FMV Skill 原地迭代**：新增 4 个 FlowLedger 原生动画模式：底部弹性 Tab、双档手势阻力/触觉、卡片弧形右上飞出、稳定 ID FLIP 补位。
