@@ -31,6 +31,10 @@ metadata:
 
 以上均为从 V133 提取/改编的 **extracted-beta**，并非用户现有 Lunaxy 原代码替换件。运行演示 `docs/index.html`，测试 `node --test tests/*.test.mjs`。
 
+## 功能图标门禁（P0）
+
+所有从 FMV 移植的按钮、导航、展开箭头都禁止 Unicode/Emoji/HTML 实体/文字符号作为图标；必须真实绘制路径或使用几何一致的矢量资源。Nexa Todo 的 Chevron 唯一默认规范见 [`FMV-DISCLOSURE-TODO-001`](../fluid-motion-vault/references/motion/todo-disclosure-chevron.md) 和 [Icon Policy](../fluid-motion-vault/references/icon-policy.md)。任何从旧示例拷来的字符箭头必须在集成前纠正。
+
 ## 源码隔离规则（必须遵守）
 
 - **源项目永远只读**：不要修改 `LunaxyMusic-V133-Stable-Source.zip`、`Nexa-V1.0.25-Stable.zip`、`LumiFloat-V0.5.7-Stable-Source.zip` 或生产 GitHub 的 main/stable。

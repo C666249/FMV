@@ -25,3 +25,11 @@
 3. **源码拆分**：不要直接复制 Lunaxy 超大 Activity 或 Nexa 超大 HTML；提炼成独立模块，保留来源与依赖信息。
 4. **测试/验收**：`npm test` + 交互截图 + 真机验证；每一项把「通过 / 未测 / 失败」写清楚。
 5. **发布前复核**：禁上传敏感数据、密钥、未经许可的第三方源码；GitHub 私有仓库保护。
+
+
+## P0 Icon Geometry Gate（FMV 3.2.1）
+
+- 所有功能图标不得是 Unicode/Emoji/字符、HTML 实体或 CSS `content` 字符；使用 CSS 双边框、SVG/Canvas/CustomPainter/VectorDrawable 或几何一致的 vector 资产。
+- Nexa Disclosure 强制 8×8、2px 双边线、固定自身中心 180° 旋转、420ms 轻弹性；不允许字符箭头、两个上下字形互换。
+- 展开箭头与抽屉同步；Reduced Motion 保留几何状态，aria-expanded/触控/焦点保持正确。
+- 代码静态回归由 `tests/validate_icon_policy.py` 检查；真机视觉通过后方可标 verified。

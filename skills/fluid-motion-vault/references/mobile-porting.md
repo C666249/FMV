@@ -87,11 +87,11 @@
 
 ## Todo Disclosure Chevron（v2.7.0）
 
-- Web 原始几何边框箭头使用 `45° → 225°`；原生系统 `ChevronDown/ExpandMore` 图标等价映射为 `0° → 180°`。
+- **唯一默认几何**：原 Nexa CSS 边框 8×8、2px 双线 Chevron（45°→225°）；跨平台必须保留相同线条、中心 pivot，不要用 `Text` 或字符图标兜底，系统 Vector 若形状不同需自绘 Path。
 - 保留 `420ms` 与单次轻微 overshoot 的时间性格；可用支持越界的 cubic curve，或用低幅度 spring 逼近。
 - 原 Web `translateY(-2px) → translateY(2px)` 是针对 8×8 边框 Chevron 的光学校正，不要盲目复制到视觉中心已经稳定的系统 Vector。
 - 动画必须和 disclosure 内容 reveal 同时开始；快速反向从当前角度直接 Retarget。
-- Reduced Motion 下近即时切到最终角度；不要因为删动画而改成两个 glyph swap。
+- Reduced Motion 下近即时切到几何最终方向；**不得退化成 Unicode 字符、Emoji、文字字形或上下两个 glyph swap**。完整 [Icon Policy](icon-policy.md)。
 
 
 ## Progressive Disclosure Cascade（v2.8.0）
