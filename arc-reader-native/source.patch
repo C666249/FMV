@@ -724,7 +724,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,1103 @@
+@@ -0,0 +1,1105 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -1465,7 +1465,6 @@ index 0000000..dd7d63f
 +  }
 +
 +  Widget _retryEntry() => GlassMenuAnchor(
-+    key: _retryEntryKey,
 +    child: Row(
 +      mainAxisSize: MainAxisSize.min,
 +      children: [
@@ -1474,11 +1473,14 @@ index 0000000..dd7d63f
 +          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
 +        ),
 +        const SizedBox(width: 4),
-+        GlassIconButton(
-+          key: const ValueKey('arc-download-retry-entry'),
-+          icon: CupertinoIcons.slider_horizontal_3,
-+          label: '重试设置',
-+          onPressed: _openRetrySettings,
++        KeyedSubtree(
++          key: _retryEntryKey,
++          child: GlassIconButton(
++            key: const ValueKey('arc-download-retry-entry'),
++            icon: CupertinoIcons.slider_horizontal_3,
++            label: '重试设置',
++            onPressed: _openRetrySettings,
++          ),
 +        ),
 +      ],
 +    ),
