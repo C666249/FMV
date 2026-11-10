@@ -724,7 +724,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,1044 @@
+@@ -0,0 +1,1103 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -1329,6 +1329,7 @@ index 0000000..dd7d63f
 +
 +class _ArcChapterDownloadPageState extends State<ArcChapterDownloadPage> {
 +  final queue = ArcChapterQueue.instance;
++  final _retryEntryKey = GlobalKey();
 +  Timer? ticker;
 +  @override
 +  void initState() {
@@ -1392,38 +1393,92 @@ index 0000000..dd7d63f
 +    _ => '等待继续',
 +  };
 +
-+  Widget _retrySettings() => ContentPanel(
-+    child: Column(
-+      crossAxisAlignment: CrossAxisAlignment.stretch,
++  Future<void> _openRetrySettings() async {
++    final anchor = _retryEntryKey.currentContext;
++    if (anchor == null || !mounted) return;
++    // Morph from the download settings control itself. The overlay belongs
++    // to the existing native glass menu system; no independent dialog/sheet.
++    await showGlassMenu<void>(
++      context: anchor,
++      reduceMotion: widget.library.reduceMotion,
++      preferBelow: true,
++      builder: (_) => AnimatedBuilder(
++        animation: queue,
++        builder: (context, _) => Column(
++          mainAxisSize: MainAxisSize.min,
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          children: [
++            const Padding(
++              padding: EdgeInsets.fromLTRB(14, 12, 12, 8),
++              child: AppText(
++                '失败后自动重试',
++                style: TextStyle(fontWeight: FontWeight.w700),
++              ),
++            ),
++            GlassMenuItem(
++              icon: CupertinoIcons.clock_arrow_circlepath,
++              label: '服务器退避',
++              selected: queue.retryMode == 'server',
++              onPressed: () => unawaited(queue.setRetryMode('server')),
++            ),
++            GlassMenuItem(
++              icon: CupertinoIcons.slider_horizontal_3,
++              order: 1,
++              label: '固定间隔',
++              selected: queue.retryMode == 'fixed',
++              onPressed: () => unawaited(queue.setRetryMode('fixed')),
++            ),
++            if (queue.retryMode == 'fixed')
++              Padding(
++                padding: const EdgeInsets.fromLTRB(10, 6, 10, 4),
++                child: Column(
++                  crossAxisAlignment: CrossAxisAlignment.stretch,
++                  children: [
++                    AppText(
++                      '每隔 ${queue.fixedRetrySeconds} 秒',
++                      style: const TextStyle(fontSize: 13),
++                    ),
++                    Slider(
++                      value: queue.fixedRetrySeconds.toDouble(),
++                      min: 5,
++                      max: 60,
++                      divisions: 11,
++                      label: '${queue.fixedRetrySeconds} 秒',
++                      onChanged: (v) => unawaited(
++                        queue.setFixedRetrySeconds(v.round()),
++                      ),
++                    ),
++                  ],
++                ),
++              ),
++            const Padding(
++              padding: EdgeInsets.fromLTRB(14, 8, 14, 12),
++              child: AppText(
++                '只在失败后等待，正常下载速度不变。限流时遵守 Retry-After。',
++                style: TextStyle(fontSize: 11),
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++
++  Widget _retryEntry() => GlassMenuAnchor(
++    key: _retryEntryKey,
++    child: Row(
++      mainAxisSize: MainAxisSize.min,
 +      children: [
 +        const AppText(
-+          '失败后自动重试',
-+          style: TextStyle(fontWeight: FontWeight.w700),
++          '重试设置',
++          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
 +        ),
-+        const SizedBox(height: 10),
-+        SegmentedButton<String>(
-+          segments: const [
-+            ButtonSegment(value: 'server', label: Text('服务器退避')),
-+            ButtonSegment(value: 'fixed', label: Text('自定义间隔')),
-+          ],
-+          selected: {queue.retryMode},
-+          onSelectionChanged: (modes) => queue.setRetryMode(modes.first),
-+        ),
-+        if (queue.retryMode == 'fixed') ...[
-+          const SizedBox(height: 10),
-+          AppText('每隔 ${queue.fixedRetrySeconds} 秒重试（5–60 秒）'),
-+          Slider(
-+            value: queue.fixedRetrySeconds.toDouble(),
-+            min: 5,
-+            max: 60,
-+            divisions: 11,
-+            label: '${queue.fixedRetrySeconds} 秒',
-+            onChanged: (value) => queue.setFixedRetrySeconds(value.round()),
-+          ),
-+        ],
-+        const AppText(
-+          '正常下载速度不变。只有请求失败才计时；限流时仍遵守书源明确要求的 Retry-After。',
-+          style: TextStyle(fontSize: 12),
++        const SizedBox(width: 4),
++        GlassIconButton(
++          key: const ValueKey('arc-download-retry-entry'),
++          icon: CupertinoIcons.slider_horizontal_3,
++          label: '重试设置',
++          onPressed: _openRetrySettings,
 +        ),
 +      ],
 +    ),
@@ -1466,11 +1521,17 @@ index 0000000..dd7d63f
 +              child: Column(
 +                crossAxisAlignment: CrossAxisAlignment.stretch,
 +                children: [
-+                  const AppText(
-+                    '总进度',
-+                    style: TextStyle(fontWeight: FontWeight.w700),
++                  Row(
++                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
++                    children: [
++                      const AppText(
++                        '总进度',
++                        style: TextStyle(fontWeight: FontWeight.w700),
++                      ),
++                      _retryEntry(),
++                    ],
 +                  ),
-+                  const SizedBox(height: 12),
++                  const SizedBox(height: 8),
 +                  LinearProgressIndicator(
 +                    value: total == 0 ? 0 : (completed / total).clamp(0.0, 1.0),
 +                  ),
@@ -1480,8 +1541,6 @@ index 0000000..dd7d63f
 +                ],
 +              ),
 +            ),
-+            const SizedBox(height: 14),
-+            _retrySettings(),
 +            const SizedBox(height: 14),
 +            if (tasks == 0) const AppText('还没有下载任务'),
 +            for (final job in queue.jobs)
@@ -4549,7 +4608,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.8+19
++version: 2.2.9+20
  
  environment:
    sdk: ^3.11.3
@@ -4573,7 +4632,7 @@ new file mode 100644
 index 0000000..4a57128
 --- /dev/null
 +++ b/test/arc_navigation_test.dart
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,134 @@
 +import 'dart:io';
 +
 +import 'package:flutter/material.dart';
@@ -4657,7 +4716,17 @@ index 0000000..4a57128
 +      await tester.tap(find.text('下载中心'));
 +      await tester.pumpAndSettle();
 +      expect(find.text('总进度'), findsOneWidget);
++      expect(find.text('重试设置'), findsWidgets);
++      expect(find.text('失败后自动重试'), findsNothing);
 +      expect(find.text('还没有下载任务'), findsOneWidget);
++      await tester.tap(find.byKey(const ValueKey('arc-download-retry-entry')));
++      await tester.pumpAndSettle();
++      expect(find.text('服务器退避'), findsOneWidget);
++      expect(find.text('固定间隔'), findsOneWidget);
++      expect(find.text('失败后自动重试'), findsOneWidget);
++      await tester.tapAt(const Offset(12, 260));
++      await tester.pumpAndSettle();
++      expect(find.text('服务器退避'), findsNothing);
 +      Navigator.of(tester.element(find.text('总进度'))).pop();
 +      await tester.pumpAndSettle();
 +      await tester.tap(find.text('书架'));
