@@ -724,7 +724,7 @@ new file mode 100644
 index 0000000..dd7d63f
 --- /dev/null
 +++ b/lib/arc_chapter_downloads.dart
-@@ -0,0 +1,1105 @@
+@@ -0,0 +1,1096 @@
 +import 'dart:async';
 +import 'dart:convert';
 +import 'dart:io';
@@ -1465,24 +1465,15 @@ index 0000000..dd7d63f
 +  }
 +
 +  Widget _retryEntry() => GlassMenuAnchor(
-+    child: Row(
-+      mainAxisSize: MainAxisSize.min,
-+      children: [
-+        const AppText(
-+          '重试设置',
-+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-+        ),
-+        const SizedBox(width: 4),
-+        KeyedSubtree(
-+          key: _retryEntryKey,
-+          child: GlassIconButton(
-+            key: const ValueKey('arc-download-retry-entry'),
-+            icon: CupertinoIcons.slider_horizontal_3,
-+            label: '重试设置',
-+            onPressed: _openRetrySettings,
-+          ),
-+        ),
-+      ],
++    child: KeyedSubtree(
++      key: _retryEntryKey,
++      child: GlassIconButton(
++        key: const ValueKey('arc-download-retry-entry'),
++        icon: CupertinoIcons.slider_horizontal_3,
++        // Accessible name remains, without any redundant on-screen text.
++        label: '重试设置',
++        onPressed: _openRetrySettings,
++      ),
 +    ),
 +  );
 +
@@ -4610,7 +4601,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.9+20
++version: 2.2.10+21
  
  environment:
    sdk: ^3.11.3
@@ -4718,7 +4709,7 @@ index 0000000..4a57128
 +      await tester.tap(find.text('下载中心'));
 +      await tester.pumpAndSettle();
 +      expect(find.text('总进度'), findsOneWidget);
-+      expect(find.text('重试设置'), findsWidgets);
++      expect(find.text('重试设置'), findsNothing);
 +      expect(find.text('失败后自动重试'), findsNothing);
 +      expect(find.text('还没有下载任务'), findsOneWidget);
 +      await tester.tap(find.byKey(const ValueKey('arc-download-retry-entry')));
