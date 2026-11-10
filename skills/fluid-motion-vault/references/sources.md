@@ -134,3 +134,13 @@ ChatGPT Skill 包主要保存：
 - 文档分别见 `motion/ledger-elastic-tab.md`、`motion/ledger-rubber-swipe.md`、`motion/ledger-delete-flight.md`、`motion/ledger-list-reflow.md`。
 - 完整 Native 参考源码由 App Stack 的 `packages/android/reference/flowledger-v2.1.14/` 提供（原版包名，避免误当作独立依赖）；与当前 FMV Skill **同一套版本**。
 - 特别区分：原生设备 Haptics 使用 `View.performHapticFeedback`，Web 只做有限设备模拟；Web 的弧长路径/流畅度属于近似移植而非真机 1:1 证据。
+
+## Wenku8 Flutter v0.5.6｜官方原版专项研究（FMV v3.2.0）
+
+- **官方仓库**：https://github.com/mikufoxxx/Wenku8_Flutter
+- **固定审阅版本**：[`24a31d15093fbdab2131872fcfbd97d1801da98d`](https://github.com/mikufoxxx/Wenku8_Flutter/tree/24a31d15093fbdab2131872fcfbd97d1801da98d)，对照 v0.5.6 源码（不是 Arc Reader 的下载/书源逻辑）。
+- **许可边界**：上游根 `LICENSE` 文件为 GNU GPL 许可文本；`third_party/` 还有分别授权的依赖。FMV 只做源码链接和原理蒸馏，不把原项目控件源码、版权图片、字体、图标、完整 UI 资产打包进 Skill。具体代码复用须按对应源码/依赖许可证处理。
+- **原版图**：[发现页](https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/docs/images/discovery.png)、[阅读页](https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/docs/images/reader.png)、[设置页](https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/docs/images/settings.png)。此处引用的是静态截图，不能作为动效实测证据。
+- **主参考报告**：[Wenku8 Flutter 学习报告](case-studies/wenku8-flutter-v056.md)；**八条布局准则**：[Editorial Archive Layout](layout/wenku8-layout-system.md)。
+- **六组动效**：`motion/wenku8-glass.md`、`wenku8-navigation.md`、`wenku8-search.md`、`wenku8-cover-shelf.md`、`wenku8-content.md`、`wenku8-reader.md`。
+- **级别**：`documented`（静态源码已经验证类/路径和关键数值；未做 Wenku8 真机动效逐帧录制，也未将 34 项移植为独立生产库）。
