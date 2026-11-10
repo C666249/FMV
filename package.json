@@ -4,7 +4,7 @@
   "version": "2.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.mjs && python3 tests/validate_catalog.py && python3 tests/validate_design.py && python3 tests/validate_flowledger.py",
+    "test": "node --test tests/*.test.mjs && python3 tests/validate_catalog.py && python3 tests/validate_design.py && python3 tests/validate_flowledger.py && python3 tests/validate_wenku8.py",
     "build:showcase": "python3 scripts/build-showcase.py",
     "build:flowledger-demo": "python3 scripts/build-flowledger-demo.py"
   },

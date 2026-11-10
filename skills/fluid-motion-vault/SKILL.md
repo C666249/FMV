@@ -2,7 +2,7 @@
 name: fluid-motion-vault
 description: UI 动效与动态背景模式库（Fluid Motion Vault）。用于选择、实现、适配和移植可复用的 UI 动效与背景视觉，包括控件状态变化、导航、卡片、数字、菜单、液体/果冻反馈，以及粒子场、GPU 环境背景等。Use for UI animation, micro-interactions, ambient backgrounds, particle fields, GPU visuals, and web-to-mobile motion porting.
 metadata:
-  version: "3.1.0"
+  version: "3.2.0"
   library: "Fluid Motion Vault｜流体动效库"
   language: "zh-CN + English terminology"
 ---
@@ -43,6 +43,12 @@ metadata:
 - 流水卡片左滑、橡皮筋阻力、两段震动档位 → `FMV-GESTURE-LEDGER-SWIPE-001`
 - 流水卡片左滑删除、弯曲向右上飞出、晚淡出 → `FMV-CARD-LEDGER-FLIGHT-001`
 - 飞出后存活卡片平滑填补删除空位 → `FMV-LIST-LEDGER-REFLOW-001`
+- Wenku8 按钮下方「像纸展开」的菜单 → `FMV-WK8-GLASS-003/004` · [玻璃原版](references/motion/wenku8-glass.md)
+- Wenku8 固定玻璃顶栏/底栏 → `FMV-WK8-NAV-005/006` · [Chrome 原版](references/motion/wenku8-navigation.md)
+- Wenku8 底栏连续胶质变形/页面轻微斜向晃动 → `FMV-WK8-NAV-001/002/004`
+- Wenku8 搜索框横向伸展/书名作者标签切换 → `FMV-WK8-SEARCH-001/002/004`
+- Wenku8 封面从原位置飞到详情并弯折落位 → `FMV-WK8-COVER-001/002/003/004`
+- Wenku8 页面中标题、细线、内容依次露出 → `FMV-WK8-MOTION-001/002`
 - 粒子背景、星空粒子、3D 粒子场、pointer parallax → `FMV-BG-PARTICLES-001`
 - Aero Shards、金属碎片背景、GPU 风雕、stream/vortex/ribbon → `FMV-BG-AERO-SHARDS-001`
 
@@ -60,6 +66,19 @@ metadata:
 - 补位：`FMV-LIST-LEDGER-REFLOW-001`，成功删除后按 stable ID 做 `360ms FLIP`，不得弹出红色底层占位。
 - **原生源码**留在 `packages/android/reference/flowledger-v2.1.14/`（从 FlowLedger 对应版本逐字备份，不掺杂入账、通知和数据库）；**Web 交互演示**在 `docs/flowledger-motion.html`；**数值层**在 `packages/core/flowledger-motion.mjs`。
 - 验证等级：`extracted-beta`，仅证明源码、几何单测与浏览器演示可运行；Android 真机/硬件 Haptic 未在此版本做集成验收。
+
+## Wenku8 Flutter 官方源码案例（FMV v3.2.0）
+
+**34 项增量参考**：玻璃控件 8 · 导航/Chrome 6 · 搜索 4 · 封面/书架 7 · 内容动效 6 · 阅读器 3，沿用 FMV 模式 ID 与原有 Library，**没有创建第二个 Skill**。
+
+- [Wenku8 学习报告 / 官方源码链接 / 原版截图](references/case-studies/wenku8-flutter-v056.md)
+- [八条 Editorial Archive 版式原则](references/layout/wenku8-layout-system.md)
+- [玻璃与按钮](references/motion/wenku8-glass.md) · [底栏与页面](references/motion/wenku8-navigation.md) · [搜索](references/motion/wenku8-search.md)
+- [封面与书架](references/motion/wenku8-cover-shelf.md) · [逐层入场](references/motion/wenku8-content.md) · [阅读器](references/motion/wenku8-reader.md)
+
+**按目标组合，不按外观盲抄**：锚定菜单用 `GLASS-003+004`；搜索用 `SEARCH-001+002+004`；书籍封面共享飞行用 `COVER-001+002+003+004`；页面晃动与逐项显现用 `NAV-004+MOTION-001/002`。
+
+**底线**：34 项均为 `documented`（已读固定 v0.5.6 源码），不是已完成移植或真机验收的 Flutter/Android/View/Web 生产组件；源码版权与图片仅作链接引用，不打包第三方整套代码。新组件执行实现仍归 App Forge。
 
 ## 质量规则（Quality Rules）
 

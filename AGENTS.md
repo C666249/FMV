@@ -4,7 +4,7 @@
 
 ## 角色
 
-- **FMV 3.1** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
+- **FMV 3.2** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
 - **Apple Fluid 4.0.3** (`baselines/apple-fluid-app-design-4.0.3.skill`)：怎么设计？布局、视觉层次、iOS 风格、质量验收。该文件原样留作只读基线；不要自动升版。
 - **App Forge 1.0** (`skills/app-forge/SKILL.md`)：怎么真正复用？源码、API、测试、依赖、版本化集成。
 - **统一目录** (`catalog/components.json`)：用户需求 → 搜索资产 → 阅读 Skill → 选择独立实现 → 测试 → 集成。
@@ -38,7 +38,7 @@
 - “好看的 Agent 工具调用轨迹” → `APP-AGENT-PANEL-CANDIDATE`，尚未蒸馏成独立组件，不能假装已经可直接复用。
 
 
-## FlowLedger v2.1.14 — FMV 3.1 专用路由
+## FlowLedger v2.1.14 — FMV 3.2 专用路由
 
 用户提“底部 Tab 橡胶”“卡片左滑有阻力、两档震动”“删账单右上斜飞”“删除后下面自动补齐”时，优先依次阅读：
 1. `skills/fluid-motion-vault/references/motion/ledger-elastic-tab.md`
@@ -47,3 +47,14 @@
 4. `skills/fluid-motion-vault/references/motion/ledger-list-reflow.md`
 
 按 `catalog/components.json` 找精确原生 Kotlin 源、Demo 和纯运动模型。`FlowLedger` 项目的业务删除回调不得被 FMV 组件包代替，绝不可修改支付监听、原账本、数据库与通知；只读参考固定 commit。Web/Android Haptic 不等价，未做真机测试不标记 verified。
+
+
+## FMV 3.2.0 · Wenku8 Flutter 原版 UI / Motion / Layout 路由
+
+用户提「Wenku8 玻璃菜单从按钮长出来」「顶底栏 sticky 模糊」「页面切换小组件微晃」「封面飞向详情并弹性落位」「搜索栏下方书名/作者/标签切换」时，先读以下明确的参考文件：
+
+- [Wenku8 原版案例学习报告](skills/fluid-motion-vault/references/case-studies/wenku8-flutter-v056.md)，34 个模式 + 原版截图、源码行链接；
+- [Wenku8 Editorial Archive 8 条排版原则](skills/fluid-motion-vault/references/layout/wenku8-layout-system.md)；
+- [FMV 34 项模式总索引](skills/fluid-motion-vault/references/catalog.md)，通过 `catalog/components.json` 用自然语言检索。
+
+**证据等级严格区分**：`documented` 指静态源码归纳，不代表 34 个可直接执行的跨平台组件，更不代表真机 FPS 已测；只有 `code[]` 非空且有明确测试的 App Forge 条目才可列为 executable。不可把上游受 GPL 或第三方许可证约束的整份 Dart 源码及图片直接塞进私有闭源 App。原项目固定 `mikufoxxx/Wenku8_Flutter@24a31d1`，已有 Stable/签名/业务数据链不在 FMV 修改范围。
