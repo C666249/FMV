@@ -3703,16 +3703,17 @@ diff --git a/lib/main.dart b/lib/main.dart
 index c9a56ed..a50b1cf 100644
 --- a/lib/main.dart
 +++ b/lib/main.dart
-@@ -12,7 +12,7 @@ import 'app_window_insets.dart';
+@@ -12,7 +12,8 @@ import 'app_window_insets.dart';
  import 'app_licenses.dart';
  import 'app_repository.dart';
  import 'catalog.dart';
 -import 'legacy_wenku_repository.dart';
 +import 'arc_online_repository.dart';
++import 'arc_chapter_downloads.dart';
  import 'library_state.dart';
  import 'local_platform.dart';
  import 'local_series_actions.dart';
-@@ -30,13 +30,8 @@ import 'performance_preferences.dart';
+@@ -30,13 +31,8 @@ import 'performance_preferences.dart';
  import 'haptic_preferences.dart';
  import 'touch_sampling.dart';
  import 'updates/app_updates.dart';
@@ -3726,7 +3727,7 @@ index c9a56ed..a50b1cf 100644
  import 'lan_reading_sync.dart';
  import 'lan_handoff_widgets.dart';
  import 'reader_handoff_navigation.dart';
-@@ -79,10 +74,7 @@ Future<void> main() async {
+@@ -79,10 +75,7 @@ Future<void> main() async {
        WidgetsBinding.instance.platformDispatcher.platformBrightness,
    };
    SystemChrome.setSystemUIOverlayStyle(novelSystemUiStyle(brightness));
@@ -3738,9 +3739,10 @@ index c9a56ed..a50b1cf 100644
    final repository = LocalPlatform.fileActions
        ? await openApplicationLibrary(remote: remote, network: network)
        : const DemoNovelRepository();
-@@ -93,20 +85,6 @@ Future<void> main() async {
+@@ -93,20 +86,7 @@ Future<void> main() async {
    if (repository is OfflineNovelRepository && repository.local != null) {
      await reconcileLocalSeries(repository.local!, state);
++    unawaited(ArcChapterQueue.instance.restoreAndResume(repository.local!, state));
    }
 -  final features = account != null
 -      ? WenkuFeatures(
@@ -3759,7 +3761,7 @@ index c9a56ed..a50b1cf 100644
    final customSpeech = LocalPlatform.listening ? CustomSpeechSettings() : null;
    await customSpeech?.load();
    final listening = LocalPlatform.listening
-@@ -125,26 +103,8 @@ Future<void> main() async {
+@@ -125,26 +105,8 @@ Future<void> main() async {
      NovelApp(
        state: state,
        repository: repository,
@@ -3786,7 +3788,7 @@ index c9a56ed..a50b1cf 100644
      ),
    );
    if (listening != null) {
-@@ -152,7 +112,6 @@ Future<void> main() async {
+@@ -152,7 +114,6 @@ Future<void> main() async {
      // frame. A service-created engine also gets a handler, with no auto-play.
      unawaited(prepareListeningService(listening).catchError((Object _) {}));
    }
@@ -3794,7 +3796,7 @@ index c9a56ed..a50b1cf 100644
  }
  
  class NovelApp extends StatefulWidget {
-@@ -671,7 +630,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
+@@ -671,7 +632,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
          _lastTypeface = state.appFontId;
          return MaterialApp(
            navigatorKey: _navigator,
