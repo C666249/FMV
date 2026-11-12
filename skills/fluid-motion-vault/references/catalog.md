@@ -94,6 +94,12 @@ Fluid Motion Vault 现在分为两类：
 
 ---
 
+## Arc Reader 改版搜索页的已观察使用案例
+
+用户提供的 Arc Reader 搜索页录屏中，四个搜索字段 Tab「书名 / 作者 / 标签 / ID」以同一个圆角胶囊连续切换，搜索框 placeholder 联动，结果区可短暂进入骨架态。**不是新的基础算法 ID**：优先复用 `FMV-WK8-GLASS-008` + `FMV-WK8-SEARCH-002`。详见 [Arc Reader 搜索 Tab 录屏案例](case-studies/arc-reader-search-segment.md)。录屏只证明可见行为，不证明 Arc 源码参数等同 Wenku8。
+
+---
+
 # B. Background Visuals｜背景视觉
 
 
