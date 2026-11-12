@@ -78,6 +78,10 @@
 - **跨端移植**：undefined
 - **Reduced Motion**：保留位置、标题、焦点、点击和状态更新，空间形变/错峰回弹退化为即时或短淡入；**源代码证据**：[Wenku8 原版 lib/glass_controls.dart:282-371](https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/glass_controls.dart#L282-L371)。
 
+## Arc Reader 改版搜索页参照
+
+录屏中「书名 / 作者 / 标签 / ID」的单一高亮胶囊切换，可优先映射本文件 `FMV-WK8-GLASS-008`。这只是 **Arc Reader 的实际使用案例**，不创建第二个重复的 LiquidGlassSegmented 基础模式。搜索提示文本与结果骨架态属于 `FMV-WK8-SEARCH-002` 的业务层联动，详见 [Arc Reader 搜索四 Tab 录屏案例](../case-studies/arc-reader-search-segment.md)。未取得该改版对应的完整可编辑源码前，不声称任何时长、弹簧参数或触觉实现与上游完全相同。
+
 ## 集成验收（Acceptance Criteria）
 
 1. 使用原项目的实际入口验证触发对象、正反向动作和滚动中重入；不把源截图误当作动效录屏。
