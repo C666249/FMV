@@ -53,6 +53,7 @@ metadata:
 - Wenku8 固定玻璃顶栏/底栏 → `FMV-WK8-NAV-005/006` · [Chrome 原版](references/motion/wenku8-navigation.md)
 - Wenku8 底栏连续胶质变形/页面轻微斜向晃动 → `FMV-WK8-NAV-001/002/004`
 - Wenku8 搜索框横向伸展/书名作者标签切换 → `FMV-WK8-SEARCH-001/002/004`
+- Arc Reader 搜索页「书名 / 作者 / 标签 / ID」四段 Tab 的胶囊切换 + 搜索结果状态联动 → `FMV-WK8-GLASS-008` + `FMV-WK8-SEARCH-002` · [Arc Reader 录屏案例](references/case-studies/arc-reader-search-segment.md)
 - Wenku8 封面从原位置飞到详情并弯折落位 → `FMV-WK8-COVER-001/002/003/004`
 - Wenku8 页面中标题、细线、内容依次露出 → `FMV-WK8-MOTION-001/002`
 - 粒子背景、星空粒子、3D 粒子场、pointer parallax → `FMV-BG-PARTICLES-001`
