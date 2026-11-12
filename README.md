@@ -81,3 +81,8 @@
 - 全局 [Icon Geometry Contract](skills/fluid-motion-vault/references/icon-policy.md) 禁止 Unicode、Emoji、文本字形充当功能图标。
 - 删除 Starter Showcase 原字符下拉箭头，将其改为双边框实体；同步修复旧 Portal 和 FlowLedger Motion Lab 里的字符图标，改成 SVG。自动测试会阻止相关回归。
 - 本次只升级 FMV 技术规范和展示资源，不修改用户现有 App、数据库或签名。
+
+
+## Arc Reader 搜索 Tab 录屏案例（2026-11-12）
+
+[Arc Reader 四段搜索模式切换](skills/fluid-motion-vault/references/case-studies/arc-reader-search-segment.md)：已观察「书名 / 作者 / 标签 / ID」的选中胶囊与搜索框、结果骨架联动；对应现有 `FMV-WK8-GLASS-008` + `FMV-WK8-SEARCH-002`，**没有重复创建新的基础动效**。用户录屏没有公开上传，本案例也未直接审计其改版 APK 的内部源码。
