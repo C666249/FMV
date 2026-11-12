@@ -345,7 +345,7 @@
       "level": "documented",
       "motion": "skills/fluid-motion-vault/references/motion/wenku8-glass.md",
       "code": [],
-      "keywords": "玻璃分段高亮 Liquid Glass Segmented Control 点击分类选项/搜索字段 AppGlassSegments<T> Wenku8 轻小说文库",
+      "keywords": "玻璃分段高亮 Liquid Glass Segmented Control 点击分类选项/搜索字段 AppGlassSegments<T> Wenku8 轻小说文库 Arc Reader ArcReader 搜索页 书名 作者 标签 ID 四段Tab 共享胶囊 选中胶囊平滑迁移 搜索占位提示 结果骨架态",
       "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/glass_controls.dart#L282-L371"
     },
     {
@@ -473,7 +473,7 @@
       "level": "documented",
       "motion": "skills/fluid-motion-vault/references/motion/wenku8-search.md",
       "code": [],
-      "keywords": "书名/作者/标签平滑切换 Search-field Segmented Selection 点击书名、作者、标签、ID _searchTabs / _selectSearchField Wenku8 轻小说文库",
+      "keywords": "书名/作者/标签平滑切换 Search-field Segmented Selection 点击书名、作者、标签、ID _searchTabs / _selectSearchField Wenku8 轻小说文库 Arc Reader ArcReader 搜索页 书名 作者 标签 ID 四段Tab 共享胶囊 选中胶囊平滑迁移 搜索占位提示 结果骨架态",
       "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/pages.dart#L937-L966"
     },
     {
