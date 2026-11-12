@@ -1,3 +1,9 @@
+## FMV 3.2.1 补充案例 · Arc Reader 搜索四段 Tab · 2026-11-12
+
+- 新增 Arc Reader 搜索页面录屏案例，对照 `FMV-WK8-GLASS-008` / `FMV-WK8-SEARCH-002`，记录四段共享胶囊、搜索 placeholder 切换、异步结果骨架交接的独立行为。
+- 更新 SKILL 路由、AGENTS 和机器目录关键词，搜索 ArcReader 时直接定位已有模式与案例，不重复注册新的 Segmented 算法。
+- 来源分级：用户视频为观察证据，Wenku8 v0.5.6 为官方源码基线；Arc Reader v2.2.10 APK 不视为可编辑源码。未修改 Arc Reader 业务 App 或安装签名。
+
 ## FMV 3.2.1 · Nexa disclosure glyph regression guard · 2026-11-10
 
 - 唯一推荐 Nexa 8×8px、2px 双线几何 Chevron，固定中心旋转 180°、420ms 一次轻越界；不允许 Unicode 字符/Emoji/默认字体图标替代。
