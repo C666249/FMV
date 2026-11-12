@@ -64,3 +64,8 @@
 - [FMV 34 项模式总索引](skills/fluid-motion-vault/references/catalog.md)，通过 `catalog/components.json` 用自然语言检索。
 
 **证据等级严格区分**：`documented` 指静态源码归纳，不代表 34 个可直接执行的跨平台组件，更不代表真机 FPS 已测；只有 `code[]` 非空且有明确测试的 App Forge 条目才可列为 executable。不可把上游受 GPL 或第三方许可证约束的整份 Dart 源码及图片直接塞进私有闭源 App。原项目固定 `mikufoxxx/Wenku8_Flutter@24a31d1`，已有 Stable/签名/业务数据链不在 FMV 修改范围。
+
+
+## Arc Reader 搜索页四段 Tab · 录屏实测案例（2026-11-12）
+
+用户要求「Arc Reader 搜索页书名/作者/标签/ID 的 Tab 切换」时，**优先组合现有 `FMV-WK8-GLASS-008` + `FMV-WK8-SEARCH-002`**，阅读 [录屏观察与上游源码对照](skills/fluid-motion-vault/references/case-studies/arc-reader-search-segment.md)。胶囊选中运动、placeholder 变化、搜索结果骨架是三个独立状态过程。此条为观察案例，非 Arc v2.2.10 APK 的源码审计，不标 verified；不要创建与现有 Wenku8 Segments 重复的基础动效 ID。
