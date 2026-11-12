@@ -48,3 +48,8 @@
 2. 连续点击两次、快速返回、切换方向、屏幕旋转和大字体下不跳点、不掉焦点、不丢内容。
 3. Reduce Motion 开启后所有状态仍可到达；重复 30 次后无重复 Overlay、未释放 ticker、遮挡层或滚动重置。
 4. 性能等级仅为源码分析，没有跨平台复刻与手机 FPS/电量实测；若要 App Forge 可执行组件，请另建源码/测试并提升 level。
+
+
+## Arc Reader 搜索 Tab 四选项案例
+
+改版 Arc Reader 录屏演示了「书名 / 作者 / 标签 / ID」切换时的选中胶囊平滑迁移、输入框 placeholder 更新，以及结果区短暂骨架加载状态。复用本组 `FMV-WK8-SEARCH-002` 和 `FMV-WK8-GLASS-008`，不要把加载 skeleton 或网络延迟写进 Tab 胶囊的动画曲线。详见 [Arc Reader 录屏分析](../case-studies/arc-reader-search-segment.md)。录屏不能确认具体源码参数与触觉反馈。
