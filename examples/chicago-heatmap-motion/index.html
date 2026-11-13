@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="night">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FMV / Chicago V16 · Motion Case</title>
+<link rel="stylesheet" href="../../packages/web/fmv-chicago-motion.css">
+<style>
+:root{font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html{--bg:#071422;--surface:#0c2034;--ink:#e5f3ff;--muted:#89abc0;--line:#1d3953;--bar:#224d6c;--guide:#f7fdff;--panel:#112b43;--fmv-idle-bar:#1c3d58;--fmv-active-shell:#204560;background:var(--bg);color:var(--ink)}
+html[data-theme=day]{--bg:#f1f7fa;--surface:#ffffff;--ink:#1b3851;--muted:#607d92;--line:#d9e6ee;--bar:#a3cadb;--guide:#276781;--panel:#e7f2f8;--fmv-idle-bar:#a8c8d7;--fmv-active-shell:#b6dbe5;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);transition:background .28s,color .28s}
+main{max-width:1080px;margin:auto;padding:36px 20px 80px}
+header{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:24px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:.2em;color:#5dcfda}
+h1{font-size:clamp(25px,3.7vw,43px);letter-spacing:-.055em;line-height:1.18;margin:11px 0}
+p{color:var(--muted);font-size:13px;line-height:1.8}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:25px;padding:25px;margin:17px 0}
+.heading{display:flex;justify-content:space-between;align-items:start;gap:20px}
+.heading h2{font-size:20px;letter-spacing:-.03em;margin:0 0 7px}
+.muted{color:var(--muted)}
+.tabset{display:flex;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px}
+.tabset button{border:0;border-radius:999px;background:transparent;padding:8px 13px;cursor:pointer;color:var(--muted);font-weight:750;box-shadow:none}
+.tabset button[aria-pressed=true]{background:#235777;color:#d7f9ff}
+html[data-theme=day] .tabset button[aria-pressed=true]{color:white;background:#318cac}
+.tabset button:active{transform:scale(.96)}.tabset button:focus-visible{text-decoration:underline;text-underline-offset:5px;outline:0}
+.hero-stats{display:flex;align-items:baseline;gap:13px;margin-top:18px}
+.hero-stats strong{font-size:49px;color:#64d5e3;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.hero-stats span{color:var(--muted);font-size:12px}
+.month-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;margin-top:35px;align-items:end}
+.fmv-month-button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;height:144px;gap:9px;padding:0}
+.fmv-month-bar{width:100%;border-radius:9px 9px 4px 4px;min-height:4px;flex:none;overflow:hidden}
+.fmv-month-label{font-size:12px;text-align:center;color:var(--muted)}
+.chart{width:100%;height:auto;display:block;overflow:visible;margin-top:12px}
+.tick{font-size:15px;fill:var(--muted);font-family:Arial,sans-serif}
+.gridline{stroke:var(--line);stroke-width:1;opacity:.75}
+.zone-legend{display:flex;gap:22px;flex-wrap:wrap;margin-top:15px}
+.zone-legend span{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:12px}
+.zone-legend i{display:block;width:9px;height:9px;border-radius:3px;background:var(--c)}
+.small-note{font-size:11px;color:var(--muted);margin-top:16px}
+footer{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:18px;margin-top:28px}
+@media(max-width:600px){main{padding:18px 12px 40px}header{gap:10px}.card{padding:18px 12px}.month-grid{gap:4px}.fmv-month-button{height:117px}.fmv-month-label{font-size:10px}.tabset button{padding:8px}.heading{flex-wrap:wrap}.hero-stats strong{font-size:40px}}
+@media(prefers-reduced-motion:reduce){body{transition:none}.tabset button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">FMV / FLUID MOTION VAULT · REAL CASE 001</div><h1>Chicago 2011 · 时空分析动效案例</h1>
+<p>从真实 V16 提炼：固定容器液位、0.5 秒数字滚动、白线从底部生长、滚入视口只播放一次。</p></div>
+<div class="tabset" id="theme"><button data-theme="day" aria-pressed="false" aria-label="日间模式">日</button><button data-theme="night" aria-pressed="true" aria-label="夜间模式">夜</button></div></header>
+<section class="card" id="monthly"><div class="heading"><div><h2>01 · 月份概览 / 固定容器惯性液位</h2><p>选中月份只改变容器内液面；柱高和宽度始终对应同一笔数据。</p></div></div>
+<div class="hero-stats"><strong id="count">3,443</strong><span id="current">2011 年 1 月 · 涉毒记录 / 条</span></div>
+<div id="mini" class="month-grid" role="group" aria-label="选择月份"></div>
+</section>
+<section class="card" id="trend"><div class="heading"><div><h2>02 · 月度趋势 / 底部生长白线</h2><p>初次滚到图表时柱形生长一次；之后选月只有白线重绘，不重启全图。</p></div></div>
+<svg id="trendSvg" class="chart" viewBox="0 0 940 308" role="img" aria-label="2011年逐月涉毒记录数量"></svg>
+<div class="small-note">单位：条/月。图表采用原案例实际 12 个月统计数。</div>
+</section>
+<section class="card" id="composition"><div class="heading"><div><h2>03 · 四分带空间构成 / 数据联动</h2><p>蓝、青、紫、黄绿表示四个固定纬度分带；占比变化不代表人员迁移。</p></div></div>
+<svg id="areaSvg" class="chart" viewBox="0 0 940 310" role="img" aria-label="四个纬度分带的每月记录占比"></svg>
+<div class="zone-legend"><span><i style="--c:#4c8fdd"></i>北段</span><span><i style="--c:#51d0d8"></i>中北段</span><span><i style="--c:#9087f1"></i>中南段</span><span><i style="--c:#b4d56f"></i>南段</span></div>
+</section>
+<footer>此为 FMV 的“真实案例蒸馏演示”，不是原 7.5 MB 作业页面的完整镜像。数据来自 V16 的已核对月份汇总与四分带数据；不包含原始记录明细、在线底图或 Plotly 打包依赖。</footer>
+</main>
+<script type="module">
+import {createLiquidFill,growGuide,onceVisible,countTo,snapMonth} from '../../packages/web/fmv-chicago-motion.mjs';
+const totals=[3443,2885,3739,3183,3038,3166,3328,3512,3249,2968,3022,2907];
+const zones=[[375,1446,977,645],[308,1218,803,556],[421,1468,1139,711],[378,1381,799,625],[395,1257,788,598],[365,1273,867,661],[353,1338,892,745],[358,1453,963,738],[389,1334,841,685],[365,1235,781,587],[306,1261,776,679],[316,1257,747,587]];
+const ns='http://www.w3.org/2000/svg';const make=t=>document.createElementNS(ns,t);
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let month=1,liquid=null,trendGuide=null,areaGuide=null,shownTrend=false,shownArea=false,miniPlayed=false;
+const mini=document.querySelector('#mini'),trend=document.querySelector('#trendSvg'),area=document.querySelector('#areaSvg');
+function setMini(){
+ const max=Math.max(...totals);mini.replaceChildren();
+ totals.forEach((value,i)=>{
+  const b=document.createElement('button');b.className='fmv-month-button';b.dataset.month=String(i+1);
+  b.setAttribute('aria-label',String(i+1)+'月 '+value+'条');
+  b.setAttribute('aria-pressed',String(i+1===month));
+  const shell=document.createElement('span');shell.className='fmv-month-bar fmv-liquid-shell';
+  shell.style.height=String(Math.round(17+75*value/max))+'px';
+  const lab=document.createElement('small');lab.className='fmv-month-label';lab.textContent=String(i+1);
+  b.append(shell,lab);b.addEventListener('click',()=>select(i+1));mini.append(b);
+ });
+}
+function fillSelected(){
+ if(liquid)liquid.dispose();
+ const button=mini.querySelector('[data-month="'+month+'"]');
+ if(!button)return;
+ liquid=createLiquidFill(button.querySelector('.fmv-liquid-shell'));
+ liquid.play(1,{reducedMotion:reduced()});
+}
+function drawFrame(svg,top=26,bottom=264){
+ for(let i=0;i<5;i++){
+  const y=bottom-(bottom-top)*i/4,l=make('line');
+  l.setAttribute('x1','45');l.setAttribute('x2','920');l.setAttribute('y1',String(y));l.setAttribute('y2',String(y));l.setAttribute('class','gridline');svg.append(l);
+ }
+}
+function drawTrend(){
+ trend.replaceChildren();
+ const defs=make('defs'),gr=make('linearGradient');gr.id='trendFill';gr.setAttribute('x2','0');gr.setAttribute('y2','1');
+ [[0,'#3b94b4'],[1,'#1e5778']].forEach(([pos,c])=>{
+  const stop=make('stop');stop.setAttribute('offset',String(pos*100)+'%');stop.setAttribute('stop-color',c);gr.append(stop);
+ });defs.append(gr);trend.append(defs);drawFrame(trend,36,270);
+ totals.forEach((n,i)=>{
+  const x=54+i*72, h=n/4000*205,r=make('rect');
+  r.setAttribute('x',String(x));r.setAttribute('y',String(270-h));
+  r.setAttribute('width','38');r.setAttribute('height',String(h));r.setAttribute('rx','6');
+  r.setAttribute('fill',i+1===month?'#48cddd':'url(#trendFill)');
+  r.classList.add('trend-bar');r.dataset.month=String(i+1);trend.append(r);
+  const lab=make('text');lab.setAttribute('x',String(x+19));lab.setAttribute('y','292');
+  lab.setAttribute('text-anchor','middle');lab.setAttribute('class','tick');lab.textContent=String(i+1).padStart(2,'0');trend.append(lab);
+ });
+ trendGuide=growGuide(trend,{x:73+(month-1)*72,yTop:36,yBottom:270,color:'var(--guide)'});
+ trendGuide.line.setAttribute('stroke-width','2.1');
+}
+function drawArea(){
+ area.replaceChildren();drawFrame(area,36,266);
+ const colors=['#4c8fdd','#51d0d8','#9087f1','#b4d56f'];
+ const top=36,bottom=266,step=72,start=55;
+ let cumulative=Array(12).fill(0);
+ colors.forEach((color,z)=>{
+  const prev=cumulative.slice();const next=prev.map((v,i)=>v+zones[i][z]/totals[i]*100);
+  let d='';
+  next.forEach((v,i)=>{const x=start+i*step,y=bottom-v/100*(bottom-top);d+=(i?' L ':'M ')+x+' '+y});
+  for(let i=11;i>=0;i--){const x=start+i*step,y=bottom-prev[i]/100*(bottom-top);d+=' L '+x+' '+y}
+  d+=' Z';
+  const p=make('path');p.setAttribute('d',d);p.setAttribute('fill',color);p.setAttribute('fill-opacity','.79');
+  p.setAttribute('stroke',color);p.setAttribute('stroke-width','1');p.classList.add('zone-layer');area.append(p);
+  cumulative=next;
+ });
+ for(let i=0;i<12;i++){const lab=make('text');lab.setAttribute('x',String(start+i*step));
+  lab.setAttribute('y','292');lab.setAttribute('text-anchor','middle');lab.setAttribute('class','tick');
+  lab.textContent=String(i+1).padStart(2,'0');area.append(lab)}
+ areaGuide=growGuide(area,{x:start+(month-1)*step,yTop:36,yBottom:266,color:'var(--guide)'});
+ areaGuide.line.setAttribute('stroke-width','2.1');
+}
+function select(m){
+ const next=snapMonth(m);month=next;
+ mini.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.month===month)));
+ const amount=totals[month-1];countTo(document.querySelector('#count'),amount,{duration:500});
+ document.querySelector('#current').textContent='2011 年 '+month+' 月 · 涉毒记录 / 条';
+ fillSelected();drawTrend();drawArea();
+ if(shownTrend)trendGuide.show(reduced());
+ if(shownArea)areaGuide.show(reduced());
+}
+setMini();drawTrend();drawArea();
+onceVisible(mini,()=>{miniPlayed=true;fillSelected()});
+onceVisible(trend,()=>{
+ shownTrend=true;
+ if(!reduced())trend.querySelectorAll('.trend-bar').forEach((bar,i)=>{
+  bar.style.transformBox='fill-box';bar.style.transformOrigin='center bottom';
+  const a=bar.animate([{transform:'scaleY(.001)',opacity:.45},{transform:'scaleY(1)',opacity:1}],
+    {duration:720,delay:i*12,easing:'cubic-bezier(.22,1,.36,1)'});
+ });
+ trendGuide.show(reduced());
+});
+onceVisible(area,()=>{shownArea=true;
+ if(!reduced())area.querySelectorAll('.zone-layer').forEach(p=>{
+  p.animate([{opacity:0,clipPath:'inset(0 100% 0 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],
+  {duration:740,easing:'cubic-bezier(.22,1,.36,1)'});
+ });
+ areaGuide.show(reduced());
+});
+document.querySelectorAll('#theme button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.documentElement.dataset.theme=btn.dataset.theme;
+ document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+ if(shownTrend)trendGuide.line.setAttribute('stroke','var(--guide)');
+ if(shownArea)areaGuide.line.setAttribute('stroke','var(--guide)');
+}));
+</script>
+</body></html>
