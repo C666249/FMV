@@ -69,3 +69,14 @@
 ## Arc Reader 搜索页四段 Tab · 录屏实测案例（2026-11-12）
 
 用户要求「Arc Reader 搜索页书名/作者/标签/ID 的 Tab 切换」时，**优先组合现有 `FMV-WK8-GLASS-008` + `FMV-WK8-SEARCH-002`**，阅读 [录屏观察与上游源码对照](skills/fluid-motion-vault/references/case-studies/arc-reader-search-segment.md)。胶囊选中运动、placeholder 变化、搜索结果骨架是三个独立状态过程。此条为观察案例，非 Arc v2.2.10 APK 的源码审计，不标 verified；不要创建与现有 Wenku8 Segments 重复的基础动效 ID。
+
+
+## Web / App 双轨设计路由 · 2026-11-13 增量规范
+
+用户任务为 HTML、网页、数据可视化、浏览器互动时，优先阅读 [Web Design Track](design/web/README.md) 与 [Shared Interaction Contract](design/shared/interaction-feedback.md)，再去原 FMV 选择动效。原生 Android/App 任务仍走 [App Design Track](design/app/README.md) → App Forge / Android Porting。
+
+**P0 点击反馈规则**：用户明确禁止按钮点击后出现或残留任何“矩形阴影框”；允许物理按压缩小后复位、果冻/橡胶弹跳复位。区分触摸/鼠标点击后的持久焦点、CSS box-shadow、浏览器 tap highlight 与键盘可见焦点。不能以全局 outline:none 牺牲键盘无障碍；扁平焦点优先下划线或单边标记。Web 可选择性加载 `packages/web/clean-press.css`，不要全局覆盖旧项目。
+
+**两类水波**：网页主题变化才用点击位置起点的**全屏**扩散；地图视图等局部组件只在对应 viewport 中扩散。分层避免挡住图表与按钮。界面上不得在主图之上叠放无意义“无底图”等说明卡。深色模式须同步地图底板、轮廓、坐标、图例与图表，不能只换外围背景。详见 [Web Patterns](catalog/web-patterns.json)。
+
+**互通而不混码**：Web / App 共享 FMV Motion DNA、语义状态、交互偏好与验收方式；各端独立实现 CSS/PointerEvent 与 Canvas/View/Compose，保持原 Android Stable、签名、数据库、Apple Fluid 基线和既有 FMV 规则不变。本增量目录绝非新建第二个 FMV。
