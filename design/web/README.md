@@ -42,3 +42,17 @@
 ## 平台边界
 
 Web 与 App 共用**相同的语义、Motion DNA、颜色角色与设计意图**，但 Web 不应把 CSS DOM 直接粘进 Compose/View；Native 不应使用 Web 指针行为替代 Haptic 或平台权限。任何涉及 Android Stable/支付监听/数据库/签名的源代码本次**不修改**。
+
+
+## 实际投产经验案例 · Chicago V16
+
+[FMV Real Case 001](cases/chicago-2011-v16.md) | [可运行演示](../../examples/chicago-heatmap-motion/index.html) | [Web JS 适配器](../../packages/web/fmv-chicago-motion.mjs) | [opt-in CSS](../../packages/web/fmv-chicago-motion.css)
+
+新增可检索模式：
+
+- `FMV-GAUGE-SLOSH-001`：固定柱形内的目标/模拟双状态 SVG 惯性液面，外形不变；由速度决定波峰和倾角。
+- `FMV-WEB-GUIDE-GROW-001`：选中月纯白实线自底向上生长（520ms），不可退化成虚线/矩形包裹框。
+- `FMV-WEB-REVEAL-ONCE-001`：首次滚到各分析图才入场，后续点击只改局部，不重放整图。
+- `FMV-WEB-COUNT-001`：500ms 可中断数字增长，避免旧 rAF 叠帧。
+
+注意：案例演示是原 V16 的源码蒸馏，不是原 7.5 MB 页面完整镜像。原 V16 仍是单文件离线作业成品；演示页采用 ES Module，需本地 HTTP server 或线上静态托管。
