@@ -87,3 +87,12 @@
 **FMV = Fluid Motion Vault = 此 GitHub 仓库 C666249/personal-app-stack 的整体 Web + App + Motion 设计系统。** 用户后续提到「FMV」「去 FMV 看看」「推送 FMV」，均优先定位此仓库；不要误认为只指 `skills/fluid-motion-vault/` 子库。Brand 在 README 中展示为 FMV；GitHub slug、package.json name 不重命名，以保护旧 Actions/项目引用和已发布 App。
 
 用户新增 HTML、地图/统计图/交互网页时，优先查 `design/web/cases/chicago-2011-v16.md` 及 `catalog/web-patterns.json`，按需移植 `packages/web/fmv-chicago-motion.mjs`。固定容器惯性液位 / 白线自底生长 / 首次进入视口入场 / 500ms 数字增长都已有真实 Web 适配源码。禁止每次点击重放整图、禁止矩形阴影框、禁止用整体 scaleY 模拟水面。跨端移植要以 `FMV-GAUGE-SLOSH-001` 的物理语义独立 Native 实现，不能粘贴 CSS 代替。原有 APK Stable/Beta/Cloud 不修改。
+
+
+## FMV Motion Atlas 自动同步入口（2026-11-13）
+
+- 唯一总展厅：`docs/fmv-motion-gallery.html`，源模板 `docs/fmv-motion-gallery.template.html`，生成器 `scripts/build-fmv-motion-gallery.py`。
+- 所有 App/Web Motion 资产均按唯一 ID 检索。新增组件先登记到 `catalog/components.json`、`catalog/web-patterns.json` 或 `catalog/page-patterns.json`；独立 Markdown FMV 规范文档也会被生成器扫描归档。
+- **不要手改生成后的 HTML**。合并到 main 后 `.github/workflows/sync-fmv-motion-gallery.yml` 自动构建并更新总展厅。需要立即重建请执行 `python3 scripts/build-fmv-motion-gallery.py`。
+- 预览里的“动效示意”只用于识别动作类型，严禁当成完全相同的原生实现；以编号、原始文档、source/code/upstream 为精确复用依据。
+- GitHub 仓库继续私有；不未经同意开 GitHub Pages，不公开 App 源码或用户业务数据。
