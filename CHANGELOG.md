@@ -1,3 +1,10 @@
+## 2026-11-13 · Chicago V21 响应式图表避让提炼
+
+- 新增 `FMV-WEB-VIZ-REFLOW-001`，整理真实 V21 手机色标覆盖坐标轴问题。
+- 新增 `packages/web/responsive-viz.css` 与 `examples/responsive-viz/index.html`，按容器宽度将色标从图面叠层切换至图下方。
+- 增补浏览器视觉布局检查、色标方向一致性、禁止裁切坐标轴、宽度变化不重播动画等准则；AI 路由和 Web 索引更新。
+- 增加 Python 验证并接入 CI；修正 FMV Motion Atlas 的 demo 链接优先逻辑；未修改 Android 或原 V21 HTML。
+
 ## 2026-11-13 · FMV 品牌统一 + Chicago V16 Web Motion Real Case
 
 - 统一简称 **FMV / Fluid Motion Vault**，指现有 C666249/personal-app-stack 整体；**没有改 GitHub slug、npm package name、Android 工程**，保护兼容性。
