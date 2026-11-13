@@ -1,3 +1,10 @@
+## 2026-11-13 · FMV 品牌统一 + Chicago V16 Web Motion Real Case
+
+- 统一简称 **FMV / Fluid Motion Vault**，指现有 C666249/personal-app-stack 整体；**没有改 GitHub slug、npm package name、Android 工程**，保护兼容性。
+- 新增 `design/web/cases/chicago-2011-v16.md`、`examples/chicago-heatmap-motion/index.html`、`packages/web/fmv-chicago-motion.{mjs,css}` 和测试。
+- 登记真实网页动效：固定容器惯性液位、白实线向上生长、首次可见入场一次、数字 500ms 增长；数据夹具来自芝加哥 2011 真实月度统计。
+- 大型 V16 HTML 的 Plotly vendor / 原始数据未纳入通用库；仅收录精选独立源码/真实案例；旧 App Stable 和原有 FMV 文件未改写。
+
 ## 2026-11-13 · Web / App 双轨 + 零残留矩形阴影反馈
 
 - 增量创建 `design/web/`、`design/app/`、`design/shared/` 入口；共享原 `skills/fluid-motion-vault/` 和 App Forge，**未修改原 Android Stable 源码、签名、业务逻辑、旧 FMV 模式**。
