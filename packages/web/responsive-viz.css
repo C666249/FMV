@@ -19,9 +19,11 @@
 .fmv-viz *, .fmv-viz *::before, .fmv-viz *::after {box-sizing:border-box}
 .fmv-viz__body {min-width:0;display:grid;grid-template-areas:"plot" "legend";row-gap:var(--fmv-viz-gap)}
 .fmv-viz__plot {grid-area:plot;min-width:0;position:relative;overflow:visible}
-.fmv-viz__plot>svg,.fmv-viz__plot>canvas,.fmv-viz__plot>img{
-  display:block;max-width:100%;height:auto;
+.fmv-viz__plot>svg,.fmv-viz__plot>img{
+  display:block;width:100%;max-width:100%;height:auto;
 }
+.fmv-viz__plot>canvas{display:block;max-width:100%}
+/* For Canvas/ECharts/Plotly call its resize API when the plot container changes. */
 .fmv-viz__legend{
   grid-area:legend;min-width:0;max-width:100%;
   color:var(--fmv-viz-ink);
