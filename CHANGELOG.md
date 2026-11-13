@@ -1,3 +1,10 @@
+## 2026-11-13 · Web / App 双轨 + 零残留矩形阴影反馈
+
+- 增量创建 `design/web/`、`design/app/`、`design/shared/` 入口；共享原 `skills/fluid-motion-vault/` 和 App Forge，**未修改原 Android Stable 源码、签名、业务逻辑、旧 FMV 模式**。
+- 新增网页交互模式索引 `catalog/web-patterns.json` 与 opt-in 样式 `packages/web/clean-press.css`。
+- 根据芝加哥可视化页面反馈：禁止点击后残留矩形焦点阴影框；允许瞬态物理按压与果冻回弹，保留键盘的扁平可见焦点；区分局部/全屏水波、暗色地图一体化、无意义浮卡不得遮挡主图。
+- 这些规则为 documented / Web CSS adapter，不宣称已对原生 Android 全量验收；无隐式全局 CSS 覆盖。
+
 ## FMV 3.2.1 补充案例 · Arc Reader 搜索四段 Tab · 2026-11-12
 
 - 新增 Arc Reader 搜索页面录屏案例，对照 `FMV-WK8-GLASS-008` / `FMV-WK8-SEARCH-002`，记录四段共享胶囊、搜索 placeholder 切换、异步结果骨架交接的独立行为。
