@@ -1,0 +1,83 @@
+{
+  "version": "1.0.0",
+  "track": "web",
+  "status": "documented",
+  "sharedMotion": "skills/fluid-motion-vault/SKILL.md",
+  "sharedContract": "design/shared/interaction-feedback.md",
+  "patterns": [
+    {
+      "id": "FMV-WEB-PRESS-001",
+      "name": "Transient Physical Press",
+      "trigger": [
+        "按钮按压",
+        "弹一下复位",
+        "physical press"
+      ],
+      "status": "web-css-available",
+      "implementation": "packages/web/clean-press.css",
+      "portableTo": [
+        "web",
+        "android-via-adapter",
+        "flutter-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-FOCUS-001",
+      "name": "No Persistent Box Shadow Focus",
+      "trigger": [
+        "按钮阴影框",
+        "点击后有方框",
+        "触摸高亮"
+      ],
+      "status": "web-css-available",
+      "implementation": "packages/web/clean-press.css",
+      "portableTo": [
+        "web",
+        "android-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-RIPPLE-001",
+      "name": "Page-wide Pointer-Origin Theme Ripple",
+      "trigger": [
+        "全屏水波",
+        "切换日夜主题"
+      ],
+      "status": "documented",
+      "implementation": null,
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-MAP-RIPPLE-001",
+      "name": "Map-local Pointer-Origin Mode Ripple",
+      "trigger": [
+        "地图局部水波",
+        "三种地图模式"
+      ],
+      "status": "documented",
+      "implementation": null,
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-CELL-LIFT-001",
+      "name": "SVG Grid Cell Hover/Touch Lift",
+      "trigger": [
+        "热力块浮起",
+        "网格悬停",
+        "单格抬升"
+      ],
+      "status": "documented",
+      "implementation": null,
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ]
+    }
+  ]
+}
