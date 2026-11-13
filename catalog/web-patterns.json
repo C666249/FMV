@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "track": "web",
   "status": "documented",
   "sharedMotion": "skills/fluid-motion-vault/SKILL.md",
@@ -78,6 +78,74 @@
         "web",
         "native-via-adapter"
       ]
+    },
+    {
+      "id": "FMV-GAUGE-SLOSH-001",
+      "name": "Fixed-Container Inertial Liquid Rise",
+      "trigger": [
+        "液面上涨",
+        "音量键液态",
+        "柱内倒水",
+        "液体惯性"
+      ],
+      "status": "web-module-available",
+      "implementation": "packages/web/fmv-chicago-motion.mjs",
+      "case": "design/web/cases/chicago-2011-v16.md",
+      "portableTo": [
+        "web",
+        "android-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-GUIDE-GROW-001",
+      "name": "Solid Guide Rising from Bottom",
+      "trigger": [
+        "白线生长",
+        "选中细实线",
+        "不要竖向阴影框"
+      ],
+      "status": "web-module-available",
+      "implementation": "packages/web/fmv-chicago-motion.mjs",
+      "case": "examples/chicago-heatmap-motion/index.html",
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-REVEAL-ONCE-001",
+      "name": "First-Visibility One-Shot Chart Reveal",
+      "trigger": [
+        "初次滑到图表",
+        "只播一次",
+        "避免反复刷新"
+      ],
+      "status": "web-module-available",
+      "implementation": "packages/web/fmv-chicago-motion.mjs",
+      "case": "examples/chicago-heatmap-motion/index.html",
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-COUNT-001",
+      "name": "Cancellable Numeric Count-up",
+      "trigger": [
+        "数字滚动",
+        "数字增长0.5秒",
+        "动态数值"
+      ],
+      "status": "web-module-available",
+      "implementation": "packages/web/fmv-chicago-motion.mjs",
+      "case": "examples/chicago-heatmap-motion/index.html",
+      "portableTo": [
+        "web",
+        "android-via-adapter"
+      ]
     }
-  ]
+  ],
+  "brand": "FMV · Fluid Motion Vault",
+  "repositoryAlias": "FMV",
+  "caseStudy": "design/web/cases/chicago-2011-v16.md"
 }
