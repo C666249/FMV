@@ -26,3 +26,10 @@
 
 
 - [Motion Atlas / Web + App 总展厅](../../docs/fmv-motion-gallery.html) 通过仓库 catalogs 自动构建；每次入库后 GitHub Actions 同步，禁止手动维护重复组件列表。
+
+
+## V21 图表/色标响应式避让
+
+- `responsive-viz.css`：显式启用的零依赖 CSS（`fmv-viz`、`fmv-viz--overlay-desktop`），按图卡宽度将桌面竖排/悬浮图例转换为窄屏图下方横排，避免覆盖坐标轴。
+- [真实案例与验收](../../design/web/cases/chicago-2011-v21-responsive.md) / [可拖动宽度演示](../../examples/responsive-viz/index.html)。
+- 本组件是**布局适配器**，不是新动画；SVG 维持 viewBox 比例，Canvas/Plotly/ECharts 业务代码需要在容器变化后调用 resize。
