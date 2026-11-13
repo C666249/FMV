@@ -10,6 +10,12 @@
 
 单 HTML，嵌入组件目录，可下载后离线打开。支持分类检索、微缩动效原理预览、一键复制 FMV 编号调用语句、查看源码/平台/移植状态。**每次动效资源提交到 GitHub main，Actions 自动重建 HTML 并回写主分支**，无需人工维护列表；本地已下载的副本不会自动联网刷新。只把可用 Web 实现标为有源码，Android 纯规范条目展示为原理示意。
 
+## FMV 新案例 · V21 响应式图表不重叠
+
+- [真实经验与验收清单](design/web/cases/chicago-2011-v21-responsive.md) · [可调宽度演示](examples/responsive-viz/index.html) · [CSS 模块](packages/web/responsive-viz.css)。
+- `FMV-WEB-VIZ-REFLOW-001`：桌面色标可在安全留白内竖排；窄图卡中自动移到绘图区下方并横排，保持完整坐标与色阶；识别依据是**组件宽度**而不是电脑/手机型号。仅沉淀复用逻辑，不复制 V21 整个 7.5 MB 网页。
+- FMV Motion Atlas 会在改动合并到 main 后自动同步这个新编号。
+
 ## v2.0 新增：真正可运行的页面级设计系统
 
 - [Atelier 可交互样板](docs/showcase.html)：可直接双击打开的单文件 Demo；四个页面、搜索过滤、级联展开、Agent 模拟轨迹、主题切换、响应式底部导航与状态恢复。

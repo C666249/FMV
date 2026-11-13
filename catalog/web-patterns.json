@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "track": "web",
   "status": "documented",
   "sharedMotion": "skills/fluid-motion-vault/SKILL.md",
@@ -142,6 +142,29 @@
       "portableTo": [
         "web",
         "android-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-VIZ-REFLOW-001",
+      "name": "Container-Aware Visualization Legend Reflow",
+      "trigger": [
+        "手机色标重叠",
+        "手机电脑自适应",
+        "窄屏网格图",
+        "地图图例避让",
+        "图表不压坐标轴",
+        "响应式色标",
+        "云图横向色条",
+        "responsive legend",
+        "container queries"
+      ],
+      "status": "web-css-available",
+      "implementation": "packages/web/responsive-viz.css",
+      "case": "design/web/cases/chicago-2011-v21-responsive.md",
+      "demo": "examples/responsive-viz/index.html",
+      "portableTo": [
+        "web",
+        "native-via-layout-adapter"
       ]
     }
   ],

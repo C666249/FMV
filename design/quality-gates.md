@@ -41,3 +41,14 @@
 - 可选物理按压 0.95–0.98 缩放 + 160–240ms 复位，或共享选中胶囊果冻回弹；按压状态必须在释放后结束。
 - 只移除鼠标/触摸引起的额外装饰；Tab 键焦点仍清楚可见，改为扁平下划线/单边界，不采用阴影框。
 - 检查 390×844 手机 + 1440×900 桌面、日/夜模式、快速切换、Reduce Motion。见 `design/shared/interaction-feedback.md`。
+
+
+## P0 视觉化布局与图例避让（Chicago V21）
+
+- 图表与地图的图例、悬浮控件不得覆盖可读的数据、横纵轴、刻度或触控区；手机应优先把图例退出绘图区，进入正常文档流。
+- 首选图卡容器宽度（CSS Container Queries），不要单凭 User-Agent 或手机型号。可选项减少后，分段控件必须同步收窄。
+- 检查坐标完整、投影比例不拉伸、颜色区间顺序不变；横向与竖向连续色条必须维护相同「低蓝高红」语义。
+- 验收 360/390/430px、桌面窄侧栏与 1280/1440/1536px、浅深主题、长文字、视图快切。静态检查：`document.documentElement.scrollWidth <= document.documentElement.clientWidth`；窄屏：`legend.top >= plot.bottom - 1`。
+- 不通过叠加 `!important`、藏刻度或缩小地图来伪修复；宽度变化不得重播全图入场。
+
+参考：`design/web/cases/chicago-2011-v21-responsive.md`，通用 CSS：`packages/web/responsive-viz.css`。

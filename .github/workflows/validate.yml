@@ -22,6 +22,8 @@ jobs:
           python3 scripts/build-fmv-motion-gallery.py --check
       - name: Asset link and version audit
         run: python3 tests/validate_catalog.py
+      - name: Responsive visualization pattern audit
+        run: python3 tests/validate_responsive_viz.py
       - name: Design token and showcase audit
         run: python3 tests/validate_design.py
       - name: FlowLedger motion native refs and demo audit

@@ -96,3 +96,10 @@
 - **不要手改生成后的 HTML**。合并到 main 后 `.github/workflows/sync-fmv-motion-gallery.yml` 自动构建并更新总展厅。需要立即重建请执行 `python3 scripts/build-fmv-motion-gallery.py`。
 - 预览里的“动效示意”只用于识别动作类型，严禁当成完全相同的原生实现；以编号、原始文档、source/code/upstream 为精确复用依据。
 - GitHub 仓库继续私有；不未经同意开 GitHub Pages，不公开 App 源码或用户业务数据。
+
+
+## FMV Real Case 002 / V21 响应式可视化
+
+遇到「手机图例盖住坐标轴」「桌面正常、手机重叠」「地图色条要横排」时，先读取 `design/web/cases/chicago-2011-v21-responsive.md` 和 `catalog/web-patterns.json` 的 `FMV-WEB-VIZ-REFLOW-001`。推荐 opt-in `packages/web/responsive-viz.css`，但不要机械套用到没有安全留白的桌面图表。
+
+复用准则：按图卡容器宽度适配；窄屏图例从覆盖层迁到图下；完整轴线、色度语义、坐标比例不变；桌面基线保留；resize 不清空业务状态、不重播全图入场。该 Web 布局模式不能冒称 Native 已适配。
