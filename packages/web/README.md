@@ -23,3 +23,6 @@
 - [案例与禁用规则](../../design/web/cases/chicago-2011-v16.md) / [真实月份数据交互演示](../../examples/chicago-heatmap-motion/index.html)
 
 请在 HTTP 静态服务器上运行 ES Module 示例；原始用户作业的单文件 HTML 仍支持直接双击，不应把两者的运行前提混为一谈。
+
+
+- [Motion Atlas / Web + App 总展厅](../../docs/fmv-motion-gallery.html) 通过仓库 catalogs 自动构建；每次入库后 GitHub Actions 同步，禁止手动维护重复组件列表。
