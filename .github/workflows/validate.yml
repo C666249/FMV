@@ -16,6 +16,10 @@ jobs:
         with: { python-version: '3.12' }
       - name: Node motion unit tests
         run: node --test tests/*.test.mjs
+      - name: Build and validate FMV Motion Atlas
+        run: |
+          python3 scripts/build-fmv-motion-gallery.py
+          python3 scripts/build-fmv-motion-gallery.py --check
       - name: Asset link and version audit
         run: python3 tests/validate_catalog.py
       - name: Design token and showcase audit
