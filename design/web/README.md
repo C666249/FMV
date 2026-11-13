@@ -63,3 +63,15 @@ Web 与 App 共用**相同的语义、Motion DNA、颜色角色与设计意图**
 [打开自动生成的 HTML](../../docs/fmv-motion-gallery.html) · [目录生成脚本](../../scripts/build-fmv-motion-gallery.py)
 
 App / Web / 跨端共用一个统一索引，通过编号、中文名、触发词和源码路径调用。索引从三份 catalogs + 独立 FMV 动效文档自动构建，推送 GitHub main 后自动更新。演示卡片中“微缩预览”对只有规范而无 Web 执行文件的模式属于**视觉原理示意**，不能当成已验证原生效果。生成后的 HTML 为单文件可离线查看；与原始 Chicago V16 完整作业网页分开维护。
+
+
+## Real Case 002 / V21：图表色标在手机端零重叠
+
+[真实问题与通用规则](cases/chicago-2011-v21-responsive.md) | [可调图卡宽度演示](../../examples/responsive-viz/index.html) | [纯 CSS 适配器](../../packages/web/responsive-viz.css)
+
+- **FMV-WEB-VIZ-REFLOW-001**：以图卡容器的可用宽度决定布局，而不是识别手机型号；桌面可选择把图例放进预留空白区，窄屏须将其转移到绘图区下面，保证经纬度、数字和色块无重叠。
+- **色度与事实一同保持稳定**：桌面竖排、手机横排只是图例方向变化；离散分级的数量区间和连续色条由低到高的对应关系不许改变。
+- **坐标必须完整**：SVG viewBox 不可因放大而裁掉横纵轴；Canvas/ECharts/Plotly 在容器变化后触发其 resize API。
+- **零侵入**：既有桌面布局维持基线；仅改窄图卡内图例，不重置月份/主题/模式状态。验证 360、390、430 和窄桌面侧栏。
+
+V21 是「布局原则/有源码 CSS」，不是独立原生 App 动效组件。
