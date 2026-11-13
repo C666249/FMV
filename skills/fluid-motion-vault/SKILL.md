@@ -119,3 +119,8 @@ Vault 中部分动效行为参考了外部 UI 示例，包括 React Bits；本 C
 FMV 仍是唯一 Motion DNA 主库。网页路由到 `design/web/README.md`，原生 App 路由到 `design/app/README.md`，跨端共享 `design/shared/interaction-feedback.md`。网页交互的新增设计 ID 在 `catalog/web-patterns.json` 中列为 documented / Web CSS adapter，不覆盖已有 FMV ID 或原生组件。
 
 P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物理按压、果冻弹性复位；必须区分鼠标/触控 focus 与键盘可访问焦点。网页场景可按需引入 `packages/web/clean-press.css`，不要全局篡改旧页面。网站主题使用全屏水波，地图视图使用局部水波；以点击位置为圆心，状态切换与动画同时管理。相关交互含义可迁移，CSS 与 Native 代码不可直接互拷。
+
+
+## Real Case 001 / Chicago V16 (Web adapter)
+
+共享 FMV-GAUGE-SLOSH-001 的目标/当前/速度惯性模型，已在 `packages/web/fmv-chicago-motion.mjs` 形成浏览器 DOM/SVG 适配器，并与 `FMV-WEB-GUIDE-GROW-001`（白色实线自底长出）、`FMV-WEB-REVEAL-ONCE-001`（首次可见才入场）、`FMV-WEB-COUNT-001`（500ms 可取消数值滚动）组成真实案例。见 `design/web/cases/chicago-2011-v16.md`。原生 Android/Compose 尚不能把该 Web 实现标为 verified；只迁移动效 DNA。口头简称「FMV」统一指整仓 Web + App + Motion，而不只是本 SKILL 子目录。
