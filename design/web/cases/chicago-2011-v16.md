@@ -66,3 +66,8 @@
 Web 与 App 共用 Motion DNA、触发语义、时间/中断机制；浏览器的 SVG/CSS/PointerEvent 不直接作为 Native 实现。原 Android Stable、包名、固定签名、数据库及已有组件**完全不动**。
 
 **状态：** Web 模块和案例可复用；Android 原生仅具备移植规范，不宣称已上线适配。
+
+
+## 后续作品迭代索引
+
+V21 的重点是**保持桌面版完整布局，手机端将图例从叠层迁移至图下方**。这是独立的响应式布局案例，不是新增液体动效：见 [Real Case 002 · Chicago V21 Responsive Legend](chicago-2011-v21-responsive.md)。此文继续仅说明 V16 动效。
