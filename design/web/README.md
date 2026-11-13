@@ -1,0 +1,44 @@
+# Web Design Track · 网页版式与动效规范
+
+本分支是 Personal App Stack 现有设计系统的**增量 Web 入口**。不是 FMV 的替代品，也不是独立重复动效库。
+
+## 路由
+
+- 跨端交互行为：`design/shared/interaction-feedback.md` 与 `skills/fluid-motion-vault/SKILL.md`
+- 网页布局/主题/地图可视化：本目录 `design/web/`
+- 可复用且显式启用的浏览器样式：`packages/web/clean-press.css`
+- App/Android 入口：`design/app/README.md`，保留原 `packages/android/`、App Forge、Stable 源码
+- 机器可读的 Web 新模式：`catalog/web-patterns.json`；其他旧目录保持原样
+
+## 用户既定网页视觉偏好
+
+1. **空间与信息密度**：主内容优先、信息紧凑、统一网格、克制留白；移动端 360–430px 不出现无意义的占位大卡片。
+2. **清爽 iOS 式控件**：真实 SVG 图标；小型紧凑胶囊、统一圆角、共享 Thumb；物理按压或果冻复位，不存在点击后残留的矩形阴影。
+3. **层次明确**：说明文字不以浮窗盖住主图；如必须解释，放在图外或折叠的报告区。
+4. **主题真正一致**：深色模式不仅是外围深蓝，地图底板、坐标、轮廓、栅格、图例、图表背景均使用语义 Token 对应深色版本。禁止“深色外框+白色地图贴片”。
+5. **动效语义优先**：视图切换、筛选、抽屉、月份拖动都用同一个状态源；可中断、减弱动画时可操作。
+6. **按空间层级决定转场范围**：网站全局主题可采用从点击位置出发的全屏水波扩散；地图的 城市/标准网格/云图 三视图只在地图 Viewport 内局部扩散，不应整页闪烁。
+7. **图表优先可读**：颜色标明数量或强度、单位与统计口径；桑基图不推断人员流动；时间选择近节点吸附，柱形点击高亮有连续位置过渡。
+8. **离线优先**：用户明确要求双击可开时，HTML、样式、JS、图表库、必要地图数据均嵌入或本地相对路径；任何国外 CDN/底图都只能是非必要增强。
+9. **地图严谨**：经纬度以 cos(纬度) 等比例缩放，0 值、缺失、精确网格计数与核平滑展示分开；标准作业视图不得显示地名、水系、道路或边界。
+
+## 交互组件约定
+
+| 用途 | FMV 跨端语义 | Web 适配 |
+| --- | --- | --- |
+| 胶囊/Tab | `FMV-SEG-RUBBER-001` 与 `FMV-NAV-LEDGER-TAB-001` | 单一 Thumb，点击弹性移位 |
+| 展开抽屉 | `FMV-DISCLOSURE-TODO-001` + `FMV-DISCLOSURE-CASCADE-001` | 几何箭头 + 真高度 + capped stagger |
+| 主题扩散 | `FMV-WEB-RIPPLE-001`（Web documented） | 以点击位置为圆心，全屏遮罩，提交主题于过渡中段 |
+| 地图视图扩散 | `FMV-WEB-MAP-RIPPLE-001`（Web documented） | 以点击位置为圆心，仅 Viewport 内剪裁 |
+| 按压/反馈 | `FMV-WEB-PRESS-001`、`FMV-WEB-FOCUS-001` | 短缩放、回弹、无残留阴影；键盘焦点扁平 |
+| 网格浮起 | `FMV-WEB-CELL-LIFT-001`（Web documented） | 独立 SVG overlay，鼠标 hover / 触摸选中，保持地图定位不变 |
+
+以上 ID 为**设计规范和迁移入口**，不是已验证独立原生组件。不能因为有 Web Demo 就宣称 Android 完整适配。
+
+## 验收
+
+遵循 `design/quality-gates.md`；电脑 1280/1440px 和移动端 360/390/430px 分别截图；检查 Android 浏览器点击残留、焦点、长页滚动、暗色底图、跨月切换帧率，说明未验证项。
+
+## 平台边界
+
+Web 与 App 共用**相同的语义、Motion DNA、颜色角色与设计意图**，但 Web 不应把 CSS DOM 直接粘进 Compose/View；Native 不应使用 Web 指针行为替代 Haptic 或平台权限。任何涉及 Android Stable/支付监听/数据库/签名的源代码本次**不修改**。
