@@ -28,7 +28,7 @@ assert 'fmv-viz--overlay-desktop' in css
 assert '@supports not (container-type:inline-size)' in css
 assert 'fmv-viz__legend--continuous' in demo
 assert 'fmv-viz__legend--discrete' in demo
-assert demo.count('fmv-viz__legend-unit')==8
+assert demo.count('class="fmv-viz__legend-unit"')==8, "exactly eight legend cells"
 assert 'id="widthControl"' in demo and 'type="range"' in demo
 assert 'Chicago V21' in doc
 assert '数据比例' in doc or '坐标比例' in doc
