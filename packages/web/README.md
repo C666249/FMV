@@ -14,3 +14,12 @@
 - `clean-press.css`：通过 `fmv-press` 和 `fmv-clean-focus` **显式类名**启用的物理按压 / 扁平键盘焦点样式。不会全局覆盖已有 Demo。
 - 规则与平台边界：[Shared Interaction Contract](../../design/shared/interaction-feedback.md) 与 [Web Design Track](../../design/web/README.md)。
 - 源码中的 transform/transition、CSS `-webkit-tap-highlight-color` 只适用于浏览器；Android 原生通过对应手势/绘图 API 迁移。
+
+
+## Chicago V16 网页动效蒸馏
+
+- `fmv-chicago-motion.mjs`：提供固定容器液位、线条向上生长、数字计数、首次可见触发、月份吸附的零依赖 Web 原语。
+- `fmv-chicago-motion.css`：CSS 只对显式 FMV 类名生效，不全局污染按钮焦点或旧页面。
+- [案例与禁用规则](../../design/web/cases/chicago-2011-v16.md) / [真实月份数据交互演示](../../examples/chicago-heatmap-motion/index.html)
+
+请在 HTTP 静态服务器上运行 ES Module 示例；原始用户作业的单文件 HTML 仍支持直接双击，不应把两者的运行前提混为一谈。
