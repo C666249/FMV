@@ -50,7 +50,7 @@ def catalog_records() -> list[dict]:
         item["status"] = raw.get("status", item.get("status", "documented"))
         if raw.get("implementation"):
             item["source"] = raw["implementation"]
-            item["demo"] = raw.get("case") or "examples/chicago-heatmap-motion/index.html"
+            item["demo"] = raw.get("demo") or raw.get("case") or "examples/chicago-heatmap-motion/index.html"
         else:
             item.setdefault("source", raw.get("case") or "")
         item["keywords"] = " ".join(filter(None, [
