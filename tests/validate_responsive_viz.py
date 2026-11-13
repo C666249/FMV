@@ -31,6 +31,6 @@ assert 'fmv-viz__legend--discrete' in demo
 assert demo.count('class="fmv-viz__legend-unit"')==8, "exactly eight legend cells"
 assert 'id="widthControl"' in demo and 'type="range"' in demo
 assert 'Chicago V21' in doc
-assert '数据比例' in doc or '坐标比例' in doc
+assert any(term in doc for term in ('数据比例','坐标比例','经纬度比例')), 'coordinate ratio guard must be documented'
 assert len(css)<16000 and len(demo)<25000, 'do not turn adapter into full Chicago page'
 print('FMV V21 responsive viz: catalog, source, demo and behavior contract OK')
