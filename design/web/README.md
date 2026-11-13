@@ -56,3 +56,10 @@ Web 与 App 共用**相同的语义、Motion DNA、颜色角色与设计意图**
 - `FMV-WEB-COUNT-001`：500ms 可中断数字增长，避免旧 rAF 叠帧。
 
 注意：案例演示是原 V16 的源码蒸馏，不是原 7.5 MB 页面完整镜像。原 V16 仍是单文件离线作业成品；演示页采用 ES Module，需本地 HTTP server 或线上静态托管。
+
+
+## FMV Motion Atlas · 所有动效总展厅
+
+[打开自动生成的 HTML](../../docs/fmv-motion-gallery.html) · [目录生成脚本](../../scripts/build-fmv-motion-gallery.py)
+
+App / Web / 跨端共用一个统一索引，通过编号、中文名、触发词和源码路径调用。索引从三份 catalogs + 独立 FMV 动效文档自动构建，推送 GitHub main 后自动更新。演示卡片中“微缩预览”对只有规范而无 Web 执行文件的模式属于**视觉原理示意**，不能当成已验证原生效果。生成后的 HTML 为单文件可离线查看；与原始 Chicago V16 完整作业网页分开维护。
