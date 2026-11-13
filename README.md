@@ -4,6 +4,12 @@
 
 > 从 Lunaxy Music V133、Nexa V1.0.25、LumiFloat V0.5.7 沉淀成的个人开发资产。**把优秀动效保存为真实可复用能力，而不是反复让 AI 模仿。**
 
+## 动效总展厅 · FMV Motion Atlas（自动同步）
+
+**[查看 Web + App 全部动效、编号与触发词](docs/fmv-motion-gallery.html)** · [生成器](scripts/build-fmv-motion-gallery.py) · [模板](docs/fmv-motion-gallery.template.html)
+
+单 HTML，嵌入组件目录，可下载后离线打开。支持分类检索、微缩动效原理预览、一键复制 FMV 编号调用语句、查看源码/平台/移植状态。**每次动效资源提交到 GitHub main，Actions 自动重建 HTML 并回写主分支**，无需人工维护列表；本地已下载的副本不会自动联网刷新。只把可用 Web 实现标为有源码，Android 纯规范条目展示为原理示意。
+
 ## v2.0 新增：真正可运行的页面级设计系统
 
 - [Atelier 可交互样板](docs/showcase.html)：可直接双击打开的单文件 Demo；四个页面、搜索过滤、级联展开、Agent 模拟轨迹、主题切换、响应式底部导航与状态恢复。
