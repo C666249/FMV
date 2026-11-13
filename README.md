@@ -1,4 +1,6 @@
-# Personal App Stack 2.0 · 个人 App 技术栈
+# FMV · Fluid Motion Vault | Web × App 动效与设计资产库
+
+> **三个字母统一简称：FMV。** 以后提到「FMV」，默认指此 GitHub 仓库的**整套 Web + App + Motion 设计系统**，不是仅指子目录的某一个动画。仓库技术路径和地址仍是 `C666249/personal-app-stack`（原 Personal App Stack），以免影响 Actions、引用、脚本与旧 App。
 
 > 从 Lunaxy Music V133、Nexa V1.0.25、LumiFloat V0.5.7 沉淀成的个人开发资产。**把优秀动效保存为真实可复用能力，而不是反复让 AI 模仿。**
 
@@ -98,3 +100,12 @@
 - **Opt-in CSS**：[Web 按压/清爽焦点样式](packages/web/clean-press.css)；不会自动修改旧页面
 
 关键案例：大地图的多视图胶囊与**地图内**局部水波；网页主题切换的**全屏**水波；夜间地图底板与网格一体化；热点单格 hover / touch 抬升（与地理坐标解耦）。这批设计条目已记录，但不把单独芝加哥可视化作业的个人数据和 7MB 图表页面加入通用 UI 组件库。
+
+
+## 新增真实案例 · Chicago 2011 V16
+
+- [Web 动效案例与经验](design/web/cases/chicago-2011-v16.md) — 数据准确性、流体填充、白线生长、只首次入场、主题及联动等真实踩坑
+- [可交互精简示例](examples/chicago-heatmap-motion/index.html) — 使用 V16 的真实月份与四分带统计，运行时不依赖在线图库或图表 CDN
+- [可复用 Web JS](packages/web/fmv-chicago-motion.mjs) + [可选择性 CSS](packages/web/fmv-chicago-motion.css) — FMV-GAUGE-SLOSH-001、FMV-WEB-GUIDE-GROW-001、FMV-WEB-REVEAL-ONCE-001、FMV-WEB-COUNT-001
+
+原有 Android Stable、签名、包名、旧组件和服务不做任何修改；旧资源与所有原路径有效。
