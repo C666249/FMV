@@ -80,3 +80,10 @@
 **两类水波**：网页主题变化才用点击位置起点的**全屏**扩散；地图视图等局部组件只在对应 viewport 中扩散。分层避免挡住图表与按钮。界面上不得在主图之上叠放无意义“无底图”等说明卡。深色模式须同步地图底板、轮廓、坐标、图例与图表，不能只换外围背景。详见 [Web Patterns](catalog/web-patterns.json)。
 
 **互通而不混码**：Web / App 共享 FMV Motion DNA、语义状态、交互偏好与验收方式；各端独立实现 CSS/PointerEvent 与 Canvas/View/Compose，保持原 Android Stable、签名、数据库、Apple Fluid 基线和既有 FMV 规则不变。本增量目录绝非新建第二个 FMV。
+
+
+## FMV 三字母统一别名（2026-11-13，必读）
+
+**FMV = Fluid Motion Vault = 此 GitHub 仓库 C666249/personal-app-stack 的整体 Web + App + Motion 设计系统。** 用户后续提到「FMV」「去 FMV 看看」「推送 FMV」，均优先定位此仓库；不要误认为只指 `skills/fluid-motion-vault/` 子库。Brand 在 README 中展示为 FMV；GitHub slug、package.json name 不重命名，以保护旧 Actions/项目引用和已发布 App。
+
+用户新增 HTML、地图/统计图/交互网页时，优先查 `design/web/cases/chicago-2011-v16.md` 及 `catalog/web-patterns.json`，按需移植 `packages/web/fmv-chicago-motion.mjs`。固定容器惯性液位 / 白线自底生长 / 首次进入视口入场 / 500ms 数字增长都已有真实 Web 适配源码。禁止每次点击重放整图、禁止矩形阴影框、禁止用整体 scaleY 模拟水面。跨端移植要以 `FMV-GAUGE-SLOSH-001` 的物理语义独立 Native 实现，不能粘贴 CSS 代替。原有 APK Stable/Beta/Cloud 不修改。
