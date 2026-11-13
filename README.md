@@ -86,3 +86,15 @@
 ## Arc Reader 搜索 Tab 录屏案例（2026-11-12）
 
 [Arc Reader 四段搜索模式切换](skills/fluid-motion-vault/references/case-studies/arc-reader-search-segment.md)：已观察「书名 / 作者 / 标签 / ID」的选中胶囊与搜索框、结果骨架联动；对应现有 `FMV-WK8-GLASS-008` + `FMV-WK8-SEARCH-002`，**没有重复创建新的基础动效**。用户录屏没有公开上传，本案例也未直接审计其改版 APK 的内部源码。
+
+
+## Web / App 双轨设计入口（2026-11-13）
+
+用户网页与 App 现在分开检索但共用 FMV：
+
+- **Web Track**：[网页设计、地图/图表版式与动效规范](design/web/README.md)，与 [Web 模式目录](catalog/web-patterns.json)
+- **App Track**：[原生 App 路由](design/app/README.md)，指向已有 App Forge、Apple Fluid 与 Android 资产，不重写 Stable
+- **Shared**：[跨端反馈契约](design/shared/interaction-feedback.md)，明令禁止点击后残留矩形阴影框；允许物理按压和果冻回弹
+- **Opt-in CSS**：[Web 按压/清爽焦点样式](packages/web/clean-press.css)；不会自动修改旧页面
+
+关键案例：大地图的多视图胶囊与**地图内**局部水波；网页主题切换的**全屏**水波；夜间地图底板与网格一体化；热点单格 hover / touch 抬升（与地理坐标解耦）。这批设计条目已记录，但不把单独芝加哥可视化作业的个人数据和 7MB 图表页面加入通用 UI 组件库。

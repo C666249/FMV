@@ -33,3 +33,11 @@
 - Nexa Disclosure 强制 8×8、2px 双边线、固定自身中心 180° 旋转、420ms 轻弹性；不允许字符箭头、两个上下字形互换。
 - 展开箭头与抽屉同步；Reduced Motion 保留几何状态，aria-expanded/触控/焦点保持正确。
 - 代码静态回归由 `tests/validate_icon_policy.py` 检查；真机视觉通过后方可标 verified。
+
+
+## P0 Pointer Focus / Press Gate（Web 与 App 共用，2026-11-13）
+
+- 鼠标点击和手机触摸后不得残留阴影矩形框；不得以 `box-shadow` 或 `filter:drop-shadow` 创建持久焦点光晕。检查 `:active`、`:focus`、`:focus-visible`、tap highlight、伪元素、共享 Thumb。
+- 可选物理按压 0.95–0.98 缩放 + 160–240ms 复位，或共享选中胶囊果冻回弹；按压状态必须在释放后结束。
+- 只移除鼠标/触摸引起的额外装饰；Tab 键焦点仍清楚可见，改为扁平下划线/单边界，不采用阴影框。
+- 检查 390×844 手机 + 1440×900 桌面、日/夜模式、快速切换、Reduce Motion。见 `design/shared/interaction-feedback.md`。

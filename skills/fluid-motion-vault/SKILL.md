@@ -112,3 +112,10 @@ metadata:
 ## 来源说明（Sources）
 
 Vault 中部分动效行为参考了外部 UI 示例，包括 React Bits；本 ChatGPT Skill 主要保存**动效规范、触发规则、Motion DNA 与来源说明**，不把第三方完整组件源码作为 Skill 本体重新分发。详见 [references/sources.md](references/sources.md)。
+
+
+## Web / App 双轨引用（2026-11-13，增量）
+
+FMV 仍是唯一 Motion DNA 主库。网页路由到 `design/web/README.md`，原生 App 路由到 `design/app/README.md`，跨端共享 `design/shared/interaction-feedback.md`。网页交互的新增设计 ID 在 `catalog/web-patterns.json` 中列为 documented / Web CSS adapter，不覆盖已有 FMV ID 或原生组件。
+
+P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物理按压、果冻弹性复位；必须区分鼠标/触控 focus 与键盘可访问焦点。网页场景可按需引入 `packages/web/clean-press.css`，不要全局篡改旧页面。网站主题使用全屏水波，地图视图使用局部水波；以点击位置为圆心，状态切换与动画同时管理。相关交互含义可迁移，CSS 与 Native 代码不可直接互拷。
