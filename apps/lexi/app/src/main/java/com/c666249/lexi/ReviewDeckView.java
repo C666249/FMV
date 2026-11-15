@@ -195,7 +195,7 @@ public final class ReviewDeckView extends FrameLayout {
         float curve=(float)(1-Math.pow(1-p,2));
         under.setScaleX(.975f+.025f*curve);
         under.setScaleY(.975f+.025f*curve);
-        under.setTranslationY(dp(22)-dp(23)*curve);
+        under.setTranslationY(dp(22)*(1-curve));
         under.setRotation(direction*.5f*(1-curve));
         under.setAlpha(1f);
     }
@@ -385,7 +385,8 @@ public final class ReviewDeckView extends FrameLayout {
         leaving.animate().cancel();
         if(rising!=null){
             rising.animate().cancel();
-            rising.animate().scaleX(1f).scaleY(1f).alpha(1f).translationY(-dp(6))
+            rising.animate().scaleX(1f).scaleY(1f).alpha(1f)
+                    .translationY(Math.max(0f,rising.getTranslationY()-dp(6)))
                     .rotation(0f).setDuration(430)
                     .setInterpolator(new PathInterpolator(.20f,.72f,.30f,1f)).start();
         }
