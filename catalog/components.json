@@ -778,6 +778,36 @@
       "motion": "skills/fluid-motion-vault/references/motion/lexi-study-deck-360.md",
       "code": [],
       "keywords": "卡片 任意方向滑动 360度 甩飞 左下上一张 右上下一张 角度方向 速度 边界 阻尼 弹性 层叠 复习 flashcard"
+    },
+    {
+      "id": "FMV-CARD-SWAP-001",
+      "name": "三维弹性卡片栈轮换",
+      "en": "Elastic Card Deck Swap",
+      "origin": "FMV original",
+      "family": "motion",
+      "platforms": [
+        "Android porting guide",
+        "Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/card-swap.md",
+      "code": [],
+      "keywords": "卡片栈 层叠 3D 轮换 前卡退出 后卡补位 CardSwap"
+    },
+    {
+      "id": "FMV-MASK-SLIDE-001",
+      "name": "释义遮蔽纸片滑动揭示",
+      "en": "Sliding Meaning Mask Reveal",
+      "origin": "Lexi CET6 v1.2",
+      "family": "motion",
+      "platforms": [
+        "Android View",
+        "Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/lexi-meaning-mask.md",
+      "code": [],
+      "keywords": "遮蔽条 释义 生词本 点击 滑出 重新遮盖 Reveal Mask"
     }
   ]
 }
