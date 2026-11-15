@@ -1494,6 +1494,11 @@ public class MainActivity extends Activity {
     }
     @Override public void onBackPressed(){
         if(searchOpen){if(historyExpanded)collapseHistory(null);else closeSearch();return;}
+        if(tab==1&&openedBook!=null){
+            openedBook=null;bookPageSize=45;renderPage();
+            scroll.post(()->scroll.scrollTo(0,0));
+            return;
+        }
         if(tab!=0){nav.select(0,true);changeTab(0);return;}
         super.onBackPressed();
     }
