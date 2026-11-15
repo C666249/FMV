@@ -414,7 +414,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         }
         gap(card,20);
         LinearLayout actions=row();
-        card.addView(actions,new LinearLayout.LayoutParams(-1,dp(54)));
+        actions.setGravity(Gravity.CENTER_HORIZONTAL|Gravity.CENTER_VERTICAL);
+        card.addView(actions,new LinearLayout.LayoutParams(-1,dp(56)));
         saveButton=semanticIcon(R.drawable.lexi_ic_bookmark,
                 has(word,false)?"已加入生词本，点击移除":"加入生词本",has(word,false));
         favoriteButton=semanticIcon(R.drawable.lexi_ic_star,
@@ -423,8 +424,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 "添加到自建词书",false);
         for(int i=0;i<3;i++){
             FrameLayout control=i==0?saveButton:(i==1?bookActionButton:favoriteButton);
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(53),1f);
-            if(i>0)p.leftMargin=dp(10);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(56),dp(56));
+            if(i>0)p.leftMargin=dp(18);
             actions.addView(control,p);
         }
         saveButton.setOnClickListener(v->toggle(false));
