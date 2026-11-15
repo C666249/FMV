@@ -81,6 +81,12 @@ public class MainActivity extends Activity {
     private String word="", chinese="", ipa="", english="", examples="", synonyms="", antonyms="";
     private String backupEnglish="";
     private boolean searchOpen=false;
+    private FrameLayout historyShell;
+    private LinearLayout historyContent;
+    private final List<View> historyRows=new ArrayList<>();
+    private boolean historyExpanded=false;
+    private ValueAnimator historyAnimator;
+    private int historyTransitionId=0;
     private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private GradientDrawable rounded(int color,float radius){
         GradientDrawable d=new GradientDrawable();
@@ -155,6 +161,7 @@ public class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         userDb=openOrCreateDatabase("lexi_user.db",MODE_PRIVATE,null);
         userDb.execSQL("CREATE TABLE IF NOT EXISTS words(word TEXT PRIMARY KEY,meaning TEXT,ipa TEXT,saved INTEGER DEFAULT 0,favorite INTEGER DEFAULT 0,updated INTEGER)");
+        userDb.execSQL("CREATE TABLE IF NOT EXISTS search_history(term TEXT PRIMARY KEY COLLATE NOCASE, visited INTEGER NOT NULL)");
         try{
             File dbfile=new File(getFilesDir(),"offline_v2.db");
             if(!dbfile.exists()){
@@ -185,8 +192,7 @@ public class MainActivity extends Activity {
         LinearLayout header=row();pad(header,22,9,22,7);
         shell.addView(header,new LinearLayout.LayoutParams(-1,dp(64)));
         LinearLayout brand=col();
-        brand.addView(label("lexi",26,INK,true));
-        TextView sub=label("六级随身词典",11,MUTED,false);brand.addView(sub);
+        brand.addView(label("lexi",25,INK,true));
         header.addView(brand,new LinearLayout.LayoutParams(0,-2,1f));
         FrameLayout overlay=iconButton(InkIcon.LAYERS,PURPLE);
         overlay.setContentDescription("开启悬浮查词");
@@ -241,14 +247,12 @@ public class MainActivity extends Activity {
         else collection(tab==3);
     }
     private void heading(String kicker,String title,String subtitle){
-        gap(body,11);
-        TextView code=label(kicker,10,PURPLE,true);code.setLetterSpacing(.10f);
-        body.addView(code);gap(body,8);
-        body.addView(label(title,25,INK,true));gap(body,5);
-        body.addView(label(subtitle,13,MUTED,false));gap(body,20);
+        gap(body,7);
+        body.addView(label(title,23,INK,true));
+        gap(body,15);
     }
     private void home(){
-        heading("DICTIONARY  /  CET 6","查一个词，记住它。","中文释义优先，可离线查询");
+        heading("","查词","");
         LinearLayout searchTile=row();
         searchTile.setBackground(bordered(Color.WHITE,0xffdedfd9,16));
         pad(searchTile,14,8,14,8);
@@ -270,7 +274,7 @@ public class MainActivity extends Activity {
         body.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));
         gap(body,15);
         if(word==null||word.isEmpty()){
-            body.addView(label("快速开始",17,INK,true));gap(body,10);
+            body.addView(label("最近查询",15,INK,true));gap(body,10);
             LinearLayout chips=row();body.addView(chips);
             quickChip(chips,"resilient");quickChip(chips,"substantial");
             gap(body,20);
@@ -291,7 +295,7 @@ public class MainActivity extends Activity {
                 }
             }
             if(shown==0){
-                TextView note=label("还没有收录的单词。查词后可直接加入生词本，再进入学习页抽卡复习。",14,MUTED,false);
+                TextView note=label("暂无生词",13,MUTED,false);
                 note.setLineSpacing(dp(5),1f);body.addView(note);
             }
         }else drawWordCard();
@@ -316,8 +320,7 @@ public class MainActivity extends Activity {
         attachPress(chip);chip.setOnClickListener(v->lookup(value));
     }
     private void drawWordCard(){
-        TextView section=label("词条详情  /  ENTRY",11,PURPLE,true);
-        section.setLetterSpacing(.08f);body.addView(section);gap(body,12);
+        gap(body,2);
         LinearLayout card=col();
         card.setBackground(bordered(PAPER,0xffdcddd5,18));
         pad(card,19,21,19,19);
@@ -340,7 +343,7 @@ public class MainActivity extends Activity {
         TextView cn=label(chinese,18,INK,false);
         cn.setLineSpacing(dp(5),1.05f);
         card.addView(cn);
-        if(!lookupStatus.isEmpty()){
+        if(!lookupStatus.isEmpty()&&!lookupStatus.equals("中文词义来自离线词库")){
             gap(card,10);
             TextView status=label(lookupStatus,12,MUTED,false);card.addView(status);
         }
@@ -466,7 +469,7 @@ public class MainActivity extends Activity {
         }
     }
     private void reviewScreen(){
-        heading("STUDY  /  CARD DECK","卡片学习","把生词留在脑子里，而不是只留在列表里");
+        heading("","学习","");
         List<ReviewDeckView.Word> cards=new ArrayList<>();
         try(Cursor rows=userDb.rawQuery(
                 "SELECT word,meaning,ipa FROM words WHERE saved=1 ORDER BY updated DESC",null)){
@@ -508,9 +511,7 @@ public class MainActivity extends Activity {
     }
 
     private void collection(boolean favorite){
-        heading("LIBRARY  /  "+(favorite?"FAVORITES":"WORDS"),
-                favorite?"我的收藏":"生词本",
-                favorite?"把最重要的词留在这里":"轻触遮蔽条，试着在揭开前想出释义");
+        heading("",favorite?"收藏":"生词本","");
         LinearLayout info=row();body.addView(info,new LinearLayout.LayoutParams(-1,dp(47)));
         TextView total=label(String.valueOf(count(favorite))+" 个词条",13,PURPLE,true);
         info.addView(total,new LinearLayout.LayoutParams(0,-1,1));
@@ -564,12 +565,13 @@ public class MainActivity extends Activity {
         answer.setLineSpacing(dp(4),1.05f);pad(answer,12,13,12,13);
         answer.setMinimumHeight(dp(50));
         panel.addView(answer,new FrameLayout.LayoutParams(-1,-2));
-        TextView mask=label("轻触揭示释义",13,PURPLE,true);
+        View mask=new View(this);
         mask.setBackground(rounded(0xffdce8dd,10));
-        pad(mask,12,13,12,13);
         panel.addView(mask,new FrameLayout.LayoutParams(-1,-1));
         boolean show=Boolean.TRUE.equals(revealed.get(w));
         if(show)mask.post(()->mask.setTranslationX(-panel.getWidth()-dp(8)));
+        panel.setContentDescription("释义遮蔽条，点击揭开或遮住中文释义");
+        panel.setClickable(true);
         panel.setOnClickListener(v->{
             boolean next=!Boolean.TRUE.equals(revealed.get(w));
             revealed.put(w,next);
