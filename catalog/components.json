@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "1.1.0",
+  "catalogVersion": "1.2.1",
   "assets": [
     {
       "id": "FMV-DRAG-REORDER-001",
@@ -219,6 +219,24 @@
         "packages/core/flowledger-motion.mjs"
       ],
       "keywords": "删除 补齐 列表 动画 上移 FLIP 无闪烁 360ms"
+    },
+    {
+      "id": "FMV-STUDY-DECK-360-001",
+      "name": "360°双向弹性学习卡组",
+      "en": "360-Degree Directional Study Deck",
+      "origin": "Lexi CET6 v1.2 · user video 2026-11-15",
+      "family": "gesture",
+      "platforms": [
+        "Android View",
+        "Core"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/lexi-study-deck-360.md",
+      "code": [
+        "apps/lexi/app/src/main/java/com/c666249/lexi/ReviewDeckView.java",
+        "apps/lexi/app/src/main/java/com/c666249/lexi/DeckPhysics.java"
+      ],
+      "keywords": "360度 卡片甩飞 学习复习 flashcard swipe 斜向 next previous 左下上一张 右上下一张 边界阻尼 卡堆 悬浮 弹性"
     }
   ]
 }
