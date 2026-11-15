@@ -92,8 +92,10 @@ public final class ReviewDeckView extends FrameLayout {
         render();
     }
     public static int navigate(int i,int count,float x,float y){
-        return DeckPhysics.navigate(i,count,x,y);
+        return DeckPhysics.circularNavigate(i,count,DeckPhysics.direction(x,y));
     }
+    private boolean hasNeighbor(){return items.size()>1;}
+    private int adjacent(int direction){return DeckPhysics.circularNavigate(index,items.size(),direction);}
     private void setProgress(){
         if(items.isEmpty()){progress.setText("00 / 00");return;}
         progress.setText(String.format(Locale.ROOT,"%02d / %02d",index+1,items.size()));
@@ -165,8 +167,8 @@ public final class ReviewDeckView extends FrameLayout {
         return card;
     }
     private FrameLayout createBehind(int direction){
-        int candidate=index+direction;
-        if(candidate<0||candidate>=items.size())return null;
+        if(!hasNeighbor())return null;
+        int candidate=adjacent(direction);
         FrameLayout view=createCard(items.get(candidate));
         canvas.addView(view,canvas.indexOfChild(front)>=0?canvas.indexOfChild(front):canvas.getChildCount(),cardLayout());
         applyBackPose(view);
@@ -180,8 +182,7 @@ public final class ReviewDeckView extends FrameLayout {
             if(under.getParent()==canvas)canvas.removeView(under);
         }
         under=null;underDirection=0;
-        if(index+direction>=0&&index+direction<items.size())
-            under=createBehind(direction);
+        if(hasNeighbor())under=createBehind(direction);
     }
     private void render(){
         stopTransition();
@@ -197,14 +198,13 @@ public final class ReviewDeckView extends FrameLayout {
         front.setElevation(dp(9));
         answer=(TextView)front.getTag();
         front.setOnTouchListener(this::touch);
-        int defaultDirection=(index+1<items.size())?1:-1;
-        ensureUnder(defaultDirection);
+        if(hasNeighbor())ensureUnder(1);
     }
     private float elastic(float n){
         return (float)(Math.signum(n)*dp(154)*(1-Math.exp(-Math.abs(n)/dp(170))));
     }
     private void moveBehind(int direction,float progressFraction){
-        if(index+direction<0||index+direction>=items.size())return;
+        if(!hasNeighbor())return;
         ensureUnder(direction);
         if(under==null)return;
         float p=Math.max(0f,Math.min(1f,progressFraction));
@@ -231,7 +231,7 @@ public final class ReviewDeckView extends FrameLayout {
                 if(Math.hypot(dx,dy)>dp(7))dragging=true;
                 if(!dragging)return true;
                 int direction=DeckPhysics.direction(dx,dy);
-                boolean allowed=DeckPhysics.canMove(index,items.size(),direction);
+                boolean allowed=hasNeighbor();
                 float x=allowed?dx:elastic(dx)*.23f;
                 float y=allowed?dy:elastic(dy)*.23f;
                 front.setTranslationX(x);front.setTranslationY(y);
@@ -304,12 +304,12 @@ public final class ReviewDeckView extends FrameLayout {
         }
     }
     private void navigateCard(int direction,float x,float y){
-        if(settling||!DeckPhysics.canMove(index,items.size(),direction))return;
+        if(settling||!hasNeighbor())return;
         ensureUnder(direction);
         if(under==null)return;
         hapticTick();
         if(!ValueAnimator.areAnimatorsEnabled()){
-            index+=direction;render();if(listener!=null)listener.onIndex(index);return;
+            index=adjacent(direction);render();if(listener!=null)listener.onIndex(index);return;
         }
         settling=true;
         front.animate().cancel();under.animate().cancel();
@@ -353,7 +353,7 @@ public final class ReviewDeckView extends FrameLayout {
                 if(transition!=a)return;
                 transition=null;
                 if(leaving.getParent()==canvas)canvas.removeView(leaving);
-                index+=1;
+                index=adjacent(1);
                 promote(rising,null);
             }
         });
@@ -395,7 +395,7 @@ public final class ReviewDeckView extends FrameLayout {
             @Override public void onAnimationEnd(Animator v){
                 if(transition!=a)return;
                 transition=null;
-                index-=1;
+                index=adjacent(-1);
                 // Keep old front as the actual immediate next word in the stack.
                 promote(lifting,lowering);
             }
@@ -425,8 +425,7 @@ public final class ReviewDeckView extends FrameLayout {
             under=retainedBehind;underDirection=1;
             under.setElevation(dp(4));
         }else{
-            int neighbor=(index+1<items.size())?1:-1;
-            ensureUnder(neighbor);
+            if(hasNeighbor())ensureUnder(1);
         }
         for(View leaf:fan){
             int depth=FAN_COUNT-fan.indexOf(leaf);
@@ -438,9 +437,7 @@ public final class ReviewDeckView extends FrameLayout {
     }
     public void step(int direction){
         if(settling||items.isEmpty())return;
-        if(!DeckPhysics.canMove(index,items.size(),direction)){
-            restoreCurrent();return;
-        }
+        if(!hasNeighbor()){restoreCurrent();return;}
         float x=direction>0?dp(130):-dp(130);
         float y=direction>0?-dp(40):dp(40);
         navigateCard(direction,x,y);
