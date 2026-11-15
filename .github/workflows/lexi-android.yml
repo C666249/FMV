@@ -71,7 +71,7 @@ jobs:
           assert "textAnchor(View source)" in main and "ghost.setY(baseline-ghost.getBaseline());" in main, "Text Hero baseline tracking missing"
           assert "new PathInterpolator(.16f,.76f,.27f,1f)" in main, "Text Hero must decelerate monotonically"
           hero=main[main.index("private void lookupWithSharedWord"):main.index("private void buildHistory")]
-          assert hero.index("stage.addView(ghost,lp)") < hero.index("lookupInternal(typed,false)") < hero.rindex("collapseHistory(this::closeSearch)"), "Proxy must exist before history is collapsed"
+          assert hero.index("stage.addView(ghost,lp)") < hero.rindex("lookupInternal(typed,false)") < hero.rindex("collapseHistory(this::closeSearch)"), "Proxy must exist before history is collapsed"
           assert "destination=textAnchor(title)" in hero, "Target baseline must be measured continuously"
           assert "lookupInternal(raw,true)" in main, "Ordinary non-Hero lookup must retain closing behavior"
           assert "body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(474)))" in main, "Card canvas should be enlarged"
