@@ -140,15 +140,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
-          grep -q "versionCode='4'" dist/package.txt
+          grep -q "versionCode='5'" dist/package.txt
           grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.3.0-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.4.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.3.0-SIGNED-APK
+          name: Lexi-CET6-v1.4.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.3.0-SIGNED.apk
+            dist/Lexi-CET6-v1.4.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
