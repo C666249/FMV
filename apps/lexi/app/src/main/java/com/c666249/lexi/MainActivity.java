@@ -502,7 +502,7 @@ public class MainActivity extends Activity {
         int savedIndex=getPreferences(MODE_PRIVATE).getInt("lexi_review_index",0);
         reviewDeck=new ReviewDeckView(this,cards,savedIndex,idx->
                 getPreferences(MODE_PRIVATE).edit().putInt("lexi_review_index",idx).apply());
-        body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(445)));
+        body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(474)));
         gap(body,8);
         LinearLayout buttons=row();body.addView(buttons);
         TextView prev=action("上一张",false);
