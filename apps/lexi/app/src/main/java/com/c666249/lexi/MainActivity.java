@@ -4,6 +4,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -29,6 +30,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.text.InputType;
+import android.text.TextUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
@@ -71,6 +74,10 @@ public class MainActivity extends Activity {
     private final HashMap<String,Boolean> revealed=new HashMap<>();
     private final int[] scrollMemory={0,0,0,0};
     private ReviewDeckView reviewDeck;
+    private WordbookRepository bookRepository;
+    private String openedBook=null;
+    private String learningScope=WordbookRepository.CORE;
+    private int bookPageSize=40;
     private String lookupStatus="";
     private String baseWord="";
     private SQLiteDatabase userDb,lexDb;
@@ -181,6 +188,8 @@ public class MainActivity extends Activity {
         tts=new TextToSpeech(this,status->{
             if(status==TextToSpeech.SUCCESS&&tts!=null)tts.setLanguage(Locale.US);
         });
+        bookRepository=new WordbookRepository(this,userDb,lexDb);
+        learningScope=getPreferences(MODE_PRIVATE).getString("lexi_learning_scope",WordbookRepository.CORE);
         createShell();
         String incoming=getIntent().getStringExtra("word");
         if(incoming!=null&&!incoming.trim().isEmpty())lookup(incoming);
@@ -249,8 +258,9 @@ public class MainActivity extends Activity {
         saveButton=null;favoriteButton=null;drawer=null;drawerRows.clear();
         entryWordView=null;
         if(tab==0)home();
+        else if(tab==1)wordbooksScreen();
         else if(tab==2)reviewScreen();
-        else collection(tab==3);
+        else collection(true);
     }
     private void heading(String kicker,String title,String subtitle){
         gap(body,7);
@@ -478,43 +488,62 @@ public class MainActivity extends Activity {
         }
     }
     private void reviewScreen(){
-        heading("","学习","");
-        List<ReviewDeckView.Word> cards=new ArrayList<>();
-        try(Cursor rows=userDb.rawQuery(
-                "SELECT word,meaning,ipa FROM words WHERE saved=1 ORDER BY updated DESC",null)){
-            while(rows.moveToNext()){
-                cards.add(new ReviewDeckView.Word(rows.getString(0),
-                        rows.getString(1)==null?"":rows.getString(1),
-                        rows.getString(2)==null?"":rows.getString(2)));
-            }
-        }
+        LinearLayout headline=row();body.addView(headline,new LinearLayout.LayoutParams(-1,dp(56)));
+        TextView heading=label("学习",24,INK,true);
+        headline.addView(heading,new LinearLayout.LayoutParams(0,-1,1f));
+        // The label is subordinate to the chapter title; glass expands from the icon.
+        TextView scopeTag=label(bookRepository.displayName(learningScope),11,MUTED,false);
+        scopeTag.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        scopeTag.setMaxWidth(dp(106));scopeTag.setEllipsize(TextUtils.TruncateAt.END);
+        scopeTag.setSingleLine(true);
+        headline.addView(scopeTag);
+        View toggle=iconButton(InkIcon.LAYERS,PURPLE);
+        toggle.setContentDescription("选择学习范围，展开玻璃词书胶囊");
+        LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(dp(42),dp(42));
+        tp.leftMargin=dp(10);
+        headline.addView(toggle,tp);
+        toggle.setOnClickListener(v->openScopePicker(toggle));
+        gap(body,5);
+        List<ReviewDeckView.Word> cards=bookRepository.cards(learningScope);
         if(cards.isEmpty()){
-            LinearLayout empty=col();pad(empty,18,23,18,23);
-            empty.setBackground(bordered(PAPER,0xffd6dbd5,18));
-            body.addView(empty);
-            empty.addView(label("卡组还是空的",19,INK,true));gap(empty,10);
-            empty.addView(label("去生词本收录单词，卡组便会自动生成。",14,MUTED,false));
+            LinearLayout empty=col();empty.setBackground(bordered(PAPER,0xffd8dfd8,20));
+            pad(empty,22,27,22,24);body.addView(empty);
+            empty.addView(label("这本词书还是空的",18,INK,true));gap(empty,10);
+            empty.addView(label("可以从查词结果加入生词本或自己的词书。",13,MUTED,false));
             gap(empty,17);
-            TextView go=action("去查词",true);empty.addView(go);
-            go.setOnClickListener(v->{nav.select(0,true);changeTab(0);});
+            TextView go=action("查看词书",true);empty.addView(go);
+            go.setOnClickListener(view->{nav.select(1,true);changeTab(1);});
             return;
         }
-        int savedIndex=getPreferences(MODE_PRIVATE).getInt("lexi_review_index",0);
+        String key="lexi_review_index_"+learningScope.replace(":","_");
+        int savedIndex=getPreferences(MODE_PRIVATE).getInt(key,0);
         reviewDeck=new ReviewDeckView(this,cards,savedIndex,idx->
-                getPreferences(MODE_PRIVATE).edit().putInt("lexi_review_index",idx).apply());
+                getPreferences(MODE_PRIVATE).edit().putInt(key,idx).apply());
         body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(474)));
-        gap(body,8);
-        LinearLayout buttons=row();body.addView(buttons);
-        TextView prev=action("上一张",false);
-        TextView next=action("下一张",true);
-        LinearLayout.LayoutParams half1=new LinearLayout.LayoutParams(0,dp(49),1f);
-        half1.rightMargin=dp(7);buttons.addView(prev,half1);
-        LinearLayout.LayoutParams half2=new LinearLayout.LayoutParams(0,dp(49),1f);
-        half2.leftMargin=dp(7);buttons.addView(next,half2);
-        prev.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(-1);});
+        gap(body,9);
+        LinearLayout navButtons=row();body.addView(navButtons);
+        TextView previous=action("上一张",false),next=action("下一张",true);
+        LinearLayout.LayoutParams first=new LinearLayout.LayoutParams(0,dp(49),1f);
+        first.rightMargin=dp(7);navButtons.addView(previous,first);
+        LinearLayout.LayoutParams second=new LinearLayout.LayoutParams(0,dp(49),1f);
+        second.leftMargin=dp(7);navButtons.addView(next,second);
+        previous.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(-1);});
         next.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(1);});
-        gap(body,15);
-
+    }
+    private void openScopePicker(View anchor){
+        List<LiquidScopePicker.Option> opts=new ArrayList<>();
+        opts.add(new LiquidScopePicker.Option(WordbookRepository.ALL,"全部",
+                bookRepository.words(WordbookRepository.ALL).size()));
+        for(WordbookRepository.Book b:bookRepository.books()){
+            opts.add(new LiquidScopePicker.Option(b.key,b.name,b.count));
+        }
+        LiquidScopePicker.open(this,stage,anchor,opts,learningScope,selected->{
+            if(selected.equals(learningScope))return;
+            learningScope=selected;
+            getPreferences(MODE_PRIVATE).edit().putString("lexi_learning_scope",selected).apply();
+            scrollMemory[2]=0;
+            renderPage();scroll.post(()->scroll.scrollTo(0,0));
+        });
     }
 
     private void collection(boolean favorite){
