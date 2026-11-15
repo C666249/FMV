@@ -46,6 +46,7 @@ public final class ReviewDeckView extends FrameLayout {
     private float downX,downY,dx,dy;
     private VelocityTracker tracker;
     private ValueAnimator launch;
+    private ValueAnimator landing;
     private static final int INK=0xff222824;
     private static final int FOREST=0xff275b4e;
     private static final int PALE=0xffe4e9e2;
@@ -75,8 +76,7 @@ public final class ReviewDeckView extends FrameLayout {
         all.addView(header,new LinearLayout.LayoutParams(-1,dp(47)));
         progress=label("",13,FOREST,true);
         header.addView(progress,new LinearLayout.LayoutParams(0,-1,1));
-        TextView legend=label("向右或向上：下一张",12,0xff868982,false);
-        header.addView(legend);
+
         canvas=new FrameLayout(ctx);
         canvas.setClipChildren(false);canvas.setClipToPadding(false);
         LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(-1,0,1);
@@ -96,6 +96,7 @@ public final class ReviewDeckView extends FrameLayout {
     private void render(){
         if(canvas==null)return;
         if(launch!=null){ValueAnimator prior=launch;launch=null;prior.cancel();}
+        if(landing!=null){ValueAnimator previous=landing;landing=null;previous.cancel();}
         canvas.removeAllViews();
         under=null;answer=null;dragDirection=0;
         if(items.isEmpty()){
@@ -104,7 +105,7 @@ public final class ReviewDeckView extends FrameLayout {
             return;
         }
         progress.setText(String.format(java.util.Locale.ROOT,"%02d / %02d",index+1,items.size()));
-        hint.setText("左滑或下滑返回 · 右滑或上滑前进");
+        hint.setText("");
         int next=index+1<items.size()?index+1:index-1;
         if(next>=0&&next<items.size()) {
             int far=(next>index)?index+2:index-2;
@@ -133,14 +134,13 @@ public final class ReviewDeckView extends FrameLayout {
     private FrameLayout front;
     private FrameLayout createCard(Word word,boolean active){
         FrameLayout card=new FrameLayout(getContext());
-        card.setBackground(sheet(active?0xfffaf9f5:0xffe6ebe5,23,active?0xffd8d9d2:0xffd5ded6));
+        card.setBackground(sheet(0xfffaf9f5,23,0xffd8d9d2));
         card.setElevation(dp(active?9:4));
         LinearLayout paper=new LinearLayout(getContext());paper.setOrientation(1);
         paper.setGravity(Gravity.TOP);
         paper.setPadding(dp(25),dp(28),dp(25),dp(20));
         card.addView(paper,new FrameLayout.LayoutParams(-1,-1));
-        TextView over=label("LEXI  /  WORD CARD",11,0xff878b83,true);
-        over.setLetterSpacing(.13f);paper.addView(over);
+
         View rule=new View(getContext());rule.setBackgroundColor(0xffd7dbd3);
         LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(1));rp.topMargin=dp(18);
         paper.addView(rule,rp);
@@ -152,14 +152,13 @@ public final class ReviewDeckView extends FrameLayout {
         View bottomRule=new View(getContext());bottomRule.setBackgroundColor(0xffd7dbd3);
         LinearLayout.LayoutParams br=new LinearLayout.LayoutParams(-1,dp(1));br.topMargin=dp(20);
         paper.addView(bottomRule,br);
-        TextView cn=label(active?"轻点卡片揭示中文释义":"待复习",14,active?FOREST:0xff929a8f,!active);
+        TextView cn=label("",16,INK,false);
         cn.setLineSpacing(dp(5),1.04f);
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,0,1f);
         cp.topMargin=dp(16);
         paper.addView(cn,cp);
+        card.setTag(cn);
         if(active)answer=cn;
-        TextView foot=label(active?"单词释义 · 点击揭示":"已收录",11,0xff8e9188,false);
-        paper.addView(foot,new LinearLayout.LayoutParams(-1,dp(20)));
         return card;
     }
     private float rubber(float x){return (float)(Math.signum(x)*dp(155)*(1-Math.exp(-Math.abs(x)/dp(170))));}
@@ -208,7 +207,7 @@ public final class ReviewDeckView extends FrameLayout {
                 front.setRotation(Math.max(-14,Math.min(14,(x/dp(280))*11+(y/dp(440))*4)));
                 front.setScaleX(.985f);front.setScaleY(.985f);
                 updateBehind(direction,(float)(Math.hypot(dx,dy)/dp(185)));
-                hint.setText(edge?"已经到这一端了，松手回弹":"松手后沿当前方向飞出");
+                hint.setText(edge?"已到边界":"");
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 releaseTracker();springBack();return true;
@@ -236,7 +235,7 @@ public final class ReviewDeckView extends FrameLayout {
     private void showMeaning(){
         if(answer==null||items.isEmpty())return;
         showingMeaning=!showingMeaning;
-        String text=showingMeaning?items.get(index).chinese:"轻点卡片  揭示中文释义";
+        String text=showingMeaning?items.get(index).chinese:"";
         answer.animate().cancel();
         answer.animate().alpha(.10f).translationY(-dp(3)).setDuration(100)
                 .withEndAction(()->{
@@ -258,10 +257,104 @@ public final class ReviewDeckView extends FrameLayout {
         front.animate().cancel();
         front.animate().translationX(0).translationY(0).rotation(0).scaleX(1).scaleY(1)
                 .setDuration(340).setInterpolator(new OvershootInterpolator(.68f))
-                .withEndAction(()->{settling=false;hint.setText("左滑或下滑返回 · 右滑或上滑前进");}).start();
+                .withEndAction(()->{settling=false;hint.setText("");}).start();
         if(under!=null)under.animate().alpha(.70f).translationY(0).scaleX(.94f).scaleY(.94f)
                 .setDuration(340).setInterpolator(new OvershootInterpolator(.4f)).start();
     }
+    /**
+     * Keep the rising card itself alive. Older builds called render() after flight,
+     * discarding the already visible back card and rebuilding a hard-snapping front.
+     * That was the precise source of the perceived flicker.
+     */
+    private void promoteExistingCard(View leaving,View rising,int newIndex){
+        if(leaving.getParent()==canvas)canvas.removeView(leaving);
+        if(!(rising instanceof FrameLayout)||rising.getParent()!=canvas){
+            index=newIndex;settling=false;showingMeaning=false;
+            render();if(listener!=null)listener.onIndex(index);return;
+        }
+        for(int i=canvas.getChildCount()-1;i>=0;i--){
+            View child=canvas.getChildAt(i);
+            if(child!=rising)canvas.removeViewAt(i);
+        }
+        index=newIndex;showingMeaning=false;dragDirection=0;
+        front=(FrameLayout)rising;
+        under=null;
+        answer=(TextView)front.getTag();
+        if(answer!=null){answer.setText("");answer.setAlpha(1f);answer.setTranslationY(0);}
+        front.setElevation(dp(9));
+        front.setOnTouchListener(this::touchCard);
+        progress.setText(String.format(java.util.Locale.ROOT,"%02d / %02d",index+1,items.size()));
+        hint.setText("");
+        if(listener!=null)listener.onIndex(index);
+
+        // New depth layers enter behind the existing foreground. No replacement of the
+        // foreground view, no background color change, and no blink-to-placeholder.
+        int next=index+1<items.size()?index+1:index-1;
+        if(next>=0&&next<items.size()){
+            int far=next>index?index+2:index-2;
+            if(far>=0&&far<items.size()){
+                View deepest=createCard(items.get(far),false);
+                FrameLayout.LayoutParams deepParams=new FrameLayout.LayoutParams(-1,-1);
+                deepParams.setMargins(dp(22),dp(35),dp(22),dp(9));
+                canvas.addView(deepest,0,deepParams);
+                deepest.setScaleX(.90f);deepest.setScaleY(.90f);
+                deepest.setAlpha(0f);
+                deepest.animate().alpha(.40f).setDuration(360).start();
+            }
+            under=createCard(items.get(next),false);
+            FrameLayout.LayoutParams backParams=new FrameLayout.LayoutParams(-1,-1);
+            backParams.setMargins(dp(13),dp(26),dp(13),dp(9));
+            canvas.addView(under,canvas.indexOfChild(front),backParams);
+            under.setScaleX(.88f);under.setScaleY(.88f);
+            under.setAlpha(0f);under.setTranslationY(dp(12));
+            under.animate().alpha(.70f).translationY(0)
+                    .scaleX(.94f).scaleY(.94f).setDuration(480)
+                    .setInterpolator(new OvershootInterpolator(.6f)).start();
+        }
+        // Settle the existing rising card's geometry from its current margins,
+        // scale and translation to the true front slot with a soft jelly overshoot.
+        FrameLayout.LayoutParams current=(FrameLayout.LayoutParams)front.getLayoutParams();
+        final int left=current.leftMargin,top=current.topMargin,right=current.rightMargin,bottom=current.bottomMargin;
+        final float y0=front.getTranslationY(),scale0=front.getScaleX();
+        final float rotation0=front.getRotation();
+        if(!ValueAnimator.areAnimatorsEnabled()){
+            current.setMargins(dp(4),0,dp(4),dp(16));front.setLayoutParams(current);
+            front.setScaleX(1);front.setScaleY(1);
+            front.setTranslationY(0);front.setRotation(0);settling=false;return;
+        }
+        ValueAnimator settle=ValueAnimator.ofFloat(0,1);
+        landing=settle;settle.setDuration(405);
+        settle.setInterpolator(new PathInterpolator(.19f,.82f,.22f,1f));
+        settle.addUpdateListener(a->{
+            if(landing!=settle||front!=rising)return;
+            float t=(float)a.getAnimatedValue();
+            float ease=t;
+            float spring=(float)(Math.sin(t*Math.PI*2)*Math.pow(1-t,2));
+            FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)front.getLayoutParams();
+            p.leftMargin=Math.round(left+(dp(4)-left)*ease);
+            p.topMargin=Math.round(top*(1-ease));
+            p.rightMargin=Math.round(right+(dp(4)-right)*ease);
+            p.bottomMargin=Math.round(bottom+(dp(16)-bottom)*ease);
+            front.setLayoutParams(p);
+            float jelly=1+.034f*spring;
+            float base=scale0+(1-scale0)*ease;
+            front.setScaleX(base*jelly);front.setScaleY(base*(1-.019f*spring));
+            front.setTranslationY(y0*(1-ease)+dp(5)*spring);
+            front.setRotation(rotation0*(1-ease)+1.3f*spring);
+        });
+        settle.addListener(new AnimatorListenerAdapter(){
+            @Override public void onAnimationEnd(Animator a){
+                if(landing!=settle)return;
+                landing=null;
+                FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)front.getLayoutParams();
+                p.setMargins(dp(4),0,dp(4),dp(16));front.setLayoutParams(p);
+                front.setScaleX(1);front.setScaleY(1);front.setRotation(0);
+                front.setTranslationY(0);front.setAlpha(1f);settling=false;
+            }
+        });
+        settle.start();
+    }
+
     private void launchCard(int direction,float x,float y,float vx,float vy){
         if(front==null||settling)return;
         settling=true;
@@ -306,9 +399,7 @@ public final class ReviewDeckView extends FrameLayout {
             @Override public void onAnimationEnd(Animator a){
                 if(ended||launch!=flight)return;
                 ended=true;launch=null;
-                index=newIndex;settling=false;showingMeaning=false;
-                render();
-                if(listener!=null)listener.onIndex(index);
+                promoteExistingCard(leaving,rising,newIndex);
             }
         });
         flight.start();
@@ -322,6 +413,10 @@ public final class ReviewDeckView extends FrameLayout {
         launchCard(direction,direction*dp(125),0,0,0);
     }
     public int index(){return index;}
-    public void dispose(){releaseTracker();if(launch!=null){launch.cancel();launch=null;}}
+    public void dispose(){
+        releaseTracker();
+        if(launch!=null){ValueAnimator previous=launch;launch=null;previous.cancel();}
+        if(landing!=null){ValueAnimator previous=landing;landing=null;previous.cancel();}
+    }
     @Override protected void onDetachedFromWindow(){dispose();super.onDetachedFromWindow();}
 }
