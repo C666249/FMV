@@ -16,3 +16,5 @@ android {
  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+
+// v1.4.1: preserved release key; monotonic fluid card lift (no spring overshoot).
