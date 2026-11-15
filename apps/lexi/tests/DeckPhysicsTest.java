@@ -18,6 +18,15 @@ public final class DeckPhysicsTest {
         yes("fast committed",DeckPhysics.shouldCommit(2,5,40,-10,1400,-500,1f));
         yes("boundary blocked",!DeckPhysics.shouldCommit(0,5,-200,0,-1500,0,1f));
         yes("density threshold",!DeckPhysics.shouldCommit(2,5,70,0,0,0,3f));
-        System.out.println("Lexi DeckPhysics: all direction, boundary and speed contracts passed");
+        eq("cycle last to first",DeckPhysics.circularNavigate(4,5,1),0);
+        eq("cycle first to last",DeckPhysics.circularNavigate(0,5,-1),4);
+        eq("cycle in middle",DeckPhysics.circularNavigate(2,5,1),3);
+        eq("cycle single unchanged",DeckPhysics.circularNavigate(0,1,-1),0);
+        eq("cycle empty unchanged",DeckPhysics.circularNavigate(0,0,1),0);
+        yes("cycle forward last commit",DeckPhysics.shouldCommitCircular(4,5,160,0,0,0,1f));
+        yes("cycle previous first commit",DeckPhysics.shouldCommitCircular(0,5,-160,0,0,0,1f));
+        yes("cycle slight drag canceled",!DeckPhysics.shouldCommitCircular(0,5,8,4,0,0,1f));
+        yes("cycle single cannot fling",!DeckPhysics.shouldCommitCircular(0,1,160,0,0,0,1f));
+        System.out.println("Lexi DeckPhysics: direction, boundaries and circular review contracts passed");
     }
 }
