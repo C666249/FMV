@@ -105,13 +105,8 @@ public final class ReviewDeckView extends FrameLayout {
         for(int depth=FAN_COUNT;depth>=1;depth--){
             View leaf=new View(getContext());
             leaf.setBackground(paper());
-            canvas.addView(leaf,0,cardLayout());
-            leaf.setPivotX(0); // pivot is reset to the CENTER once measured
-            final int distance=depth;
-            leaf.post(()->{
-                leaf.setPivotX(leaf.getWidth()*.5f);
-                leaf.setPivotY(leaf.getHeight()*.5f);
-            });
+            canvas.addView(leaf,cardLayout());
+            // View rotation defaults to its own measured visual center.
             applyFanPose(leaf,depth);
             leaf.setElevation(dp(1));
             leaf.setContentDescription("卡片堆叠装饰");
