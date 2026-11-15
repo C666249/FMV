@@ -31,4 +31,4 @@ dependencies {
  implementation 'org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0'
 }
 
-// v1.8.0: unchanged release identity, semantic vector icons, Compose Markdown and ripple-mask wordbooks.
+// v1.8.0 final: unchanged release identity, 56dp accessible square vectors, native Compose Markdown, and radial wordbook masking.
