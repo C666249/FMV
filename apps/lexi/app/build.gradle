@@ -17,4 +17,4 @@ android {
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-// v1.6.0: same original release signature, compact 5-sheet fan and keyboard-aware text Hero.
+// v1.6.0 final: original release signature; five-sheet fan; proxy captured before history closes.
