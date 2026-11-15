@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
     private TextView action(String text,boolean filled){
         TextView t=label(text,14,filled?Color.WHITE:PURPLE,true);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(rounded(filled?PURPLE:SOFT,17));
+        t.setBackground(rounded(filled?PURPLE:SOFT,13));
         pad(t,13,10,13,10);t.setMinimumHeight(dp(45));t.setClickable(true);
         attachPress(t);return t;
     }
@@ -798,12 +798,12 @@ public class MainActivity extends Activity {
         if(searchOpen)return;
         searchOpen=true;
         searchScrim=new View(this);
-        searchScrim.setBackgroundColor(0x88201c40);
+        searchScrim.setBackgroundColor(0x88282c27);
         searchScrim.setAlpha(0);
         stage.addView(searchScrim,new FrameLayout.LayoutParams(-1,-1));
         searchScrim.setOnClickListener(v->closeSearch());
         searchSheet=col();
-        searchSheet.setBackground(gradient(new int[]{0xfffefcff,0xffeeeafd},27));
+        searchSheet.setBackground(gradient(new int[]{0xfffbfaf5,0xffeeefe9},17));
         searchSheet.setElevation(dp(16));
         pad(searchSheet,21,22,21,21);
         FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-2,Gravity.TOP);
@@ -815,10 +815,10 @@ public class MainActivity extends Activity {
         cancel.setOnClickListener(v->closeSearch());
         gap(searchSheet,12);
         LinearLayout bar=row();
-        bar.setBackground(bordered(Color.WHITE,0xffe8e2ff,19));
+        bar.setBackground(bordered(Color.WHITE,0xffdedfd8,13));
         pad(bar,13,5,9,5);
         searchSheet.addView(bar);
-        TextView loupe=label("⌕",27,PURPLE,true);bar.addView(loupe);
+        bar.addView(new InkIcon(this,InkIcon.SEARCH,PURPLE),new LinearLayout.LayoutParams(dp(38),dp(43)));
         searchEdit=new EditText(this);searchEdit.setSingleLine(true);
         searchEdit.setTextSize(18);searchEdit.setTextColor(INK);
         searchEdit.setHintTextColor(0xff9a99b2);searchEdit.setHint("单词 / 短语");
