@@ -808,6 +808,37 @@
       "motion": "skills/fluid-motion-vault/references/motion/lexi-meaning-mask.md",
       "code": [],
       "keywords": "遮蔽条 释义 生词本 点击 滑出 重新遮盖 Reveal Mask"
+    },
+    {
+      "id": "FMV-HERO-CONTINUITY-001",
+      "name": "跨页面共享元素连续生长",
+      "en": "Shared Object Identity Hero Motion",
+      "origin": "Wenku8 FMV-WK8-COVER-001/002/003 distillation + Lexi search result",
+      "family": "motion",
+      "platforms": [
+        "Android View",
+        "Web porting guide",
+        "Compose porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md",
+      "code": [],
+      "keywords": "Hero 连续对象 页面过渡 相同对象 视觉身份 搜索词输入到词条 从源到详情 书本封面 shared element morph rect flight"
+    },
+    {
+      "id": "FMV-SEARCH-GROW-CASCADE-001",
+      "name": "搜索幕布滑入生长与历史级联",
+      "en": "Growing Search Sheet with Staggered History",
+      "origin": "Lexi search interaction user-approved 2026-11-15",
+      "family": "motion",
+      "platforms": [
+        "Android View",
+        "Web porting guide"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md",
+      "code": [],
+      "keywords": "搜索 弹出 搜索框 纸幕 横向滑入 级项逐联 历史列表 高度生长 倒序收起 键盘 Back"
     }
   ]
 }
