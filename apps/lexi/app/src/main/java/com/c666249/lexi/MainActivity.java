@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
     private boolean wordMorphActive=false;
     private ValueAnimator wordMorphAnimator;
     private View wordMorphGhost;
+    private View wordMorphSource;
     private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private GradientDrawable rounded(int color,float radius){
         GradientDrawable d=new GradientDrawable();
@@ -665,14 +666,15 @@ public class MainActivity extends Activity {
             return chinese!=null&&!chinese.trim().isEmpty();
         }catch(Exception ignored){return false;}
     }
-    private void lookup(String raw){
+    private void lookup(String raw){lookupInternal(raw,true);}
+    private void lookupInternal(String raw,boolean shouldDismissSearch){
         String q=raw.trim().toLowerCase(Locale.ROOT)
                 .replace('’','\'').replaceAll("^[^a-z]+|[^a-z]+$","");
         if(!q.matches("[a-z][a-z '\\-]{0,65}")){
             android.widget.Toast.makeText(this,"请输入有效的英文单词",android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        closeSearch();
+        if(shouldDismissSearch)closeSearch();
         if(drawerAnimator!=null){ValueAnimator previous=drawerAnimator;drawerAnimator=null;previous.cancel();}
         rememberSearch(q);
         word=q;chinese="";ipa="";backupEnglish="";english="";
@@ -820,88 +822,124 @@ public class MainActivity extends Activity {
         submitSearch(typed,searchEdit);
     }
     private void submitSearch(String typed,View source){
+        if(wordMorphActive)return; // One transition owns the shared object.
         final String query=typed==null?"":typed.trim();
         if(query.isEmpty()){
             android.widget.Toast.makeText(this,"请输入单词",android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        final float[] origin=localPoint(source);
-        Runnable finish=()->lookupWithSharedWord(query,origin[0],origin[1]);
-        if(searchOpen&&historyExpanded)collapseHistory(finish);
-        else finish.run();
+        if(!query.matches("[A-Za-z][A-Za-z '\\-]{0,65}")){
+            android.widget.Toast.makeText(this,"请输入有效英文单词",android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        lookupWithSharedWord(query,source);
     }
-    private float[] localPoint(View source){
-        if(source==null)return new float[]{dp(55),dp(190)};
-        int[] absolute=new int[2],rootPosition=new int[2];
-        source.getLocationOnScreen(absolute);stage.getLocationOnScreen(rootPosition);
-        return new float[]{absolute[0]-rootPosition[0]+dp(3),
-                absolute[1]-rootPosition[1]+dp(4)};
+    /** Return the exact text drawing anchor in the root overlay coordinate system. */
+    private float[] textAnchor(View source){
+        if(source==null)return new float[]{dp(50),dp(210),sp(16)};
+        int[] sourceScreen=new int[2],rootScreen=new int[2];
+        source.getLocationOnScreen(sourceScreen);
+        stage.getLocationOnScreen(rootScreen);
+        float x=sourceScreen[0]-rootScreen[0]+source.getPaddingLeft();
+        float baseline=sourceScreen[1]-rootScreen[1]+dp(21);
+        float textSize=sp(16);
+        if(source instanceof TextView){
+            TextView tv=(TextView)source;
+            baseline=sourceScreen[1]-rootScreen[1]+tv.getBaseline();
+            textSize=tv.getTextSize();
+        }
+        return new float[]{x,baseline,textSize};
+    }
+    private float sp(float value){
+        return value*getResources().getDisplayMetrics().scaledDensity;
+    }
+    private void cancelWordMorph(){
+        if(wordMorphAnimator!=null){
+            ValueAnimator active=wordMorphAnimator;wordMorphAnimator=null;active.cancel();
+        }
+        if(wordMorphSource!=null)wordMorphSource.setAlpha(1f);
+        wordMorphSource=null;
+        if(entryWordView!=null)entryWordView.setAlpha(1f);
+        if(wordMorphGhost!=null&&wordMorphGhost.getParent()==stage)
+            stage.removeView(wordMorphGhost);
+        wordMorphGhost=null;
+        wordMorphActive=false;
     }
     /**
-     * Search-input -> dictionary title is one continuous visual object.
-     * No arc, no overshoot, no secondary rebound: x/y/font size are all driven
-     * by the SAME strictly monotone ease-out fraction.
+     * Stable shared-element flight:
+     * 1) capture the actual source glyph baseline BEFORE closing the history;
+     * 2) render the destination under the search curtain while proxy stays above;
+     * 3) use a single proxy from touch until title hand-off, even while the IME
+     *    and history resize. Destination anchor is remeasured every animation frame.
+     * 4) no artificial arc, bounce, duplicate visible word or target jump.
      */
-    private void lookupWithSharedWord(String typed,float sx,float sy){
-        if(!typed.trim().matches("[A-Za-z][A-Za-z '\\-]{0,65}")){
-            lookup(typed);return;
+    private void lookupWithSharedWord(String typed,View source){
+        cancelWordMorph();
+        final float[] origin=textAnchor(source);
+        if(!ValueAnimator.areAnimatorsEnabled()){
+            lookupInternal(typed,false);
+            if(searchOpen&&historyExpanded)collapseHistory(this::closeSearch);
+            else closeSearch();
+            return;
         }
-        if(wordMorphAnimator!=null){
-            ValueAnimator old=wordMorphAnimator;wordMorphAnimator=null;old.cancel();
+        wordMorphActive=true;
+        wordMorphSource=source;
+        TextView ghost=label(typed.toLowerCase(Locale.ROOT),16,INK,true);
+        ghost.setSingleLine(true);
+        ghost.setGravity(Gravity.TOP|Gravity.LEFT);
+        ghost.setIncludeFontPadding(false);
+        ghost.setPadding(0,0,0,0);
+        ghost.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,origin[2]);
+        FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(
+                Math.max(dp(150),stage.getWidth()-dp(30)),dp(82));
+        ghost.measure(View.MeasureSpec.makeMeasureSpec(lp.width,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(lp.height,View.MeasureSpec.EXACTLY));
+        stage.addView(ghost,lp);
+        wordMorphGhost=ghost;
+        ghost.setX(origin[0]);
+        ghost.setY(origin[1]-ghost.getBaseline());
+        if(source!=null)source.setAlpha(0f);
+        lookupInternal(typed,false);
+        if(entryWordView==null){
+            cancelWordMorph();
+            if(searchOpen&&historyExpanded)collapseHistory(this::closeSearch);
+            else closeSearch();
+            return;
         }
-        if(wordMorphGhost!=null){
-            if(wordMorphGhost.getParent()==stage)stage.removeView(wordMorphGhost);
-            wordMorphGhost=null;
-        }
-        wordMorphActive=ValueAnimator.areAnimatorsEnabled();
-        lookup(typed);
-        if(!wordMorphActive||entryWordView==null){wordMorphActive=false;return;}
-        final String movingWord=word;
-        entryWordView.post(()->{
-            if(!wordMorphActive||entryWordView==null||!movingWord.equals(word))return;
-            TextView destinationView=entryWordView;
-            float[] endPoint=localPoint(destinationView);
-            final float targetX=endPoint[0]-dp(3);
-            final float targetY=endPoint[1]-dp(4);
-
-            // A single overlay owns the visible word until it reaches the title.
-            // Do not scale around the top-left after translating, as that makes
-            // the glyph overshoot the target's measured position.
-            TextView ghost=label(movingWord,16,INK,true);
-            ghost.setIncludeFontPadding(false);
-            ghost.setGravity(Gravity.TOP|Gravity.LEFT);
-            ghost.setPadding(0,0,0,0);
-            FrameLayout.LayoutParams proxy=new FrameLayout.LayoutParams(
-                    Math.max(dp(200),stage.getWidth()-dp(45)),dp(57));
-            stage.addView(ghost,proxy);
-            wordMorphGhost=ghost;
-            ghost.setX(sx);ghost.setY(sy);
-            float finalBaselineY=targetY+destinationView.getBaseline();
-            ValueAnimator travel=ValueAnimator.ofFloat(0f,1f);
-            wordMorphAnimator=travel;
-            travel.setDuration(610);
-            travel.setInterpolator(new PathInterpolator(.17f,.76f,.29f,1f));
-            travel.addUpdateListener(a->{
-                if(wordMorphGhost!=ghost||!movingWord.equals(word))return;
-                float t=(float)a.getAnimatedValue();
-                float size=16f+(30f-16f)*t;
-                ghost.setTextSize(size);
-                float finalTop=finalBaselineY-ghost.getBaseline();
-                ghost.setX(sx+(targetX-sx)*t);
-                ghost.setY(sy+(finalTop-sy)*t);
-            });
-            travel.addListener(new AnimatorListenerAdapter(){
-                @Override public void onAnimationEnd(Animator animator){
-                    if(wordMorphAnimator!=travel)return;
-                    wordMorphAnimator=null;
-                    wordMorphActive=false;
-                    if(entryWordView!=null)entryWordView.setAlpha(1f);
-                    if(ghost.getParent()==stage)stage.removeView(ghost);
-                    if(wordMorphGhost==ghost)wordMorphGhost=null;
-                }
-            });
-            travel.start();
+        // History continues the FMV-CASCADE reverse sequence, but its text
+        // representation is now the hero on top rather than a disappearing row.
+        if(searchOpen&&historyExpanded)collapseHistory(this::closeSearch);
+        else closeSearch();
+        final String matched=word;
+        final float startX=origin[0],startBaseline=origin[1],startPx=origin[2];
+        ValueAnimator movement=ValueAnimator.ofFloat(0f,1f);
+        wordMorphAnimator=movement;
+        movement.setDuration(850);
+        movement.setInterpolator(new PathInterpolator(.16f,.76f,.27f,1f));
+        movement.addUpdateListener(animation->{
+            if(wordMorphGhost!=ghost||!matched.equals(word))return;
+            float fraction=(float)animation.getAnimatedValue();
+            TextView title=entryWordView;
+            if(title==null)return;
+            final float[] destination=textAnchor(title);
+            final float size=startPx+(title.getTextSize()-startPx)*fraction;
+            ghost.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);
+            ghost.setX(startX+(destination[0]-startX)*fraction);
+            float baseline=startBaseline+(destination[1]-startBaseline)*fraction;
+            ghost.setY(baseline-ghost.getBaseline());
         });
+        movement.addListener(new AnimatorListenerAdapter(){
+            @Override public void onAnimationEnd(Animator animation){
+                if(wordMorphAnimator!=movement)return;
+                wordMorphAnimator=null;
+                // Hand off to whichever title instance is currently live.
+                if(entryWordView!=null)entryWordView.setAlpha(1f);
+                if(ghost.getParent()==stage)stage.removeView(ghost);
+                if(wordMorphSource!=null)wordMorphSource.setAlpha(1f);
+                wordMorphSource=null;wordMorphGhost=null;wordMorphActive=false;
+            }
+        });
+        movement.start();
     }
     private void buildHistory(){
         historyRows.clear();historyExpanded=false;
@@ -1136,8 +1174,7 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
     @Override protected void onDestroy(){
-        if(wordMorphAnimator!=null){ValueAnimator old=wordMorphAnimator;wordMorphAnimator=null;old.cancel();}
-        wordMorphActive=false;
+        cancelWordMorph();
         if(tts!=null){tts.stop();tts.shutdown();}
         if(lexDb!=null)lexDb.close();
         if(userDb!=null)userDb.close();
