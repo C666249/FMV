@@ -852,9 +852,7 @@
       ],
       "level": "extracted-beta",
       "motion": "skills/fluid-motion-vault/references/motion/lexi-liquid-scope-picker.md",
-      "code": [
-        "apps/lexi/app/src/main/java/com/c666249/lexi/LiquidScopePicker.java"
-      ],
+      "code": [],
       "keywords": "胶囊 液态玻璃 展开 词书 学习范围 顺序出现 高度生长 反向收回 glass liquid dropdown cascade"
     },
     {
@@ -885,10 +883,7 @@
       ],
       "level": "extracted-beta",
       "motion": "skills/fluid-motion-vault/references/layout/compose-markdown-richtext.md",
-      "code": [
-        "apps/lexi/app/src/main/java/com/c666249/lexi/LexiMarkdown.kt",
-        "apps/lexi/app/src/main/java/com/c666249/lexi/LexiTextFormat.java"
-      ],
+      "code": [],
       "keywords": "markdown 富文本 粗体 斜体 删除线 引用 代码块 标题 链接 列表 换行乱码"
     },
     {
@@ -902,9 +897,7 @@
       ],
       "level": "extracted-beta",
       "motion": "skills/fluid-motion-vault/references/motion/wordbook-ripple-mask.md",
-      "code": [
-        "apps/lexi/app/src/main/java/com/c666249/lexi/RippleTransitionView.java"
-      ],
+      "code": [],
       "keywords": "水波 切换 词书 遮蔽条 显示隐藏 波纹 渐变 ripple mask"
     }
   ]
