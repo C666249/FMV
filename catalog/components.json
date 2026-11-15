@@ -839,6 +839,23 @@
       "motion": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md",
       "code": [],
       "keywords": "搜索 弹出 搜索框 纸幕 横向滑入 级项逐联 历史列表 高度生长 倒序收起 键盘 Back"
+    },
+    {
+      "id": "FMV-SCOPE-GLASS-CASCADE-001",
+      "name": "液态玻璃胶囊范围选择器",
+      "en": "Liquid Glass Scope Expansion with Staggered Items",
+      "origin": "Lexi v1.7 · Wenku8 motion distillation",
+      "family": "motion",
+      "platforms": [
+        "Android View",
+        "Web porting guide"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/lexi-liquid-scope-picker.md",
+      "code": [
+        "apps/lexi/app/src/main/java/com/c666249/lexi/LiquidScopePicker.java"
+      ],
+      "keywords": "胶囊 液态玻璃 展开 词书 学习范围 顺序出现 高度生长 反向收回 glass liquid dropdown cascade"
     }
   ]
 }
