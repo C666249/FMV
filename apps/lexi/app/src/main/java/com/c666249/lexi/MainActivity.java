@@ -487,6 +487,215 @@ public class MainActivity extends Activity {
                             new PathInterpolator(.36f,0,.70f,.34f)).start();
         }
     }
+    private void wordbooksScreen(){
+        if(openedBook!=null){bookDetailScreen();return;}
+        LinearLayout head=row();body.addView(head,new LinearLayout.LayoutParams(-1,dp(65)));
+        head.addView(label("词书",25,INK,true),new LinearLayout.LayoutParams(0,-1,1f));
+        TextView add=action("新建",false);
+        head.addView(add,new LinearLayout.LayoutParams(dp(80),dp(43)));
+        add.setOnClickListener(v->showCreateBook());
+        gap(body,12);
+        int n=0;
+        for(WordbookRepository.Book book:bookRepository.books()){
+            final String key=book.key;
+            LinearLayout tile=row();
+            tile.setBackground(bordered(n==0?0xffedf3ed:PAPER,0xffdfe3dd,20));
+            pad(tile,14,16,13,16);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(107));
+            p.bottomMargin=dp(12);body.addView(tile,p);
+            FrameLayout art=new FrameLayout(this);
+            art.setBackground(gradient(n==0?new int[]{0xffc9dfcf,0xffe4eee4}:
+                    new int[]{0xffe9ebe5,0xfff6f5ee},16));
+            tile.addView(art,new LinearLayout.LayoutParams(dp(66),dp(67)));
+            art.addView(new InkIcon(this,InkIcon.BOOK,PURPLE),
+                    new FrameLayout.LayoutParams(dp(49),dp(49),Gravity.CENTER));
+            LinearLayout metadata=col();
+            LinearLayout.LayoutParams meta=new LinearLayout.LayoutParams(0,-2,1f);
+            meta.leftMargin=dp(15);tile.addView(metadata,meta);
+            metadata.addView(label(book.name,18,INK,true));gap(metadata,5);
+            String detail=(book.key.equals(WordbookRepository.CORE)?"CET 6  ·  ":
+                    book.key.equals(WordbookRepository.SAVED)?"PRIVATE  ·  ":"CUSTOM  ·  ")
+                    +book.count+" 词";
+            metadata.addView(label(detail,12,MUTED,false));
+            tile.addView(new InkIcon(this,InkIcon.CHEVRON,PURPLE),
+                    new LinearLayout.LayoutParams(dp(31),dp(31))).setRotation(-90f);
+            tile.setClickable(true);attachPress(tile);
+            tile.setOnClickListener(v->{
+                openedBook=key;bookPageSize=45;
+                renderPage();scroll.post(()->scroll.scrollTo(0,0));
+            });
+            arrive(tile,Math.min(n,5));
+            n++;
+        }
+        gap(body,7);
+        TextView helper=label("词书独立整理，不会删除生词本里的记录。",12,MUTED,false);
+        body.addView(helper);
+    }
+    private void bookDetailScreen(){
+        final String key=openedBook;
+        LinearLayout header=row();body.addView(header,new LinearLayout.LayoutParams(-1,dp(61)));
+        View back=iconButton(InkIcon.ARROW,PURPLE);
+        back.setRotation(180f);
+        back.setContentDescription("返回词书列表");
+        header.addView(back,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        back.setOnClickListener(v->{openedBook=null;renderPage();});
+        TextView title=label(bookRepository.displayName(key),21,INK,true);
+        LinearLayout.LayoutParams nameParams=new LinearLayout.LayoutParams(0,-1,1f);
+        nameParams.leftMargin=dp(10);header.addView(title,nameParams);
+        boolean isCustom=key.startsWith("custom:");
+        if(isCustom){
+            TextView manage=action("管理",false);
+            header.addView(manage,new LinearLayout.LayoutParams(dp(74),dp(42)));
+            manage.setOnClickListener(v->showDeleteBook(key));
+        }
+        List<String> words=bookRepository.words(key);
+        LinearLayout info=row();body.addView(info);
+        TextView count=label(words.size()+" 个词",13,MUTED,false);
+        info.addView(count,new LinearLayout.LayoutParams(0,-1,1f));
+        TextView study=action("学习这本",true);
+        info.addView(study,new LinearLayout.LayoutParams(dp(105),dp(42)));
+        study.setOnClickListener(v->{
+            learningScope=key;
+            getPreferences(MODE_PRIVATE).edit().putString("lexi_learning_scope",key).apply();
+            nav.select(2,true);changeTab(2);
+        });
+        gap(body,14);
+        if(isCustom){
+            TextView add=action("添加单词",false);
+            body.addView(add,new LinearLayout.LayoutParams(-1,dp(44)));
+            add.setOnClickListener(v->showAddWords(key));
+            gap(body,12);
+        }
+        if(words.isEmpty()){
+            LinearLayout empty=col();pad(empty,20,24,20,24);
+            empty.setBackground(bordered(PAPER,0xffe0e3da,19));
+            body.addView(empty);
+            empty.addView(label("还没有单词",18,INK,true));
+            gap(empty,7);
+            empty.addView(label(isCustom?"可以批量添加，也能在查词详情中收录。":
+                    "从查词页面把单词加入生词本。",13,MUTED,false));
+        }
+        List<ReviewDeckView.Word> cards=bookRepository.cards(key);
+        int limit=Math.min(bookPageSize,cards.size());
+        for(int i=0;i<limit;i++){
+            ReviewDeckView.Word item=cards.get(i);
+            LinearLayout row=row();pad(row,14,10,13,10);
+            row.setBackground(bordered(PAPER,0xffe6e7df,13));
+            LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(72));
+            rp.bottomMargin=dp(7);body.addView(row,rp);
+            LinearLayout entry=col();
+            row.addView(entry,new LinearLayout.LayoutParams(0,-2,1f));
+            entry.addView(label(item.word,17,INK,true));
+            String cn=item.chinese;
+            cn=cn==null?"":cn.replace('\n',' ').replace('\r',' ');
+            if(cn.length()>49)cn=cn.substring(0,48)+"…";
+            TextView translation=label(cn,12,MUTED,false);translation.setSingleLine(true);
+            translation.setEllipsize(TextUtils.TruncateAt.END);
+            gap(entry,5);entry.addView(translation);
+            InkIcon arrow=new InkIcon(this,InkIcon.ARROW,PURPLE);
+            row.addView(arrow,new LinearLayout.LayoutParams(dp(31),dp(31)));
+            row.setClickable(true);attachPress(row);
+            row.setOnClickListener(v->{
+                lookup(item.word);nav.select(0,true);
+                openedBook=key;
+            });
+            if(isCustom){
+                row.setOnLongClickListener(v->{
+                    new AlertDialog.Builder(this).setTitle(item.word)
+                            .setMessage("从当前词书移除这个单词？")
+                            .setNegativeButton("取消",null)
+                            .setPositiveButton("移除",(d,w)->{
+                                bookRepository.removeWord(key,item.word);renderPage();
+                            }).show();
+                    return true;
+                });
+            }
+        }
+        if(limit<cards.size()){
+            gap(body,8);
+            TextView more=action("继续加载  ·  "+(cards.size()-limit)+" 词",false);
+            body.addView(more,new LinearLayout.LayoutParams(-1,dp(46)));
+            more.setOnClickListener(v->{
+                bookPageSize+=45;
+                int oldY=scroll.getScrollY();renderPage();
+                scroll.post(()->scroll.scrollTo(0,oldY));
+            });
+        }
+    }
+    private EditText dialogInput(String hint,boolean multiline){
+        EditText input=new EditText(this);
+        input.setTextSize(16);input.setTextColor(INK);input.setHint(hint);
+        input.setSingleLine(!multiline);
+        input.setPadding(dp(14),dp(10),dp(14),dp(10));
+        if(multiline){input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            input.setMinLines(3);input.setMaxLines(7);}
+        return input;
+    }
+    private void showCreateBook(){
+        EditText input=dialogInput("例如：模拟卷高频词",false);
+        new AlertDialog.Builder(this).setTitle("新建词书").setView(input)
+                .setNegativeButton("取消",null)
+                .setPositiveButton("创建",(dialog,which)->{
+                    try{
+                        String key=bookRepository.createBook(input.getText().toString());
+                        openedBook=key;bookPageSize=45;renderPage();
+                    }catch(Exception error){
+                        android.widget.Toast.makeText(this,
+                                "无法创建：请检查名称是否重复或过长",android.widget.Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+    }
+    private void showAddWords(String key){
+        EditText input=dialogInput("输入英文单词，换行或逗号分隔",true);
+        new AlertDialog.Builder(this).setTitle("添加到 "+bookRepository.displayName(key))
+                .setView(input).setNegativeButton("取消",null)
+                .setPositiveButton("添加",(dialog,which)->{
+                    int n=bookRepository.addWords(key,input.getText().toString());
+                    android.widget.Toast.makeText(this,"已添加 "+n+" 个单词",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                    bookPageSize=45;renderPage();
+                }).show();
+    }
+    private void showDeleteBook(String key){
+        new AlertDialog.Builder(this).setTitle("删除词书")
+                .setMessage("仅删除自建词书及其中的关联记录，不会删除生词本。")
+                .setNegativeButton("取消",null)
+                .setPositiveButton("删除",(dialog,which)->{
+                    bookRepository.deleteBook(key);openedBook=null;renderPage();
+                    if(key.equals(learningScope)){
+                        learningScope=WordbookRepository.CORE;
+                        getPreferences(MODE_PRIVATE).edit().putString("lexi_learning_scope",
+                                learningScope).apply();
+                    }
+                }).show();
+    }
+    private void showSaveToBook(String targetWord){
+        List<WordbookRepository.Book> all=bookRepository.books();
+        List<WordbookRepository.Book> custom=new ArrayList<>();
+        for(WordbookRepository.Book b:all)if(!b.builtIn)custom.add(b);
+        if(custom.isEmpty()){
+            new AlertDialog.Builder(this).setTitle("还没有自建词书")
+                    .setMessage("先在词书页面创建一本，就能把查询结果加入其中。")
+                    .setNegativeButton("取消",null)
+                    .setPositiveButton("去创建",(d,w)->{
+                        nav.select(1,true);changeTab(1);openedBook=null;
+                        showCreateBook();
+                    }).show();
+            return;
+        }
+        String[] labels=new String[custom.size()];
+        for(int i=0;i<custom.size();i++)labels[i]=custom.get(i).name+
+                (bookRepository.contains(custom.get(i).key,targetWord)?"  ·  已收录":"");
+        new AlertDialog.Builder(this).setTitle("收进词书")
+                .setItems(labels,(d,position)->{
+                    String key=custom.get(position).key;
+                    boolean added=bookRepository.addWord(key,targetWord);
+                    android.widget.Toast.makeText(this,
+                            added?"已加入 "+custom.get(position).name:"这本词书已经收录",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }).setNegativeButton("取消",null).show();
+    }
+
     private void reviewScreen(){
         LinearLayout headline=row();body.addView(headline,new LinearLayout.LayoutParams(-1,dp(56)));
         TextView heading=label("学习",24,INK,true);
