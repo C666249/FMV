@@ -1,4 +1,4 @@
-# Lexi · 六级个人生词本 · v1.2.0
+# Lexi · 六级个人生词本 · v1.4.0
 
 原生 Android View，个人使用，无广告。包名 com.c666249.lexi。
 
@@ -26,7 +26,7 @@
 ## 覆盖安装和固定签名
 
 - applicationId: com.c666249.lexi (不变)
-- versionCode: 3, versionName: 1.2.0
+- versionCode: 5, versionName: 1.4.0
 - SQLite user table: words(word,meaning,ipa,saved,favorite,updated) (不变)
 - 新词库另存 offline_v2.db，不删除旧数据
 - 构建必须使用首版 release 证书，签名指纹核对后才允许出包。
@@ -39,3 +39,13 @@ LEXI_KEYSTORE_BASE64 / LEXI_STORE_PASSWORD / LEXI_KEY_ALIAS / LEXI_KEY_PASSWORD�
 
 GitHub Actions 可验证编译、签名、包名、版本、纯算法测试与词库样本；
 真实 Android 界面、抽屉中途反向、MagicOS 悬浮窗、发音、剪贴板、触感/帧率必须真机验收，未实测不标 verified。
+
+## v1.4.0 交互修正
+
+- **遮蔽条测量修复**：FrameLayout 的 match-parent 遮挡层在滚动布局中可能放大到整个屏幕。现在卡片内的释义遮挡容器固定 48dp 高，单行中文 ellipsize；仍使用相同遮挡片滑走/滑回，没有提示字符。完整释义可打开详情。
+- **搜索简化**：主页不再重复写“查词”，搜索弹层顶部不再显示“查词/取消”，保留精细输入框和级联历史，关闭依赖空白幕布与系统返回。
+- **共享元素飞行**：搜索词从当前输入位置通过 overlay ghost 沿弧线逐渐放大至详情标题，目标文本在动画期间隐藏，到达后才交接真实 TextView；查询历史也可从所在条目启动。
+- **多层卡片栈**：真实下一张卡前方 + 三层装饰纸边（不虚构词条），从背后立体露出；前卡飞走后相同的下一张卡继续旋转抬升及果冻落位，不销毁重建、不随机换色。
+- **FMV 分离资产**：搜索幕布生长 `FMV-SEARCH-GROW-CASCADE-001`，跨页物体身份连续 `FMV-HERO-CONTINUITY-001`；均遵循 Wenku8 已蒸馏的 Motion DNA，而非复制第三方 GPL 源码。
+
+升级仍沿用 `com.c666249.lexi` 及首版 release 签名，SQLite 生词本结构未变。Cloud CI 核验版本、证书、卡片逻辑和 UI 回归锚点。真机动画手感需在 MagicOS 检查。
