@@ -36,3 +36,7 @@
 - https://github.com/C666249/personal-app-stack/blob/feature/lexi-cet6/apps/lexi/app/src/main/java/com/c666249/lexi/ReviewDeckView.java
 - https://github.com/C666249/personal-app-stack/blob/feature/lexi-cet6/apps/lexi/app/src/main/java/com/c666249/lexi/DeckPhysics.java
 - https://github.com/C666249/personal-app-stack/blob/feature/lexi-cet6/apps/lexi/tests/DeckPhysicsTest.java
+
+## v1.3 补充：果冻落位连续性
+
+旧实现的问题是离场结束时重新 render 整个卡堆，后卡虽然已经升起，却被瞬间销毁，下一张突然跳到前卡位。修正时应保留该后卡对象，动画化其 FrameLayout margin、translation、scale 和 rotation，使用短幅度、随时间衰减的弹性回摆；新背卡仅在旧后卡晋升后于后层补入。整段过程不改变纸张背景或字色，不用额外色彩闪烁模拟弹性。中途切换 Tab 要取消在途 Animator。用户反馈的“卡一下”通常是布局重建造成的，不能简单拉长 fade 修补。新增类型不替代原 FMV-CARD-SWAP-001。
