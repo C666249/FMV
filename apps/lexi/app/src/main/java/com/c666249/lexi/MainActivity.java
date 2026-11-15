@@ -87,6 +87,10 @@ public class MainActivity extends Activity {
     private boolean historyExpanded=false;
     private ValueAnimator historyAnimator;
     private int historyTransitionId=0;
+    private TextView entryWordView;
+    private boolean wordMorphActive=false;
+    private ValueAnimator wordMorphAnimator;
+    private View wordMorphGhost;
     private int dp(float value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private GradientDrawable rounded(int color,float radius){
         GradientDrawable d=new GradientDrawable();
@@ -242,6 +246,7 @@ public class MainActivity extends Activity {
         if(reviewDeck!=null){reviewDeck.dispose();reviewDeck=null;}
         body.removeAllViews();
         saveButton=null;favoriteButton=null;drawer=null;drawerRows.clear();
+        entryWordView=null;
         if(tab==0)home();
         else if(tab==2)reviewScreen();
         else collection(tab==3);
@@ -328,6 +333,8 @@ public class MainActivity extends Activity {
         body.addView(card,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout title=row();card.addView(title);
         TextView name=label(word,30,INK,true);
+        entryWordView=name;
+        if(wordMorphActive)name.setAlpha(0f);
         title.addView(name,new LinearLayout.LayoutParams(0,-2,1f));
         FrameLayout speaker=iconButton(InkIcon.SPEAKER,PURPLE);
         speaker.setContentDescription("朗读单词");
@@ -810,13 +817,77 @@ public class MainActivity extends Activity {
         }catch(Exception ignored){}
     }
     private void submitSearch(String typed){
+        submitSearch(typed,searchEdit);
+    }
+    private void submitSearch(String typed,View source){
         final String query=typed==null?"":typed.trim();
         if(query.isEmpty()){
             android.widget.Toast.makeText(this,"请输入单词",android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        if(searchOpen&&historyExpanded)collapseHistory(()->lookup(query));
-        else lookup(query);
+        final float[] origin=localPoint(source);
+        Runnable finish=()->lookupWithSharedWord(query,origin[0],origin[1]);
+        if(searchOpen&&historyExpanded)collapseHistory(finish);
+        else finish.run();
+    }
+    private float[] localPoint(View source){
+        if(source==null)return new float[]{dp(55),dp(190)};
+        int[] absolute=new int[2],rootPosition=new int[2];
+        source.getLocationOnScreen(absolute);stage.getLocationOnScreen(rootPosition);
+        return new float[]{absolute[0]-rootPosition[0]+dp(3),
+                absolute[1]-rootPosition[1]+dp(4)};
+    }
+    private void lookupWithSharedWord(String typed,float sx,float sy){
+        if(!typed.trim().matches("[A-Za-z][A-Za-z '\\-]{0,65}")){
+            lookup(typed);return;
+        }
+        if(wordMorphAnimator!=null){
+            ValueAnimator old=wordMorphAnimator;wordMorphAnimator=null;old.cancel();
+        }
+        if(wordMorphGhost!=null){if(wordMorphGhost.getParent()==stage)stage.removeView(wordMorphGhost);wordMorphGhost=null;}
+        wordMorphActive=ValueAnimator.areAnimatorsEnabled();
+        lookup(typed);
+        if(!wordMorphActive||entryWordView==null){wordMorphActive=false;return;}
+        final String wordForMotion=word;
+        entryWordView.post(()->{
+            if(!wordMorphActive||entryWordView==null||!wordForMotion.equals(word))return;
+            TextView target=entryWordView;
+            float[] destination=localPoint(target);
+            TextView ghost=label(wordForMotion,17,INK,true);
+            ghost.setGravity(Gravity.CENTER_VERTICAL);
+            ghost.setElevation(dp(18));
+            ghost.setPivotX(0);ghost.setPivotY(0);
+            int width=Math.max(dp(140),Math.round(target.getWidth()/1.65f)+dp(15));
+            stage.addView(ghost,new FrameLayout.LayoutParams(width,dp(39)));
+            wordMorphGhost=ghost;
+            ghost.setX(sx);ghost.setY(sy);
+            final float scale=30f/17f;
+            ValueAnimator movement=ValueAnimator.ofFloat(0,1);
+            wordMorphAnimator=movement;
+            movement.setDuration(540);
+            movement.setInterpolator(new PathInterpolator(.18f,.82f,.25f,1f));
+            movement.addUpdateListener(animation->{
+                if(wordMorphGhost!=ghost)return;
+                float t=(float)animation.getAnimatedValue();
+                float eased=t;
+                float arc=(float)Math.sin(Math.PI*t);
+                ghost.setX(sx+(destination[0]-sx)*eased);
+                ghost.setY(sy+(destination[1]-sy)*eased-dp(17)*arc);
+                float current=1+(scale-1)*eased;
+                ghost.setScaleX(current);ghost.setScaleY(current);
+                ghost.setRotation(1.3f*arc*(1-t));
+            });
+            movement.addListener(new AnimatorListenerAdapter(){
+                @Override public void onAnimationEnd(Animator animator){
+                    if(wordMorphAnimator!=movement)return;
+                    wordMorphAnimator=null;wordMorphActive=false;
+                    if(entryWordView!=null)entryWordView.setAlpha(1);
+                    if(ghost.getParent()==stage)stage.removeView(ghost);
+                    if(wordMorphGhost==ghost)wordMorphGhost=null;
+                }
+            });
+            movement.start();
+        });
     }
     private void buildHistory(){
         historyRows.clear();historyExpanded=false;
@@ -847,7 +918,7 @@ public class MainActivity extends Activity {
                     new LinearLayout.LayoutParams(dp(30),dp(30)));
             line.setContentDescription("历史查询 "+term);
             attachPress(line);
-            line.setOnClickListener(v->submitSearch(term));
+            line.setOnClickListener(v->submitSearch(term,item));
             historyRows.add(line);i++;
         }
     }
@@ -1051,6 +1122,8 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
     @Override protected void onDestroy(){
+        if(wordMorphAnimator!=null){ValueAnimator old=wordMorphAnimator;wordMorphAnimator=null;old.cancel();}
+        wordMorphActive=false;
         if(tts!=null){tts.stop();tts.shutdown();}
         if(lexDb!=null)lexDb.close();
         if(userDb!=null)userDb.close();
