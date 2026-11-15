@@ -39,9 +39,9 @@ public final class ReviewDeckView extends FrameLayout {
     public interface Listener {void onIndex(int index);}
     private static final int INK=0xff222824,FOREST=0xff275b4e;
     private static final int PAPER=0xfffaf9f5,OUTLINE=0xffd8d9d2;
-    private static final int FAN_COUNT=4;
-    private static final float BACK_SCALE=.975f;
-    private static final float BACK_ANGLE=3.4f;
+    private static final int FAN_COUNT=3;
+    private static final float BACK_SCALE=.963f;
+    private static final float BACK_ANGLE=6.0f;
     private final List<Word> items=new ArrayList<>();
     private final List<View> fan=new ArrayList<>();
     private final Listener listener;
@@ -68,7 +68,7 @@ public final class ReviewDeckView extends FrameLayout {
     private FrameLayout.LayoutParams cardLayout(){
         FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1);
         // Larger margins leave room for the clockwise-fanned page corners.
-        p.setMargins(dp(19),dp(8),dp(42),dp(43));
+        p.setMargins(dp(6),dp(5),dp(16),dp(39));
         return p;
     }
     public ReviewDeckView(Context context,List<Word> input,int initial,Listener onIndex){
@@ -100,8 +100,8 @@ public final class ReviewDeckView extends FrameLayout {
     }
     private void addFan(){
         fan.clear();
-        // Farthest paper first: 14°, 11°, 8°, 5°. Real next/previous card
-        // sits at 3.4°. Front stays at 0°. All share one fixed fill color.
+        // Farthest paper first: 18°, 14°, 10°. Real next/previous card
+        // sits at 6°. Front stays at 0°. All share one fixed fill color.
         for(int depth=FAN_COUNT;depth>=1;depth--){
             View leaf=new View(getContext());
             leaf.setBackground(paper());
@@ -114,11 +114,11 @@ public final class ReviewDeckView extends FrameLayout {
         }
     }
     private void applyFanPose(View sheet,int depth){
-        sheet.setRotation(2.8f+depth*2.65f);
-        sheet.setScaleX(1f-depth*.017f);
-        sheet.setScaleY(1f-depth*.014f);
-        sheet.setTranslationX(dp(2+depth*3.0f));
-        sheet.setTranslationY(dp(3+depth*6.0f));
+        sheet.setRotation(6f+depth*4f);
+        sheet.setScaleX(1f-depth*.021f);
+        sheet.setScaleY(1f-depth*.019f);
+        sheet.setTranslationX(dp(depth*1.6f));
+        sheet.setTranslationY(dp(3+depth*5.2f));
         sheet.setAlpha(1f);
     }
     private void fanFlow(float fraction,int direction){
@@ -128,13 +128,13 @@ public final class ReviewDeckView extends FrameLayout {
         for(int i=0;i<fan.size();i++){
             View leaf=fan.get(i);
             int depth=FAN_COUNT-i;
-            leaf.setRotation(2.8f+depth*2.65f-(direction>0?1f:1.8f)*pulse);
-            leaf.setTranslationY(dp(3+depth*6.0f)-dp(2.2f)*pulse);
+            leaf.setRotation(6f+depth*4f-(direction>0?1f:1.6f)*pulse);
+            leaf.setTranslationY(dp(3+depth*5.2f)-dp(2.0f)*pulse);
         }
     }
     private void applyBackPose(View v){
         if(v==null)return;
-        v.setTranslationX(dp(6));v.setTranslationY(dp(12));
+        v.setTranslationX(dp(5));v.setTranslationY(dp(16));
         v.setScaleX(BACK_SCALE);v.setScaleY(BACK_SCALE);
         v.setRotation(BACK_ANGLE);v.setAlpha(1f);v.setElevation(dp(4));
     }
@@ -209,8 +209,8 @@ public final class ReviewDeckView extends FrameLayout {
         if(under==null)return;
         float p=Math.max(0f,Math.min(1f,progressFraction));
         float e=1f-(1f-p)*(1f-p);
-        under.setTranslationX(dp(6)*(1-e));
-        under.setTranslationY(dp(12)*(1-e));
+        under.setTranslationX(dp(5)*(1-e));
+        under.setTranslationY(dp(16)*(1-e));
         under.setRotation(BACK_ANGLE*(1-e));
         under.setScaleX(BACK_SCALE+(1-BACK_SCALE)*e);
         under.setScaleY(BACK_SCALE+(1-BACK_SCALE)*e);
@@ -289,7 +289,7 @@ public final class ReviewDeckView extends FrameLayout {
                 .withEndAction(()->{settling=false;hint.setText("");}).start();
         if(under!=null){
             under.animate().cancel();
-            under.animate().translationX(dp(6)).translationY(dp(12))
+            under.animate().translationX(dp(5)).translationY(dp(16))
                     .scaleX(BACK_SCALE).scaleY(BACK_SCALE).rotation(BACK_ANGLE)
                     .setDuration(315).setInterpolator(new PathInterpolator(.2f,.8f,.3f,1f)).start();
         }
@@ -374,8 +374,8 @@ public final class ReviewDeckView extends FrameLayout {
             if(transition!=a)return;
             float t=(float)v.getAnimatedValue();
             float e=monotone(t);
-            lowering.setTranslationX(sx+(dp(6)-sx)*e);
-            lowering.setTranslationY(sy+(dp(12)-sy)*e);
+            lowering.setTranslationX(sx+(dp(5)-sx)*e);
+            lowering.setTranslationY(sy+(dp(16)-sy)*e);
             lowering.setRotation(sr+(BACK_ANGLE-sr)*e);
             lowering.setScaleX(ss+(BACK_SCALE-ss)*e);
             lowering.setScaleY(ss+(BACK_SCALE-ss)*e);
