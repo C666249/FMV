@@ -1,4 +1,4 @@
-# Lexi · 六级个人生词本 · v1.7.0
+# Lexi · 六级个人生词本 · v1.8.0
 
 原生 Android View，个人使用，无广告。包名 com.c666249.lexi。
 
@@ -26,7 +26,7 @@
 ## 覆盖安装和固定签名
 
 - applicationId: com.c666249.lexi (不变)
-- versionCode: 9, versionName: 1.7.0
+- versionCode: 10, versionName: 1.8.0
 - SQLite user table: words(word,meaning,ipa,saved,favorite,updated) (不变)
 - 新词库另存 offline_v2.db，不删除旧数据
 - 构建必须使用首版 release 证书，签名指纹核对后才允许出包。
@@ -70,7 +70,7 @@ GitHub Actions 可验证编译、签名、包名、版本、纯算法测试与�
 
 真实手机端需要验收搜索历史点选/键盘输入两条进入详情路径，尤其遮挡层消失时单词不可闪烁或飞到统计区。不能以构建成功替代实际录屏确认。
 
-## v1.7.0 · 内置词书、自建词书、学习范围
+## v1.8.0 · 内置词书、自建词书、学习范围
 
 - 默认内置词书「六级核心精选」1,400 词，由 MIT 的 CET6 1715 词候选库交叉 ECDICT 常见度及有效中文释义筛选生成，构建时写入 assets/cet6_core_1400.txt；不是官方1400榜单，详细来源见 THIRD_PARTY_SOURCES.md。
 - 底部第二 Tab 改为「词书」，包含六级核心精选、我的生词本、全部自建词书。自建词书在原 lexi_user.db 新增 custom_books、custom_book_words 关系表，不修改原 words 表；支持创建、批量添加英文词、长按移除、删除单词本、从词条详情收录。
@@ -80,3 +80,14 @@ GitHub Actions 可验证编译、签名、包名、版本、纯算法测试与�
 - 查词重排为单一高级排版的白纸词条：主词及发音、独立词性中文释义行、收藏/生词本、收录到词书、级联可展开的英文解释/例句/近反义词。
 
 兼容性：包名 com.c666249.lexi、首版签名及原 SQLite words 和 search_history 表均不改变。仅新增用户词书关系表；卸载仍会丢失本地数据，正常升级请直接覆盖安装。
+
+
+## v1.8.0 · 图标化、富文本与词书遮蔽（2026-11-16）
+
+- 查词卡三项高频操作改为 Android 原生矢量路径图标：书签=加入生词本、书堆=收录到自建词书、星标=收藏。50dp 触控区、长按 Tooltip、读屏可达，不再占用三大排文字按钮。
+- ECDICT 中文释义先通过 LexiTextFormat 还原字面转义的换行与制表，再按 n./adj./vt./adv. 等词性切分为独立高亮词性标签和中文解释行。旧保存词条、词书列表、学习卡也统一解码展示。
+- 新增 LexiMarkdown.kt：Jetpack Compose 原生富文本通过 CommonMark AST 和 GFM 删除线扩展，支持粗体/斜体/粗斜、标题、有序/无序列表、引用、删除线、行内代码、代码块、链接与分隔线。现有 Android View Activity 仅升级为 ComponentActivity，抽屉内嵌 ComposeView，不迁移用户数据库。
+- 默认词书、个人生词本、用户自建词书详情都提供高质量眼睛矢量图标开关：普通/遮蔽两种模式。切换时以点击坐标为中心水波扩散，待纸幕覆盖后刷新页面，再逐渐露出新模式；遮蔽条固定 34dp，由原有 FMV-MASK-SLIDE 的同一层横向滑移揭示/遮回。
+- 释义清洗与词性拆分提供 JVM 回归测试 LexiTextFormatTest；CI 检查原包名、versionCode 10、原版 SHA-256 签名与 1400 词离线书。
+
+**升级注意：** Application ID、原版发布密钥、已有 SQLite words 表及自建词书关系表都不改变。正常安装可直接覆盖旧版，禁止卸载后再安装以免清空本地词书。
