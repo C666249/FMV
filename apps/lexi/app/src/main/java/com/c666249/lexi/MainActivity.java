@@ -633,6 +633,21 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         LinearLayout.LayoutParams nameParams=new LinearLayout.LayoutParams(0,-1,1f);
         nameParams.leftMargin=dp(10);header.addView(title,nameParams);
         boolean isCustom=key.startsWith("custom:");
+        final boolean maskMode=isBookMask(key);
+        FrameLayout maskToggle=semanticIcon(maskMode?R.drawable.lexi_ic_eye_off:R.drawable.lexi_ic_eye,
+                maskMode?"切换到释义显示模式":"切换到遮蔽复习模式",maskMode);
+        LinearLayout.LayoutParams maskToggleParams=new LinearLayout.LayoutParams(dp(45),dp(45));
+        maskToggleParams.rightMargin=dp(8);
+        header.addView(maskToggle,maskToggleParams);
+        maskToggle.setOnClickListener(v->{
+            int restoreY=scroll.getScrollY();
+            RippleTransitionView.run(stage,maskToggle,CANVAS,()->{
+                getPreferences(MODE_PRIVATE).edit()
+                        .putBoolean("lexi_book_mask_"+key,!maskMode).apply();
+                renderPage();
+                scroll.post(()->scroll.scrollTo(0,restoreY));
+            });
+        });
         if(isCustom){
             TextView manage=action("管理",false);
             header.addView(manage,new LinearLayout.LayoutParams(dp(74),dp(42)));
@@ -671,17 +686,22 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             ReviewDeckView.Word item=cards.get(i);
             LinearLayout row=row();pad(row,14,10,13,10);
             row.setBackground(bordered(PAPER,0xffe6e7df,13));
-            LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(72));
+            LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(maskMode?82:72));
             rp.bottomMargin=dp(7);body.addView(row,rp);
             LinearLayout entry=col();
             row.addView(entry,new LinearLayout.LayoutParams(0,-2,1f));
             entry.addView(label(item.word,17,INK,true));
-            String cn=item.chinese;
-            cn=cn==null?"":cn.replace('\n',' ').replace('\r',' ');
-            if(cn.length()>49)cn=cn.substring(0,48)+"…";
-            TextView translation=label(cn,12,MUTED,false);translation.setSingleLine(true);
-            translation.setEllipsize(TextUtils.TruncateAt.END);
-            gap(entry,5);entry.addView(translation);
+            String cn=LexiTextFormat.compact(item.chinese);
+            gap(entry,5);
+            if(maskMode){
+                entry.addView(bookMaskStrip(key,item.word,cn),
+                        new LinearLayout.LayoutParams(-1,dp(34)));
+            }else{
+                TextView translation=label(cn,12,MUTED,false);
+                translation.setSingleLine(true);
+                translation.setEllipsize(TextUtils.TruncateAt.END);
+                entry.addView(translation);
+            }
             InkIcon arrow=new InkIcon(this,InkIcon.ARROW,PURPLE);
             row.addView(arrow,new LinearLayout.LayoutParams(dp(31),dp(31)));
             row.setClickable(true);attachPress(row);
@@ -712,6 +732,43 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             });
         }
     }
+    private boolean isBookMask(String key){
+        return getPreferences(MODE_PRIVATE).getBoolean("lexi_book_mask_"+key,false);
+    }
+    /** Same real cover-layer identity and FMV-MASK-SLIDE-001 motion as the original notebook. */
+    private FrameLayout bookMaskStrip(String book,String word,String meaning){
+        FrameLayout strip=new FrameLayout(this);
+        strip.setBackground(rounded(0xfff2f5ef,10));
+        strip.setClipChildren(true);strip.setClipToPadding(true);
+        TextView text=label(meaning,12,INK,false);
+        text.setSingleLine(true);text.setEllipsize(TextUtils.TruncateAt.END);
+        pad(text,9,0,9,0);
+        strip.addView(text,new FrameLayout.LayoutParams(-1,-1));
+        View cover=new View(this);
+        cover.setBackground(rounded(0xffdce8dd,10));
+        cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        strip.addView(cover,new FrameLayout.LayoutParams(-1,-1));
+        String id="book:"+book+":"+word;
+        boolean isShowing=Boolean.TRUE.equals(revealed.get(id));
+        if(isShowing)cover.post(()->cover.setTranslationX(-strip.getWidth()-dp(8)));
+        strip.setClickable(true);
+        strip.setFocusable(true);
+        strip.setContentDescription(isShowing?"释义已显示，点击遮蔽":"释义已遮蔽，点击揭示");
+        strip.setOnClickListener(v->{
+            boolean nowShowing=!Boolean.TRUE.equals(revealed.get(id));
+            revealed.put(id,nowShowing);
+            strip.setContentDescription(nowShowing?"释义已显示，点击遮蔽":"释义已遮蔽，点击揭示");
+            cover.animate().cancel();
+            float target=nowShowing?-strip.getWidth()-dp(8):0f;
+            if(!ValueAnimator.areAnimatorsEnabled())cover.setTranslationX(target);
+            else cover.animate().translationX(target)
+                    .setDuration(nowShowing?420:350)
+                    .setInterpolator(new OvershootInterpolator(nowShowing?.45f:.2f))
+                    .start();
+        });
+        return strip;
+    }
+
     private EditText dialogInput(String hint,boolean multiline){
         EditText input=new EditText(this);
         input.setTextSize(16);input.setTextColor(INK);input.setHint(hint);
