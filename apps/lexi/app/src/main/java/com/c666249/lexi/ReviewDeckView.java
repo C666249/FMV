@@ -284,6 +284,9 @@ public final class ReviewDeckView extends FrameLayout {
      */
     private void promoteExistingCard(View leaving,View rising,int newIndex){
         if(leaving.getParent()==canvas)canvas.removeView(leaving);
+        // Stop the old rise at its exact presentation pose, then continue flowing
+        // into the front slot without any zeroing / overshoot / reverse motion.
+        if(rising!=null)rising.animate().cancel();
         if(!(rising instanceof FrameLayout)||rising.getParent()!=canvas){
             index=newIndex;settling=false;showingMeaning=false;
             render();if(listener!=null)listener.onIndex(index);return;
@@ -317,11 +320,11 @@ public final class ReviewDeckView extends FrameLayout {
             under.setRotation(side*.9f);
             under.animate().alpha(1).translationY(dp(22))
                     .scaleX(.975f).scaleY(.975f).rotation(side*.5f)
-                    .setDuration(490)
-                    .setInterpolator(new OvershootInterpolator(.55f)).start();
+                    .setDuration(560)
+                    .setInterpolator(new PathInterpolator(.18f,.78f,.28f,1f)).start();
         }
-        // Settle the existing rising card's geometry from its current margins,
-        // scale and translation to the true front slot with a soft jelly overshoot.
+        // Flow the same rising card through its current geometry to the front slot.
+        // The velocity softens continuously; there is no spring, bounce or reversal.
         FrameLayout.LayoutParams current=(FrameLayout.LayoutParams)front.getLayoutParams();
         final int left=current.leftMargin,top=current.topMargin,right=current.rightMargin,bottom=current.bottomMargin;
         final float y0=front.getTranslationY(),scale0=front.getScaleX();
@@ -332,24 +335,21 @@ public final class ReviewDeckView extends FrameLayout {
             front.setTranslationY(0);front.setRotation(0);settling=false;return;
         }
         ValueAnimator settle=ValueAnimator.ofFloat(0,1);
-        landing=settle;settle.setDuration(405);
-        settle.setInterpolator(new PathInterpolator(.19f,.82f,.22f,1f));
+        landing=settle;settle.setDuration(560);
+        settle.setInterpolator(new PathInterpolator(.18f,.76f,.30f,1f));
         settle.addUpdateListener(a->{
             if(landing!=settle||front!=rising)return;
-            float t=(float)a.getAnimatedValue();
-            float ease=t;
-            float spring=(float)(Math.sin(t*Math.PI*2)*Math.pow(1-t,2));
+            float ease=(float)a.getAnimatedValue();
             FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)front.getLayoutParams();
             p.leftMargin=Math.round(left+(dp(4)-left)*ease);
             p.topMargin=Math.round(top*(1-ease));
             p.rightMargin=Math.round(right+(dp(4)-right)*ease);
             p.bottomMargin=Math.round(bottom+(dp(16)-bottom)*ease);
             front.setLayoutParams(p);
-            float jelly=1+.034f*spring;
             float base=scale0+(1-scale0)*ease;
-            front.setScaleX(base*jelly);front.setScaleY(base*(1-.019f*spring));
-            front.setTranslationY(y0*(1-ease)+dp(5)*spring);
-            front.setRotation(rotation0*(1-ease)+1.3f*spring);
+            front.setScaleX(base);front.setScaleY(base);
+            front.setTranslationY(y0*(1-ease));
+            front.setRotation(rotation0*(1-ease));
         });
         settle.addListener(new AnimatorListenerAdapter(){
             @Override public void onAnimationEnd(Animator a){
@@ -386,8 +386,8 @@ public final class ReviewDeckView extends FrameLayout {
         if(rising!=null){
             rising.animate().cancel();
             rising.animate().scaleX(1f).scaleY(1f).alpha(1f).translationY(-dp(6))
-                    .rotation(0f).setDuration(425)
-                    .setInterpolator(new OvershootInterpolator(.65f)).start();
+                    .rotation(0f).setDuration(430)
+                    .setInterpolator(new PathInterpolator(.20f,.72f,.30f,1f)).start();
         }
         ValueAnimator flight=ValueAnimator.ofFloat(0,1);
         launch=flight;
