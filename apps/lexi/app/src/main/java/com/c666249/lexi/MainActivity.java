@@ -252,7 +252,8 @@ public class MainActivity extends Activity {
         gap(body,15);
     }
     private void home(){
-        heading("","查词","");
+        // App name in the persistent header is the only home heading.
+        gap(body,7);
         LinearLayout searchTile=row();
         searchTile.setBackground(bordered(Color.WHITE,0xffdedfd9,16));
         pad(searchTile,14,8,14,8);
@@ -558,11 +559,14 @@ public class MainActivity extends Activity {
         FrameLayout panel=new FrameLayout(this);
         panel.setBackground(rounded(0xfff2f4ed,10));
         panel.setClipChildren(true);
-        tile.addView(panel,new LinearLayout.LayoutParams(-1,-2));
+        // Fixed compact masking strip. In a WRAP_CONTENT FrameLayout a MATCH_PARENT
+        // overlay can be measured against the unbounded ScrollView height.
+        tile.addView(panel,new LinearLayout.LayoutParams(-1,dp(48)));
         TextView answer=label(meaning,15,INK,false);
-        answer.setLineSpacing(dp(4),1.05f);pad(answer,12,13,12,13);
-        answer.setMinimumHeight(dp(50));
-        panel.addView(answer,new FrameLayout.LayoutParams(-1,-2));
+        answer.setSingleLine(true);
+        answer.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        pad(answer,12,0,12,0);
+        panel.addView(answer,new FrameLayout.LayoutParams(-1,-1));
         View mask=new View(this);
         mask.setBackground(rounded(0xffdce8dd,10));
         panel.addView(mask,new FrameLayout.LayoutParams(-1,-1));
@@ -859,21 +863,14 @@ public class MainActivity extends Activity {
         searchSheet=col();
         searchSheet.setBackground(bordered(PAPER,0xffe3e2d9,16));
         searchSheet.setElevation(dp(11));
-        pad(searchSheet,16,13,16,13);
+        pad(searchSheet,14,11,14,11);
         FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-2,Gravity.TOP);
         panelParams.leftMargin=dp(10);panelParams.rightMargin=dp(10);
         panelParams.topMargin=dp(8);
         stage.addView(searchSheet,panelParams);
 
-        LinearLayout top=row();searchSheet.addView(top,new LinearLayout.LayoutParams(-1,dp(39)));
-        TextView title=label("查词",17,INK,true);
-        top.addView(title,new LinearLayout.LayoutParams(0,-1,1f));
-        TextView cancel=action("取消",false);
-        cancel.setTextSize(12);pad(cancel,11,5,11,5);
-        cancel.setMinimumHeight(0);
-        top.addView(cancel,new LinearLayout.LayoutParams(-2,dp(34)));
-        cancel.setOnClickListener(v->dismissSearch());
-        gap(searchSheet,8);
+        // The input field is the entire search header. The system Back gesture
+        // and outside scrim provide dismiss, without redundant title/cancel text.
 
         LinearLayout bar=row();
         bar.setBackground(bordered(Color.WHITE,0xffdcded6,12));
