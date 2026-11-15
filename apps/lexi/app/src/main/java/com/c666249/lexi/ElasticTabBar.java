@@ -20,7 +20,7 @@ import android.widget.TextView;
 public final class ElasticTabBar extends FrameLayout {
     public interface Listener { void onSelected(int index); }
     private final View thumb;
-    private final TextView[] labels=new TextView[3];
+    private final TextView[] labels=new TextView[4];
     private final Listener listener;
     private ValueAnimator animator;
     private int selected=0;
@@ -36,26 +36,26 @@ public final class ElasticTabBar extends FrameLayout {
         super(ctx);
         listener=onSelect;
         setLayerType(View.LAYER_TYPE_HARDWARE,null);
-        setBackground(bg(Color.WHITE,29));
-        setElevation(dp(9));
+        setBackground(bg(0xfffbfaf6,24));
+        setElevation(dp(4));
         setClipChildren(false);setClipToPadding(false);
         thumb=new View(ctx);
-        thumb.setBackground(bg(0xffefedff,22));
+        thumb.setBackground(bg(0xffe1e8e1,18));
         addView(thumb,new FrameLayout.LayoutParams(dp(100),dp(52),Gravity.TOP|Gravity.LEFT));
         LinearLayout row=new LinearLayout(ctx);
         row.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-1,-1);
         rp.leftMargin=dp(8);rp.rightMargin=dp(8);rp.topMargin=dp(8);rp.bottomMargin=dp(8);
         addView(row,rp);
-        String[] names={"查词","生词本","收藏"};
-        for(int i=0;i<3;i++){
+        String[] names={"查词","生词本","学习","收藏"};
+        for(int i=0;i<4;i++){
             final int index=i;
             TextView tv=new TextView(ctx);
             tv.setText(names[i]);
             tv.setGravity(Gravity.CENTER);
-            tv.setTextSize(14);
+            tv.setTextSize(13);
             tv.setTypeface(null,i==selected?1:0);
-            tv.setTextColor(i==selected?0xff5c50d9:0xff81899e);
+            tv.setTextColor(i==selected?0xff2c5d50:0xff81877e);
             tv.setClickable(true);
             tv.setContentDescription(names[i]+"标签");
             tv.setOnClickListener(v->{
@@ -68,11 +68,11 @@ public final class ElasticTabBar extends FrameLayout {
         }
         post(this::snap);
     }
-    private float slot(){return (getWidth()-dp(16))/3f;}
+    private float slot(){return (getWidth()-dp(16))/4f;}
     private float centerFor(int index){return dp(8)+slot()*(index+.5f);}
     private void updateLabels(int idx){
         for(int i=0;i<labels.length;i++){
-            labels[i].setTextColor(i==idx?0xff5c50d9:0xff81899e);
+            labels[i].setTextColor(i==idx?0xff2c5d50:0xff81877e);
             labels[i].setTypeface(null,i==idx?1:0);
         }
     }
@@ -93,7 +93,7 @@ public final class ElasticTabBar extends FrameLayout {
     }
     public void select(int idx, boolean withMotion){change(idx,withMotion);}
     private void change(int idx, boolean withMotion) {
-        if(idx<0||idx>=3)return;
+        if(idx<0||idx>=4)return;
         if(animator!=null){animator.cancel();animator=null;}
         if(getWidth()==0){selected=idx;post(this::snap);return;}
         float startX=thumb.getX(),startW=thumb.getWidth();
@@ -112,7 +112,7 @@ public final class ElasticTabBar extends FrameLayout {
         animator.addUpdateListener(a->{
             float p=(float)a.getAnimatedValue();
             double ease=1-Math.pow(1-p,3);
-            double bulge=Math.sin(Math.PI*p)*Math.min(dp(28),Math.abs(travel)*.24);
+            double bulge=Math.sin(Math.PI*p)*Math.min(dp(25),Math.abs(travel)*.24);
             double recoil=Math.sin(2*Math.PI*p)*(1-p)*travel*.045;
             float center=(float)(startCenter+travel*ease+recoil);
             float w=(float)(initialWidth+(targetWidth-initialWidth)*ease+bulge);
