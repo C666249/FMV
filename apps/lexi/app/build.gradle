@@ -2,7 +2,7 @@ plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
  namespace 'com.c666249.lexi'
  compileSdk 35
- defaultConfig { applicationId 'com.c666249.lexi'; minSdk 26; targetSdk 35; versionCode 9; versionName '1.7.0' }
+ defaultConfig { applicationId 'com.c666249.lexi'; minSdk 26; targetSdk 35; versionCode 10; versionName '1.8.0' }
  signingConfigs {
   release {
    if (System.getenv('LEXI_SIGNING_FILE')) {
@@ -31,4 +31,4 @@ dependencies {
  implementation 'org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0'
 }
 
-// v1.7.0: original package/signing, offline 1400 CET6 wordbook, custom books and circular scoped study.
+// v1.8.0: unchanged release identity, semantic vector icons, Compose Markdown and ripple-mask wordbooks.
