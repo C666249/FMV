@@ -665,6 +665,7 @@ public class MainActivity extends Activity {
         }
         closeSearch();
         if(drawerAnimator!=null){ValueAnimator previous=drawerAnimator;drawerAnimator=null;previous.cancel();}
+        rememberSearch(q);
         word=q;chinese="";ipa="";backupEnglish="";english="";
         examples="";synonyms="";antonyms="";lookupStatus="";
         baseWord="";drawerExpanded=false;
@@ -796,75 +797,243 @@ public class MainActivity extends Activity {
             }
         }
     }
+    /** Search history is separate from saved words and is never prefilled by default. */
+    private void rememberSearch(String term){
+        try{
+            ContentValues value=new ContentValues();
+            value.put("term",term);value.put("visited",System.currentTimeMillis());
+            userDb.insertWithOnConflict("search_history",null,value,SQLiteDatabase.CONFLICT_REPLACE);
+            userDb.execSQL("DELETE FROM search_history WHERE term NOT IN "+
+                    "(SELECT term FROM search_history ORDER BY visited DESC LIMIT 30)");
+        }catch(Exception ignored){}
+    }
+    private void submitSearch(String typed){
+        final String query=typed==null?"":typed.trim();
+        if(query.isEmpty()){
+            android.widget.Toast.makeText(this,"请输入单词",android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if(searchOpen&&historyExpanded)collapseHistory(()->lookup(query));
+        else lookup(query);
+    }
+    private void buildHistory(){
+        historyRows.clear();historyExpanded=false;
+        historyShell=new FrameLayout(this);
+        historyShell.setClipChildren(true);historyShell.setClipToPadding(true);
+        searchSheet.addView(historyShell,new LinearLayout.LayoutParams(-1,0));
+        historyContent=col();pad(historyContent,0,7,0,3);
+        historyShell.addView(historyContent,new FrameLayout.LayoutParams(-1,-2));
+        List<String> terms=new ArrayList<>();
+        try(Cursor rows=userDb.rawQuery(
+                "SELECT term FROM search_history ORDER BY visited DESC LIMIT 8",null)){
+            while(rows.moveToNext())terms.add(rows.getString(0));
+        }catch(Exception ignored){}
+        if(terms.isEmpty())return;
+        TextView title=label("历史",12,MUTED,true);pad(title,3,7,3,10);
+        historyContent.addView(title);
+        int i=0;
+        for(String term:terms){
+            LinearLayout line=row();
+            pad(line,9,5,9,5);
+            line.setBackground(rounded(i%2==0?0xfff8f9f4:0xfff4f6f0,9));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(42));
+            lp.bottomMargin=dp(5);
+            historyContent.addView(line,lp);
+            TextView item=label(term,14,INK,false);
+            line.addView(item,new LinearLayout.LayoutParams(0,-1,1f));
+            line.addView(new InkIcon(this,InkIcon.SEARCH,MUTED),
+                    new LinearLayout.LayoutParams(dp(30),dp(30)));
+            line.setContentDescription("历史查询 "+term);
+            attachPress(line);
+            line.setOnClickListener(v->submitSearch(term));
+            historyRows.add(line);i++;
+        }
+    }
     private void openSearch(){
         if(searchOpen)return;
         searchOpen=true;
         searchScrim=new View(this);
         searchScrim.setBackgroundColor(0x88282c27);
-        searchScrim.setAlpha(0);
+        searchScrim.setAlpha(0f);
         stage.addView(searchScrim,new FrameLayout.LayoutParams(-1,-1));
-        searchScrim.setOnClickListener(v->closeSearch());
+        searchScrim.setOnClickListener(v->dismissSearch());
+
         searchSheet=col();
-        searchSheet.setBackground(gradient(new int[]{0xfffbfaf5,0xffeeefe9},17));
-        searchSheet.setElevation(dp(16));
-        pad(searchSheet,21,22,21,21);
+        searchSheet.setBackground(bordered(PAPER,0xffe3e2d9,16));
+        searchSheet.setElevation(dp(11));
+        pad(searchSheet,16,13,16,13);
         FrameLayout.LayoutParams panelParams=new FrameLayout.LayoutParams(-1,-2,Gravity.TOP);
+        panelParams.leftMargin=dp(10);panelParams.rightMargin=dp(10);
+        panelParams.topMargin=dp(8);
         stage.addView(searchSheet,panelParams);
-        LinearLayout top=row();searchSheet.addView(top);
-        TextView title=label("查找一个单词",20,INK,true);
-        top.addView(title,new LinearLayout.LayoutParams(0,dp(45),1f));
-        TextView cancel=action("取消",false);top.addView(cancel);
-        cancel.setOnClickListener(v->closeSearch());
-        gap(searchSheet,12);
+
+        LinearLayout top=row();searchSheet.addView(top,new LinearLayout.LayoutParams(-1,dp(39)));
+        TextView title=label("查词",17,INK,true);
+        top.addView(title,new LinearLayout.LayoutParams(0,-1,1f));
+        TextView cancel=action("取消",false);
+        cancel.setTextSize(12);pad(cancel,11,5,11,5);
+        cancel.setMinimumHeight(0);
+        top.addView(cancel,new LinearLayout.LayoutParams(-2,dp(34)));
+        cancel.setOnClickListener(v->dismissSearch());
+        gap(searchSheet,8);
+
         LinearLayout bar=row();
-        bar.setBackground(bordered(Color.WHITE,0xffdedfd8,13));
-        pad(bar,13,5,9,5);
-        searchSheet.addView(bar);
-        bar.addView(new InkIcon(this,InkIcon.SEARCH,PURPLE),new LinearLayout.LayoutParams(dp(38),dp(43)));
-        searchEdit=new EditText(this);searchEdit.setSingleLine(true);
-        searchEdit.setTextSize(18);searchEdit.setTextColor(INK);
-        searchEdit.setHintTextColor(0xff9a99b2);searchEdit.setHint("单词 / 短语");
+        bar.setBackground(bordered(Color.WHITE,0xffdcded6,12));
+        pad(bar,7,2,5,2);
+        searchSheet.addView(bar,new LinearLayout.LayoutParams(-1,dp(48)));
+        bar.addView(new InkIcon(this,InkIcon.SEARCH,PURPLE),
+                new LinearLayout.LayoutParams(dp(33),dp(36)));
+        searchEdit=new EditText(this);
+        searchEdit.setSingleLine(true);
+        searchEdit.setTextSize(15);searchEdit.setTextColor(INK);
+        searchEdit.setHintTextColor(MUTED);searchEdit.setHint("英文单词");
         searchEdit.setBackgroundColor(Color.TRANSPARENT);
+        searchEdit.setPadding(dp(6),0,0,0);
         searchEdit.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(55),1f);ip.leftMargin=dp(9);
+        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(0,dp(40),1f);
         bar.addView(searchEdit,ip);
-        TextView submit=action("查询",true);bar.addView(submit);
-        submit.setOnClickListener(v->lookup(searchEdit.getText().toString()));
-        searchEdit.setOnEditorActionListener((v,id,event)->{
-            lookup(searchEdit.getText().toString());return true;
+        TextView submit=action("查询",true);
+        submit.setTextSize(12);submit.setMinimumHeight(0);
+        pad(submit,10,5,10,5);
+        bar.addView(submit,new LinearLayout.LayoutParams(dp(58),dp(36)));
+        submit.setOnClickListener(v->submitSearch(searchEdit.getText().toString()));
+        searchEdit.setOnEditorActionListener((view,actionId,event)->{
+            submitSearch(searchEdit.getText().toString());return true;
         });
-        gap(searchSheet,12);
-        searchSheet.addView(label("中文释义优先 · 支持离线查询",12,MUTED,false));
-        if(word!=null&&!word.isEmpty())searchEdit.setText(word);
+        // Always start with an empty input. History recall is only on explicit tap.
+        searchEdit.setText("");
+        gap(searchSheet,6);
+        buildHistory();
         if(ValueAnimator.areAnimatorsEnabled()){
             float distance=stage.getWidth()>0?stage.getWidth():getResources().getDisplayMetrics().widthPixels;
             searchSheet.setTranslationX(distance);
-            searchScrim.animate().alpha(1).setDuration(290).start();
-            searchSheet.animate().translationX(0).setDuration(440)
-                    .setInterpolator(new OvershootInterpolator(.45f)).start();
+            searchScrim.animate().alpha(1).setDuration(240).start();
+            searchSheet.animate().translationX(0).setDuration(420)
+                    .setInterpolator(new OvershootInterpolator(.34f)).start();
         }
         searchEdit.requestFocus();
         searchEdit.postDelayed(()->{
             if(!searchOpen||searchEdit==null)return;
             InputMethodManager imm=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
             if(imm!=null)imm.showSoftInput(searchEdit,InputMethodManager.SHOW_IMPLICIT);
-        },310);
+        },330);
+        if(!historyRows.isEmpty())historyShell.postDelayed(()->{
+            if(searchOpen&&historyShell!=null&&!historyExpanded)expandHistory();
+        },265);
+    }
+    /** Measured-height drawer with slightly slower capped history-item cascade. */
+    private void expandHistory(){
+        if(historyShell==null||historyContent==null||historyRows.isEmpty()||!searchOpen)return;
+        final int token=++historyTransitionId;
+        if(historyAnimator!=null){ValueAnimator previous=historyAnimator;historyAnimator=null;previous.cancel();}
+        historyExpanded=true;
+        int width=historyShell.getWidth()>0?historyShell.getWidth():
+                getResources().getDisplayMetrics().widthPixels-dp(57);
+        historyContent.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+        int target=historyContent.getMeasuredHeight();
+        if(target<=0)return;
+        int initial=historyShell.getHeight();
+        if(!ValueAnimator.areAnimatorsEnabled()){
+            ViewGroup.LayoutParams p=historyShell.getLayoutParams();p.height=-2;
+            historyShell.setLayoutParams(p);
+            for(View r:historyRows){r.setAlpha(1);r.setTranslationY(0);}
+            return;
+        }
+        for(View r:historyRows){
+            r.animate().cancel();r.setAlpha(0);r.setTranslationY(-dp(10));
+        }
+        ValueAnimator height=ValueAnimator.ofInt(initial,target);
+        historyAnimator=height;
+        height.setDuration(525+Math.min(140,historyRows.size()*18));
+        height.setInterpolator(new PathInterpolator(.18f,.81f,.21f,1f));
+        height.addUpdateListener(v->{
+            if(historyShell==null||token!=historyTransitionId)return;
+            ViewGroup.LayoutParams p=historyShell.getLayoutParams();
+            p.height=(int)v.getAnimatedValue();historyShell.setLayoutParams(p);
+        });
+        height.addListener(new AnimatorListenerAdapter(){
+            @Override public void onAnimationEnd(Animator a){
+                if(historyAnimator!=height||token!=historyTransitionId||historyShell==null)return;
+                historyAnimator=null;
+                ViewGroup.LayoutParams p=historyShell.getLayoutParams();
+                p.height=-2;historyShell.setLayoutParams(p);
+            }
+        });height.start();
+        int n=historyRows.size();
+        int step=n<=1?0:Math.min(73,Math.round(300f/(n-1)));
+        for(int i=0;i<n;i++){
+            historyRows.get(i).animate().alpha(1).translationY(0)
+                    .setStartDelay(80L+i*step).setDuration(290)
+                    .setInterpolator(new PathInterpolator(.18f,.83f,.22f,1f)).start();
+        }
+    }
+    private void collapseHistory(Runnable after){
+        if(historyShell==null||historyContent==null||!historyExpanded){
+            if(after!=null)after.run();return;
+        }
+        historyExpanded=false;
+        final int token=++historyTransitionId;
+        if(historyAnimator!=null){ValueAnimator previous=historyAnimator;historyAnimator=null;previous.cancel();}
+        if(!ValueAnimator.areAnimatorsEnabled()){
+            ViewGroup.LayoutParams p=historyShell.getLayoutParams();p.height=0;
+            historyShell.setLayoutParams(p);
+            for(View r:historyRows){r.setAlpha(0);r.setTranslationY(-dp(8));}
+            if(after!=null)after.run();
+            return;
+        }
+        int initial=historyShell.getHeight();
+        ValueAnimator height=ValueAnimator.ofInt(initial,0);
+        historyAnimator=height;
+        height.setDuration(415);
+        height.setInterpolator(new PathInterpolator(.28f,.63f,.29f,1f));
+        height.addUpdateListener(v->{
+            if(historyShell==null||token!=historyTransitionId)return;
+            ViewGroup.LayoutParams p=historyShell.getLayoutParams();
+            p.height=(int)v.getAnimatedValue();historyShell.setLayoutParams(p);
+        });
+        height.addListener(new AnimatorListenerAdapter(){
+            @Override public void onAnimationEnd(Animator a){
+                if(historyAnimator!=height||token!=historyTransitionId)return;
+                historyAnimator=null;
+                if(historyShell!=null){
+                    ViewGroup.LayoutParams p=historyShell.getLayoutParams();
+                    p.height=0;historyShell.setLayoutParams(p);
+                }
+                if(after!=null)after.run();
+            }
+        });height.start();
+        for(int i=historyRows.size()-1;i>=0;i--){
+            View item=historyRows.get(i);
+            item.animate().cancel();
+            item.animate().alpha(0).translationY(-dp(8))
+                    .setStartDelay((historyRows.size()-1-i)*37L)
+                    .setDuration(190).start();
+        }
+    }
+    /** Back is hierarchical: first close the history curtain, then the search plane. */
+    private void dismissSearch(){
+        if(historyExpanded){collapseHistory(this::closeSearch);}
+        else closeSearch();
     }
     private void closeSearch(){
         if(!searchOpen||searchSheet==null)return;
         searchOpen=false;
+        historyExpanded=false;historyTransitionId++;
+        if(historyAnimator!=null){ValueAnimator prev=historyAnimator;historyAnimator=null;prev.cancel();}
         if(searchEdit!=null){
             InputMethodManager imm=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
             if(imm!=null)imm.hideSoftInputFromWindow(searchEdit.getWindowToken(),0);
         }
         LinearLayout sheet=searchSheet;View scrim=searchScrim;
         searchSheet=null;searchScrim=null;searchEdit=null;
+        historyShell=null;historyContent=null;historyRows.clear();
         if(!ValueAnimator.areAnimatorsEnabled()){
             stage.removeView(sheet);stage.removeView(scrim);return;
         }
-        scrim.animate().alpha(0).setDuration(240).start();
+        scrim.animate().alpha(0).setDuration(235).start();
         sheet.animate().translationX(Math.max(stage.getWidth(),dp(390)))
-                .setDuration(330).setInterpolator(new DecelerateInterpolator())
+                .setDuration(320).setInterpolator(new DecelerateInterpolator())
                 .withEndAction(()->{
                     if(sheet.getParent()==stage)stage.removeView(sheet);
                     if(scrim.getParent()==stage)stage.removeView(scrim);
@@ -882,7 +1051,7 @@ public class MainActivity extends Activity {
         android.widget.Toast.makeText(this,"悬浮查词已开启",android.widget.Toast.LENGTH_SHORT).show();
     }
     @Override public void onBackPressed(){
-        if(searchOpen){closeSearch();return;}
+        if(searchOpen){if(historyExpanded)collapseHistory(null);else closeSearch();return;}
         if(tab!=0){nav.select(0,true);changeTab(0);return;}
         super.onBackPressed();
     }
