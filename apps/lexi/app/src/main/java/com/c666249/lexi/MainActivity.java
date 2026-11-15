@@ -316,62 +316,67 @@ public class MainActivity extends Activity {
         attachPress(chip);chip.setOnClickListener(v->lookup(value));
     }
     private void drawWordCard(){
-        TextView eyebrow=label("CURRENT WORD   /   当前查词",11,MUTED,true);
-        eyebrow.setLetterSpacing(.10f);body.addView(eyebrow);gap(body,10);
+        TextView section=label("词条详情  /  ENTRY",11,PURPLE,true);
+        section.setLetterSpacing(.08f);body.addView(section);gap(body,12);
         LinearLayout card=col();
-        card.setBackground(bordered(PAPER,0xffefecf7,27));
-        card.setElevation(dp(2));pad(card,20,22,20,20);
+        card.setBackground(bordered(PAPER,0xffdcddd5,18));
+        pad(card,19,21,19,19);
         body.addView(card,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout wordRow=row();card.addView(wordRow);
+        LinearLayout title=row();card.addView(title);
         TextView name=label(word,30,INK,true);
-        wordRow.addView(name,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView speak=action("▶",false);
-        wordRow.addView(speak,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        speak.setContentDescription("朗读单词");
-        speak.setOnClickListener(v->{
+        title.addView(name,new LinearLayout.LayoutParams(0,-2,1f));
+        FrameLayout speaker=iconButton(InkIcon.SPEAKER,PURPLE);
+        speaker.setContentDescription("朗读单词");
+        title.addView(speaker,new LinearLayout.LayoutParams(dp(46),dp(46)));
+        speaker.setOnClickListener(v->{
             if(tts!=null)tts.speak(word,TextToSpeech.QUEUE_FLUSH,null,"lexi-tts");
-            speak.animate().scaleX(.86f).scaleY(.86f).setDuration(110)
-                    .withEndAction(()->speak.animate().scaleX(1).scaleY(1)
-                            .setDuration(200).setInterpolator(new OvershootInterpolator()).start()).start();
         });
         gap(card,6);
-        card.addView(label(ipa==null||ipa.isEmpty()?"美式 · 点击发音":ipa,14,PURPLE,false));
-        gap(card,19);
-        View hair=new View(this);hair.setBackgroundColor(0xfff0ecf8);
-        card.addView(hair,new LinearLayout.LayoutParams(-1,dp(1)));gap(card,18);
-        TextView cn=label(chinese,19,INK,false);
-        cn.setLineSpacing(dp(5),1.06f);card.addView(cn);gap(card,22);
+        card.addView(label(ipa==null||ipa.isEmpty()?"发音请点击扬声器":ipa,14,MUTED,false));
+        gap(card,15);
+        View rule=new View(this);rule.setBackgroundColor(0xffd8d9d3);
+        card.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));
+        gap(card,16);
+        TextView cn=label(chinese,18,INK,false);
+        cn.setLineSpacing(dp(5),1.05f);
+        card.addView(cn);
+        if(!lookupStatus.isEmpty()){
+            gap(card,10);
+            TextView status=label(lookupStatus,12,MUTED,false);card.addView(status);
+        }
+        gap(card,20);
         LinearLayout controls=row();card.addView(controls);
-        saveButton=action(has(word,false)?"✓  已加入生词本":"+  加入生词本",true);
-        controls.addView(saveButton,new LinearLayout.LayoutParams(0,dp(49),1.5f));
-        favoriteButton=action(has(word,true)?"★ 已收藏":"☆ 收藏",false);
-        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(0,dp(49),1f);
-        fp.leftMargin=dp(8);controls.addView(favoriteButton,fp);
+        saveButton=action(has(word,false)?"已加入生词本":"加入生词本",true);
+        controls.addView(saveButton,new LinearLayout.LayoutParams(0,dp(47),1.45f));
+        favoriteButton=action(has(word,true)?"已收藏":"收藏",false);
+        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(0,dp(47),1);
+        fp.leftMargin=dp(9);controls.addView(favoriteButton,fp);
         saveButton.setOnClickListener(v->toggle(false));
         favoriteButton.setOnClickListener(v->toggle(true));
-
-        gap(card,21);
-        LinearLayout disclosure=row();pad(disclosure,4,8,4,7);
-        card.addView(disclosure,new LinearLayout.LayoutParams(-1,dp(49)));
-        TextView disclosureName=label("展开详解与例句",14,INK,true);
-        disclosure.addView(disclosureName,new LinearLayout.LayoutParams(0,-1,1f));
-        drawerArrow=label("⌄",27,PURPLE,true);drawerArrow.setGravity(Gravity.CENTER);
-        disclosure.addView(drawerArrow,new LinearLayout.LayoutParams(dp(35),-1));
-        disclosure.setClickable(true);
+        gap(card,17);
+        View line=new View(this);line.setBackgroundColor(0xffe3e3de);
+        card.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
+        LinearLayout disclosure=row();pad(disclosure,0,7,0,5);
+        card.addView(disclosure,new LinearLayout.LayoutParams(-1,dp(55)));
+        TextView dname=label("词义详解与例句",14,INK,true);
+        disclosure.addView(dname,new LinearLayout.LayoutParams(0,-1,1));
+        drawerArrow=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
+        disclosure.addView(drawerArrow,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        disclosure.setClickable(true);disclosure.setContentDescription("展开或收起词条详解");
         attachPress(disclosure);
         disclosure.setOnClickListener(v->setExpanded(!drawerExpanded,true));
         drawer=new FrameLayout(this);
         drawer.setClipChildren(true);drawer.setClipToPadding(true);
-        LinearLayout.LayoutParams dp0=new LinearLayout.LayoutParams(-1,0);
-        card.addView(drawer,dp0);
-        drawerContent=col();drawer.addView(drawerContent,new FrameLayout.LayoutParams(-1,-2));
+        card.addView(drawer,new LinearLayout.LayoutParams(-1,0));
+        drawerContent=col();
+        drawer.addView(drawerContent,new FrameLayout.LayoutParams(-1,-2));
         buildExtraRows();
-        if(drawerExpanded){ // keep expansion state after a refresh
+        if(drawerExpanded){
             card.post(()->{
                 if(drawer!=null){drawer.getLayoutParams().height=-2;drawer.requestLayout();drawerArrow.setRotation(180);}
             });
         }else drawerArrow.setRotation(0);
-        arrive(card,2);
+        arrive(card,1);
     }
     private void buildExtraRows(){
         if(drawerContent==null)return;
@@ -385,12 +390,16 @@ public class MainActivity extends Activity {
     private void extraRow(String title,String value){
         if(drawerContent==null)return;
         LinearLayout item=col();
-        item.setBackground(rounded(0xfff5f2fe,16));
-        pad(item,15,12,15,12);
-        LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-1,-2);ip.topMargin=dp(9);
-        drawerContent.addView(item,ip);
-        item.addView(label(title,12,PURPLE,true));gap(item,6);
-        TextView detail=label(value,14,INK,false);detail.setLineSpacing(dp(4),1.02f);item.addView(detail);
+        pad(item,6,11,6,9);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
+        p.topMargin=dp(3);drawerContent.addView(item,p);
+        item.addView(label(title,12,PURPLE,true));gap(item,7);
+        TextView valueView=label(value,14,INK,false);
+        valueView.setLineSpacing(dp(4),1.03f);
+        item.addView(valueView);
+        View rule=new View(this);rule.setBackgroundColor(0xffe3e5dd);
+        LinearLayout.LayoutParams ruleParams=new LinearLayout.LayoutParams(-1,dp(1));
+        ruleParams.topMargin=dp(12);item.addView(rule,ruleParams);
         drawerRows.add(item);
     }
     /**
@@ -499,97 +508,88 @@ public class MainActivity extends Activity {
     }
 
     private void collection(boolean favorite){
-        String title=favorite?"重点收藏":"我的生词本";
-        String desc=favorite?"值得回看的词，单独放在这里。":"先试着回忆，再揭开中文释义。";
-        heading("VOCABULARY   /   "+(favorite?"FAVORITES":"REVIEW"),title,desc);
-        LinearLayout info=row();
-        TextView total=label(count(favorite)+"  WORDS",11,PURPLE,true);
-        total.setLetterSpacing(.1f);
-        info.addView(total,new LinearLayout.LayoutParams(0,-2,1f));
+        heading("LIBRARY  /  "+(favorite?"FAVORITES":"WORDS"),
+                favorite?"我的收藏":"生词本",
+                favorite?"把最重要的词留在这里":"轻触遮蔽条，试着在揭开前想出释义");
+        LinearLayout info=row();body.addView(info,new LinearLayout.LayoutParams(-1,dp(47)));
+        TextView total=label(String.valueOf(count(favorite))+" 个词条",13,PURPLE,true);
+        info.addView(total,new LinearLayout.LayoutParams(0,-1,1));
         if(!favorite){
-            TextView hide=action("全部遮蔽  ↺",false);
-            info.addView(hide);hide.setOnClickListener(v->{revealed.clear();renderPage();});
+            TextView reset=action("全部遮蔽",false);
+            info.addView(reset,new LinearLayout.LayoutParams(-2,dp(43)));
+            reset.setOnClickListener(v->{revealed.clear();renderPage();});
         }
-        body.addView(info);gap(body,15);
+        gap(body,9);
         int n=0;
-        try(Cursor cursor=userDb.rawQuery(
-                "SELECT word,meaning,ipa FROM words WHERE "+
+        try(Cursor rows=userDb.rawQuery("SELECT word,meaning,ipa FROM words WHERE "+
                 (favorite?"favorite":"saved")+"=1 ORDER BY updated DESC",null)){
-            while(cursor.moveToNext()){
-                String w=cursor.getString(0),meaning=cursor.getString(1),ph=cursor.getString(2);
-                cardRow(w,meaning==null?"":meaning,ph,n++);
+            while(rows.moveToNext()){
+                String item=rows.getString(0);
+                cardRow(item,rows.getString(1)==null?"":rows.getString(1),
+                        rows.getString(2)==null?"":rows.getString(2),n++);
             }
         }
         if(n==0){
-            LinearLayout blank=col();blank.setBackground(gradient(
-                    new int[]{0xfff0ecff,0xfffcfaff},25));
-            pad(blank,23,27,23,26);
-            body.addView(blank);
-            blank.addView(label(favorite?"这里还没有收藏。":"把第一张生词卡放进来。",19,INK,true));
-            gap(blank,12);
-            blank.addView(label("查完单词点一下保存，复习时不用再翻找模拟卷。",14,MUTED,false));
-            gap(blank,20);
-            TextView start=action("去查词   ↗",true);
-            blank.addView(start);
-            start.setOnClickListener(v->{nav.select(0,true);changeTab(0);});
-            arrive(blank,0);
+            LinearLayout blank=col();
+            blank.setBackground(bordered(PAPER,0xffd9ded7,15));
+            pad(blank,20,21,20,21);body.addView(blank);
+            blank.addView(label(favorite?"还没有收藏":"还没有生词",18,INK,true));
+            gap(blank,9);
+            blank.addView(label("查词后即可加入，全部保存在手机本地。",14,MUTED,false));
+            gap(blank,17);
+            TextView go=action("去查词",true);
+            blank.addView(go);go.setOnClickListener(v->{nav.select(0,true);changeTab(0);});
         }
     }
     private void cardRow(String w,String meaning,String ph,int order){
         LinearLayout tile=col();
-        tile.setBackground(bordered(Color.WHITE,0xffefecf5,21));
-        pad(tile,16,14,16,15);
+        tile.setBackground(bordered(PAPER,0xffe0e1db,15));
+        pad(tile,16,13,16,14);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
-        lp.bottomMargin=dp(11);body.addView(tile,lp);
-        LinearLayout head=row();tile.addView(head);
+        lp.bottomMargin=dp(9);body.addView(tile,lp);
+        LinearLayout top=row();tile.addView(top);
         LinearLayout names=col();
-        names.addView(label(w,20,INK,true));
-        if(ph!=null&&!ph.isEmpty()){gap(names,3);names.addView(label(ph,12,MUTED,false));}
-        head.addView(names,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView more=label("↗",21,PURPLE,false);more.setGravity(Gravity.CENTER);
-        head.addView(more,new LinearLayout.LayoutParams(dp(42),dp(42)));
-        more.setClickable(true);attachPress(more);more.setOnClickListener(v->flyToLookup(w,tile));
-        names.setClickable(true);attachPress(names);names.setOnClickListener(v->flyToLookup(w,tile));
-        gap(tile,12);
-
-        FrameLayout maskBox=new FrameLayout(this);
-        maskBox.setBackground(rounded(0xfffaf8ff,14));
-        maskBox.setClipChildren(true);maskBox.setClipToPadding(true);
-        tile.addView(maskBox,new LinearLayout.LayoutParams(-1,-2));
-        TextView value=label(meaning,15,INK,false);
-        value.setLineSpacing(dp(4),1f);
-        pad(value,14,15,14,15);
-        value.setMinimumHeight(dp(49));
-        maskBox.addView(value,new FrameLayout.LayoutParams(-1,-2));
-        TextView mask=label("轻触揭示释义                      ✦",13,PURPLE,true);
-        mask.setBackground(gradient(new int[]{0xffeae5ff,0xfff2efff},14));
-        pad(mask,14,13,14,13);mask.setGravity(Gravity.CENTER_VERTICAL);
-        maskBox.addView(mask,new FrameLayout.LayoutParams(-1,-1));
-        mask.setContentDescription("点击揭示 "+w+" 的中文释义");
-        boolean isRevealed=Boolean.TRUE.equals(revealed.get(w));
-        if(isRevealed) mask.setTranslationX(-dp(600));
-        maskBox.setOnClickListener(v->{
-            boolean now=!Boolean.TRUE.equals(revealed.get(w));
-            revealed.put(w,now);
+        names.addView(label(w,19,INK,true));
+        if(!ph.isEmpty()){gap(names,3);names.addView(label(ph,12,MUTED,false));}
+        top.addView(names,new LinearLayout.LayoutParams(0,-2,1));
+        TextView detail=action("详情",false);
+        top.addView(detail,new LinearLayout.LayoutParams(dp(67),dp(43)));
+        detail.setOnClickListener(v->flyToLookup(w,tile));
+        gap(tile,8);
+        FrameLayout panel=new FrameLayout(this);
+        panel.setBackground(rounded(0xfff2f4ed,10));
+        panel.setClipChildren(true);
+        tile.addView(panel,new LinearLayout.LayoutParams(-1,-2));
+        TextView answer=label(meaning,15,INK,false);
+        answer.setLineSpacing(dp(4),1.05f);pad(answer,12,13,12,13);
+        answer.setMinimumHeight(dp(50));
+        panel.addView(answer,new FrameLayout.LayoutParams(-1,-2));
+        TextView mask=label("轻触揭示释义",13,PURPLE,true);
+        mask.setBackground(rounded(0xffdce8dd,10));
+        pad(mask,12,13,12,13);
+        panel.addView(mask,new FrameLayout.LayoutParams(-1,-1));
+        boolean show=Boolean.TRUE.equals(revealed.get(w));
+        if(show)mask.post(()->mask.setTranslationX(-panel.getWidth()-dp(8)));
+        panel.setOnClickListener(v->{
+            boolean next=!Boolean.TRUE.equals(revealed.get(w));
+            revealed.put(w,next);
             mask.animate().cancel();
-            mask.setContentDescription(now?"点击遮蔽 "+w+" 的释义":"点击揭示 "+w+" 的释义");
-            if(!ValueAnimator.areAnimatorsEnabled()){
-                mask.setTranslationX(now?-maskBox.getWidth():0);
-            }else{
-                mask.animate().translationX(now?-maskBox.getWidth()-dp(10):0)
-                        .setDuration(now?410:360)
-                        .setInterpolator(new OvershootInterpolator(now?.55f:.22f)).start();
-            }
+            if(!ValueAnimator.areAnimatorsEnabled())
+                mask.setTranslationX(next?-panel.getWidth()-dp(8):0);
+            else mask.animate().translationX(next?-panel.getWidth()-dp(8):0)
+                    .setDuration(next?420:350)
+                    .setInterpolator(new OvershootInterpolator(next?.50f:.2f)).start();
         });
-        arrive(tile,Math.min(order,5));
+        arrive(tile,Math.min(order,4));
     }
+
     /** A ghost word card physically glides toward the detail area, with bounded recoil. */
     private void flyToLookup(String w,View source){
         if(searchOpen){lookup(w);return;}
         int[] a=new int[2], b=new int[2];
         source.getLocationOnScreen(a);stage.getLocationOnScreen(b);
         float sx=a[0]-b[0],sy=a[1]-b[1];
-        TextView ghost=label(w+"     ↗",21,INK,true);
+        TextView ghost=label(w,21,INK,true);
         ghost.setGravity(Gravity.CENTER_VERTICAL);
         ghost.setBackground(bordered(Color.WHITE,0xffded8fa,22));
         ghost.setElevation(dp(16));pad(ghost,18,11,18,11);
@@ -635,8 +635,8 @@ public class MainActivity extends Activity {
         cv.put("saved",saved?1:0);cv.put("favorite",favorite?1:0);
         cv.put("updated",System.currentTimeMillis());
         userDb.insertWithOnConflict("words",null,cv,SQLiteDatabase.CONFLICT_REPLACE);
-        if(saveButton!=null)saveButton.setText(saved?"✓  已加入生词本":"+  加入生词本");
-        if(favoriteButton!=null)favoriteButton.setText(favorite?"★ 已收藏":"☆ 收藏");
+        if(saveButton!=null)saveButton.setText(saved?"已加入生词本":"加入生词本");
+        if(favoriteButton!=null)favoriteButton.setText(favorite?"已收藏":"收藏");
         View v=fav?favoriteButton:saveButton;
         if(v!=null){v.setScaleX(.93f);v.setScaleY(.93f);
             v.animate().scaleX(1).scaleY(1).setDuration(310)
