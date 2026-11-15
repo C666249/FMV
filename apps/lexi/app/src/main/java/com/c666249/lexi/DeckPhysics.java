@@ -22,6 +22,13 @@ public final class DeckPhysics {
     public static boolean canMove(int index,int count,int dir){
         return dir!=0&&index+dir>=0&&index+dir<count;
     }
+    /** Circular deck keeps the physical thresholds but never rejects end cards. */
+    public static boolean shouldCommitCircular(int index,int size,
+                                              float dx,float dy,float vx,float vy,float density){
+        if(size<=1||index<0||index>=size)return false;
+        float d=(float)Math.hypot(dx,dy),v=(float)Math.hypot(vx,vy);
+        return d>92*density||(d>24*density&&v>850*density);
+    }
     public static boolean shouldCommit(int index,int size,float x,float y,float vx,float vy,float density){
         int dir=direction(x,y);
         if(!canMove(index,size,dir))return false;
