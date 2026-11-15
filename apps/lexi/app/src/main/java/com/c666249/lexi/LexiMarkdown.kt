@@ -68,7 +68,7 @@ private fun descendants(node: Node): List<Node> {
     return result
 }
 
-private fun AnnotatedString.Builder.inline(n: Node) {
+private fun AnnotatedString.Builder.appendInlineNode(n: Node) {
     when(n) {
         is MdText -> append(n.literal)
         is Code -> {
@@ -78,29 +78,29 @@ private fun AnnotatedString.Builder.inline(n: Node) {
         }
         is StrongEmphasis -> {
             pushStyle(SpanStyle(fontWeight=FontWeight.Bold))
-            descendants(n).forEach{inline(it)};pop()
+            descendants(n).forEach{appendInlineNode(it)};pop()
         }
         is Emphasis -> {
             pushStyle(SpanStyle(fontStyle=FontStyle.Italic))
-            descendants(n).forEach{inline(it)};pop()
+            descendants(n).forEach{appendInlineNode(it)};pop()
         }
         is Strikethrough -> {
             pushStyle(SpanStyle(textDecoration=TextDecoration.LineThrough))
-            descendants(n).forEach{inline(it)};pop()
+            descendants(n).forEach{appendInlineNode(it)};pop()
         }
         is Link -> {
             pushStringAnnotation("URL",n.destination)
             pushStyle(SpanStyle(color=Color(0xff2b6656),
                 textDecoration=TextDecoration.Underline))
-            descendants(n).forEach{inline(it)};pop();pop()
+            descendants(n).forEach{appendInlineNode(it)};pop();pop()
         }
         is HardLineBreak -> append("\n")
         is SoftLineBreak -> append(" ")
-        else -> descendants(n).forEach{inline(it)}
+        else -> descendants(n).forEach{appendInlineNode(it)}
     }
 }
 private fun inlineText(n: Node): AnnotatedString =
-    buildAnnotatedString { descendants(n).forEach{inline(it)} }
+    buildAnnotatedString { descendants(n).forEach{appendInlineNode(it)} }
 
 @Composable
 private fun Inline(n: Node,foreground: Color,size: Int=14,bold: Boolean=false) {
