@@ -78,7 +78,20 @@ jobs:
           assert "body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(474)))" in main, "Card canvas should be enlarged"
           assert "promote(rising,null)" in deck and "promote(lifting,lowering)" in deck, "Promote same card instance in both directions"
           assert "PAPER=0xfffaf9f5" in deck and "OUTLINE=0xffd8d9d2" in deck, "Layer color continuity missing"
-          print("Search / mask / identity / deck layer regression guards passed")
+          books=(base/"WordbookRepository.java").read_text()
+          glass=(base/"LiquidScopePicker.java").read_text()
+          physics=(base/"DeckPhysics.java").read_text()
+          assert 'new WordbookRepository(this,userDb,lexDb)' in main, "Book persistence not initialized"
+          assert "wordbooksScreen()" in main and "showCreateBook()" in main and "showSaveToBook(word)" in main, "Wordbook UI/actions missing"
+          assert "openedBook=null;bookPageSize=45;renderPage();" in main, "Book back navigation missing"
+          assert "LiquidScopePicker.open(this,stage,anchor,opts,learningScope" in main, "Glass scope picker missing"
+          assert "shouldCommitCircular" in deck and "circularNavigate" in deck, "Circular study gesture missing"
+          assert "circularNavigate" in physics and "size==1" in physics, "Circular wrap safety missing"
+          assert "custom_book_words" in books and "custom_books" in books, "Custom wordbooks persistence missing"
+          assert "cet6_core_1400.txt" in books, "Offline default wordbook not loaded"
+          assert "heightAnimator" in glass and "setStartDelay(105L+i*42L)" in glass, "Cascade glass expansion missing"
+          assert "insertMeaningRows(card)" in main and "收录到我的词书" in main, "Dictionary editorial sections missing"
+          print("Search / mask / book / scope / circular study regression guards passed")
           PY
       - name: Generate offline Chinese dictionary
         run: python3 apps/lexi/scripts/make_dict.py
@@ -95,7 +108,14 @@ jobs:
           assert words>40000 and forms>1000,(words,forms)
           for word in ('resilient','substantial','plausible','sustain','university','contribute'):
               assert conn.execute('SELECT translation FROM dictionary WHERE word=?',(word,)).fetchone(),word
-          print('Chinese offline entries:',words,'Morphology variants:',forms)
+          book=Path('apps/lexi/app/src/main/assets/cet6_core_1400.txt')
+          assert book.is_file(),"Core wordbook missing from APK assets"
+          entries=[line.strip() for line in book.read_text(encoding='utf-8').splitlines() if line.strip()]
+          assert len(entries)==1400 and len(set(entries))==1400,(len(entries),len(set(entries)))
+          for word in entries:
+              row=conn.execute('SELECT translation FROM dictionary WHERE word=?',(word,)).fetchone()
+              assert row and row[0].strip(),f'Invalid core word translation: {word}'
+          print('Chinese offline entries:',words,'Morphology variants:',forms,'CET6 shortlist:',len(entries))
           conn.close()
           PY
       - name: Create or restore one fixed RELEASE signing key
@@ -152,15 +172,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
-          grep -q "versionCode='8'" dist/package.txt
+          grep -q "versionCode='9'" dist/package.txt
           grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.6.0-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.7.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.6.0-SIGNED-APK
+          name: Lexi-CET6-v1.7.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.6.0-SIGNED.apk
+            dist/Lexi-CET6-v1.7.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
