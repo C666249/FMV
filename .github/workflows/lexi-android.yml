@@ -63,12 +63,18 @@ jobs:
           assert 'TextView cancel=action("取消"' not in main, "Redundant cancel button"
           assert 'searchEdit.setText("");' in main, "Search input must start empty"
           assert "lookupWithSharedWord" in main and "wordMorphGhost" in main, "Shared-word flight missing"
-          assert "FAN_COUNT=4" in deck and "addFan()" in deck, "Multi-layer clockwise fan missing"
-          assert "2.8f+depth*2.65f" in deck, "Fan angular offsets missing"
+          assert "FAN_COUNT=3" in deck and "addFan()" in deck, "5-sheet fan must keep 3 decorative leaves plus neighbor and front"
+          assert "6f+depth*4f" in deck and "BACK_ANGLE=6.0f" in deck, "Wider clockwise fan missing"
           assert "flowBackward()" in deck and "flyForward(" in deck, "Distinct backward and forward transitions required"
           assert "HapticFeedbackConstants.CLOCK_TICK" in deck, "Gentle navigation haptics missing"
           assert "Math.sin(Math.PI*t)" not in main[main.index("private void lookupWithSharedWord"):main.index("private void buildHistory")], "Hero must not arc past the destination"
-          assert "finalBaselineY" in main and "new PathInterpolator(.17f,.76f,.29f,1f)" in main, "Monotone shared-word arrival missing"
+          assert "textAnchor(View source)" in main and "ghost.setY(baseline-ghost.getBaseline());" in main, "Text Hero baseline tracking missing"
+          assert "new PathInterpolator(.16f,.76f,.27f,1f)" in main, "Text Hero must decelerate monotonically"
+          hero=main[main.index("private void lookupWithSharedWord"):main.index("private void buildHistory")]
+          assert hero.index("stage.addView(ghost,lp)") < hero.index("lookupInternal(typed,false)") < hero.index("collapseHistory(this::closeSearch)"), "Proxy must exist before history is collapsed"
+          assert "destination=textAnchor(title)" in hero, "Target baseline must be measured continuously"
+          assert "lookupInternal(raw,true)" in main, "Ordinary non-Hero lookup must retain closing behavior"
+          assert "body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(474)))" in main, "Card canvas should be enlarged"
           assert "promote(rising,null)" in deck and "promote(lifting,lowering)" in deck, "Promote same card instance in both directions"
           assert "PAPER=0xfffaf9f5" in deck and "OUTLINE=0xffd8d9d2" in deck, "Layer color continuity missing"
           print("Search / mask / identity / deck layer regression guards passed")
@@ -145,15 +151,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
-          grep -q "versionCode='7'" dist/package.txt
+          grep -q "versionCode='8'" dist/package.txt
           grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.5.0-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.6.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.5.0-SIGNED-APK
+          name: Lexi-CET6-v1.6.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.5.0-SIGNED.apk
+            dist/Lexi-CET6-v1.6.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
