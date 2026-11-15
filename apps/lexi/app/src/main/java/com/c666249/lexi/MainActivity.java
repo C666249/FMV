@@ -337,55 +337,91 @@ public class MainActivity extends Activity {
         attachPress(chip);chip.setOnClickListener(v->lookup(value));
     }
     private void drawWordCard(){
-        gap(body,2);
+        gap(body,9);
+        // One editorial surface: a well-defined hierarchy, not an endless stack
+        // of identical framed text boxes.
         LinearLayout card=col();
-        card.setBackground(bordered(PAPER,0xffdcddd5,18));
-        pad(card,19,21,19,19);
+        card.setBackground(bordered(0xfffefdfa,0xffd9ded7,22));
+        pad(card,19,18,19,18);
+        card.setElevation(dp(2));
         body.addView(card,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout title=row();card.addView(title);
-        TextView name=label(word,30,INK,true);
+        LinearLayout hero=row();
+        card.addView(hero,new LinearLayout.LayoutParams(-1,dp(78)));
+        LinearLayout identity=col();
+        hero.addView(identity,new LinearLayout.LayoutParams(0,-2,1f));
+        TextView name=label(word,word.length()>17?25:34,INK,true);
         entryWordView=name;
         if(wordMorphActive)name.setAlpha(0f);
-        title.addView(name,new LinearLayout.LayoutParams(0,-2,1f));
-        FrameLayout speaker=iconButton(InkIcon.SPEAKER,PURPLE);
-        speaker.setContentDescription("朗读单词");
-        title.addView(speaker,new LinearLayout.LayoutParams(dp(46),dp(46)));
-        speaker.setOnClickListener(v->{
+        identity.addView(name);
+        gap(identity,6);
+        TextView pronunciation=label(ipa==null?"":ipa,14,MUTED,false);
+        identity.addView(pronunciation);
+        FrameLayout speak=iconButton(InkIcon.SPEAKER,PURPLE);
+        speak.setBackground(rounded(0xffe5eee6,17));
+        speak.setContentDescription("播放 "+word+" 的美式发音");
+        hero.addView(speak,new LinearLayout.LayoutParams(dp(50),dp(50)));
+        speak.setOnClickListener(v->{
             if(tts!=null)tts.speak(word,TextToSpeech.QUEUE_FLUSH,null,"lexi-tts");
         });
-        gap(card,6);
-        card.addView(label(ipa==null?"":ipa,14,MUTED,false));
-        gap(card,15);
-        View rule=new View(this);rule.setBackgroundColor(0xffd8d9d3);
-        card.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));
-        gap(card,16);
-        TextView cn=label(chinese,18,INK,false);
-        cn.setLineSpacing(dp(5),1.05f);
-        card.addView(cn);
+        gap(card,13);
+        View separator=new View(this);separator.setBackgroundColor(0xffdfe3dc);
+        card.addView(separator,new LinearLayout.LayoutParams(-1,dp(1)));
+        gap(card,18);
+
+        LinearLayout sectionTitle=row();card.addView(sectionTitle);
+        TextView k=label("释义",13,PURPLE,true);
+        sectionTitle.addView(k,new LinearLayout.LayoutParams(0,-1,1f));
+        if(bookRepository!=null&&bookRepository.contains(WordbookRepository.CORE,word)){
+            TextView marker=label("CET 6",10,PURPLE,true);
+            marker.setGravity(Gravity.CENTER);
+            marker.setBackground(rounded(0xffe5eee7,8));
+            pad(marker,8,5,8,5);
+            sectionTitle.addView(marker);
+        }
+        gap(card,14);
+        insertMeaningRows(card);
         if(!lookupStatus.isEmpty()&&!lookupStatus.equals("中文词义来自离线词库")){
-            gap(card,10);
-            TextView status=label(lookupStatus,12,MUTED,false);card.addView(status);
+            gap(card,12);
+            card.addView(label(lookupStatus,12,MUTED,false));
         }
         gap(card,20);
-        LinearLayout controls=row();card.addView(controls);
+        LinearLayout actions=row();card.addView(actions);
         saveButton=action(has(word,false)?"已加入生词本":"加入生词本",true);
-        controls.addView(saveButton,new LinearLayout.LayoutParams(0,dp(47),1.45f));
+        saveButton.setTextSize(13);
+        actions.addView(saveButton,new LinearLayout.LayoutParams(0,dp(45),1.55f));
         favoriteButton=action(has(word,true)?"已收藏":"收藏",false);
-        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(0,dp(47),1);
-        fp.leftMargin=dp(9);controls.addView(favoriteButton,fp);
+        favoriteButton.setTextSize(13);
+        LinearLayout.LayoutParams favParams=new LinearLayout.LayoutParams(0,dp(45),1f);
+        favParams.leftMargin=dp(8);actions.addView(favoriteButton,favParams);
         saveButton.setOnClickListener(v->toggle(false));
         favoriteButton.setOnClickListener(v->toggle(true));
-        gap(card,17);
-        View line=new View(this);line.setBackgroundColor(0xffe3e3de);
-        card.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
-        LinearLayout disclosure=row();pad(disclosure,0,7,0,5);
-        card.addView(disclosure,new LinearLayout.LayoutParams(-1,dp(55)));
-        TextView dname=label("词义详解与例句",14,INK,true);
-        disclosure.addView(dname,new LinearLayout.LayoutParams(0,-1,1));
+        gap(card,9);
+        LinearLayout bookLine=row();bookLine.setGravity(Gravity.CENTER_VERTICAL);
+        pad(bookLine,10,8,10,8);
+        bookLine.setBackground(rounded(0xfff2f5f0,13));
+        card.addView(bookLine,new LinearLayout.LayoutParams(-1,dp(43)));
+        InkIcon bookIcon=new InkIcon(this,InkIcon.BOOK,PURPLE);
+        bookLine.addView(bookIcon,new LinearLayout.LayoutParams(dp(28),dp(29)));
+        TextView bookText=label("收录到我的词书",13,PURPLE,true);
+        LinearLayout.LayoutParams bookWeight=new LinearLayout.LayoutParams(0,-1,1f);
+        bookWeight.leftMargin=dp(7);bookLine.addView(bookText,bookWeight);
+        InkIcon forward=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
+        forward.setRotation(-90);
+        bookLine.addView(forward,new LinearLayout.LayoutParams(dp(29),dp(29)));
+        attachPress(bookLine);bookLine.setClickable(true);
+        bookLine.setOnClickListener(v->showSaveToBook(word));
+
+        gap(card,13);
+        View thin=new View(this);thin.setBackgroundColor(0xffe2e5df);
+        card.addView(thin,new LinearLayout.LayoutParams(-1,dp(1)));
+        LinearLayout disclosure=row();pad(disclosure,0,5,0,5);
+        card.addView(disclosure,new LinearLayout.LayoutParams(-1,dp(48)));
+        TextView disclosureText=label("英文释义 · 例句",14,INK,true);
+        disclosure.addView(disclosureText,new LinearLayout.LayoutParams(0,-1,1f));
         drawerArrow=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
         disclosure.addView(drawerArrow,new LinearLayout.LayoutParams(dp(42),dp(42)));
-        disclosure.setClickable(true);disclosure.setContentDescription("展开或收起词条详解");
-        attachPress(disclosure);
+        disclosure.setClickable(true);attachPress(disclosure);
+        disclosure.setContentDescription("展开或收起英文释义、例句及近反义词");
         disclosure.setOnClickListener(v->setExpanded(!drawerExpanded,true));
         drawer=new FrameLayout(this);
         drawer.setClipChildren(true);drawer.setClipToPadding(true);
@@ -395,10 +431,53 @@ public class MainActivity extends Activity {
         buildExtraRows();
         if(drawerExpanded){
             card.post(()->{
-                if(drawer!=null){drawer.getLayoutParams().height=-2;drawer.requestLayout();drawerArrow.setRotation(180);}
+                if(drawer!=null){
+                    drawer.getLayoutParams().height=-2;drawer.requestLayout();
+                    drawerArrow.setRotation(180);
+                }
             });
         }else drawerArrow.setRotation(0);
         arrive(card,1);
+    }
+    private void insertMeaningRows(LinearLayout target){
+        String content=chinese==null?"":chinese.trim();
+        if(content.isEmpty())content="暂无中文释义";
+        String[] lines=content.split("\\n+");
+        int drawn=0;
+        for(String raw:lines){
+            String line=raw.trim();
+            if(line.isEmpty())continue;
+            if(drawn>=6)break;
+            String pos="";
+            String meaning=line;
+            java.util.regex.Matcher m=java.util.regex.Pattern.compile(
+                    "^(n\\.|a\\.|adj\\.|adv\\.|v\\.|vt\\.|vi\\.|prep\\.|conj\\.|pron\\.|num\\.|int\\.|interj\\.|aux\\.|art\\.)\\s*",
+                    java.util.regex.Pattern.CASE_INSENSITIVE).matcher(line);
+            if(m.find()){
+                pos=m.group(1);meaning=line.substring(m.end()).trim();
+            }
+            LinearLayout sense=row();
+            sense.setGravity(Gravity.TOP|Gravity.LEFT);
+            LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);
+            if(drawn>0)sp.topMargin=dp(11);
+            target.addView(sense,sp);
+            if(!pos.isEmpty()){
+                TextView tag=label(pos,12,PURPLE,true);
+                tag.setGravity(Gravity.CENTER);
+                tag.setBackground(rounded(0xffeaf0ea,8));
+                sense.addView(tag,new LinearLayout.LayoutParams(dp(43),dp(28)));
+            }else{
+                View accent=new View(this);accent.setBackground(rounded(0xffb7d2bf,3));
+                LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(dp(3),dp(23));
+                ap.topMargin=dp(3);sense.addView(accent,ap);
+            }
+            TextView detail=label(meaning,16,INK,false);
+            detail.setGravity(Gravity.TOP);
+            detail.setLineSpacing(dp(6),1.04f);
+            LinearLayout.LayoutParams dp0=new LinearLayout.LayoutParams(0,-2,1f);
+            dp0.leftMargin=dp(12);sense.addView(detail,dp0);
+            drawn++;
+        }
     }
     private void buildExtraRows(){
         if(drawerContent==null)return;
