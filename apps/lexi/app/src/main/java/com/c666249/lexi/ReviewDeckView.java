@@ -207,7 +207,7 @@ public final class ReviewDeckView extends FrameLayout {
                 front.setTranslationX(x);front.setTranslationY(y);
                 front.setRotation(Math.max(-14,Math.min(14,(x/dp(280))*11+(y/dp(440))*4)));
                 front.setScaleX(.985f);front.setScaleY(.985f);
-                updateBehind(direction,Math.hypot(dx,dy)/dp(185));
+                updateBehind(direction,(float)(Math.hypot(dx,dy)/dp(185)));
                 hint.setText(edge?"已经到这一端了，松手回弹":"松手后沿当前方向飞出");
                 return true;
             case MotionEvent.ACTION_CANCEL:
@@ -222,11 +222,11 @@ public final class ReviewDeckView extends FrameLayout {
                 }
                 float distance=(float)Math.hypot(dx,dy);
                 float speed=(float)Math.hypot(vx,vy);
-                int direction=deltaFor(Math.abs(dx)+Math.abs(dy)>=dp(20)?dx:vx,
+                int chosenDirection=deltaFor(Math.abs(dx)+Math.abs(dy)>=dp(20)?dx:vx,
                         Math.abs(dx)+Math.abs(dy)>=dp(20)?dy:vy);
-                boolean valid=index+direction>=0&&index+direction<items.size();
+                boolean valid=index+chosenDirection>=0&&index+chosenDirection<items.size();
                 if(valid&&DeckPhysics.shouldCommit(index,items.size(),dx,dy,vx,vy,getResources().getDisplayMetrics().density)){
-                    launchCard(direction,dx,dy,vx,vy);
+                    launchCard(chosenDirection,dx,dy,vx,vy);
                 }else springBack();
                 return true;
         }
