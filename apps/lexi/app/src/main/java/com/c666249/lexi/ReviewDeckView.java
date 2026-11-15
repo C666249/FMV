@@ -100,7 +100,7 @@ public final class ReviewDeckView extends FrameLayout {
         if(canvas==null)return;
         if(launch!=null){ValueAnimator prior=launch;launch=null;prior.cancel();}
         canvas.removeAllViews();
-        under=null;surface=null;answer=null;dragDirection=0;
+        under=null;answer=null;dragDirection=0;
         if(items.isEmpty()){
             progress.setText("没有待复习的单词");
             hint.setText("回到生词本添加单词后，再来抽卡复习");
@@ -179,7 +179,7 @@ public final class ReviewDeckView extends FrameLayout {
             under=createCard(items.get(other),false);
             FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,-1);
             bp.setMargins(dp(13),dp(26),dp(13),dp(9));
-            canvas.addView(under,0,bp);
+            canvas.addView(under,Math.max(0,canvas.getChildCount()-1),bp);
         }
         float p=Math.min(1f,progress);
         under.setScaleX(.94f+.06f*p);
