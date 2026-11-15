@@ -30,6 +30,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.ImageView;
 import android.text.InputType;
 import android.text.TextUtils;
 import org.json.JSONArray;
@@ -51,7 +52,7 @@ import java.util.Locale;
  * Wenku8-inspired directional search sheet and card-flight motion.
  * Existing user SQLite tables and package identity are unchanged.
  */
-public class MainActivity extends Activity {
+public class MainActivity extends androidx.activity.ComponentActivity {
     private static final int INK=0xff252824;
     private static final int MUTED=0xff7e827b;
     private static final int PURPLE=0xff2b6656;
@@ -62,7 +63,7 @@ public class MainActivity extends Activity {
     private LinearLayout shell, body;
     private ScrollView scroll;
     private ElasticTabBar nav;
-    private TextView saveButton, favoriteButton;
+    private FrameLayout saveButton, favoriteButton, bookActionButton;
     private View searchScrim;
     private LinearLayout searchSheet;
     private EditText searchEdit;
@@ -144,6 +145,33 @@ public class MainActivity extends Activity {
         touch.addView(shape,centered);
         attachPress(touch);
         return touch;
+    }
+
+    /** Real Android VectorDrawables (SVG-like path data), never icon characters. */
+    private FrameLayout semanticIcon(int drawable,String description,boolean selected){
+        FrameLayout tile=new FrameLayout(this);
+        tile.setBackground(bordered(selected?0xffe0ece1:0xfff5f6f1,
+                selected?0xffb8d4c2:0xffe1e7dd,15));
+        tile.setMinimumHeight(dp(50));tile.setMinimumWidth(dp(50));
+        ImageView icon=new ImageView(this);
+        icon.setImageResource(drawable);
+        icon.setColorFilter(PURPLE);
+        FrameLayout.LayoutParams center=new FrameLayout.LayoutParams(dp(28),dp(28),Gravity.CENTER);
+        tile.addView(icon,center);
+        tile.setClickable(true);
+        tile.setContentDescription(description);
+        tile.setTooltipText(description);
+        tile.setFocusable(true);
+        attachPress(tile);
+        return tile;
+    }
+    private void semanticState(FrameLayout tile,boolean selected,String description){
+        if(tile==null)return;
+        tile.setBackground(bordered(selected?0xffdae9db:0xfff5f6f1,
+                selected?0xffa4c9af:0xffe1e7dd,15));
+        tile.setContentDescription(description);
+        tile.setTooltipText(description);
+        tile.setActivated(selected);
     }
 
     private void attachPress(View v){
@@ -255,7 +283,7 @@ public class MainActivity extends Activity {
     private void renderPage(){
         if(reviewDeck!=null){reviewDeck.dispose();reviewDeck=null;}
         body.removeAllViews();
-        saveButton=null;favoriteButton=null;drawer=null;drawerRows.clear();
+        saveButton=null;favoriteButton=null;bookActionButton=null;drawer=null;drawerRows.clear();
         entryWordView=null;
         if(tab==0)home();
         else if(tab==1)wordbooksScreen();
@@ -385,31 +413,23 @@ public class MainActivity extends Activity {
             card.addView(label(lookupStatus,12,MUTED,false));
         }
         gap(card,20);
-        LinearLayout actions=row();card.addView(actions);
-        saveButton=action(has(word,false)?"已加入生词本":"加入生词本",true);
-        saveButton.setTextSize(13);
-        actions.addView(saveButton,new LinearLayout.LayoutParams(0,dp(45),1.55f));
-        favoriteButton=action(has(word,true)?"已收藏":"收藏",false);
-        favoriteButton.setTextSize(13);
-        LinearLayout.LayoutParams favParams=new LinearLayout.LayoutParams(0,dp(45),1f);
-        favParams.leftMargin=dp(8);actions.addView(favoriteButton,favParams);
+        LinearLayout actions=row();
+        card.addView(actions,new LinearLayout.LayoutParams(-1,dp(54)));
+        saveButton=semanticIcon(R.drawable.lexi_ic_bookmark,
+                has(word,false)?"已加入生词本，点击移除":"加入生词本",has(word,false));
+        favoriteButton=semanticIcon(R.drawable.lexi_ic_star,
+                has(word,true)?"已收藏，点击取消":"收藏单词",has(word,true));
+        bookActionButton=semanticIcon(R.drawable.lexi_ic_books,
+                "添加到自建词书",false);
+        for(int i=0;i<3;i++){
+            FrameLayout control=i==0?saveButton:(i==1?bookActionButton:favoriteButton);
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(53),1f);
+            if(i>0)p.leftMargin=dp(10);
+            actions.addView(control,p);
+        }
         saveButton.setOnClickListener(v->toggle(false));
+        bookActionButton.setOnClickListener(v->showSaveToBook(word));
         favoriteButton.setOnClickListener(v->toggle(true));
-        gap(card,9);
-        LinearLayout bookLine=row();bookLine.setGravity(Gravity.CENTER_VERTICAL);
-        pad(bookLine,10,8,10,8);
-        bookLine.setBackground(rounded(0xfff2f5f0,13));
-        card.addView(bookLine,new LinearLayout.LayoutParams(-1,dp(43)));
-        InkIcon bookIcon=new InkIcon(this,InkIcon.BOOK,PURPLE);
-        bookLine.addView(bookIcon,new LinearLayout.LayoutParams(dp(28),dp(29)));
-        TextView bookText=label("收录到我的词书",13,PURPLE,true);
-        LinearLayout.LayoutParams bookWeight=new LinearLayout.LayoutParams(0,-1,1f);
-        bookWeight.leftMargin=dp(7);bookLine.addView(bookText,bookWeight);
-        InkIcon forward=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
-        forward.setRotation(-90);
-        bookLine.addView(forward,new LinearLayout.LayoutParams(dp(29),dp(29)));
-        attachPress(bookLine);bookLine.setClickable(true);
-        bookLine.setOnClickListener(v->showSaveToBook(word));
 
         gap(card,13);
         View thin=new View(this);thin.setBackgroundColor(0xffe2e5df);
@@ -440,42 +460,33 @@ public class MainActivity extends Activity {
         arrive(card,1);
     }
     private void insertMeaningRows(LinearLayout target){
-        String content=chinese==null?"":chinese.trim();
-        if(content.isEmpty())content="暂无中文释义";
-        String[] lines=content.split("\\n+");
+        List<LexiTextFormat.Sense> senses=LexiTextFormat.senses(chinese);
+        if(senses.isEmpty())senses.add(new LexiTextFormat.Sense("","暂无中文释义"));
         int drawn=0;
-        for(String raw:lines){
-            String line=raw.trim();
-            if(line.isEmpty())continue;
-            if(drawn>=6)break;
-            String pos="";
-            String meaning=line;
-            java.util.regex.Matcher m=java.util.regex.Pattern.compile(
-                    "^(n\\.|a\\.|adj\\.|adv\\.|v\\.|vt\\.|vi\\.|prep\\.|conj\\.|pron\\.|num\\.|int\\.|interj\\.|aux\\.|art\\.)\\s*",
-                    java.util.regex.Pattern.CASE_INSENSITIVE).matcher(line);
-            if(m.find()){
-                pos=m.group(1);meaning=line.substring(m.end()).trim();
-            }
-            LinearLayout sense=row();
-            sense.setGravity(Gravity.TOP|Gravity.LEFT);
-            LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2);
-            if(drawn>0)sp.topMargin=dp(11);
-            target.addView(sense,sp);
-            if(!pos.isEmpty()){
-                TextView tag=label(pos,12,PURPLE,true);
-                tag.setGravity(Gravity.CENTER);
-                tag.setBackground(rounded(0xffeaf0ea,8));
-                sense.addView(tag,new LinearLayout.LayoutParams(dp(43),dp(28)));
+        for(LexiTextFormat.Sense sense:senses){
+            if(drawn>=14)break;
+            LinearLayout line=row();
+            line.setGravity(Gravity.TOP);
+            LinearLayout.LayoutParams lineParams=new LinearLayout.LayoutParams(-1,-2);
+            if(drawn>0)lineParams.topMargin=dp(12);
+            target.addView(line,lineParams);
+            if(!sense.part.isEmpty()){
+                TextView part=label(sense.part,12,PURPLE,true);
+                part.setGravity(Gravity.CENTER);
+                part.setBackground(rounded(0xffe7f0e8,9));
+                line.addView(part,new LinearLayout.LayoutParams(dp(47),dp(30)));
             }else{
-                View accent=new View(this);accent.setBackground(rounded(0xffb7d2bf,3));
-                LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(dp(3),dp(23));
-                ap.topMargin=dp(3);sense.addView(accent,ap);
+                View stripe=new View(this);
+                stripe.setBackground(rounded(0xffa5c9b1,3));
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(3),dp(26));
+                lp.topMargin=dp(3);line.addView(stripe,lp);
             }
-            TextView detail=label(meaning,16,INK,false);
-            detail.setGravity(Gravity.TOP);
-            detail.setLineSpacing(dp(6),1.04f);
-            LinearLayout.LayoutParams dp0=new LinearLayout.LayoutParams(0,-2,1f);
-            dp0.leftMargin=dp(12);sense.addView(detail,dp0);
+            TextView meaning=label(sense.meaning,16,INK,false);
+            meaning.setGravity(Gravity.TOP);
+            meaning.setLineSpacing(dp(5),1.04f);
+            LinearLayout.LayoutParams bodyParams=new LinearLayout.LayoutParams(0,-2,1);
+            bodyParams.leftMargin=dp(11);
+            line.addView(meaning,bodyParams);
             drawn++;
         }
     }
@@ -495,9 +506,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
         p.topMargin=dp(3);drawerContent.addView(item,p);
         item.addView(label(title,12,PURPLE,true));gap(item,7);
-        TextView valueView=label(value,14,INK,false);
-        valueView.setLineSpacing(dp(4),1.03f);
-        item.addView(valueView);
+        View markdown=LexiMarkdown.create(this,LexiTextFormat.markdown(value),INK);
+        item.addView(markdown,new LinearLayout.LayoutParams(-1,-2));
         View rule=new View(this);rule.setBackgroundColor(0xffe3e5dd);
         LinearLayout.LayoutParams ruleParams=new LinearLayout.LayoutParams(-1,dp(1));
         ruleParams.topMargin=dp(12);item.addView(rule,ruleParams);
@@ -965,8 +975,8 @@ public class MainActivity extends Activity {
         cv.put("saved",saved?1:0);cv.put("favorite",favorite?1:0);
         cv.put("updated",System.currentTimeMillis());
         userDb.insertWithOnConflict("words",null,cv,SQLiteDatabase.CONFLICT_REPLACE);
-        if(saveButton!=null)saveButton.setText(saved?"已加入生词本":"加入生词本");
-        if(favoriteButton!=null)favoriteButton.setText(favorite?"已收藏":"收藏");
+        semanticState(saveButton,saved,saved?"已加入生词本，点击移除":"加入生词本");
+        semanticState(favoriteButton,favorite,favorite?"已收藏，点击取消":"收藏单词");
         View v=fav?favoriteButton:saveButton;
         if(v!=null){v.setScaleX(.93f);v.setScaleY(.93f);
             v.animate().scaleX(1).scaleY(1).setDuration(310)
@@ -978,9 +988,9 @@ public class MainActivity extends Activity {
                 "SELECT translation,phonetic,definition FROM dictionary WHERE word=? LIMIT 1",
                 new String[]{query})){
             if(!result.moveToFirst())return false;
-            chinese=result.getString(0);
+            chinese=LexiTextFormat.decode(result.getString(0));
             ipa=result.getString(1);
-            backupEnglish=result.getString(2);
+            backupEnglish=LexiTextFormat.decode(result.getString(2));
             return chinese!=null&&!chinese.trim().isEmpty();
         }catch(Exception ignored){return false;}
     }
