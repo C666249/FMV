@@ -91,7 +91,7 @@ for item in selected:
     row=db.execute("SELECT translation FROM dictionary WHERE word=?",(item,)).fetchone()
     assert row and row[0].strip(), f"Missing offline Chinese meaning for {item}"
 book_path=target.parent/"cet6_core_1400.txt"
-book_path.write_text("\\n".join(selected)+"\\n",encoding="utf-8")
+book_path.write_text("\n".join(selected)+"\n",encoding="utf-8")
 db.close()
 csv_path.unlink(missing_ok=True)
 print(f"Offline Chinese dictionary: {count} entries; {total_forms} inflections; {target.stat().st_size} bytes")
