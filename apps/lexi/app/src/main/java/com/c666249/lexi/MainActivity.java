@@ -955,7 +955,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         // Fixed compact masking strip. In a WRAP_CONTENT FrameLayout a MATCH_PARENT
         // overlay can be measured against the unbounded ScrollView height.
         tile.addView(panel,new LinearLayout.LayoutParams(-1,dp(48)));
-        TextView answer=label(meaning,15,INK,false);
+        TextView answer=label(LexiTextFormat.compact(meaning),15,INK,false);
         answer.setSingleLine(true);
         answer.setEllipsize(android.text.TextUtils.TruncateAt.END);
         pad(answer,12,0,12,0);
