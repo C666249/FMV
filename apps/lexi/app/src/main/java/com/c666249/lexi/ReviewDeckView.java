@@ -93,6 +93,34 @@ public final class ReviewDeckView extends FrameLayout {
     public static int navigate(int index,int size,float dx,float dy){
         return DeckPhysics.navigate(index,size,dx,dy);
     }
+    /** Visible paper edges are decorative only, never fake duplicate words. */
+    private void addPaperDepth(){
+        for(int depth=4;depth>=2;depth--){
+            View sheet=new View(getContext());
+            sheet.setBackground(sheet(0xfffaf9f5,23,0xffd8d9d2));
+            FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1);
+            p.setMargins(dp(4+depth*4),dp(4),dp(4+depth*4),dp(16));
+            canvas.addView(sheet,0,p);
+            sheet.setTranslationY(dp(depth*13));
+            sheet.setScaleX(1-depth*.021f);
+            sheet.setScaleY(1-depth*.020f);
+            sheet.setRotation(depth%2==0?.65f:-.7f);
+            sheet.setAlpha(.96f);
+            sheet.setElevation(dp(1));
+        }
+    }
+    private FrameLayout nextCard(int direction) {
+        int nextIndex=index+direction;
+        if(nextIndex<0||nextIndex>=items.size())return null;
+        FrameLayout next=createCard(items.get(nextIndex),false);
+        FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1);
+        p.setMargins(dp(12),dp(7),dp(12),dp(8));
+        canvas.addView(next,new FrameLayout.LayoutParams(p));
+        next.setScaleX(.975f);next.setScaleY(.975f);
+        next.setTranslationY(dp(22));next.setRotation(.5f*direction);
+        next.setAlpha(1f);next.setElevation(dp(3));
+        return next;
+    }
     private void render(){
         if(canvas==null)return;
         if(launch!=null){ValueAnimator prior=launch;launch=null;prior.cancel();}
@@ -100,35 +128,19 @@ public final class ReviewDeckView extends FrameLayout {
         canvas.removeAllViews();
         under=null;answer=null;dragDirection=0;
         if(items.isEmpty()){
-            progress.setText("没有待复习的单词");
-            hint.setText("回到生词本添加单词后，再来抽卡复习");
-            return;
+            progress.setText("没有待复习的单词");hint.setText("");return;
         }
         progress.setText(String.format(java.util.Locale.ROOT,"%02d / %02d",index+1,items.size()));
         hint.setText("");
-        int next=index+1<items.size()?index+1:index-1;
-        if(next>=0&&next<items.size()) {
-            int far=(next>index)?index+2:index-2;
-            if(far>=0&&far<items.size()){
-                View deepest=createCard(items.get(far),false);
-                FrameLayout.LayoutParams db=new FrameLayout.LayoutParams(-1,-1);
-                db.setMargins(dp(22),dp(35),dp(22),dp(9));
-                canvas.addView(deepest,db);
-                deepest.setScaleX(.90f);deepest.setScaleY(.90f);
-                deepest.setAlpha(.42f);
-            }
-            under=createCard(items.get(next),false);
-            FrameLayout.LayoutParams ub=new FrameLayout.LayoutParams(-1,-1);
-            ub.setMargins(dp(13),dp(26),dp(13),dp(9));
-            canvas.addView(under,ub);
-            under.setScaleX(.94f);under.setScaleY(.94f);under.setAlpha(.70f);
-            dragDirection=next>index?1:-1;
+        addPaperDepth();
+        int side=index+1<items.size()?1:-1;
+        if(index+side>=0&&index+side<items.size()){
+            under=nextCard(side);dragDirection=side;
         }
         FrameLayout main=createCard(items.get(index),true);
-        FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-1,-1);
-        mp.setMargins(dp(4),dp(0),dp(4),dp(16));
-        canvas.addView(main,mp);
-        // Current visible card is the single gesture owner.
+        FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1);
+        p.setMargins(dp(4),0,dp(4),dp(16));
+        canvas.addView(main,p);
         front=main;
         front.setOnTouchListener(this::touchCard);
     }
@@ -166,23 +178,26 @@ public final class ReviewDeckView extends FrameLayout {
     private void updateBehind(int direction,float progress){
         if(items.isEmpty())return;
         int other=index+direction;
-        if(other<0||other>=items.size()){
-            if(under!=null)under.setAlpha(.27f);
-            return;
-        }
+        if(other<0||other>=items.size())return;
         if(direction!=dragDirection||under==null){
-            dragDirection=direction;
             if(under!=null&&under.getParent()==canvas)canvas.removeView(under);
+            // Put the newly chosen neighbor above the decorative paper, below front.
             under=createCard(items.get(other),false);
-            FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,-1);
-            bp.setMargins(dp(13),dp(26),dp(13),dp(9));
-            canvas.addView(under,Math.max(0,canvas.getChildCount()-1),bp);
+            FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1);
+            p.setMargins(dp(12),dp(7),dp(12),dp(8));
+            canvas.addView(under,canvas.indexOfChild(front),p);
+            dragDirection=direction;
+            under.setScaleX(.975f);under.setScaleY(.975f);
+            under.setTranslationY(dp(22));
+            under.setRotation(direction*.5f);
         }
-        float p=Math.min(1f,progress);
-        under.setScaleX(.94f+.06f*p);
-        under.setScaleY(.94f+.06f*p);
-        under.setTranslationY(-dp(22)*p);
-        under.setAlpha(.70f+.30f*p);
+        float p=Math.max(0f,Math.min(1f,progress));
+        float curve=(float)(1-Math.pow(1-p,2));
+        under.setScaleX(.975f+.025f*curve);
+        under.setScaleY(.975f+.025f*curve);
+        under.setTranslationY(dp(22)-dp(23)*curve);
+        under.setRotation(direction*.5f*(1-curve));
+        under.setAlpha(1f);
     }
     private boolean touchCard(View view,MotionEvent ev){
         if(settling)return true;
@@ -288,30 +303,22 @@ public final class ReviewDeckView extends FrameLayout {
         hint.setText("");
         if(listener!=null)listener.onIndex(index);
 
-        // New depth layers enter behind the existing foreground. No replacement of the
-        // foreground view, no background color change, and no blink-to-placeholder.
-        int next=index+1<items.size()?index+1:index-1;
-        if(next>=0&&next<items.size()){
-            int far=next>index?index+2:index-2;
-            if(far>=0&&far<items.size()){
-                View deepest=createCard(items.get(far),false);
-                FrameLayout.LayoutParams deepParams=new FrameLayout.LayoutParams(-1,-1);
-                deepParams.setMargins(dp(22),dp(35),dp(22),dp(9));
-                canvas.addView(deepest,0,deepParams);
-                deepest.setScaleX(.90f);deepest.setScaleY(.90f);
-                deepest.setAlpha(0f);
-                deepest.animate().alpha(.40f).setDuration(360).start();
-            }
-            under=createCard(items.get(next),false);
+        // Keep the promoted front alive; create new layered paper underneath.
+        addPaperDepth();
+        int side=index+1<items.size()?1:-1;
+        if(index+side>=0&&index+side<items.size()){
+            under=createCard(items.get(index+side),false);
             FrameLayout.LayoutParams backParams=new FrameLayout.LayoutParams(-1,-1);
-            backParams.setMargins(dp(13),dp(26),dp(13),dp(9));
+            backParams.setMargins(dp(12),dp(7),dp(12),dp(8));
             canvas.addView(under,canvas.indexOfChild(front),backParams);
-            under.setScaleX(.88f);under.setScaleY(.88f);
-            under.setAlpha(0f);under.setTranslationY(dp(12));
-            dragDirection=next>index?1:-1;
-            under.animate().alpha(.70f).translationY(0)
-                    .scaleX(.94f).scaleY(.94f).setDuration(480)
-                    .setInterpolator(new OvershootInterpolator(.6f)).start();
+            dragDirection=side;
+            under.setScaleX(.92f);under.setScaleY(.92f);
+            under.setTranslationY(dp(39));under.setAlpha(0);
+            under.setRotation(side*.9f);
+            under.animate().alpha(1).translationY(dp(22))
+                    .scaleX(.975f).scaleY(.975f).rotation(side*.5f)
+                    .setDuration(490)
+                    .setInterpolator(new OvershootInterpolator(.55f)).start();
         }
         // Settle the existing rising card's geometry from its current margins,
         // scale and translation to the true front slot with a soft jelly overshoot.
@@ -378,9 +385,9 @@ public final class ReviewDeckView extends FrameLayout {
         leaving.animate().cancel();
         if(rising!=null){
             rising.animate().cancel();
-            rising.animate().scaleX(1f).scaleY(1f).alpha(1f).translationY(-dp(22))
+            rising.animate().scaleX(1f).scaleY(1f).alpha(1f).translationY(-dp(6))
                     .rotation(0f).setDuration(425)
-                    .setInterpolator(new OvershootInterpolator(.7f)).start();
+                    .setInterpolator(new OvershootInterpolator(.65f)).start();
         }
         ValueAnimator flight=ValueAnimator.ofFloat(0,1);
         launch=flight;
