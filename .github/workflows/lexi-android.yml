@@ -2,7 +2,9 @@ name: Lexi CET6 Signed APK
 on:
   push:
     branches: [feature/lexi-cet6]
-    paths: ['apps/lexi/**', '.github/workflows/lexi-android.yml']
+    # A signed APK is released only when the version is deliberately bumped.
+    # Avoid using free Actions minutes for every interim UI/source commit.
+    paths: ['apps/lexi/app/build.gradle']
   workflow_dispatch:
 permissions:
   contents: read
