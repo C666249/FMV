@@ -36,7 +36,6 @@ public final class ReviewDeckView extends FrameLayout {
     private final List<Word> items=new ArrayList<>();
     private final Listener listener;
     private FrameLayout canvas;
-    private LinearLayout surface;
     private View under;
     private TextView answer,progress,hint;
     private int index=0;
@@ -99,7 +98,7 @@ public final class ReviewDeckView extends FrameLayout {
     }
     private void render(){
         if(canvas==null)return;
-        if(launch!=null){launch.cancel();launch=null;}
+        if(launch!=null){ValueAnimator prior=launch;launch=null;prior.cancel();}
         canvas.removeAllViews();
         under=null;surface=null;answer=null;dragDirection=0;
         if(items.isEmpty()){
@@ -108,20 +107,29 @@ public final class ReviewDeckView extends FrameLayout {
             return;
         }
         progress.setText(String.format(java.util.Locale.ROOT,"%02d / %02d",index+1,items.size()));
-        hint.setText("← / ↓ 上一张                 下一张 ↑ / →");
-        int next=Math.min(index+1,items.size()-1);
-        under=createCard(items.get(next),false);
-        FrameLayout.LayoutParams ub=new FrameLayout.LayoutParams(-1,-1);
-        ub.setMargins(dp(13),dp(26),dp(13),dp(9));
-        canvas.addView(under,ub);
-        under.setScaleX(.94f);under.setScaleY(.94f);under.setAlpha(.70f);
+        hint.setText("左滑或下滑返回 · 右滑或上滑前进");
+        int next=index+1<items.size()?index+1:index-1;
+        if(next>=0&&next<items.size()) {
+            int far=(next>index)?index+2:index-2;
+            if(far>=0&&far<items.size()){
+                View deepest=createCard(items.get(far),false);
+                FrameLayout.LayoutParams db=new FrameLayout.LayoutParams(-1,-1);
+                db.setMargins(dp(22),dp(35),dp(22),dp(9));
+                canvas.addView(deepest,db);
+                deepest.setScaleX(.90f);deepest.setScaleY(.90f);
+                deepest.setAlpha(.42f);
+            }
+            under=createCard(items.get(next),false);
+            FrameLayout.LayoutParams ub=new FrameLayout.LayoutParams(-1,-1);
+            ub.setMargins(dp(13),dp(26),dp(13),dp(9));
+            canvas.addView(under,ub);
+            under.setScaleX(.94f);under.setScaleY(.94f);under.setAlpha(.70f);
+        }
         FrameLayout main=createCard(items.get(index),true);
         FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-1,-1);
         mp.setMargins(dp(4),dp(0),dp(4),dp(16));
         canvas.addView(main,mp);
-        surface=new LinearLayout(getContext());
-        // Real front view is the FrameLayout main; 'surface' holds an input-neutral placeholder.
-        // Store front in the tag-free dedicated field below via direct view lookup.
+        // Current visible card is the single gesture owner.
         front=main;
         front.setOnTouchListener(this::touchCard);
     }
@@ -159,14 +167,15 @@ public final class ReviewDeckView extends FrameLayout {
     }
     private float rubber(float x){return (float)(Math.signum(x)*dp(155)*(1-Math.exp(-Math.abs(x)/dp(170))));}
     private void updateBehind(int direction,float progress){
-        if(under==null||items.isEmpty())return;
+        if(items.isEmpty())return;
         int other=index+direction;
         if(other<0||other>=items.size()){
-            under.setAlpha(.28f);return;
+            if(under!=null)under.setAlpha(.27f);
+            return;
         }
-        if(direction!=dragDirection){
+        if(direction!=dragDirection||under==null){
             dragDirection=direction;
-            if(under.getParent()==canvas)canvas.removeView(under);
+            if(under!=null&&under.getParent()==canvas)canvas.removeView(under);
             under=createCard(items.get(other),false);
             FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,-1);
             bp.setMargins(dp(13),dp(26),dp(13),dp(9));
@@ -246,7 +255,7 @@ public final class ReviewDeckView extends FrameLayout {
         front.animate().cancel();
         front.animate().translationX(0).translationY(0).rotation(0).scaleX(1).scaleY(1)
                 .setDuration(340).setInterpolator(new OvershootInterpolator(.68f))
-                .withEndAction(()->{settling=false;hint.setText("← / ↓ 上一张                 下一张 ↑ / →");}).start();
+                .withEndAction(()->{settling=false;hint.setText("左滑或下滑返回 · 右滑或上滑前进");}).start();
         if(under!=null)under.animate().alpha(.70f).translationY(0).scaleX(.94f).scaleY(.94f)
                 .setDuration(340).setInterpolator(new OvershootInterpolator(.4f)).start();
     }
