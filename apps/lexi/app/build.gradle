@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.c666249.lexi'
  compileSdk 35
- defaultConfig { applicationId 'com.c666249.lexi'; minSdk 26; targetSdk 35; versionCode 8; versionName '1.6.0' }
+ defaultConfig { applicationId 'com.c666249.lexi'; minSdk 26; targetSdk 35; versionCode 9; versionName '1.7.0' }
  signingConfigs {
   release {
    if (System.getenv('LEXI_SIGNING_FILE')) {
@@ -17,4 +17,4 @@ android {
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-// v1.6.0 final: original release signature; five-sheet fan; proxy captured before history closes and GPU-scaled on its text baseline.
+// v1.7.0: original package/signing, offline 1400 CET6 wordbook, custom books and circular scoped study.
