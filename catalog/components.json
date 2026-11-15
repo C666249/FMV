@@ -1,5 +1,5 @@
 {
-  "catalogVersion": "1.2.0",
+  "catalogVersion": "1.2.4",
   "assets": [
     {
       "id": "FMV-DRAG-REORDER-001",
@@ -856,6 +856,56 @@
         "apps/lexi/app/src/main/java/com/c666249/lexi/LiquidScopePicker.java"
       ],
       "keywords": "胶囊 液态玻璃 展开 词书 学习范围 顺序出现 高度生长 反向收回 glass liquid dropdown cascade"
+    },
+    {
+      "id": "FMV-ICON-SEMANTIC-FIRST-001",
+      "name": "高质量语义图标优先",
+      "en": "Icon-first Semantic Action Bar",
+      "family": "layout",
+      "origin": "Lexi v1.8 UI feedback",
+      "platforms": [
+        "Android View",
+        "Jetpack Compose",
+        "Web"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/layout/icon-first-information-density.md",
+      "code": [],
+      "keywords": "SVG 矢量图标 减少文字 icon-first 书签 收藏 词书 tooltip accessibility"
+    },
+    {
+      "id": "FMV-RICHTEXT-COMPOSE-001",
+      "name": "Compose 原生 Markdown 富文本",
+      "en": "Compose Native Markdown with Escape Normalization",
+      "family": "layout",
+      "origin": "Lexi v1.8 dictionary text",
+      "platforms": [
+        "Jetpack Compose",
+        "Android View embedding"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/layout/compose-markdown-richtext.md",
+      "code": [
+        "apps/lexi/app/src/main/java/com/c666249/lexi/LexiMarkdown.kt",
+        "apps/lexi/app/src/main/java/com/c666249/lexi/LexiTextFormat.java"
+      ],
+      "keywords": "markdown 富文本 粗体 斜体 删除线 引用 代码块 标题 链接 列表 换行乱码"
+    },
+    {
+      "id": "FMV-MODE-RIPPLE-MASK-001",
+      "name": "水波模式切换与滑动遮蔽条",
+      "en": "Ripple Wordbook Mode Transition",
+      "family": "motion",
+      "origin": "Lexi v1.8 wordbooks",
+      "platforms": [
+        "Android View"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/wordbook-ripple-mask.md",
+      "code": [
+        "apps/lexi/app/src/main/java/com/c666249/lexi/RippleTransitionView.java"
+      ],
+      "keywords": "水波 切换 词书 遮蔽条 显示隐藏 波纹 渐变 ripple mask"
     }
   ]
 }
