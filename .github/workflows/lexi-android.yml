@@ -35,6 +35,15 @@ jobs:
             apps/lexi/app/src/main/java/com/c666249/lexi/DeckPhysics.java \
             apps/lexi/tests/DeckPhysicsTest.java
           java -cp "$RUNNER_TEMP/lexi-test-classes" com.c666249.lexi.DeckPhysicsTest
+      - name: Verify dictionary escape cleanup and POS splitting
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lexi-format-tests"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/lexi-format-tests" \
+            apps/lexi/app/src/main/java/com/c666249/lexi/LexiTextFormat.java \
+            apps/lexi/tests/LexiTextFormatTest.java
+          java -cp "$RUNNER_TEMP/lexi-format-tests" com.c666249.lexi.LexiTextFormatTest
       - name: Check no Unicode glyph controls
         shell: bash
         run: |
@@ -90,8 +99,22 @@ jobs:
           assert "custom_book_words" in books and "custom_books" in books, "Custom wordbooks persistence missing"
           assert "cet6_core_1400.txt" in books, "Offline default wordbook not loaded"
           assert "heightAnimator" in glass and "setStartDelay(105L+i*42L)" in glass, "Cascade glass expansion missing"
-          assert "insertMeaningRows(card)" in main and "收录到我的词书" in main, "Dictionary editorial sections missing"
-          print("Search / mask / book / scope / circular study regression guards passed")
+          assert "insertMeaningRows(card)" in main and "lexi_ic_bookmark" in main, "Dictionary editorial icons missing"
+          assert all(x in main for x in ["lexi_ic_bookmark","lexi_ic_books","lexi_ic_star"]), "Three vector action glyphs required"
+          assert "saveButton.setText(" not in main and "favoriteButton.setText(" not in main, "Text-heavy action bars forbidden"
+          assert "LexiTextFormat.senses(chinese)" in main and "LexiTextFormat.decode" in main, "POS/escape normalization required"
+          assert "LexiMarkdown.create(this" in main and "ComponentActivity" in main, "Native Compose rich text not mounted"
+          assert "bookMaskStrip(" in main and "RippleTransitionView.run(stage" in main, "Wordbook reveal ripple missing"
+          assert "lexi_book_mask_" in main and "dp(34)" in main, "Compact cover mode not wired"
+          rich=(base/"LexiMarkdown.kt").read_text()
+          for symbol in ("StrongEmphasis","Emphasis","Heading","OrderedList","BulletList",
+                         "BlockQuote","Strikethrough","Code","FencedCodeBlock",
+                         "IndentedCodeBlock","Link","ThematicBreak","ClickableText"):
+              assert symbol in rich, "Compose Markdown missing: "+symbol
+          drawable=Path("apps/lexi/app/src/main/res/drawable")
+          for name in ("bookmark","books","star","eye","eye_off"):
+              assert (drawable/("lexi_ic_"+name+".xml")).is_file(), "Missing VectorDrawable: "+name
+          print("Lexi v1.8 icons / Compose Markdown / mask ripple regression guards passed")
           PY
       - name: Generate offline Chinese dictionary
         run: python3 apps/lexi/scripts/make_dict.py
@@ -172,15 +195,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
-          grep -q "versionCode='9'" dist/package.txt
+          grep -q "versionCode='10'" dist/package.txt
           grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.7.0-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.8.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.7.0-SIGNED-APK
+          name: Lexi-CET6-v1.8.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.7.0-SIGNED.apk
+            dist/Lexi-CET6-v1.8.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
