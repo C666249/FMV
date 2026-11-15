@@ -73,7 +73,7 @@ public final class ReviewDeckView extends FrameLayout {
         LinearLayout all=new LinearLayout(ctx);all.setOrientation(1);
         addView(all,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout header=new LinearLayout(ctx);header.setGravity(Gravity.CENTER_VERTICAL);
-        all.addView(header,new LinearLayout.LayoutParams(-1,dp(47)));
+        all.addView(header,new LinearLayout.LayoutParams(-1,dp(34)));
         progress=label("",13,FOREST,true);
         header.addView(progress,new LinearLayout.LayoutParams(0,-1,1));
 
@@ -83,7 +83,7 @@ public final class ReviewDeckView extends FrameLayout {
         slot.setMargins(dp(2),dp(11),dp(2),dp(18));
         all.addView(canvas,slot);
         hint=label("",12,0xff888c85,false);hint.setGravity(Gravity.CENTER);
-        all.addView(hint,new LinearLayout.LayoutParams(-1,dp(44)));
+        all.addView(hint,new LinearLayout.LayoutParams(-1,dp(24)));
         render();
     }
     private static int deltaFor(float x,float y){
@@ -122,6 +122,7 @@ public final class ReviewDeckView extends FrameLayout {
             ub.setMargins(dp(13),dp(26),dp(13),dp(9));
             canvas.addView(under,ub);
             under.setScaleX(.94f);under.setScaleY(.94f);under.setAlpha(.70f);
+            dragDirection=next>index?1:-1;
         }
         FrameLayout main=createCard(items.get(index),true);
         FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-1,-1);
@@ -307,6 +308,7 @@ public final class ReviewDeckView extends FrameLayout {
             canvas.addView(under,canvas.indexOfChild(front),backParams);
             under.setScaleX(.88f);under.setScaleY(.88f);
             under.setAlpha(0f);under.setTranslationY(dp(12));
+            dragDirection=next>index?1:-1;
             under.animate().alpha(.70f).translationY(0)
                     .scaleX(.94f).scaleY(.94f).setDuration(480)
                     .setInterpolator(new OvershootInterpolator(.6f)).start();
