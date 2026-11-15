@@ -252,7 +252,7 @@ public final class ReviewDeckView extends FrameLayout {
                 recycleVelocity();
                 if(!dragging){reveal();return true;}
                 int chosen=DeckPhysics.direction(dx,dy);
-                boolean commit=DeckPhysics.shouldCommit(index,items.size(),dx,dy,vx,vy,
+                boolean commit=DeckPhysics.shouldCommitCircular(index,items.size(),dx,dy,vx,vy,
                         getResources().getDisplayMetrics().density);
                 if(commit)navigateCard(chosen,dx,dy);
                 else restoreCurrent();
