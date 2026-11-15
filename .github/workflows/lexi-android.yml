@@ -1,8 +1,5 @@
 name: Lexi CET6 Signed APK
 on:
-  push:
-    branches: [feature/lexi-cet6]
-    paths: ['apps/lexi/**', '.github/workflows/lexi-android.yml']
   workflow_dispatch:
 permissions:
   contents: read
