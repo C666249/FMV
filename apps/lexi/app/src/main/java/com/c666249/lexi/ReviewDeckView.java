@@ -152,7 +152,7 @@ public final class ReviewDeckView extends FrameLayout {
         View bottomRule=new View(getContext());bottomRule.setBackgroundColor(0xffd7dbd3);
         LinearLayout.LayoutParams br=new LinearLayout.LayoutParams(-1,dp(1));br.topMargin=dp(20);
         paper.addView(bottomRule,br);
-        TextView cn=label(active?"轻点卡片  揭示中文释义":word.chinese,active?14:14,active?FOREST:INK,!active);
+        TextView cn=label(active?"轻点卡片揭示中文释义":"待复习",14,active?FOREST:0xff929a8f,!active);
         cn.setLineSpacing(dp(5),1.04f);
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,0,1f);
         cp.topMargin=dp(16);
