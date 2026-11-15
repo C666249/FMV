@@ -1,5 +1,8 @@
 name: Lexi CET6 Signed APK
 on:
+  push:
+    branches: [feature/lexi-cet6]
+    paths: ['apps/lexi/**', '.github/workflows/lexi-android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,8 +24,46 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Verify study deck directions and boundaries (pure Java)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lexi-test-classes"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/lexi-test-classes" \
+            apps/lexi/app/src/main/java/com/c666249/lexi/DeckPhysics.java \
+            apps/lexi/tests/DeckPhysicsTest.java
+          java -cp "$RUNNER_TEMP/lexi-test-classes" com.c666249.lexi.DeckPhysicsTest
+      - name: Check no Unicode glyph controls
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          files=list(Path("apps/lexi/app/src/main/java").rglob("*.java"))
+          forbidden=['↗','↘','↙','↖','→','←','⌄','⌕','★','☆','✓','✦','▶']
+          for file in files:
+              for i,line in enumerate(file.read_text().splitlines(),1):
+                  if ('setText(' in line or 'label(' in line) and any(x in line for x in forbidden):
+                      raise SystemExit(f"Text glyph control forbidden: {file}:{i}")
+          print("Geometry icon policy passed")
+          PY
       - name: Generate offline Chinese dictionary
         run: python3 apps/lexi/scripts/make_dict.py
+      - name: Validate offline Chinese dictionary words and inflections
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sqlite3
+          file=Path('apps/lexi/app/src/main/assets/lexicon.db')
+          conn=sqlite3.connect(file)
+          words=conn.execute('SELECT COUNT(*) FROM dictionary').fetchone()[0]
+          forms=conn.execute('SELECT COUNT(*) FROM forms').fetchone()[0]
+          assert words>40000 and forms>1000,(words,forms)
+          for word in ('resilient','substantial','plausible','sustain','university','contribute'):
+              assert conn.execute('SELECT translation FROM dictionary WHERE word=?',(word,)).fetchone(),word
+          print('Chinese offline entries:',words,'Morphology variants:',forms)
+          conn.close()
+          PY
       - name: Create or restore one fixed RELEASE signing key
         shell: bash
         env:
@@ -77,19 +118,19 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
-          grep -q "versionCode='2'" dist/package.txt
+          grep -q "versionCode='3'" dist/package.txt
           grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.1.0-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.2.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.1.0-SIGNED-APK
+          name: Lexi-CET6-v1.2.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.1.0-SIGNED.apk
+            dist/Lexi-CET6-v1.2.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
-          retention-days: 90
+          retention-days: 21
           if-no-files-found: error
       - name: Upload first-build signing backup separately
         if: ${{ hashFiles('dist/signing-backup/lexi-release.jks') != '' }}
