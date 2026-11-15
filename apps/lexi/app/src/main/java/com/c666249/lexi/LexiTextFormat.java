@@ -67,6 +67,6 @@ public final class LexiTextFormat {
     }
     public static String markdown(String text) {
         // Preserve Markdown syntax, only repair accidental literal escapes.
-        return decode(text).replaceAll("(?m)^[ \\t]{0,3}([*+-]) {0,0}(?=\\S)","$1 ");
+        return decode(text);
     }
 }
