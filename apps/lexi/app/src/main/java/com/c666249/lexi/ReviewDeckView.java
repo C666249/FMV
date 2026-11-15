@@ -95,7 +95,7 @@ public final class ReviewDeckView extends FrameLayout {
     }
     /** Visible paper edges are decorative only, never fake duplicate words. */
     private void addPaperDepth(){
-        for(int depth=4;depth>=2;depth--){
+        for(int depth=2;depth<=4;depth++){
             View sheet=new View(getContext());
             sheet.setBackground(sheet(0xfffaf9f5,23,0xffd8d9d2));
             FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1);
@@ -115,7 +115,7 @@ public final class ReviewDeckView extends FrameLayout {
         FrameLayout next=createCard(items.get(nextIndex),false);
         FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-1);
         p.setMargins(dp(12),dp(7),dp(12),dp(8));
-        canvas.addView(next,new FrameLayout.LayoutParams(p));
+        canvas.addView(next,p);
         next.setScaleX(.975f);next.setScaleY(.975f);
         next.setTranslationY(dp(22));next.setRotation(.5f*direction);
         next.setAlpha(1f);next.setElevation(dp(3));
