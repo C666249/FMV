@@ -335,7 +335,7 @@ public class MainActivity extends Activity {
             if(tts!=null)tts.speak(word,TextToSpeech.QUEUE_FLUSH,null,"lexi-tts");
         });
         gap(card,6);
-        card.addView(label(ipa==null||ipa.isEmpty()?"发音请点击扬声器":ipa,14,MUTED,false));
+        card.addView(label(ipa==null?"":ipa,14,MUTED,false));
         gap(card,15);
         View rule=new View(this);rule.setBackgroundColor(0xffd8d9d3);
         card.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));
@@ -505,9 +505,7 @@ public class MainActivity extends Activity {
         prev.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(-1);});
         next.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(1);});
         gap(body,15);
-        TextView guide=label("任意方向都能拖动。向右、向上前进，向左、向下返回；斜向根据主要位移判断。边界不会循环跳转。",12,MUTED,false);
-        guide.setLineSpacing(dp(4),1f);
-        body.addView(guide);
+
     }
 
     private void collection(boolean favorite){
@@ -825,7 +823,7 @@ public class MainActivity extends Activity {
         historyShell.addView(historyContent,new FrameLayout.LayoutParams(-1,-2));
         List<String> terms=new ArrayList<>();
         try(Cursor rows=userDb.rawQuery(
-                "SELECT term FROM search_history ORDER BY visited DESC LIMIT 8",null)){
+                "SELECT term FROM search_history ORDER BY visited DESC LIMIT 5",null)){
             while(rows.moveToNext())terms.add(rows.getString(0));
         }catch(Exception ignored){}
         if(terms.isEmpty())return;
