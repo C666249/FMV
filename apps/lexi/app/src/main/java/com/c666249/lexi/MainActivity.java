@@ -896,8 +896,13 @@ public class MainActivity extends Activity {
                 View.MeasureSpec.makeMeasureSpec(lp.height,View.MeasureSpec.EXACTLY));
         stage.addView(ghost,lp);
         wordMorphGhost=ghost;
+        // Scale relative to the glyph baseline, not the view's top-left.
+        // A fixed TextView layout avoids rebuilding text every animation frame.
+        final float ghostBaseline=ghost.getBaseline();
+        ghost.setPivotX(0f);
+        ghost.setPivotY(ghostBaseline);
         ghost.setX(origin[0]);
-        ghost.setY(origin[1]-ghost.getBaseline());
+        ghost.setY(origin[1]-ghostBaseline);
         if(source!=null)source.setAlpha(0f);
         lookupInternal(typed,false);
         if(entryWordView==null){
@@ -922,11 +927,12 @@ public class MainActivity extends Activity {
             TextView title=entryWordView;
             if(title==null)return;
             final float[] destination=textAnchor(title);
-            final float size=startPx+(title.getTextSize()-startPx)*fraction;
-            ghost.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);
+            final float scale=(startPx+(title.getTextSize()-startPx)*fraction)/startPx;
+            ghost.setScaleX(scale);
+            ghost.setScaleY(scale);
             ghost.setX(startX+(destination[0]-startX)*fraction);
             float baseline=startBaseline+(destination[1]-startBaseline)*fraction;
-            ghost.setY(baseline-ghost.getBaseline());
+            ghost.setY(baseline-ghostBaseline);
         });
         movement.addListener(new AnimatorListenerAdapter(){
             @Override public void onAnimationEnd(Animator animation){
