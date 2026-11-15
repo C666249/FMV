@@ -37,6 +37,10 @@
 - https://github.com/C666249/personal-app-stack/blob/feature/lexi-cet6/apps/lexi/app/src/main/java/com/c666249/lexi/DeckPhysics.java
 - https://github.com/C666249/personal-app-stack/blob/feature/lexi-cet6/apps/lexi/tests/DeckPhysicsTest.java
 
-## v1.3 补充：果冻落位连续性
+## v1.3 补充：流水式滑入连续性
 
-旧实现的问题是离场结束时重新 render 整个卡堆，后卡虽然已经升起，却被瞬间销毁，下一张突然跳到前卡位。修正时应保留该后卡对象，动画化其 FrameLayout margin、translation、scale 和 rotation，使用短幅度、随时间衰减的弹性回摆；新背卡仅在旧后卡晋升后于后层补入。整段过程不改变纸张背景或字色，不用额外色彩闪烁模拟弹性。中途切换 Tab 要取消在途 Animator。用户反馈的“卡一下”通常是布局重建造成的，不能简单拉长 fade 修补。新增类型不替代原 FMV-CARD-SWAP-001。
+旧实现的问题是离场结束时重新 render 整个卡堆，后卡虽然已经升起，却被瞬间销毁，下一张突然跳到前卡位。修正时应保留该后卡对象，动画化其 FrameLayout margin、translation、scale 和 rotation，按当前位移、倾角和缩放保持同一 View，沿单调缓出曲线持续上移并扶正，不允许越界弹回或二次反向；新背卡仅在旧后卡晋升后于后层补入。整段过程不改变纸张背景或字色，不用额外色彩闪烁模拟弹性。中途切换 Tab 要取消在途 Animator。用户反馈的“卡一下”通常是布局重建造成的，不能简单拉长 fade 修补。新增类型不替代原 FMV-CARD-SWAP-001。
+
+## v1.4.1 修订：流水滑升，不是弹簧回弹
+
+用户明确要求：甩走前卡后，后卡要像水面连续流动那样**从原来叠放位置滑升、渐渐扶正并填到前卡位**，不是弹上来。旧版的 spring/jelly overshoot、正反周期摆动、越过终点再倒退均不符合。此阶段采用 560ms 左右的单调缓出 PathInterpolator，从当前 presentation pose 开始的 margins、translationY、scale、rotation 同时平滑过渡终点，rotation 逐渐归零；补入的新背卡也采用同向无回摆滑入。**卡片甩出的惯性与首末边界阻尼是另一阶段，可以保留；不要把边界回弹误用于下一张卡上升。** 内容节点身份必须连续，纸张颜色不在动画中变化。减少动态效果时直接落位。
