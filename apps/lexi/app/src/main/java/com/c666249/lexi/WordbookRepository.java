@@ -115,7 +115,7 @@ public final class WordbookRepository {
                 try(Cursor c=dictionary.rawQuery(sql.toString(),part.toArray(new String[0]))){
                     while(c.moveToNext()){
                         String w=clean(c.getString(0));
-                        lookup.put(w,new ReviewDeckView.Word(w,nullable(c.getString(1)),
+                        lookup.put(w,new ReviewDeckView.Word(w,LexiTextFormat.decode(nullable(c.getString(1))),
                                 nullable(c.getString(2))));
                     }
                 }catch(Exception ignored){}
@@ -126,7 +126,7 @@ public final class WordbookRepository {
                 while(c.moveToNext()){
                     String w=clean(c.getString(0));
                     if(!lookup.containsKey(w))lookup.put(w,new ReviewDeckView.Word(w,
-                            nullable(c.getString(1)),nullable(c.getString(2))));
+                            LexiTextFormat.decode(nullable(c.getString(1))),nullable(c.getString(2))));
                 }
             }
         }
