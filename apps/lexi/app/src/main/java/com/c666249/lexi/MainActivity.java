@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
         userDb=openOrCreateDatabase("lexi_user.db",MODE_PRIVATE,null);
         userDb.execSQL("CREATE TABLE IF NOT EXISTS words(word TEXT PRIMARY KEY,meaning TEXT,ipa TEXT,saved INTEGER DEFAULT 0,favorite INTEGER DEFAULT 0,updated INTEGER)");
         try{
-            File dbfile=new File(getFilesDir(),"offline_v1.db");
+            File dbfile=new File(getFilesDir(),"offline_v2.db");
             if(!dbfile.exists()){
                 try(InputStream in=getAssets().open("lexicon.db");
                     FileOutputStream out=new FileOutputStream(dbfile)){
@@ -642,36 +642,78 @@ public class MainActivity extends Activity {
             v.animate().scaleX(1).scaleY(1).setDuration(310)
                     .setInterpolator(new OvershootInterpolator(2f)).start();}
     }
+    private boolean offlineExact(String query){
+        if(lexDb==null)return false;
+        try(Cursor result=lexDb.rawQuery(
+                "SELECT translation,phonetic,definition FROM dictionary WHERE word=? LIMIT 1",
+                new String[]{query})){
+            if(!result.moveToFirst())return false;
+            chinese=result.getString(0);
+            ipa=result.getString(1);
+            backupEnglish=result.getString(2);
+            return chinese!=null&&!chinese.trim().isEmpty();
+        }catch(Exception ignored){return false;}
+    }
     private void lookup(String raw){
-        String q=raw.trim().toLowerCase(Locale.ROOT);
+        String q=raw.trim().toLowerCase(Locale.ROOT)
+                .replace('’','\'').replaceAll("^[^a-z]+|[^a-z]+$","");
         if(!q.matches("[a-z][a-z '\\-]{0,65}")){
-            android.widget.Toast.makeText(this,"请输入有效英文单词或短语",android.widget.Toast.LENGTH_SHORT).show();
+            android.widget.Toast.makeText(this,"请输入有效的英文单词",android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         closeSearch();
-        if(drawerAnimator!=null){drawerAnimator.cancel();drawerAnimator=null;}
-        word=q;chinese="";ipa="";backupEnglish="";english="";examples="";synonyms="";antonyms="";
-        drawerExpanded=false;
-        if(lexDb!=null){
-            try(Cursor c=lexDb.rawQuery(
-                    "SELECT translation,phonetic,definition FROM dictionary WHERE word=? LIMIT 1",
-                    new String[]{word})){
-                if(c.moveToFirst()){chinese=c.getString(0);ipa=c.getString(1);backupEnglish=c.getString(2);}
+        if(drawerAnimator!=null){ValueAnimator previous=drawerAnimator;drawerAnimator=null;previous.cancel();}
+        word=q;chinese="";ipa="";backupEnglish="";english="";
+        examples="";synonyms="";antonyms="";lookupStatus="";
+        baseWord="";drawerExpanded=false;
+        boolean matched=offlineExact(q);
+        if(!matched&&lexDb!=null){
+            String base="";
+            try(Cursor cursor=lexDb.rawQuery("SELECT base FROM forms WHERE form=? LIMIT 1",
+                    new String[]{q})){
+                if(cursor.moveToFirst())base=cursor.getString(0);
             }catch(Exception ignored){}
+            if(base.isEmpty()){
+                List<String> probes=new ArrayList<>();
+                if(q.endsWith("ies")&&q.length()>4)probes.add(q.substring(0,q.length()-3)+"y");
+                if(q.endsWith("ing")&&q.length()>5){
+                    probes.add(q.substring(0,q.length()-3));
+                    probes.add(q.substring(0,q.length()-3)+"e");
+                }
+                if(q.endsWith("ed")&&q.length()>4){
+                    probes.add(q.substring(0,q.length()-2));probes.add(q.substring(0,q.length()-1));
+                }
+                if(q.endsWith("es")&&q.length()>4)probes.add(q.substring(0,q.length()-2));
+                if(q.endsWith("s")&&q.length()>3)probes.add(q.substring(0,q.length()-1));
+                for(String probe:probes){
+                    if(offlineExact(probe)){base=probe;matched=true;break;}
+                }
+            }
+            if(!base.isEmpty()&&(!matched||!baseWord.equals(base))){
+                matched=offlineExact(base);
+                if(matched)baseWord=base;
+            }
         }
-        if(chinese==null||chinese.trim().isEmpty())
-            chinese="本地词库暂未收录该词，可查看在线英文释义。";
+        if(matched){
+            lookupStatus=baseWord.isEmpty()?"中文词义来自离线词库":"已按原形 "+baseWord+" 找到离线释义";
+        }else{
+            chinese="这条词汇尚未收录在离线中文词库中。";
+            lookupStatus="联网尝试补充英文释义；也可以检查拼写。";
+        }
         tab=0;nav.select(0,true);scrollMemory[0]=0;
         renderPage();scroll.post(()->scroll.scrollTo(0,0));
         final String searched=q;
         new Thread(()->{
-            String en="",ex="",syn="",ant="",ph="";
+            String en="",ex="",syn="",ant="",ph="",networkError="";
             try{
                 HttpURLConnection connection=(HttpURLConnection)new URL(
                         "https://api.dictionaryapi.dev/api/v2/entries/en/"+URLEncoder.encode(searched,"UTF-8")
                 ).openConnection();
-                connection.setConnectTimeout(7000);connection.setReadTimeout(7000);
-                if(connection.getResponseCode()==200){
+                connection.setConnectTimeout(5500);connection.setReadTimeout(6500);
+                connection.setRequestProperty("Accept","application/json");
+                connection.setRequestProperty("User-Agent","Lexi-CET6/1.2");
+                int http=connection.getResponseCode();
+                if(http==200){
                     ByteArrayOutputStream output=new ByteArrayOutputStream();
                     try(InputStream in=connection.getInputStream()){
                         byte[] block=new byte[4096];int n;
@@ -681,6 +723,13 @@ public class MainActivity extends Activity {
                     JSONArray entries=new JSONArray(output.toString("UTF-8"));
                     JSONObject item=entries.getJSONObject(0);
                     ph=item.optString("phonetic","");
+                    if(ph.isEmpty()){
+                        JSONArray ipaItems=item.optJSONArray("phonetics");
+                        if(ipaItems!=null)for(int k=0;k<ipaItems.length();k++){
+                            String candidate=ipaItems.getJSONObject(k).optString("text","");
+                            if(!candidate.isEmpty()){ph=candidate;break;}
+                        }
+                    }
                     JSONArray meanings=item.optJSONArray("meanings");
                     StringBuilder desc=new StringBuilder(),examplesSb=new StringBuilder(),
                             synSb=new StringBuilder(),antSb=new StringBuilder();
@@ -692,10 +741,10 @@ public class MainActivity extends Activity {
                             if(definitions!=null){
                                 for(int j=0;j<Math.min(definitions.length(),2);j++){
                                     JSONObject d=definitions.getJSONObject(j);
-                                    String def=d.optString("definition","");
-                                    if(!def.isEmpty()){
+                                    String definition=d.optString("definition","");
+                                    if(!definition.isEmpty()){
                                         if(desc.length()>0)desc.append("\n");
-                                        desc.append(kind).append(" · ").append(def);
+                                        desc.append(kind).append(" · ").append(definition);
                                     }
                                     String sentence=d.optString("example","");
                                     if(!sentence.isEmpty()&&examplesSb.length()<700){
@@ -712,10 +761,13 @@ public class MainActivity extends Activity {
                     }
                     en=desc.toString();ex=examplesSb.toString();
                     syn=synSb.toString();ant=antSb.toString();
-                }
+                }else networkError=http==404?"在线词典暂无该词":"在线补充暂不可用（HTTP "+http+"）";
                 connection.disconnect();
-            }catch(Exception ignored){}
+            }catch(Exception exception){
+                networkError="在线补充连接失败，离线中文词义仍可正常使用";
+            }
             String resultEn=en,resultEx=ex,resultSyn=syn,resultAnt=ant,resultPh=ph;
+            String error=networkError;
             runOnUiThread(()->{
                 if(isFinishing()||!searched.equals(word))return;
                 if(!resultEn.isEmpty())english=resultEn;
@@ -723,9 +775,10 @@ public class MainActivity extends Activity {
                 if(!resultSyn.isEmpty())synonyms=resultSyn;
                 if(!resultAnt.isEmpty())antonyms=resultAnt;
                 if(!resultPh.isEmpty())ipa=resultPh;
+                if(!error.isEmpty())lookupStatus=error;
+                if(!error.isEmpty()&&chinese.startsWith("这条词汇"))lookupStatus=error+"，请核对拼写";
                 if(tab==0){
-                    int y=scroll.getScrollY();
-                    renderPage();
+                    int y=scroll.getScrollY();renderPage();
                     scroll.post(()->scroll.scrollTo(0,y));
                 }
             });
