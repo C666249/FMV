@@ -837,6 +837,11 @@ public class MainActivity extends Activity {
         return new float[]{absolute[0]-rootPosition[0]+dp(3),
                 absolute[1]-rootPosition[1]+dp(4)};
     }
+    /**
+     * Search-input -> dictionary title is one continuous visual object.
+     * No arc, no overshoot, no secondary rebound: x/y/font size are all driven
+     * by the SAME strictly monotone ease-out fraction.
+     */
     private void lookupWithSharedWord(String typed,float sx,float sy){
         if(!typed.trim().matches("[A-Za-z][A-Za-z '\\-]{0,65}")){
             lookup(typed);return;
@@ -844,49 +849,58 @@ public class MainActivity extends Activity {
         if(wordMorphAnimator!=null){
             ValueAnimator old=wordMorphAnimator;wordMorphAnimator=null;old.cancel();
         }
-        if(wordMorphGhost!=null){if(wordMorphGhost.getParent()==stage)stage.removeView(wordMorphGhost);wordMorphGhost=null;}
+        if(wordMorphGhost!=null){
+            if(wordMorphGhost.getParent()==stage)stage.removeView(wordMorphGhost);
+            wordMorphGhost=null;
+        }
         wordMorphActive=ValueAnimator.areAnimatorsEnabled();
         lookup(typed);
         if(!wordMorphActive||entryWordView==null){wordMorphActive=false;return;}
-        final String wordForMotion=word;
+        final String movingWord=word;
         entryWordView.post(()->{
-            if(!wordMorphActive||entryWordView==null||!wordForMotion.equals(word))return;
-            TextView target=entryWordView;
-            float[] destination=localPoint(target);
-            TextView ghost=label(wordForMotion,17,INK,true);
-            ghost.setGravity(Gravity.CENTER_VERTICAL);
-            ghost.setElevation(dp(18));
-            ghost.setPivotX(0);ghost.setPivotY(0);
-            int width=Math.max(dp(140),Math.round(target.getWidth()/1.65f)+dp(15));
-            stage.addView(ghost,new FrameLayout.LayoutParams(width,dp(39)));
+            if(!wordMorphActive||entryWordView==null||!movingWord.equals(word))return;
+            TextView destinationView=entryWordView;
+            float[] endPoint=localPoint(destinationView);
+            final float targetX=endPoint[0]-dp(3);
+            final float targetY=endPoint[1]-dp(4);
+
+            // A single overlay owns the visible word until it reaches the title.
+            // Do not scale around the top-left after translating, as that makes
+            // the glyph overshoot the target's measured position.
+            TextView ghost=label(movingWord,16,INK,true);
+            ghost.setIncludeFontPadding(false);
+            ghost.setGravity(Gravity.TOP|Gravity.LEFT);
+            ghost.setPadding(0,0,0,0);
+            FrameLayout.LayoutParams proxy=new FrameLayout.LayoutParams(
+                    Math.max(dp(200),stage.getWidth()-dp(45)),dp(57));
+            stage.addView(ghost,proxy);
             wordMorphGhost=ghost;
             ghost.setX(sx);ghost.setY(sy);
-            final float scale=30f/17f;
-            ValueAnimator movement=ValueAnimator.ofFloat(0,1);
-            wordMorphAnimator=movement;
-            movement.setDuration(540);
-            movement.setInterpolator(new PathInterpolator(.18f,.82f,.25f,1f));
-            movement.addUpdateListener(animation->{
-                if(wordMorphGhost!=ghost)return;
-                float t=(float)animation.getAnimatedValue();
-                float eased=t;
-                float arc=(float)Math.sin(Math.PI*t);
-                ghost.setX(sx+(destination[0]-sx)*eased);
-                ghost.setY(sy+(destination[1]-sy)*eased-dp(17)*arc);
-                float current=1+(scale-1)*eased;
-                ghost.setScaleX(current);ghost.setScaleY(current);
-                ghost.setRotation(1.3f*arc*(1-t));
+            float finalBaselineY=targetY+destinationView.getBaseline();
+            ValueAnimator travel=ValueAnimator.ofFloat(0f,1f);
+            wordMorphAnimator=travel;
+            travel.setDuration(610);
+            travel.setInterpolator(new PathInterpolator(.17f,.76f,.29f,1f));
+            travel.addUpdateListener(a->{
+                if(wordMorphGhost!=ghost||!movingWord.equals(word))return;
+                float t=(float)a.getAnimatedValue();
+                float size=16f+(30f-16f)*t;
+                ghost.setTextSize(size);
+                float finalTop=finalBaselineY-ghost.getBaseline();
+                ghost.setX(sx+(targetX-sx)*t);
+                ghost.setY(sy+(finalTop-sy)*t);
             });
-            movement.addListener(new AnimatorListenerAdapter(){
+            travel.addListener(new AnimatorListenerAdapter(){
                 @Override public void onAnimationEnd(Animator animator){
-                    if(wordMorphAnimator!=movement)return;
-                    wordMorphAnimator=null;wordMorphActive=false;
-                    if(entryWordView!=null)entryWordView.setAlpha(1);
+                    if(wordMorphAnimator!=travel)return;
+                    wordMorphAnimator=null;
+                    wordMorphActive=false;
+                    if(entryWordView!=null)entryWordView.setAlpha(1f);
                     if(ghost.getParent()==stage)stage.removeView(ghost);
                     if(wordMorphGhost==ghost)wordMorphGhost=null;
                 }
             });
-            movement.start();
+            travel.start();
         });
     }
     private void buildHistory(){
