@@ -29,8 +29,8 @@ public class OverlayService extends Service {
   xpar.gravity=Gravity.TOP|Gravity.RIGHT;xpar.x=x;xpar.y=y;return xpar;
  }
  void show(View v,WindowManager.LayoutParams q){if(current!=null)try{wm.removeView(current);}catch(Exception ignored){}current=v;p=q;wm.addView(v,p);}
- void compact(int x,int y){TextView pill=new TextView(this);pill.setText("lexi ✦");pill.setTextSize(15);
-  pill.setTextColor(0xff655af6);pill.setGravity(Gravity.CENTER);pill.setBackground(bg(0xfaffffff));pill.setElevation(d(8));
+ void compact(int x,int y){TextView pill=new TextView(this);pill.setText("lexi");pill.setTextSize(15);
+  pill.setTextColor(0xff2b6656);pill.setGravity(Gravity.CENTER);pill.setBackground(bg(0xfffafaf4));pill.setElevation(d(8));
   pill.setOnTouchListener(new View.OnTouchListener(){float sx,sy;int ox,oy;boolean drag;
    public boolean onTouch(View v,MotionEvent e){
     if(e.getAction()==MotionEvent.ACTION_DOWN){sx=e.getRawX();sy=e.getRawY();ox=p.x;oy=p.y;drag=false;return true;}
@@ -42,12 +42,12 @@ public class OverlayService extends Service {
   show(pill,config(d(92),d(44),x,y,false));
  }
  void expand(int x,int y){LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(d(14),d(13),d(14),d(13));box.setBackground(bg(0xfaffffff));
-  TextView title=new TextView(this);title.setText("lexi.     查词");title.setTextColor(0xff655af6);title.setTextSize(19);box.addView(title);
+  TextView title=new TextView(this);title.setText("lexi.     查词");title.setTextColor(0xff2b6656);title.setTextSize(19);box.addView(title);
   EditText input=new EditText(this);input.setSingleLine(true);input.setTextSize(17);input.setHint("复制的单词…");box.addView(input);
   LinearLayout controls=new LinearLayout(this);box.addView(controls);
-  TextView paste=new TextView(this);paste.setText("粘贴");paste.setTextSize(15);paste.setTextColor(0xff655af6);paste.setGravity(Gravity.CENTER);controls.addView(paste,new LinearLayout.LayoutParams(0,d(48),1));
-  TextView search=new TextView(this);search.setText("查询 →");search.setTextSize(15);search.setTextColor(-1);search.setGravity(Gravity.CENTER);search.setBackground(bg(0xff655af6));controls.addView(search,new LinearLayout.LayoutParams(0,d(48),1));
-  TextView close=new TextView(this);close.setText("收起 ×");close.setTextColor(0xff655af6);close.setGravity(Gravity.CENTER);box.addView(close);
+  TextView paste=new TextView(this);paste.setText("粘贴");paste.setTextSize(15);paste.setTextColor(0xff2b6656);paste.setGravity(Gravity.CENTER);controls.addView(paste,new LinearLayout.LayoutParams(0,d(48),1));
+  TextView search=new TextView(this);search.setText("查询");search.setTextSize(15);search.setTextColor(-1);search.setGravity(Gravity.CENTER);search.setBackground(bg(0xff2b6656));controls.addView(search,new LinearLayout.LayoutParams(0,d(48),1));
+  TextView close=new TextView(this);close.setText("收起");close.setTextColor(0xff2b6656);close.setGravity(Gravity.CENTER);box.addView(close);
   Runnable fill=()->{try{ClipboardManager c=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
     if(c.hasPrimaryClip()&&c.getPrimaryClip()!=null){CharSequence s=c.getPrimaryClip().getItemAt(0).coerceToText(this);
       if(s!=null&&s.length()<75)input.setText(s.toString().trim());}}catch(Exception ignored){}};
