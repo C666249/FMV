@@ -87,14 +87,11 @@ public final class ReviewDeckView extends FrameLayout {
         render();
     }
     private static int deltaFor(float x,float y){
-        if(Math.abs(x)>=Math.abs(y))return x>=0?1:-1;
-        return y<0?1:-1;
+        return DeckPhysics.direction(x,y);
     }
     /** Deterministic motion model used in source-side regression tests. */
     public static int navigate(int index,int size,float dx,float dy){
-        if(size<=0||index<0||index>=size)return index;
-        int next=index+deltaFor(dx,dy);
-        return Math.max(0,Math.min(size-1,next));
+        return DeckPhysics.navigate(index,size,dx,dy);
     }
     private void render(){
         if(canvas==null)return;
@@ -228,7 +225,7 @@ public final class ReviewDeckView extends FrameLayout {
                 int direction=deltaFor(Math.abs(dx)+Math.abs(dy)>=dp(20)?dx:vx,
                         Math.abs(dx)+Math.abs(dy)>=dp(20)?dy:vy);
                 boolean valid=index+direction>=0&&index+direction<items.size();
-                if(valid&&(distance>dp(92)||(distance>dp(24)&&speed>dp(850)))){
+                if(valid&&DeckPhysics.shouldCommit(index,items.size(),dx,dy,vx,vy,getResources().getDisplayMetrics().density)){
                     launchCard(direction,dx,dy,vx,vy);
                 }else springBack();
                 return true;
@@ -251,6 +248,12 @@ public final class ReviewDeckView extends FrameLayout {
     }
     private void springBack(){
         if(front==null)return;
+        if(!ValueAnimator.areAnimatorsEnabled()){
+            front.setTranslationX(0);front.setTranslationY(0);front.setRotation(0);
+            front.setScaleX(1);front.setScaleY(1);
+            if(under!=null){under.setTranslationY(0);under.setScaleX(.94f);under.setScaleY(.94f);under.setAlpha(.70f);}
+            settling=false;return;
+        }
         settling=true;
         front.animate().cancel();
         front.animate().translationX(0).translationY(0).rotation(0).scaleX(1).scaleY(1)
@@ -272,6 +275,11 @@ public final class ReviewDeckView extends FrameLayout {
         View leaving=front;
         View rising=under;
         int newIndex=index+direction;
+        if(!ValueAnimator.areAnimatorsEnabled()){
+            index=newIndex;settling=false;showingMeaning=false;render();
+            if(listener!=null)listener.onIndex(index);
+            return;
+        }
         leaving.animate().cancel();
         if(rising!=null){
             rising.animate().cancel();
