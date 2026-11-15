@@ -47,7 +47,7 @@ public final class ElasticTabBar extends FrameLayout {
         FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-1,-1);
         rp.leftMargin=dp(8);rp.rightMargin=dp(8);rp.topMargin=dp(8);rp.bottomMargin=dp(8);
         addView(row,rp);
-        String[] names={"查词","生词本","学习","收藏"};
+        String[] names={"查词","词书","学习","收藏"};
         for(int i=0;i<4;i++){
             final int index=i;
             TextView tv=new TextView(ctx);
