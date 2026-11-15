@@ -48,6 +48,26 @@ jobs:
                       raise SystemExit(f"Text glyph control forbidden: {file}:{i}")
           print("Geometry icon policy passed")
           PY
+      - name: Guard continuous UI invariants
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path("apps/lexi/app/src/main/java/com/c666249/lexi")
+          main=(base/"MainActivity.java").read_text()
+          deck=(base/"ReviewDeckView.java").read_text()
+          assert "tile.addView(panel,new LinearLayout.LayoutParams(-1,dp(48)))" in main, "Mask height regressed"
+          assert 'answer.setEllipsize(android.text.TextUtils.TruncateAt.END);' in main, "Mask must be compact"
+          assert 'heading("","查词","")' not in main, "Redundant home heading"
+          assert 'TextView title=label("查词"' not in main, "Redundant search heading"
+          assert 'TextView cancel=action("取消"' not in main, "Redundant cancel button"
+          assert 'searchEdit.setText("");' in main, "Search input must start empty"
+          assert "lookupWithSharedWord" in main and "wordMorphGhost" in main, "Shared-word flight missing"
+          assert "addPaperDepth()" in deck, "Deck visual layers missing"
+          assert "promoteExistingCard(leaving,rising,newIndex)" in deck, "Do not rebuild promoted front"
+          assert "sheet(0xfffaf9f5,23,0xffd8d9d2)" in deck, "Layer color continuity missing"
+          print("Search / mask / identity / deck layer regression guards passed")
+          PY
       - name: Generate offline Chinese dictionary
         run: python3 apps/lexi/scripts/make_dict.py
       - name: Validate offline Chinese dictionary words and inflections
