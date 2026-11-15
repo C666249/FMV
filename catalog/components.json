@@ -763,6 +763,21 @@
       "code": [],
       "keywords": "阅读器跟随式浮动 Dock Reader Follow Dock 读书时工具进入/退出 ReaderFollowDock / _ReaderFollowPlacement Wenku8 轻小说文库",
       "upstream": "https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/lib/reader_chrome.dart#L652-L801"
+    },
+    {
+      "id": "FMV-STUDY-DECK-360-001",
+      "name": "360° 双向弹性学习卡组",
+      "en": "360-Degree Directional Study Deck",
+      "origin": "Lexi CET6 v1.2 · user video 2026-11-15",
+      "family": "gesture",
+      "platforms": [
+        "Android View",
+        "Core"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/lexi-study-deck-360.md",
+      "code": [],
+      "keywords": "卡片 任意方向滑动 360度 甩飞 左下上一张 右上下一张 角度方向 速度 边界 阻尼 弹性 层叠 复习 flashcard"
     }
   ]
 }
