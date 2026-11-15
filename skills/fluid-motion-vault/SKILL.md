@@ -19,6 +19,12 @@ metadata:
 
 **Nexa 展开箭头唯一默认**：`FMV-DISCLOSURE-TODO-001` 的原版几何 Chevron（8×8px 的 2px 双边框），**自身视觉中心**旋转 180°（CSS 45°→225°，420ms，一次轻微弹性越界），和 `FMV-DISCLOSURE-CASCADE-001` 同步展开。不得用字符箭头/三角形、文字字体或上下两个图标互换，不得退回「简单做一个向下符号」。缺少实现时应绘制 Path，不能使用字符兜底。此规则优先于旧 Demo、组件默认样式和通用建议。
 
+## P0 新增：图标优先与原生富文本
+
+**图标优先，但语义必须完整。** 高频、可识别的操作优先高质量 SVG/VectorDrawable/Canvas Path，避免大量冗余文字按钮；不允许字符假图标。图标操作需要不小于 44–48dp 的触控区域、contentDescription/semantics、Tooltip、已选态及按压过渡。单词、词性、释义等核心信息仍必须清晰阅读。详见 [FMV-ICON-SEMANTIC-FIRST-001](references/layout/icon-first-information-density.md)。
+
+**Compose 原生 Markdown 富文本。** 输入内容先识别并修复字面转义、再按 CommonMark/GFM AST 渲染。必须支持粗体、斜体、粗斜体、H1–H6、有序/无序列表、引用、删除线、行内代码、代码块、链接和分隔线；不准裸显示反斜杠 n 或 Markdown 标记。既有 Android View App 可嵌入 ComposeView，不必重写全部页面。详见 [FMV-RICHTEXT-COMPOSE-001](references/layout/compose-markdown-richtext.md)。
+
 ## 使用流程（Workflow）
 
 1. 识别 UI 对象、当前状态、目标状态和触发方式（Trigger）。
@@ -35,6 +41,7 @@ metadata:
 - 3D 卡片堆叠、前卡退出、后卡依次补位 → `FMV-CARD-SWAP-001`
 - 360° 学习卡任意角度甩飞；右/上下一张、左/下上一张，底卡弹性抬升，首末阻尼 → `FMV-STUDY-DECK-360-001`
 - 生词本遮蔽条点击左滑露出释义、再次点击从当前位移弹性遮回，遮挡层本身保持身份 → `FMV-MASK-SLIDE-001`（Lexi 2026-11-15）
+- 词书展示/遮蔽模式以点击点为圆心用水波扩散刷新，词条细遮挡片继续滑移揭示 → `FMV-MODE-RIPPLE-MASK-001`
 - 输入框里的词/书本封面/任务条等视觉上同一个对象跨页面移动并生长到详情，不瞬间消失换节点 → `FMV-HERO-CONTINUITY-001`
 - 搜索小幕布从右进入，自身高度跟历史真实抽屉生长；级联逐项出现、倒序收回；返回按层级处理 → `FMV-SEARCH-GROW-CASCADE-001`
 - 右上小玻璃胶囊从点击处生长成词书/范围选择列表、子项依次出现、选中逆序收回 → `FMV-SCOPE-GLASS-CASCADE-001`（Lexi）
