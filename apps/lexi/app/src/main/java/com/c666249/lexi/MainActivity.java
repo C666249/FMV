@@ -49,12 +49,12 @@ import java.util.Locale;
  * Existing user SQLite tables and package identity are unchanged.
  */
 public class MainActivity extends Activity {
-    private static final int INK=0xff22253b;
-    private static final int MUTED=0xff86899c;
-    private static final int PURPLE=0xff685af0;
-    private static final int SOFT=0xffefedff;
-    private static final int PAPER=0xfffcfbff;
-    private static final int CANVAS=0xfff7f6fb;
+    private static final int INK=0xff252824;
+    private static final int MUTED=0xff7e827b;
+    private static final int PURPLE=0xff2b6656;
+    private static final int SOFT=0xffe2ebe4;
+    private static final int PAPER=0xfffdfcf8;
+    private static final int CANVAS=0xfff4f3ee;
     private FrameLayout stage;
     private LinearLayout shell, body;
     private ScrollView scroll;
@@ -66,10 +66,13 @@ public class MainActivity extends Activity {
     private ValueAnimator drawerAnimator;
     private FrameLayout drawer;
     private LinearLayout drawerContent;
-    private TextView drawerArrow;
+    private InkIcon drawerArrow;
     private final List<View> drawerRows=new ArrayList<>();
     private final HashMap<String,Boolean> revealed=new HashMap<>();
-    private final int[] scrollMemory={0,0,0};
+    private final int[] scrollMemory={0,0,0,0};
+    private ReviewDeckView reviewDeck;
+    private String lookupStatus="";
+    private String baseWord="";
     private SQLiteDatabase userDb,lexDb;
     private TextToSpeech tts;
     private int tab=0;
@@ -113,6 +116,18 @@ public class MainActivity extends Activity {
         pad(t,13,10,13,10);t.setMinimumHeight(dp(45));t.setClickable(true);
         attachPress(t);return t;
     }
+
+    private FrameLayout iconButton(int type,int tint){
+        FrameLayout touch=new FrameLayout(this);
+        touch.setBackground(rounded(SOFT,14));
+        touch.setMinimumHeight(dp(46));touch.setMinimumWidth(dp(46));
+        InkIcon shape=new InkIcon(this,type,tint);
+        FrameLayout.LayoutParams centered=new FrameLayout.LayoutParams(dp(39),dp(39),Gravity.CENTER);
+        touch.addView(shape,centered);
+        attachPress(touch);
+        return touch;
+    }
+
     private void attachPress(View v){
         v.setOnTouchListener((view,e)->{
             switch(e.getActionMasked()){
@@ -165,34 +180,27 @@ public class MainActivity extends Activity {
     }
     private void createShell(){
         stage=new FrameLayout(this);stage.setBackgroundColor(CANVAS);
-        stage.setFitsSystemWindows(true);
-        setContentView(stage);
-        shell=col();
-        stage.addView(shell,new FrameLayout.LayoutParams(-1,-1));
-        LinearLayout header=row();
-        pad(header,25,16,25,9);
-        shell.addView(header,new LinearLayout.LayoutParams(-1,dp(74)));
-        LinearLayout branding=col();
-        TextView logo=label("lexi.",29,INK,true);
-        branding.addView(logo);
-        TextView little=label("YOUR PRIVATE VOCABULARY",10,MUTED,true);
-        little.setLetterSpacing(.13f);branding.addView(little);
-        header.addView(branding,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView floatButton=action("悬浮查词  ↗",false);
-        pad(floatButton,13,12,13,12);
-        header.addView(floatButton);
-        floatButton.setOnClickListener(v->enableOverlay());
-
+        stage.setFitsSystemWindows(true);setContentView(stage);
+        shell=col();stage.addView(shell,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout header=row();pad(header,22,9,22,7);
+        shell.addView(header,new LinearLayout.LayoutParams(-1,dp(64)));
+        LinearLayout brand=col();
+        brand.addView(label("lexi",26,INK,true));
+        TextView sub=label("六级随身词典",11,MUTED,false);brand.addView(sub);
+        header.addView(brand,new LinearLayout.LayoutParams(0,-2,1f));
+        FrameLayout overlay=iconButton(InkIcon.LAYERS,PURPLE);
+        overlay.setContentDescription("开启悬浮查词");
+        header.addView(overlay,new LinearLayout.LayoutParams(dp(46),dp(46)));
+        overlay.setOnClickListener(v->enableOverlay());
         scroll=new ScrollView(this);
-        scroll.setFillViewport(true);
-        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
         shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
-        body=col();pad(body,22,7,22,24);
+        body=col();pad(body,20,0,20,19);
         scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
-        nav=new ElasticTabBar(this, this::changeTab);
+        nav=new ElasticTabBar(this,this::changeTab);
         LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-1,dp(70));
-        np.setMargins(dp(16),dp(3),dp(16),dp(12));
+        np.setMargins(dp(18),dp(3),dp(18),dp(11));
         shell.addView(nav,np);
         renderPage();
     }
@@ -225,58 +233,68 @@ public class MainActivity extends Activity {
                 }).start();
     }
     private void renderPage(){
+        if(reviewDeck!=null){reviewDeck.dispose();reviewDeck=null;}
         body.removeAllViews();
         saveButton=null;favoriteButton=null;drawer=null;drawerRows.clear();
-        if(tab==0)home();else collection(tab==2);
+        if(tab==0)home();
+        else if(tab==2)reviewScreen();
+        else collection(tab==3);
     }
     private void heading(String kicker,String title,String subtitle){
-        gap(body,14);
-        TextView small=label(kicker,11,PURPLE,true);small.setLetterSpacing(.13f);body.addView(small);
-        gap(body,9);
-        TextView h=label(title,28,INK,true);body.addView(h);
-        gap(body,8);
-        TextView sub=label(subtitle,13,MUTED,false);body.addView(sub);
-        gap(body,22);
+        gap(body,11);
+        TextView code=label(kicker,10,PURPLE,true);code.setLetterSpacing(.10f);
+        body.addView(code);gap(body,8);
+        body.addView(label(title,25,INK,true));gap(body,5);
+        body.addView(label(subtitle,13,MUTED,false));gap(body,20);
     }
     private void home(){
-        heading("LEXICON   /   CET 6", "从一个单词开始。","查得清楚，记得扎实。");
+        heading("DICTIONARY  /  CET 6","查一个词，记住它。","中文释义优先，可离线查询");
         LinearLayout searchTile=row();
-        searchTile.setBackground(bordered(Color.WHITE,0xffece9f6,21));
-        pad(searchTile,17,13,17,13);
-        TextView icon=label("⌕",29,PURPLE,true);searchTile.addView(icon);
-        TextView placeholder=label("搜索英文单词",17,0xff9293a5,false);
-        LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(0,dp(49),1f);
-        pl.leftMargin=dp(14);searchTile.addView(placeholder,pl);
-        TextView arrow=label("↗",24,PURPLE,false);searchTile.addView(arrow);
-        body.addView(searchTile,new LinearLayout.LayoutParams(-1,dp(75)));
-        attachPress(searchTile);
-        searchTile.setOnClickListener(v->openSearch());
+        searchTile.setBackground(bordered(Color.WHITE,0xffdedfd9,16));
+        pad(searchTile,14,8,14,8);
+        searchTile.addView(new InkIcon(this,InkIcon.SEARCH,PURPLE),
+                new LinearLayout.LayoutParams(dp(38),dp(44)));
+        TextView placeholder=label("搜索英文单词",16,MUTED,false);
+        LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(0,dp(43),1f);
+        pl.leftMargin=dp(8);searchTile.addView(placeholder,pl);
+        body.addView(searchTile,new LinearLayout.LayoutParams(-1,dp(65)));
+        attachPress(searchTile);searchTile.setOnClickListener(v->openSearch());
         gap(body,18);
-
-        LinearLayout stat=row();body.addView(stat,new LinearLayout.LayoutParams(-1,dp(74)));
-        stat.addView(statCell("已收录",count(false),"生词本"),new LinearLayout.LayoutParams(0,-1,1f));
-        View between=new View(this);between.setBackgroundColor(0xffe5e1ee);
-        LinearLayout.LayoutParams b=new LinearLayout.LayoutParams(dp(1),dp(39));b.leftMargin=dp(15);b.rightMargin=dp(15);stat.addView(between,b);
-        stat.addView(statCell("收藏",count(true),"重点词"),new LinearLayout.LayoutParams(0,-1,1f));
-        gap(body,25);
-
-        if(word.isEmpty()){
-            TextView featured=label("今日拾词",13,INK,true);body.addView(featured);gap(body,11);
-            LinearLayout card=col();card.setBackground(gradient(new int[]{0xfff1eeff,0xfffcfaff},24));
-            pad(card,19,20,19,20);body.addView(card);
-            TextView lead=label("一个词，一次沉淀。",20,INK,true);card.addView(lead);gap(card,11);
-            TextView desc=label("模拟卷遇到的生词，查完直接收进本子。以后点一下遮蔽条，自己先想一想。",14,0xff7e7b99,false);
-            desc.setLineSpacing(dp(4),1f);card.addView(desc);gap(card,16);
-            TextView trial=action("先试试  resilient   ↗",false);
-            card.addView(trial);trial.setOnClickListener(v->lookup("resilient"));
-            arrive(card,1);
-            gap(body,19);
-            TextView recentTitle=label("顺手查一查",13,INK,true);body.addView(recentTitle);gap(body,10);
+        LinearLayout stats=row();body.addView(stats,new LinearLayout.LayoutParams(-1,dp(56)));
+        stats.addView(statCell("生词",count(false),"词"),new LinearLayout.LayoutParams(0,-1,1));
+        View divider=new View(this);divider.setBackgroundColor(0xffdcded7);
+        stats.addView(divider,new LinearLayout.LayoutParams(dp(1),dp(38)));
+        stats.addView(statCell("收藏",count(true),"词"),new LinearLayout.LayoutParams(0,-1,1));
+        gap(body,18);
+        View rule=new View(this);rule.setBackgroundColor(0xffdeded5);
+        body.addView(rule,new LinearLayout.LayoutParams(-1,dp(1)));
+        gap(body,15);
+        if(word==null||word.isEmpty()){
+            body.addView(label("快速开始",17,INK,true));gap(body,10);
             LinearLayout chips=row();body.addView(chips);
-            quickChip(chips,"plausible");quickChip(chips,"substantial");
-        }else{
-            drawWordCard();
-        }
+            quickChip(chips,"resilient");quickChip(chips,"substantial");
+            gap(body,20);
+            TextView recent=label("已收录的生词",15,INK,true);body.addView(recent);
+            gap(body,10);
+            int shown=0;
+            try(Cursor cursor=userDb.rawQuery("SELECT word,meaning,ipa FROM words WHERE saved=1 ORDER BY updated DESC LIMIT 4",null)){
+                while(cursor.moveToNext()){
+                    String saved=cursor.getString(0);
+                    LinearLayout item=row();
+                    pad(item,13,11,13,11);item.setBackground(rounded(0xfffdfcf8,12));
+                    LinearLayout.LayoutParams li=new LinearLayout.LayoutParams(-1,dp(53));li.bottomMargin=dp(7);
+                    body.addView(item,li);
+                    item.addView(label(saved,16,INK,true),new LinearLayout.LayoutParams(0,-1,1));
+                    item.addView(new InkIcon(this,InkIcon.SEARCH,PURPLE),
+                            new LinearLayout.LayoutParams(dp(31),dp(31)));
+                    item.setOnClickListener(v->lookup(saved));shown++;
+                }
+            }
+            if(shown==0){
+                TextView note=label("还没有收录的单词。查词后可直接加入生词本，再进入学习页抽卡复习。",14,MUTED,false);
+                note.setLineSpacing(dp(5),1f);body.addView(note);
+            }
+        }else drawWordCard();
     }
     private LinearLayout statCell(String name,int n,String suffix){
         LinearLayout cell=col();
@@ -289,7 +307,7 @@ public class MainActivity extends Activity {
         View v=new View(this);line.addView(v,new LinearLayout.LayoutParams(dp(width),1));
     }
     private void quickChip(LinearLayout row,String value){
-        TextView chip=label(value+"  ↗",13,PURPLE,true);
+        TextView chip=label(value,13,PURPLE,true);
         chip.setGravity(Gravity.CENTER);chip.setBackground(rounded(0xffebe7fc,16));
         pad(chip,12,8,12,8);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(40),1f);
@@ -438,6 +456,48 @@ public class MainActivity extends Activity {
                             new PathInterpolator(.36f,0,.70f,.34f)).start();
         }
     }
+    private void reviewScreen(){
+        heading("STUDY  /  CARD DECK","卡片学习","把生词留在脑子里，而不是只留在列表里");
+        List<ReviewDeckView.Word> cards=new ArrayList<>();
+        try(Cursor rows=userDb.rawQuery(
+                "SELECT word,meaning,ipa FROM words WHERE saved=1 ORDER BY updated DESC",null)){
+            while(rows.moveToNext()){
+                cards.add(new ReviewDeckView.Word(rows.getString(0),
+                        rows.getString(1)==null?"":rows.getString(1),
+                        rows.getString(2)==null?"":rows.getString(2)));
+            }
+        }
+        if(cards.isEmpty()){
+            LinearLayout empty=col();pad(empty,18,23,18,23);
+            empty.setBackground(bordered(PAPER,0xffd6dbd5,18));
+            body.addView(empty);
+            empty.addView(label("卡组还是空的",19,INK,true));gap(empty,10);
+            empty.addView(label("去生词本收录单词，卡组便会自动生成。",14,MUTED,false));
+            gap(empty,17);
+            TextView go=action("去查词",true);empty.addView(go);
+            go.setOnClickListener(v->{nav.select(0,true);changeTab(0);});
+            return;
+        }
+        int savedIndex=getPreferences(MODE_PRIVATE).getInt("lexi_review_index",0);
+        reviewDeck=new ReviewDeckView(this,cards,savedIndex,idx->
+                getPreferences(MODE_PRIVATE).edit().putInt("lexi_review_index",idx).apply());
+        body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(445)));
+        gap(body,8);
+        LinearLayout buttons=row();body.addView(buttons);
+        TextView prev=action("上一张",false);
+        TextView next=action("下一张",true);
+        LinearLayout.LayoutParams half1=new LinearLayout.LayoutParams(0,dp(49),1f);
+        half1.rightMargin=dp(7);buttons.addView(prev,half1);
+        LinearLayout.LayoutParams half2=new LinearLayout.LayoutParams(0,dp(49),1f);
+        half2.leftMargin=dp(7);buttons.addView(next,half2);
+        prev.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(-1);});
+        next.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(1);});
+        gap(body,15);
+        TextView guide=label("任意方向都能拖动。向右、向上前进，向左、向下返回；斜向根据主要位移判断。边界不会循环跳转。",12,MUTED,false);
+        guide.setLineSpacing(dp(4),1f);
+        body.addView(guide);
+    }
+
     private void collection(boolean favorite){
         String title=favorite?"重点收藏":"我的生词本";
         String desc=favorite?"值得回看的词，单独放在这里。":"先试着回忆，再揭开中文释义。";
