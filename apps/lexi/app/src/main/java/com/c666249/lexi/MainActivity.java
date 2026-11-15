@@ -517,8 +517,9 @@ public class MainActivity extends Activity {
                     book.key.equals(WordbookRepository.SAVED)?"PRIVATE  ·  ":"CUSTOM  ·  ")
                     +book.count+" 词";
             metadata.addView(label(detail,12,MUTED,false));
-            tile.addView(new InkIcon(this,InkIcon.CHEVRON,PURPLE),
-                    new LinearLayout.LayoutParams(dp(31),dp(31))).setRotation(-90f);
+            InkIcon forwardIcon=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
+            forwardIcon.setRotation(-90f);
+            tile.addView(forwardIcon,new LinearLayout.LayoutParams(dp(31),dp(31)));
             tile.setClickable(true);attachPress(tile);
             tile.setOnClickListener(v->{
                 openedBook=key;bookPageSize=45;
