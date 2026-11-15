@@ -17,4 +17,4 @@ android {
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-// v1.4.1: preserved release key; monotonic fluid card lift (no spring overshoot).
+// v1.4.1 final: monotonic flow into the target slot; no micro-overshoot or reverse travel.
