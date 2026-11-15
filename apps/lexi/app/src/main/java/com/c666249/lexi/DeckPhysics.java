@@ -12,6 +12,13 @@ public final class DeckPhysics {
         int next=index+direction(x,y);
         return Math.max(0,Math.min(size-1,next));
     }
+    /** Circular review: last -> first and first -> last, with no data duplication. */
+    public static int circularNavigate(int index,int size,int direction){
+        if(size<=0||index<0||index>=size)return index;
+        if(size==1)return 0;
+        int dir=direction>=0?1:-1;
+        return (index+dir+size)%size;
+    }
     public static boolean canMove(int index,int count,int dir){
         return dir!=0&&index+dir>=0&&index+dir<count;
     }
