@@ -430,6 +430,10 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         card.addView(identity,new LinearLayout.LayoutParams(-1,-2));
         TextView name=label(word,word.length()>16?24:word.length()>12?28:34,INK,true);
         entryWordView=name;
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        name.setAutoSizeTextTypeUniformWithConfiguration(18,34,1,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
         if(wordMorphActive)name.setAlpha(0f);
         LinearLayout titleRow=row();
         identity.addView(titleRow,new LinearLayout.LayoutParams(-1,dp(51)));
@@ -514,7 +518,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
      * a recoloured header above the same unchanging list. */
     private LinearLayout createDictionaryTabContent(int index){
         LinearLayout content=col();
-        content.setPadding(dp(1),dp(5),dp(1),dp(8));
+        content.setBackground(rounded(0xfff7f9f5,14));
+        content.setPadding(dp(13),dp(14),dp(13),dp(16));
         drawerContent=content;
         drawerRows.clear();
         if(index==0){
