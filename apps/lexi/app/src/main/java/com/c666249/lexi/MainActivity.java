@@ -635,7 +635,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         head.addView(label("词书",25,INK,true),new LinearLayout.LayoutParams(0,-1,1f));
         TextView add=action("新建",false);
         head.addView(add,new LinearLayout.LayoutParams(dp(80),dp(43)));
-        add.setOnClickListener(v->showCreateBook());
+        add.setOnClickListener(v->showCreateBook(add));
         gap(body,12);
         int n=0;
         for(WordbookRepository.Book book:bookRepository.books()){
@@ -831,30 +831,32 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             input.setMinLines(3);input.setMaxLines(7);}
         return input;
     }
-    private void showCreateBook(){
-        EditText input=dialogInput("例如：模拟卷高频词",false);
-        new AlertDialog.Builder(this).setTitle("新建词书").setView(input)
-                .setNegativeButton("取消",null)
-                .setPositiveButton("创建",(dialog,which)->{
+    private void showCreateBook(){showCreateBook(null);}
+    private void showCreateBook(View origin){
+        View anchor=origin!=null?origin:nav;
+        GlassBookSheet.show(this,stage,anchor,shell,
+                "新建词书","为这本词书起个名字","例如  模拟卷高频词",
+                false,"创建词书",value->{
                     try{
-                        String key=bookRepository.createBook(input.getText().toString());
-                        openedBook=key;bookPageSize=45;renderPage();
-                    }catch(Exception error){
-                        android.widget.Toast.makeText(this,
-                                "无法创建：请检查名称是否重复或过长",android.widget.Toast.LENGTH_LONG).show();
-                    }
-                }).show();
+                        String key=bookRepository.createBook(value);
+                        openedBook=key;bookPageSize=45;
+                        renderPage();
+                        scroll.post(()->scroll.scrollTo(0,0));
+                        return true;
+                    }catch(Exception error){return false;}
+                });
     }
     private void showAddWords(String key){
-        EditText input=dialogInput("输入英文单词，换行或逗号分隔",true);
-        new AlertDialog.Builder(this).setTitle("添加到 "+bookRepository.displayName(key))
-                .setView(input).setNegativeButton("取消",null)
-                .setPositiveButton("添加",(dialog,which)->{
-                    int n=bookRepository.addWords(key,input.getText().toString());
-                    android.widget.Toast.makeText(this,"已添加 "+n+" 个单词",
-                            android.widget.Toast.LENGTH_SHORT).show();
+        GlassBookSheet.show(this,stage,nav,shell,
+                "批量收录","支持换行、逗号分隔","输入英文单词",
+                true,"加入词书",value->{
+                    int count=bookRepository.addWords(key,value);
+                    if(count<1)return false;
                     bookPageSize=45;renderPage();
-                }).show();
+                    android.widget.Toast.makeText(this,"已添加 "+count+" 个单词",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                    return true;
+                });
     }
     private void showDeleteBook(String key){
         new AlertDialog.Builder(this).setTitle("删除词书")
