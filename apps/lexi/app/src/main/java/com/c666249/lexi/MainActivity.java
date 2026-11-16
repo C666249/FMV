@@ -71,6 +71,11 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private EditText searchEdit;
     private ValueAnimator drawerAnimator;
     private FrameLayout drawer;
+    private YieldJellyTagBar dictionaryTabs;
+    private FrameLayout tabContentViewport;
+    private LinearLayout shownTabContent;
+    private ValueAnimator tagContentAnimator;
+    private int dictionaryTabIndex=0;
     private LinearLayout drawerContent;
     private InkIcon drawerArrow;
     private final List<View> drawerRows=new ArrayList<>();
@@ -325,6 +330,10 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
     private void renderPage(){
         if(reviewDeck!=null){reviewDeck.dispose();reviewDeck=null;}
+        if(tagContentAnimator!=null){
+            ValueAnimator stopped=tagContentAnimator;tagContentAnimator=null;stopped.cancel();
+        }
+        dictionaryTabs=null;tabContentViewport=null;shownTabContent=null;
         body.removeAllViews();
         saveButton=null;favoriteButton=null;bookActionButton=null;drawer=null;drawerRows.clear();
         entryWordView=null;
@@ -422,7 +431,26 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         TextView name=label(word,word.length()>16?24:word.length()>12?28:34,INK,true);
         entryWordView=name;
         if(wordMorphActive)name.setAlpha(0f);
-        identity.addView(name,new LinearLayout.LayoutParams(-1,dp(49)));
+        LinearLayout titleRow=row();
+        identity.addView(titleRow,new LinearLayout.LayoutParams(-1,dp(51)));
+        titleRow.addView(name,new LinearLayout.LayoutParams(0,-1,1f));
+        if(bookRepository!=null&&bookRepository.contains(WordbookRepository.CORE,word)){
+            TextView marker=label("CET 6",10,PURPLE,true);
+            marker.setGravity(Gravity.CENTER);
+            marker.setBackground(rounded(0xffe6eee7,8));
+            titleRow.addView(marker,new LinearLayout.LayoutParams(dp(48),dp(25)));
+        }
+        FrameLayout sourceAction=new FrameLayout(this);
+        sourceAction.setContentDescription("词典授权与设置");
+        sourceAction.setTooltipText("词典设置");
+        sourceAction.setClickable(true);
+        sourceAction.setFocusable(true);
+        InkIcon info=new InkIcon(this,InkIcon.INFO,PURPLE);
+        sourceAction.addView(info,new FrameLayout.LayoutParams(dp(29),dp(29),Gravity.CENTER));
+        LinearLayout.LayoutParams infoParams=new LinearLayout.LayoutParams(dp(36),dp(36));
+        infoParams.leftMargin=dp(6);
+        titleRow.addView(sourceAction,infoParams);
+        sourceAction.setOnClickListener(v->showCollinsConfig());
         gap(identity,2);
         LinearLayout controlRow=row();
         identity.addView(controlRow,new LinearLayout.LayoutParams(-1,dp(44)));
@@ -466,64 +494,130 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         bookActionButton.setOnClickListener(v->{iconFeedback(v);showSaveToBook(word);});
         favoriteButton.setOnClickListener(v->{iconFeedback(v);toggle(true);});
 
-        gap(card,13);
-        View separator=new View(this);separator.setBackgroundColor(0xffdfe3dc);
-        card.addView(separator,new LinearLayout.LayoutParams(-1,dp(1)));
-        gap(card,18);
-
-        LinearLayout sectionTitle=row();card.addView(sectionTitle);
-        TextView k=label("释义",13,PURPLE,true);
-        sectionTitle.addView(k,new LinearLayout.LayoutParams(0,-1,1f));
-        if(bookRepository!=null&&bookRepository.contains(WordbookRepository.CORE,word)){
-            TextView marker=label("CET 6",10,PURPLE,true);
-            marker.setGravity(Gravity.CENTER);
-            marker.setBackground(rounded(0xffe5eee7,8));
-            pad(marker,8,5,8,5);
-            sectionTitle.addView(marker);
-        }
         gap(card,14);
-        insertMeaningRows(card);
-        if(!lookupStatus.isEmpty()&&!lookupStatus.equals("中文词义来自离线词库")){
-            gap(card,12);
-            card.addView(label(lookupStatus,12,MUTED,false));
-        }
-        gap(card,13);
-        View thin=new View(this);thin.setBackgroundColor(0xffe2e5df);
-        card.addView(thin,new LinearLayout.LayoutParams(-1,dp(1)));
-        LinearLayout disclosure=row();pad(disclosure,0,5,0,5);
-        card.addView(disclosure,new LinearLayout.LayoutParams(-1,dp(48)));
-        TextView disclosureText=label("英文释义 · 例句",14,INK,true);
-        disclosure.addView(disclosureText,new LinearLayout.LayoutParams(0,-1,1f));
-        FrameLayout sourceAction=new FrameLayout(this);
-        sourceAction.setContentDescription("词典设置");
-        sourceAction.setTooltipText("词典设置");
-        sourceAction.setClickable(true);
-        sourceAction.setFocusable(true);
-        InkIcon info=new InkIcon(this,InkIcon.INFO,PURPLE);
-        sourceAction.addView(info,new FrameLayout.LayoutParams(dp(32),dp(32),Gravity.CENTER));
-        disclosure.addView(sourceAction,new LinearLayout.LayoutParams(dp(44),dp(44)));
-        sourceAction.setOnClickListener(v->showCollinsConfig());
-        drawerArrow=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
-        disclosure.addView(drawerArrow,new LinearLayout.LayoutParams(dp(42),dp(42)));
-        disclosure.setClickable(true);attachPress(disclosure);
-        disclosure.setContentDescription("展开或收起英文释义、例句及近反义词");
-        disclosure.setOnClickListener(v->setExpanded(!drawerExpanded,true));
-        drawer=new FrameLayout(this);
-        drawer.setClipChildren(true);drawer.setClipToPadding(true);
-        card.addView(drawer,new LinearLayout.LayoutParams(-1,0));
-        drawerContent=col();
-        drawer.addView(drawerContent,new FrameLayout.LayoutParams(-1,-2));
-        buildExtraRows();
-        if(drawerExpanded){
-            card.post(()->{
-                if(drawer!=null){
-                    drawer.getLayoutParams().height=-2;drawer.requestLayout();
-                    drawerArrow.setRotation(180);
-                }
-            });
-        }else drawerArrow.setRotation(0);
+        View separator=new View(this);separator.setBackgroundColor(0xffe4e9e2);
+        card.addView(separator,new LinearLayout.LayoutParams(-1,dp(1)));
+        gap(card,11);
+        dictionaryTabs=new YieldJellyTagBar(this,dictionaryTabIndex,this::switchDictionaryTab);
+        dictionaryTabs.setBackground(rounded(0xfff1f4ef,17));
+        card.addView(dictionaryTabs,new LinearLayout.LayoutParams(-1,dp(49)));
+        gap(card,12);
+        tabContentViewport=new FrameLayout(this);
+        tabContentViewport.setClipChildren(true);tabContentViewport.setClipToPadding(false);
+        card.addView(tabContentViewport,new LinearLayout.LayoutParams(-1,-2));
+        shownTabContent=createDictionaryTabContent(dictionaryTabIndex);
+        tabContentViewport.addView(shownTabContent,new FrameLayout.LayoutParams(-1,-2));
+        gap(card,5);
         arrive(card,1);
     }
+    /** FMV-TAG-YIELD-JELLY-001: each tab has its own real content, never
+     * a recoloured header above the same unchanging list. */
+    private LinearLayout createDictionaryTabContent(int index){
+        LinearLayout content=col();
+        content.setPadding(dp(1),dp(5),dp(1),dp(8));
+        drawerContent=content;
+        drawerRows.clear();
+        if(index==0){
+            insertMeaningRows(content);
+            // Only show actionable lookup failures; never clutter with
+            // "comes from offline dictionary" implementation commentary.
+            if(chinese.trim().isEmpty()&&!lookupStatus.isEmpty()){
+                gap(content,10);
+                content.addView(label(lookupStatus,12,MUTED,false));
+            }
+        }else if(index==1){
+            String free=(english!=null&&!english.trim().isEmpty())?english:backupEnglish;
+            String definitions=!collinsDefinition.isEmpty()?collinsDefinition:
+                    LexiEnglishSenses.mainSource(wiktionaryDefinitions,free,backupEnglish);
+            if(definitions!=null&&!definitions.trim().isEmpty()){
+                addDefinitionSection(definitions);
+                if(!collinsDefinition.isEmpty())
+                    sourceLink("Collins","https://www.collinsdictionary.com/",
+                            "© Collins · licensed online dictionary");
+                else if(!wiktionaryDefinitions.isEmpty())
+                    sourceLink("Wiktionary","https://en.wiktionary.org/wiki/"+
+                            android.net.Uri.encode(word),
+                            "Wiktionary · CC BY-SA / GFDL");
+            }else content.addView(label("暂无英文释义",14,MUTED,false));
+        }else if(index==2){
+            if(examples!=null&&!examples.trim().isEmpty())addExamplesSection();
+            else content.addView(label("暂无双语例句",14,MUTED,false));
+        }else{
+            boolean any=false;
+            if(synonyms!=null&&!synonyms.trim().isEmpty()){
+                extraRow("近义词",synonyms);any=true;
+            }
+            if(antonyms!=null&&!antonyms.trim().isEmpty()){
+                extraRow("反义词",antonyms);any=true;
+            }
+            if(!any)content.addView(label("暂无相关词汇",14,MUTED,false));
+        }
+        return content;
+    }
+    /** Switch content 75ms behind the yielding tabs. The old page floats
+     * upward and fades while the next grows into the same physical viewport.
+     * Height follows actual measured content; no abrupt wrap-content jump. */
+    private void switchDictionaryTab(int selected){
+        dictionaryTabIndex=selected;
+        if(tabContentViewport==null||shownTabContent==null)return;
+        if(tagContentAnimator!=null){
+            ValueAnimator old=tagContentAnimator;tagContentAnimator=null;old.cancel();
+            // Settle previous active view before constructing a new one.
+            tabContentViewport.removeAllViews();
+            shownTabContent.setAlpha(1f);shownTabContent.setTranslationY(0f);
+            tabContentViewport.addView(shownTabContent,new FrameLayout.LayoutParams(-1,-2));
+        }
+        LinearLayout outgoing=shownTabContent;
+        LinearLayout incoming=createDictionaryTabContent(selected);
+        shownTabContent=incoming;
+        FrameLayout stage=tabContentViewport;
+        stage.addView(incoming,new FrameLayout.LayoutParams(-1,-2));
+        if(!ValueAnimator.areAnimatorsEnabled()||stage.getWidth()<=0){
+            stage.removeView(outgoing);
+            incoming.setAlpha(1f);incoming.setTranslationY(0);
+            ViewGroup.LayoutParams lp=stage.getLayoutParams();lp.height=-2;
+            stage.setLayoutParams(lp);
+            return;
+        }
+        int width=stage.getWidth();
+        incoming.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+        int oldHeight=Math.max(dp(48),stage.getHeight());
+        int newHeight=Math.max(dp(48),incoming.getMeasuredHeight());
+        incoming.setAlpha(0f);
+        incoming.setTranslationY(dp(11));
+        ViewGroup.LayoutParams begin=stage.getLayoutParams();
+        begin.height=oldHeight;stage.setLayoutParams(begin);
+        ValueAnimator height=ValueAnimator.ofInt(oldHeight,newHeight);
+        tagContentAnimator=height;
+        height.setStartDelay(70);
+        height.setDuration(310);
+        height.setInterpolator(new PathInterpolator(.19f,.78f,.24f,1f));
+        height.addUpdateListener(a->{
+            if(tagContentAnimator!=height)return;
+            ViewGroup.LayoutParams p=stage.getLayoutParams();
+            p.height=(int)a.getAnimatedValue();stage.setLayoutParams(p);
+        });
+        outgoing.animate().cancel();incoming.animate().cancel();
+        outgoing.animate().alpha(0).translationY(-dp(9))
+                .setStartDelay(75).setDuration(195)
+                .setInterpolator(new PathInterpolator(.2f,.7f,.3f,1f)).start();
+        incoming.animate().alpha(1).translationY(0)
+                .setStartDelay(130).setDuration(250)
+                .setInterpolator(new PathInterpolator(.18f,.78f,.26f,1f)).start();
+        height.addListener(new AnimatorListenerAdapter(){
+            @Override public void onAnimationEnd(Animator a){
+                if(tagContentAnimator!=height)return;
+                tagContentAnimator=null;
+                stage.removeView(outgoing);
+                ViewGroup.LayoutParams p=stage.getLayoutParams();
+                p.height=-2;stage.setLayoutParams(p);
+                incoming.setAlpha(1);incoming.setTranslationY(0);
+            }
+        });
+        height.start();
+    }
+
     private void insertMeaningRows(LinearLayout target){
         List<LexiTextFormat.Sense> senses=LexiTextFormat.senses(chinese);
         if(senses.isEmpty())senses.add(new LexiTextFormat.Sense("","暂无中文释义"));
@@ -583,17 +677,19 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         LinearLayout section=col();
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
         lp.topMargin=dp(14);drawerContent.addView(section,lp);
-        TextView headingView=label(heading,12,PURPLE,true);
-        headingView.setLetterSpacing(.08f);
-        section.addView(headingView);
-        gap(section,10);
+        if(!heading.isEmpty()){
+            TextView headingView=label(heading,12,PURPLE,true);
+            headingView.setLetterSpacing(.08f);
+            section.addView(headingView);
+            gap(section,10);
+        }
         drawerRows.add(section);
         return section;
     }
     private void addDefinitionSection(String content){
         List<LexiEnglishSenses.Sense> meanings=LexiEnglishSenses.parse(content,12);
         if(meanings.isEmpty())return;
-        LinearLayout section=drawerSection("英文释义");
+        LinearLayout section=drawerSection("");
         // One continuous editorial column: POS appears once per group;
         // meanings get distinct numbered lines instead of raw Markdown blobs.
         int visible=Math.min(3,meanings.size());
@@ -694,7 +790,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         return part;
     }
     private void addExamplesSection(){
-        LinearLayout section=drawerSection("例句");
+        LinearLayout section=drawerSection("");
         String[] originals=examples.split("\\n\\n",-1);
         String[] translations=examplesZh==null?new String[0]:examplesZh.split("\\n\\n",-1);
         int shown=0;
@@ -1377,7 +1473,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         examples="";examplesZh="";synonyms="";antonyms="";lookupStatus="";
         wiktionaryDefinitions="";collinsDefinition="";collinsStatus="";exampleSource="";
         tatoebaEntries.clear();
-        baseWord="";drawerExpanded=false;
+        baseWord="";drawerExpanded=false;dictionaryTabIndex=0;
         boolean matched=offlineExact(q);
         if(!matched&&lexDb!=null){
             String base="";
