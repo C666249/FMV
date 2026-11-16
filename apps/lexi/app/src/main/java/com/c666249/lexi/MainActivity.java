@@ -18,6 +18,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.view.HapticFeedbackConstants;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -83,6 +85,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private String baseWord="";
     private SQLiteDatabase userDb,lexDb;
     private TextToSpeech tts;
+    private PronunciationWaveView pronunciationWave;
+    private int pronunciationSerial=0;
     private int tab=0;
     private int pageToken=0;
     private boolean drawerExpanded=false;
@@ -174,6 +178,29 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         tile.setActivated(selected);
     }
 
+    private FrameLayout miniSemanticIcon(int iconRes,String description,boolean active){
+        FrameLayout tile=new FrameLayout(this);
+        tile.setBackground(bordered(active?0xffdcebe0:0xffeff3ed,
+                active?0xffadcbb3:0xffe0e7dc,12));
+        ImageView icon=new ImageView(this);
+        icon.setImageResource(iconRes);icon.setColorFilter(PURPLE);
+        tile.addView(icon,new FrameLayout.LayoutParams(dp(23),dp(23),Gravity.CENTER));
+        tile.setContentDescription(description);
+        tile.setTooltipText(description);
+        tile.setFocusable(true);tile.setClickable(true);
+        attachPress(tile);
+        return tile;
+    }
+    private void iconFeedback(View view){
+        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        view.animate().cancel();
+        view.animate().scaleX(.85f).scaleY(.90f).setDuration(105)
+                .setInterpolator(new PathInterpolator(.22f,.54f,.35f,1f))
+                .withEndAction(()->view.animate().scaleX(1.0f).scaleY(1.0f)
+                    .setDuration(260)
+                    .setInterpolator(new OvershootInterpolator(.45f)).start()).start();
+    }
+
     private void attachPress(View v){
         v.setOnTouchListener((view,e)->{
             switch(e.getActionMasked()){
@@ -216,6 +243,21 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         tts=new TextToSpeech(this,status->{
             if(status==TextToSpeech.SUCCESS&&tts!=null)tts.setLanguage(Locale.US);
         });
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){
+            @Override public void onStart(String id){
+                runOnUiThread(()->{
+                    if(id.equals("lexi_voice_"+pronunciationSerial)&&pronunciationWave!=null)
+                        pronunciationWave.setSpeaking(true);
+                });
+            }
+            @Override public void onDone(String id){
+                runOnUiThread(()->{
+                    if(id.equals("lexi_voice_"+pronunciationSerial)&&pronunciationWave!=null)
+                        pronunciationWave.setSpeaking(false);
+                });
+            }
+            @Override public void onError(String id){onDone(id);}
+        });
         bookRepository=new WordbookRepository(this,userDb,lexDb);
         learningScope=getPreferences(MODE_PRIVATE).getString("lexi_learning_scope",WordbookRepository.CORE);
         createShell();
@@ -236,10 +278,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         LinearLayout brand=col();
         brand.addView(label("lexi",25,INK,true));
         header.addView(brand,new LinearLayout.LayoutParams(0,-2,1f));
-        FrameLayout overlay=iconButton(InkIcon.LAYERS,PURPLE);
-        overlay.setContentDescription("开启悬浮查词");
-        header.addView(overlay,new LinearLayout.LayoutParams(dp(46),dp(46)));
-        overlay.setOnClickListener(v->enableOverlay());
+        // Floating lookup launcher intentionally hidden. It remains available
+        // in future settings without occupying valuable header space.
         scroll=new ScrollView(this);
         scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
@@ -285,6 +325,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         body.removeAllViews();
         saveButton=null;favoriteButton=null;bookActionButton=null;drawer=null;drawerRows.clear();
         entryWordView=null;
+        if(pronunciationWave!=null){pronunciationWave.setSpeaking(false);pronunciationWave=null;}
         if(tab==0)home();
         else if(tab==1)wordbooksScreen();
         else if(tab==2)reviewScreen();
@@ -373,24 +414,55 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         pad(card,19,18,19,18);
         card.setElevation(dp(2));
         body.addView(card,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout hero=row();
-        card.addView(hero,new LinearLayout.LayoutParams(-1,dp(78)));
         LinearLayout identity=col();
-        hero.addView(identity,new LinearLayout.LayoutParams(0,-2,1f));
-        TextView name=label(word,word.length()>17?25:34,INK,true);
+        card.addView(identity,new LinearLayout.LayoutParams(-1,-2));
+        TextView name=label(word,word.length()>16?24:word.length()>12?28:34,INK,true);
         entryWordView=name;
         if(wordMorphActive)name.setAlpha(0f);
-        identity.addView(name);
-        gap(identity,6);
+        identity.addView(name,new LinearLayout.LayoutParams(-1,dp(49)));
+        gap(identity,2);
+        LinearLayout controlRow=row();
+        identity.addView(controlRow,new LinearLayout.LayoutParams(-1,dp(44)));
+        LinearLayout phoneticHit=row();
+        phoneticHit.setGravity(Gravity.CENTER_VERTICAL);
+        phoneticHit.setClickable(true);
+        phoneticHit.setFocusable(true);
+        phoneticHit.setContentDescription("点击音标朗读 "+word);
+        phoneticHit.setTooltipText("点击发音");
         TextView pronunciation=label(ipa==null?"":ipa,14,MUTED,false);
-        identity.addView(pronunciation);
-        FrameLayout speak=iconButton(InkIcon.SPEAKER,PURPLE);
-        speak.setBackground(rounded(0xffe5eee6,17));
-        speak.setContentDescription("播放 "+word+" 的美式发音");
-        hero.addView(speak,new LinearLayout.LayoutParams(dp(50),dp(50)));
-        speak.setOnClickListener(v->{
-            if(tts!=null)tts.speak(word,TextToSpeech.QUEUE_FLUSH,null,"lexi-tts");
+        pronunciation.setSingleLine(true);
+        pronunciation.setEllipsize(TextUtils.TruncateAt.END);
+        phoneticHit.addView(pronunciation,new LinearLayout.LayoutParams(-2,-1));
+        pronunciationWave=new PronunciationWaveView(this);
+        LinearLayout.LayoutParams waveParams=new LinearLayout.LayoutParams(dp(25),dp(29));
+        waveParams.leftMargin=dp(2);
+        phoneticHit.addView(pronunciationWave,waveParams);
+        controlRow.addView(phoneticHit,new LinearLayout.LayoutParams(0,dp(44),1f));
+        phoneticHit.setOnClickListener(v->{
+            v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            if(tts==null)return;
+            pronunciationWave.setSpeaking(true);
+            String utterance="lexi_voice_"+(++pronunciationSerial);
+            int result=tts.speak(word,TextToSpeech.QUEUE_FLUSH,null,utterance);
+            if(result==TextToSpeech.ERROR)pronunciationWave.setSpeaking(false);
         });
+        // The 3 small original SVG paths now live in the former speaker area.
+        saveButton=miniSemanticIcon(R.drawable.lexi_ic_bookmark,
+                has(word,false)?"已加入生词本，点击移除":"加入生词本",has(word,false));
+        bookActionButton=miniSemanticIcon(R.drawable.lexi_ic_books,
+                "收录到自建词书",false);
+        favoriteButton=miniSemanticIcon(R.drawable.lexi_ic_star,
+                has(word,true)?"已收藏，点击取消":"收藏单词",has(word,true));
+        FrameLayout[] controls={saveButton,bookActionButton,favoriteButton};
+        for(int i=0;i<controls.length;i++){
+            LinearLayout.LayoutParams item=new LinearLayout.LayoutParams(dp(39),dp(39));
+            if(i>0)item.leftMargin=dp(5);
+            controlRow.addView(controls[i],item);
+        }
+        saveButton.setOnClickListener(v->{iconFeedback(v);toggle(false);});
+        bookActionButton.setOnClickListener(v->{iconFeedback(v);showSaveToBook(word);});
+        favoriteButton.setOnClickListener(v->{iconFeedback(v);toggle(true);});
+
         gap(card,13);
         View separator=new View(this);separator.setBackgroundColor(0xffdfe3dc);
         card.addView(separator,new LinearLayout.LayoutParams(-1,dp(1)));
@@ -412,26 +484,6 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             gap(card,12);
             card.addView(label(lookupStatus,12,MUTED,false));
         }
-        gap(card,20);
-        LinearLayout actions=row();
-        actions.setGravity(Gravity.CENTER_HORIZONTAL|Gravity.CENTER_VERTICAL);
-        card.addView(actions,new LinearLayout.LayoutParams(-1,dp(56)));
-        saveButton=semanticIcon(R.drawable.lexi_ic_bookmark,
-                has(word,false)?"已加入生词本，点击移除":"加入生词本",has(word,false));
-        favoriteButton=semanticIcon(R.drawable.lexi_ic_star,
-                has(word,true)?"已收藏，点击取消":"收藏单词",has(word,true));
-        bookActionButton=semanticIcon(R.drawable.lexi_ic_books,
-                "添加到自建词书",false);
-        for(int i=0;i<3;i++){
-            FrameLayout control=i==0?saveButton:(i==1?bookActionButton:favoriteButton);
-            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(dp(56),dp(56));
-            if(i>0)p.leftMargin=dp(18);
-            actions.addView(control,p);
-        }
-        saveButton.setOnClickListener(v->toggle(false));
-        bookActionButton.setOnClickListener(v->showSaveToBook(word));
-        favoriteButton.setOnClickListener(v->toggle(true));
-
         gap(card,13);
         View thin=new View(this);thin.setBackgroundColor(0xffe2e5df);
         card.addView(thin,new LinearLayout.LayoutParams(-1,dp(1)));
