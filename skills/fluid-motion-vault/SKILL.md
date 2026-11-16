@@ -51,6 +51,7 @@ metadata:
 - 文件夹打开、标签/便签从文件夹弹出、漂浮碰撞 → `FMV-FOLDER-FLOAT-001`
 - 液位仪表、液体晃动、惯性倾斜、拖动液位 → `FMV-GAUGE-SLOSH-001`
 - 果冻单选、选中项膨胀、邻项让位、胶囊推挤 → `FMV-SELECT-JELLY-001`
+- 词典/卡片详情二级标签：果冻胶囊连续移动、相邻标签真实让位、内容页轻滑联动 → `FMV-TAG-YIELD-JELLY-001`（Lexi v1.11）
 - 橡胶分段选择、可拖拽高亮块、stretch/squash、flick between slots → `FMV-SEG-RUBBER-001`
 - 点阵加载、AI Thinking、3×3/4×4 Loader、带耗时的任务状态 → `FMV-LOAD-LATTICE-001`
 - Todo 清单箭头、Accordion/Disclosure 展开箭头、down-chevron 旋转成 up-chevron → `FMV-DISCLOSURE-TODO-001`
