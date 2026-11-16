@@ -129,7 +129,23 @@ jobs:
           drawable=Path("apps/lexi/app/src/main/res/drawable")
           for name in ("bookmark","books","star","eye","eye_off"):
               assert (drawable/("lexi_ic_"+name+".xml")).is_file(), "Missing VectorDrawable: "+name
-          print("Lexi v1.9 voice-wave / glass book sheet / grouped bilingual examples / immersive card guards passed")
+          sources=(base/"LexiDictionarySources.java").read_text()
+          key_store=(base/"LexiCollinsCredentials.java").read_text()
+          assert "api/rest_v1/page/definition/" in sources, "Wiktionary structured source missing"
+          assert "api.tatoeba.org/v1/sentences" in sources, "Tatoeba v1 bilingual source missing"
+          assert "trans%3Alang=cmn" in sources, "Tatoeba Chinese link filter missing"
+          assert "api.collinsdictionary.com/api/v1/dictionaries/" in sources, "Licensed Collins source missing"
+          assert "String accessKey" in sources and 'setRequestProperty("accessKey",accessKey)' in sources, "Collins gated auth missing"
+          assert "AES/GCM/NoPadding" in key_store and "AndroidKeyStore" in key_store, "Encrypted device-only key storage required"
+          assert "LexiCollinsCredentials.configured(this)" in main, "Never query Collins without local key"
+          assert "showCollinsConfig()" in main and "LexiCollinsCredentials.clear(this)" in main, "Collins controls missing"
+          assert "tatoebaEntries" in main and "wiktionaryDefinitions" in main and "collinsDefinition" in main, "Distinct source displays required"
+          assert 'new ArrayList<>(sources.tatoeba)' in main, "Source-specific attribution required"
+          assert "tatoebaEntries.get(0).url" in main, "Attribution link required"
+          assert "Collins 暂时不可用" in sources, "Failed licensed source must not be presented as connected"
+          assert "collinsDefinition=" not in (base/"WordbookRepository.java").read_text(), "Never persist Collins text in wordbook"
+          assert "userDb.insertWithOnConflict" not in sources and "putString(" not in sources, "Never cache Collins content"
+          print("Lexi v1.10: ECDICT fallback, Wiktionary, Tatoeba and Collins secure source checks passed")
           PY
       - name: Generate offline Chinese dictionary
         run: python3 apps/lexi/scripts/make_dict.py
@@ -210,15 +226,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
-          grep -q "versionCode='11'" dist/package.txt
+          grep -q "versionCode='12'" dist/package.txt
           grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.9.0-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.10.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.9.0-SIGNED-APK
+          name: Lexi-CET6-v1.10.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.9.0-SIGNED.apk
+            dist/Lexi-CET6-v1.10.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
