@@ -9,7 +9,7 @@ import android.view.View;
 /** All control glyphs are drawn geometry, never Unicode text. */
 public final class InkIcon extends View {
     public static final int SEARCH=1,CHEVRON=2,STAR=3,SPEAKER=4,
-            CLOSE=5,PLUS=6,BOOK=7,ARROW=8,CHECK=9,LAYERS=10;
+            CLOSE=5,PLUS=6,BOOK=7,ARROW=8,CHECK=9,LAYERS=10,INFO=11;
     private int kind;
     private int tint;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -74,6 +74,12 @@ public final class InkIcon extends View {
             case LAYERS:
                 canvas.drawRoundRect(-10,-8,10,4,2,2,paint);
                 canvas.drawLine(-9,10,9,10,paint);canvas.drawLine(-9,7,9,7,paint);break;
+            case INFO:
+                canvas.drawCircle(0,0,9.0f,paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(0,-5.2f,1.35f,paint);
+                canvas.drawRoundRect(-1.1f,-1.8f,1.1f,5.8f,1.0f,1.0f,paint);
+                break;
         }
         canvas.restore();
     }
