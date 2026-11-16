@@ -91,6 +91,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private int pageToken=0;
     private boolean drawerExpanded=false;
     private String word="", chinese="", ipa="", english="", examples="", examplesZh="", synonyms="", antonyms="";
+    private String wiktionaryDefinitions="",collinsDefinition="",collinsStatus="",exampleSource="";
+    private final List<LexiDictionarySources.Example> tatoebaEntries=new ArrayList<>();
     private String backupEnglish="";
     private boolean searchOpen=false;
     private FrameLayout historyShell;
@@ -1188,6 +1190,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         rememberSearch(q);
         word=q;chinese="";ipa="";backupEnglish="";english="";
         examples="";examplesZh="";synonyms="";antonyms="";lookupStatus="";
+        wiktionaryDefinitions="";collinsDefinition="";collinsStatus="";exampleSource="";
+        tatoebaEntries.clear();
         baseWord="";drawerExpanded=false;
         boolean matched=offlineExact(q);
         if(!matched&&lexDb!=null){
@@ -1289,15 +1293,47 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             }catch(Exception exception){
                 networkError="在线补充连接失败，离线中文词义仍可正常使用";
             }
+            LexiDictionarySources.Result sources=new LexiDictionarySources.Result();
+            // Independent online providers do not gate the offline Chinese result.
+            LexiDictionarySources.wiktionary(searched,sources);
+            LexiDictionarySources.tatoeba(searched,sources);
+            if(LexiCollinsCredentials.configured(this))
+                LexiDictionarySources.collins(searched,
+                        LexiCollinsCredentials.readKey(this),
+                        LexiCollinsCredentials.code(this),sources);
+            if(!sources.tatoeba.isEmpty()){
+                // Use only existing human-linked bilingual pairs; no guessed
+                // translations and no machine translation charge in this path.
+                StringBuilder pairedEn=new StringBuilder(),pairedZh=new StringBuilder();
+                for(LexiDictionarySources.Example pair:sources.tatoeba){
+                    if(pairedEn.length()>0){pairedEn.append("\n\n");pairedZh.append("\n\n");}
+                    pairedEn.append(pair.en);pairedZh.append(pair.zh);
+                }
+                ex=pairedEn.toString();
+            }
             // Only translate examples actually shown to the learner; cache
             // successful public dictionary examples to avoid repeated quota use.
             StringBuilder translatedExamples=new StringBuilder();
-            String[] sentences=ex.split("\\n\\n",-1);
-            for(int k=0;k<sentences.length&&k<4;k++){
-                if(k>0)translatedExamples.append("\n\n");
-                translatedExamples.append(translateExample(sentences[k]));
+            if(!sources.tatoeba.isEmpty()){
+                for(LexiDictionarySources.Example pair:sources.tatoeba){
+                    if(translatedExamples.length()>0)translatedExamples.append("\n\n");
+                    translatedExamples.append(pair.zh);
+                }
+            }else{
+                String[] sentences=ex.split("\\n\\n",-1);
+                for(int k=0;k<sentences.length&&k<4;k++){
+                    if(k>0)translatedExamples.append("\n\n");
+                    translatedExamples.append(translateExample(sentences[k]));
+                }
             }
             String resultZh=translatedExamples.toString();
+            String resultExampleSource=!sources.tatoeba.isEmpty()?
+                    "Tatoeba · 人工配对的中英例句":"Free Dictionary API · 机器译文";
+            String resultWiktionary=sources.wiktionaryDefinitions;
+            String resultCollins=sources.collinsDefinition;
+            String resultCollinsStatus=sources.collinsStatus;
+            List<LexiDictionarySources.Example> resultsTatoeba=
+                    new ArrayList<>(sources.tatoeba);
             String resultEn=en,resultEx=ex,resultSyn=syn,resultAnt=ant,resultPh=ph;
             String error=networkError;
             runOnUiThread(()->{
@@ -1307,6 +1343,11 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 if(!resultSyn.isEmpty())synonyms=resultSyn;
                 if(!resultAnt.isEmpty())antonyms=resultAnt;
                 if(!resultPh.isEmpty())ipa=resultPh;
+                wiktionaryDefinitions=resultWiktionary;
+                collinsDefinition=resultCollins;
+                collinsStatus=resultCollinsStatus;
+                tatoebaEntries.clear();tatoebaEntries.addAll(resultsTatoeba);
+                if(!resultEx.isEmpty())exampleSource=resultExampleSource;
                 if(!error.isEmpty())lookupStatus=error;
                 if(!error.isEmpty()&&chinese.startsWith("这条词汇"))lookupStatus=error+"，请核对拼写";
                 if(tab==0){
