@@ -899,6 +899,21 @@
       "motion": "skills/fluid-motion-vault/references/motion/wordbook-ripple-mask.md",
       "code": [],
       "keywords": "水波 切换 词书 遮蔽条 显示隐藏 波纹 渐变 ripple mask"
+    },
+    {
+      "id": "FMV-GLASS-ORIGIN-SHEET-001",
+      "name": "从点击原点生长的真实玻璃输入纸幕",
+      "en": "Origin-Growing Real-Blur Glass Form Sheet",
+      "origin": "Lexi v1.9.0 / user demand for Wenku motion AND true glass",
+      "family": "motion",
+      "platforms": [
+        "Android View",
+        "Android 12+ RenderEffect"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/glass-origin-sheet.md",
+      "code": [],
+      "keywords": "玻璃 真模糊 glass blur RenderEffect 输入 词书 新建 从点击位置 生长 级项逐联 起点卡片 温和收回"
     }
   ]
 }
