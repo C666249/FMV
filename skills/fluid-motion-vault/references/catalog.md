@@ -48,6 +48,10 @@ Fluid Motion Vault 现在分为两类：
 别名：JellyRadio、果冻单选、spring radio chips。  
 读取：[motion/jelly-radio.md](motion/jelly-radio.md)
 
+### 果冻 Tab 子分支 · FMV-TAB-GLASS-GEL-001「玻璃凝片果冻 Tab」
+原例：GlassMatch 六级阅读静态网页；**共享玻璃高亮片平移 + 非对称圆角果冻形变 + 图标上浮 + 内容微滑入**。不是 Jelly Radio 的真实邻项推挤，也不是 GooeyNav 粒子融合。  
+读取：[motion/glassmatch-glass-gel-tab.md](motion/glassmatch-glass-gel-tab.md) · [GlassMatch 源码](https://github.com/C666249/study-hub/blob/master/glassmatch/index.html)。
+
 ## FMV-DISCLOSURE-TODO-001 · Todo 弹性展开箭头（Todo Disclosure Chevron）
 别名：Todo Chevron、清单展开箭头、Accordion Arrow、Disclosure Arrow、下箭头旋转上箭头。  
 **唯一合规方案：Nexa 双线几何 Chevron，中心旋转，禁止字符图标。** 读取：[motion/todo-disclosure-chevron.md](motion/todo-disclosure-chevron.md) · [Icon Policy](icon-policy.md)
