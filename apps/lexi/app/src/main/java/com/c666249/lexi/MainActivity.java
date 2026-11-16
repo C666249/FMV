@@ -1436,6 +1436,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     new ArrayList<>(sources.tatoeba);
             String resultEn=en,resultEx=ex,resultSyn=syn,resultAnt=ant,resultPh=ph;
             String error=networkError;
+            if(!resultWiktionary.isEmpty()||!resultCollins.isEmpty()||
+                    !sources.tatoeba.isEmpty())error="";
+            String resolvedError=error;
             runOnUiThread(()->{
                 if(isFinishing()||!searched.equals(word))return;
                 if(!resultEn.isEmpty())english=resultEn;
@@ -1448,8 +1451,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 collinsStatus=resultCollinsStatus;
                 tatoebaEntries.clear();tatoebaEntries.addAll(resultsTatoeba);
                 if(!resultEx.isEmpty())exampleSource=resultExampleSource;
-                if(!error.isEmpty())lookupStatus=error;
-                if(!error.isEmpty()&&chinese.startsWith("这条词汇"))lookupStatus=error+"，请核对拼写";
+                if(!resolvedError.isEmpty())lookupStatus=resolvedError;
+                if(!resolvedError.isEmpty()&&chinese.startsWith("这条词汇"))
+                    lookupStatus=resolvedError+"，请核对拼写";
                 if(tab==0){
                     int y=scroll.getScrollY();renderPage();
                     scroll.post(()->scroll.scrollTo(0,y));
