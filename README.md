@@ -10,6 +10,11 @@
 
 单 HTML，嵌入组件目录，可下载后离线打开。支持分类检索、微缩动效原理预览、一键复制 FMV 编号调用语句、查看源码/平台/移植状态。**每次动效资源提交到 GitHub main，Actions 自动重建 HTML 并回写主分支**，无需人工维护列表；本地已下载的副本不会自动联网刷新。只把可用 Web 实现标为有源码，Android 纯规范条目展示为原理示意。
 
+## 新收录 · GlassMatch 玻璃凝片果冻 Tab
+
+- **FMV-TAB-GLASS-GEL-001 · 玻璃凝片果冻 Tab / Glass Gel Slider Dock**：归入果冻 Tab 子分支。一个共享的玻璃高亮片跨选项滑行，经过非对称圆角轻微凝胶变形；选中图标上浮，内容同步微滑入。**没有真正推动邻项**，不同于 Jelly Radio / FlowLedger Thumb 的算法。参见 [FMV 动效说明与源码索引](skills/fluid-motion-vault/references/motion/glassmatch-glass-gel-tab.md)。
+- **Lexi 搜索误用提醒**：已有的 `FMV-SEARCH-GROW-CASCADE-001` 规范正确规定紧凑浮层右入、历史撑开抽屉、逐项回卷和单词文字飞向详情；不能用整页右滑或矩形卡片缩放冒充。
+
 ## FMV 新案例 · V21 响应式图表不重叠
 
 - [真实经验与验收清单](design/web/cases/chicago-2011-v21-responsive.md) · [可调宽度演示](examples/responsive-viz/index.html) · [CSS 模块](packages/web/responsive-viz.css)。
