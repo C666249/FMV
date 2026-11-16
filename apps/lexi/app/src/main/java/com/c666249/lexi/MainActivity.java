@@ -90,7 +90,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private int tab=0;
     private int pageToken=0;
     private boolean drawerExpanded=false;
-    private String word="", chinese="", ipa="", english="", examples="", synonyms="", antonyms="";
+    private String word="", chinese="", ipa="", english="", examples="", examplesZh="", synonyms="", antonyms="";
     private String backupEnglish="";
     private boolean searchOpen=false;
     private FrameLayout historyShell;
@@ -229,6 +229,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         userDb=openOrCreateDatabase("lexi_user.db",MODE_PRIVATE,null);
         userDb.execSQL("CREATE TABLE IF NOT EXISTS words(word TEXT PRIMARY KEY,meaning TEXT,ipa TEXT,saved INTEGER DEFAULT 0,favorite INTEGER DEFAULT 0,updated INTEGER)");
         userDb.execSQL("CREATE TABLE IF NOT EXISTS search_history(term TEXT PRIMARY KEY COLLATE NOCASE, visited INTEGER NOT NULL)");
+        userDb.execSQL("CREATE TABLE IF NOT EXISTS lexi_sentence_zh(sentence TEXT PRIMARY KEY, translation TEXT NOT NULL)");
         try{
             File dbfile=new File(getFilesDir(),"offline_v2.db");
             if(!dbfile.exists()){
@@ -546,25 +547,90 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private void buildExtraRows(){
         if(drawerContent==null)return;
         drawerContent.removeAllViews();drawerRows.clear();
-        String en=(english!=null&&!english.trim().isEmpty())?english:backupEnglish;
-        extraRow("英文解释",en==null||en.isEmpty()?"暂无补充英文释义":en);
-        if(examples!=null&&!examples.trim().isEmpty())extraRow("例句",examples);
+        String definitions=(english!=null&&!english.trim().isEmpty())?english:backupEnglish;
+        if(definitions!=null&&!definitions.trim().isEmpty())
+            addDefinitionSection(definitions);
+        else extraRow("英文解释","词典暂未提供英文释义");
+        if(examples!=null&&!examples.trim().isEmpty())addExamplesSection();
         if(synonyms!=null&&!synonyms.trim().isEmpty())extraRow("近义词",synonyms);
         if(antonyms!=null&&!antonyms.trim().isEmpty())extraRow("反义词",antonyms);
     }
+    private LinearLayout drawerSection(String heading){
+        LinearLayout section=col();
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
+        lp.topMargin=dp(14);drawerContent.addView(section,lp);
+        TextView headingView=label(heading,12,PURPLE,true);
+        headingView.setLetterSpacing(.08f);
+        section.addView(headingView);
+        gap(section,10);
+        drawerRows.add(section);
+        return section;
+    }
+    private void addDefinitionSection(String content){
+        LinearLayout section=drawerSection("英文解释");
+        String[] lines=LexiTextFormat.decode(content).split("\n");
+        int n=0;
+        for(String raw:lines){
+            String line=raw.trim();
+            if(line.isEmpty())continue;
+            String pos="";
+            int pivot=line.indexOf(" · ");
+            if(pivot>0&&pivot<32){pos=line.substring(0,pivot).trim();
+                line=line.substring(pivot+3).trim();}
+            LinearLayout entry=col();
+            entry.setBackground(rounded(n%2==0?0xfff5f7f2:0xfffafaf7,12));
+            pad(entry,12,9,12,10);
+            LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);
+            if(n>0)ep.topMargin=dp(7);section.addView(entry,ep);
+            if(!pos.isEmpty()){
+                TextView tag=label(pos.toUpperCase(Locale.ROOT),10,PURPLE,true);
+                entry.addView(tag);gap(entry,4);
+            }
+            entry.addView(LexiMarkdown.create(this,LexiTextFormat.markdown(line),INK),
+                    new LinearLayout.LayoutParams(-1,-2));
+            n++;
+            if(n>=8)break;
+        }
+    }
+    private void addExamplesSection(){
+        LinearLayout section=drawerSection("例句");
+        String[] originals=examples.split("\\n\\n",-1);
+        String[] translations=examplesZh==null?new String[0]:examplesZh.split("\\n\\n",-1);
+        int shown=0;
+        for(int i=0;i<originals.length&&shown<5;i++){
+            String englishSentence=LexiTextFormat.decode(originals[i]).trim();
+            if(englishSentence.isEmpty())continue;
+            LinearLayout entry=row();
+            entry.setGravity(Gravity.TOP);
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
+            if(shown>0)params.topMargin=dp(13);
+            section.addView(entry,params);
+            TextView number=label(String.format(Locale.ROOT,"%02d",shown+1),11,PURPLE,true);
+            LinearLayout.LayoutParams num=new LinearLayout.LayoutParams(dp(31),dp(29));
+            entry.addView(number,num);
+            LinearLayout stack=col();
+            entry.addView(stack,new LinearLayout.LayoutParams(0,-2,1));
+            TextView original=label(englishSentence,14,INK,true);
+            original.setGravity(Gravity.TOP);original.setLineSpacing(dp(4),1f);
+            stack.addView(original);
+            gap(stack,7);
+            String zh=i<translations.length?LexiTextFormat.decode(translations[i]).trim():"";
+            if(zh.isEmpty())zh="中文翻译暂不可用";
+            TextView chineseText=label(zh,13,zh.equals("中文翻译暂不可用")?MUTED:0xff536d5b,false);
+            chineseText.setGravity(Gravity.TOP);chineseText.setLineSpacing(dp(3),1f);
+            stack.addView(chineseText);
+            shown++;
+        }
+        if(shown>0){
+            gap(section,7);
+            section.addView(label("中文译文来自在线翻译服务，供理解参考",10,MUTED,false));
+        }
+    }
     private void extraRow(String title,String value){
         if(drawerContent==null)return;
-        LinearLayout item=col();
-        pad(item,6,11,6,9);
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
-        p.topMargin=dp(3);drawerContent.addView(item,p);
-        item.addView(label(title,12,PURPLE,true));gap(item,7);
-        View markdown=LexiMarkdown.create(this,LexiTextFormat.markdown(value),INK);
-        item.addView(markdown,new LinearLayout.LayoutParams(-1,-2));
-        View rule=new View(this);rule.setBackgroundColor(0xffe3e5dd);
-        LinearLayout.LayoutParams ruleParams=new LinearLayout.LayoutParams(-1,dp(1));
-        ruleParams.topMargin=dp(12);item.addView(rule,ruleParams);
-        drawerRows.add(item);
+        LinearLayout section=drawerSection(title);
+        section.addView(LexiMarkdown.create(this,LexiTextFormat.markdown(value),INK),
+                new LinearLayout.LayoutParams(-1,-2));
     }
     /**
      * Measured drawer: animate actual height from the presentation height.
@@ -1121,7 +1187,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         if(drawerAnimator!=null){ValueAnimator previous=drawerAnimator;drawerAnimator=null;previous.cancel();}
         rememberSearch(q);
         word=q;chinese="";ipa="";backupEnglish="";english="";
-        examples="";synonyms="";antonyms="";lookupStatus="";
+        examples="";examplesZh="";synonyms="";antonyms="";lookupStatus="";
         baseWord="";drawerExpanded=false;
         boolean matched=offlineExact(q);
         if(!matched&&lexDb!=null){
@@ -1223,12 +1289,21 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             }catch(Exception exception){
                 networkError="在线补充连接失败，离线中文词义仍可正常使用";
             }
+            // Only translate examples actually shown to the learner; cache
+            // successful public dictionary examples to avoid repeated quota use.
+            StringBuilder translatedExamples=new StringBuilder();
+            String[] sentences=ex.split("\\n\\n",-1);
+            for(int k=0;k<sentences.length&&k<4;k++){
+                if(k>0)translatedExamples.append("\n\n");
+                translatedExamples.append(translateExample(sentences[k]));
+            }
+            String resultZh=translatedExamples.toString();
             String resultEn=en,resultEx=ex,resultSyn=syn,resultAnt=ant,resultPh=ph;
             String error=networkError;
             runOnUiThread(()->{
                 if(isFinishing()||!searched.equals(word))return;
                 if(!resultEn.isEmpty())english=resultEn;
-                if(!resultEx.isEmpty())examples=resultEx;
+                if(!resultEx.isEmpty()){examples=resultEx;examplesZh=resultZh;}
                 if(!resultSyn.isEmpty())synonyms=resultSyn;
                 if(!resultAnt.isEmpty())antonyms=resultAnt;
                 if(!resultPh.isEmpty())ipa=resultPh;
@@ -1241,6 +1316,44 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             });
         },"LexiFreeDictionary").start();
     }
+    private String translateExample(String sentence){
+        String clean=sentence==null?"":sentence.trim();
+        if(clean.isEmpty()||clean.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>440)
+            return "";
+        try(Cursor c=userDb.rawQuery(
+                "SELECT translation FROM lexi_sentence_zh WHERE sentence=?",
+                new String[]{clean})){
+            if(c.moveToFirst())return c.getString(0);
+        }catch(Exception ignored){}
+        HttpURLConnection connection=null;
+        try{
+            String request="https://api.mymemory.translated.net/get?q="+
+                    URLEncoder.encode(clean,"UTF-8")+"&langpair=en%7Czh-CN";
+            connection=(HttpURLConnection)new URL(request).openConnection();
+            connection.setConnectTimeout(2800);connection.setReadTimeout(3400);
+            connection.setRequestProperty("Accept","application/json");
+            connection.setRequestProperty("User-Agent","Lexi-CET6/1.9");
+            if(connection.getResponseCode()!=200)return "";
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            try(InputStream in=connection.getInputStream()){
+                byte[] chunk=new byte[2048];int n;
+                while((n=in.read(chunk))!=-1&&bytes.size()<12000)bytes.write(chunk,0,n);
+            }
+            JSONObject result=new JSONObject(bytes.toString("UTF-8"));
+            if(result.optInt("responseStatus",0)!=200)return "";
+            JSONObject data=result.optJSONObject("responseData");
+            String zh=data==null?"":LexiTextFormat.decode(data.optString("translatedText",""));
+            // Filter error messages and English fallbacks, never pretend they are Chinese.
+            if(!zh.matches("(?s).*[\\u3400-\\u9fff].*"))return "";
+            ContentValues values=new ContentValues();
+            values.put("sentence",clean);values.put("translation",zh);
+            userDb.insertWithOnConflict("lexi_sentence_zh",null,values,
+                    SQLiteDatabase.CONFLICT_REPLACE);
+            return zh;
+        }catch(Exception ignored){return "";}
+        finally{if(connection!=null)connection.disconnect();}
+    }
+
     private static void appendUnique(StringBuilder sb,JSONArray arr){
         if(arr==null)return;
         for(int i=0;i<Math.min(arr.length(),4)&&sb.length()<125;i++){
