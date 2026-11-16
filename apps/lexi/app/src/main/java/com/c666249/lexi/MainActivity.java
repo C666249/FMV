@@ -653,7 +653,10 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         }
     }
     private void sourceLink(String text,String url){
-        LinearLayout block=drawerSection("");
+        LinearLayout block=col();
+        LinearLayout.LayoutParams blp=new LinearLayout.LayoutParams(-1,-2);
+        blp.topMargin=dp(5);drawerContent.addView(block,blp);
+        drawerRows.add(block);
         TextView link=label(text,11,MUTED,false);
         link.setClickable(true);link.setContentDescription("查看词典来源 "+text);
         block.addView(link);
