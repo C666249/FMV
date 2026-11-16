@@ -494,6 +494,15 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         card.addView(disclosure,new LinearLayout.LayoutParams(-1,dp(48)));
         TextView disclosureText=label("英文释义 · 例句",14,INK,true);
         disclosure.addView(disclosureText,new LinearLayout.LayoutParams(0,-1,1f));
+        FrameLayout sourceAction=new FrameLayout(this);
+        sourceAction.setContentDescription("词典设置");
+        sourceAction.setTooltipText("词典设置");
+        sourceAction.setClickable(true);
+        sourceAction.setFocusable(true);
+        InkIcon info=new InkIcon(this,InkIcon.INFO,PURPLE);
+        sourceAction.addView(info,new FrameLayout.LayoutParams(dp(32),dp(32),Gravity.CENTER));
+        disclosure.addView(sourceAction,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        sourceAction.setOnClickListener(v->showCollinsConfig());
         drawerArrow=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
         disclosure.addView(drawerArrow,new LinearLayout.LayoutParams(dp(42),dp(42)));
         disclosure.setClickable(true);attachPress(disclosure);
@@ -549,27 +558,26 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private void buildExtraRows(){
         if(drawerContent==null)return;
         drawerContent.removeAllViews();drawerRows.clear();
-        String definitions=(english!=null&&!english.trim().isEmpty())?english:backupEnglish;
-        if(definitions!=null&&!definitions.trim().isEmpty())
+        // Show ONE primary English dictionary at a time. Previous versions
+        // appended Wiktionary after Free Dictionary, doubling identical senses.
+        String free=(english!=null&&!english.trim().isEmpty())?english:backupEnglish;
+        String definitions=!collinsDefinition.isEmpty()?collinsDefinition:
+                LexiEnglishSenses.mainSource(wiktionaryDefinitions,free,backupEnglish);
+        if(definitions!=null&&!definitions.trim().isEmpty()){
             addDefinitionSection(definitions);
-        else extraRow("英文解释","词典暂未提供英文释义");
+            if(!collinsDefinition.isEmpty())
+                sourceLink("Collins","https://www.collinsdictionary.com/",
+                        "© Collins · licensed online dictionary");
+            else if(!wiktionaryDefinitions.isEmpty())
+                sourceLink("Wiktionary","https://en.wiktionary.org/wiki/"+
+                        android.net.Uri.encode(word),
+                        "Wiktionary · CC BY-SA / GFDL");
+        }else extraRow("英文释义","暂无相关义项");
         if(examples!=null&&!examples.trim().isEmpty())addExamplesSection();
         if(synonyms!=null&&!synonyms.trim().isEmpty())extraRow("近义词",synonyms);
         if(antonyms!=null&&!antonyms.trim().isEmpty())extraRow("反义词",antonyms);
-        if(!wiktionaryDefinitions.isEmpty()){
-            extraRow("Wiktionary · 结构化义项",wiktionaryDefinitions);
-            sourceLink("来自 Wiktionary · CC BY-SA / GFDL",
-                    "https://en.wiktionary.org/wiki/"+word);
-        }
-        if(!collinsDefinition.isEmpty()){
-            extraRow("Collins · 在线授权释义",collinsDefinition);
-            sourceLink("© Collins · 不保存或离线缓存",
-                    "https://www.collinsdictionary.com/");
-        }else if(!collinsStatus.isEmpty()){
-            LinearLayout section=drawerSection("Collins");
-            section.addView(label(collinsStatus,12,MUTED,false));
-        }
-        addDictionarySourcesSettings();
+        // API status and credentials belong to the small source settings
+        // icon, not inside the word's learning content.
     }
     private LinearLayout drawerSection(String heading){
         LinearLayout section=col();
@@ -583,30 +591,107 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         return section;
     }
     private void addDefinitionSection(String content){
-        LinearLayout section=drawerSection("英文解释");
-        String[] lines=LexiTextFormat.decode(content).split("\n");
-        int n=0;
-        for(String raw:lines){
-            String line=raw.trim();
-            if(line.isEmpty())continue;
-            String pos="";
-            int pivot=line.indexOf(" · ");
-            if(pivot>0&&pivot<32){pos=line.substring(0,pivot).trim();
-                line=line.substring(pivot+3).trim();}
-            LinearLayout entry=col();
-            entry.setBackground(rounded(n%2==0?0xfff5f7f2:0xfffafaf7,12));
-            pad(entry,12,9,12,10);
-            LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);
-            if(n>0)ep.topMargin=dp(7);section.addView(entry,ep);
-            if(!pos.isEmpty()){
-                TextView tag=label(pos.toUpperCase(Locale.ROOT),10,PURPLE,true);
-                entry.addView(tag);gap(entry,4);
-            }
-            entry.addView(LexiMarkdown.create(this,LexiTextFormat.markdown(line),INK),
-                    new LinearLayout.LayoutParams(-1,-2));
-            n++;
-            if(n>=8)break;
+        List<LexiEnglishSenses.Sense> meanings=LexiEnglishSenses.parse(content,12);
+        if(meanings.isEmpty())return;
+        LinearLayout section=drawerSection("英文释义");
+        // One continuous editorial column: POS appears once per group;
+        // meanings get distinct numbered lines instead of raw Markdown blobs.
+        int visible=Math.min(3,meanings.size());
+        String lastPart=renderEnglishSenseRows(section,meanings,0,visible,"");
+        if(meanings.size()>visible){
+            LinearLayout extra=col();
+            extra.setClipChildren(true);extra.setClipToPadding(true);
+            section.addView(extra,new LinearLayout.LayoutParams(-1,0));
+            renderEnglishSenseRows(extra,meanings,visible,meanings.size(),lastPart);
+            int remaining=meanings.size()-visible;
+            LinearLayout reveal=row();
+            reveal.setGravity(Gravity.CENTER_VERTICAL|Gravity.RIGHT);
+            LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,dp(43));
+            rp.topMargin=dp(7);section.addView(reveal,rp);
+            TextView toggle=label("更多义项  "+remaining,12,PURPLE,true);
+            toggle.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+            reveal.addView(toggle);
+            InkIcon arrow=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
+            reveal.addView(arrow,new LinearLayout.LayoutParams(dp(30),dp(30)));
+            reveal.setClickable(true);reveal.setFocusable(true);
+            reveal.setContentDescription("展开剩余"+remaining+"个英文义项");
+            attachPress(reveal);
+            final boolean[] showing={false};
+            final ValueAnimator[] active={null};
+            reveal.setOnClickListener(v->{
+                if(active[0]!=null)active[0].cancel();
+                int begin=extra.getHeight();
+                int width=extra.getWidth()>0?extra.getWidth():
+                        Math.max(100,section.getWidth());
+                extra.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+                int all=extra.getMeasuredHeight();
+                boolean open=!showing[0];showing[0]=open;
+                toggle.setText(open?"收起义项":"更多义项  "+remaining);
+                reveal.setContentDescription(open?"收起其余英文义项":"展开剩余"+remaining+"个英文义项");
+                arrow.animate().rotation(open?180:0).setDuration(310)
+                        .setInterpolator(new PathInterpolator(.23f,.8f,.25f,1f)).start();
+                if(!ValueAnimator.areAnimatorsEnabled()){
+                    extra.getLayoutParams().height=open?-2:0;
+                    extra.requestLayout();return;
+                }
+                ValueAnimator animator=ValueAnimator.ofInt(begin,open?all:0);
+                active[0]=animator;animator.setDuration(open?400:310);
+                animator.setInterpolator(new PathInterpolator(.2f,.75f,.25f,1f));
+                animator.addUpdateListener(vv->{
+                    ViewGroup.LayoutParams params=extra.getLayoutParams();
+                    params.height=(int)vv.getAnimatedValue();extra.setLayoutParams(params);
+                });
+                animator.addListener(new AnimatorListenerAdapter(){
+                    @Override public void onAnimationEnd(Animator ignored){
+                        if(active[0]!=animator)return;
+                        ViewGroup.LayoutParams p=extra.getLayoutParams();
+                        p.height=showing[0]?-2:0;extra.setLayoutParams(p);
+                        active[0]=null;
+                    }
+                });
+                animator.start();
+            });
         }
+    }
+    private String renderEnglishSenseRows(LinearLayout parent,
+            List<LexiEnglishSenses.Sense> meanings,int first,int end,String previousPart){
+        String part=previousPart;
+        for(int i=first;i<end;i++){
+            LexiEnglishSenses.Sense sense=meanings.get(i);
+            if(!sense.part.isEmpty()&&!sense.part.equalsIgnoreCase(part)){
+                LinearLayout partRow=row();
+                LinearLayout.LayoutParams partP=new LinearLayout.LayoutParams(-1,dp(30));
+                if(i!=0)partP.topMargin=dp(9);
+                parent.addView(partRow,partP);
+                TextView tag=label(sense.part,11,PURPLE,true);
+                tag.setGravity(Gravity.CENTER);
+                tag.setBackground(rounded(0xffe5eee5,8));
+                partRow.addView(tag,new LinearLayout.LayoutParams(dp(48),dp(27)));
+                part= sense.part;
+            }
+            LinearLayout senseRow=row();
+            senseRow.setGravity(Gravity.TOP|Gravity.LEFT);
+            LinearLayout.LayoutParams rowP=new LinearLayout.LayoutParams(-1,-2);
+            rowP.topMargin=dp(7);parent.addView(senseRow,rowP);
+            TextView number=label(String.format(Locale.ROOT,"%02d",i+1),11,0xff8ca899,true);
+            number.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
+            senseRow.addView(number,new LinearLayout.LayoutParams(dp(34),dp(27)));
+            LinearLayout definition=col();
+            LinearLayout.LayoutParams definitionP=new LinearLayout.LayoutParams(0,-2,1);
+            definitionP.leftMargin=dp(4);senseRow.addView(definition,definitionP);
+            definition.addView(LexiMarkdown.create(this,
+                    LexiTextFormat.markdown(sense.text),INK),
+                    new LinearLayout.LayoutParams(-1,-2));
+            if(i<end-1){
+                View divider=new View(this);
+                divider.setBackgroundColor(0xffe5e9e2);
+                LinearLayout.LayoutParams line=new LinearLayout.LayoutParams(-1,dp(1));
+                line.topMargin=dp(9);
+                parent.addView(divider,line);
+            }
+        }
+        return part;
     }
     private void addExamplesSection(){
         LinearLayout section=drawerSection("例句");
@@ -638,11 +723,10 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             shown++;
         }
         if(shown>0){
-            gap(section,7);
-            section.addView(label(exampleSource.isEmpty()?"例句来自在线词典":exampleSource,
-                    10,MUTED,false));
+            gap(section,6);
             if(!tatoebaEntries.isEmpty()){
-                TextView credit=label("查看 Tatoeba 原句与作者 · 保留原始译文来源",11,PURPLE,false);
+                TextView credit=label("Tatoeba",11,MUTED,false);
+                credit.setContentDescription("Tatoeba · CC BY 2.0 FR，查看句子来源");
                 credit.setClickable(true);section.addView(credit);
                 credit.setOnClickListener(v->{
                     try{startActivity(new Intent(Intent.ACTION_VIEW,
@@ -652,13 +736,14 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             }
         }
     }
-    private void sourceLink(String text,String url){
+    private void sourceLink(String text,String url,String accessibility){
         LinearLayout block=col();
         LinearLayout.LayoutParams blp=new LinearLayout.LayoutParams(-1,-2);
         blp.topMargin=dp(5);drawerContent.addView(block,blp);
         drawerRows.add(block);
         TextView link=label(text,11,MUTED,false);
-        link.setClickable(true);link.setContentDescription("查看词典来源 "+text);
+        link.setClickable(true);
+        link.setContentDescription(accessibility+"，查看原始词条");
         block.addView(link);
         link.setOnClickListener(v->{
             try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
