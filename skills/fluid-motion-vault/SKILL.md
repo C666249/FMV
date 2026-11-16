@@ -45,6 +45,7 @@ metadata:
 - 输入框里的词/书本封面/任务条等视觉上同一个对象跨页面移动并生长到详情，不瞬间消失换节点 → `FMV-HERO-CONTINUITY-001`
 - 搜索小幕布从右进入，自身高度跟历史真实抽屉生长；级联逐项出现、倒序收回；返回按层级处理 → `FMV-SEARCH-GROW-CASCADE-001`
 - 右上小玻璃胶囊从点击处生长成词书/范围选择列表、子项依次出现、选中逆序收回 → `FMV-SCOPE-GLASS-CASCADE-001`（Lexi）
+- 新建词书/输入表单以点击点为原点生长，Android12+ 背景真实 RenderEffect 模糊，渐变高光玻璃材质和子项级联 → `FMV-GLASS-ORIGIN-SHEET-001`（Lexi v1.9）
 - 数字上下滚动、机械里程表、KPI 数字滚轮 → `FMV-NUM-COUNTER-001`
 - 层级菜单、树状导航、分支线展开、选中路径描边 → `FMV-MENU-BRANCH-001`
 - 文件夹打开、标签/便签从文件夹弹出、漂浮碰撞 → `FMV-FOLDER-FLOAT-001`
