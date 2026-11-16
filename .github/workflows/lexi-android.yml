@@ -44,6 +44,16 @@ jobs:
             apps/lexi/app/src/main/java/com/c666249/lexi/LexiTextFormat.java \
             apps/lexi/tests/LexiTextFormatTest.java
           java -cp "$RUNNER_TEMP/lexi-format-tests" com.c666249.lexi.LexiTextFormatTest
+      - name: Verify FMV yielding jelly tab geometry
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lexi-yield-tests"
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/lexi-yield-tests" \
+            apps/lexi/app/src/main/java/com/c666249/lexi/YieldJellyGeometry.java \
+            apps/lexi/tests/YieldJellyGeometryTest.java
+          java -cp "$RUNNER_TEMP/lexi-yield-tests" com.c666249.lexi.YieldJellyGeometryTest
+
       - name: Check no Unicode glyph controls
         shell: bash
         run: |
@@ -114,7 +124,7 @@ jobs:
           assert "custom_book_words" in books and "custom_books" in books, "Custom wordbooks persistence missing"
           assert "cet6_core_1400.txt" in books, "Offline default wordbook not loaded"
           assert "heightAnimator" in glass and "setStartDelay(105L+i*42L)" in glass, "Cascade glass expansion missing"
-          assert "insertMeaningRows(card)" in main and "lexi_ic_bookmark" in main, "Dictionary editorial icons missing"
+          assert "insertMeaningRows(content)" in main and "lexi_ic_bookmark" in main, "Dictionary editorial icons missing"
           assert all(x in main for x in ["lexi_ic_bookmark","lexi_ic_books","lexi_ic_star"]), "Three vector action glyphs required"
           assert "saveButton.setText(" not in main and "favoriteButton.setText(" not in main, "Text-heavy action bars forbidden"
           assert "LexiTextFormat.senses(chinese)" in main and "LexiTextFormat.decode" in main, "POS/escape normalization required"
@@ -145,7 +155,19 @@ jobs:
           assert "Collins 暂时不可用" in sources, "Failed licensed source must not be presented as connected"
           assert "collinsDefinition=" not in (base/"WordbookRepository.java").read_text(), "Never persist Collins text in wordbook"
           assert "userDb.insertWithOnConflict" not in sources and "putString(" not in sources, "Never cache Collins content"
-          print("Lexi v1.10: ECDICT fallback, Wiktionary, Tatoeba and Collins secure source checks passed")
+          tab_source=(base/"YieldJellyTagBar.java").read_text()
+          geometry=(base/"YieldJellyGeometry.java").read_text()
+          assert "class YieldJellyTagBar" in tab_source, "Secondary jelly selector missing"
+          assert "YieldJellyGeometry.centers" in tab_source, "True neighbour geometric yield missing"
+          assert "onSizeChanged" in tab_source and "onLayout" in tab_source, "Real child position reflow required"
+          assert "ValueAnimator.ofFloat(0,1)" in tab_source and "setDuration(365)" in tab_source, "Continuous liquid capsule timing missing"
+          assert "1.30f" in geometry and ".90f" in geometry, "Selected width must displace neighbours"
+          assert all(k in main for k in ["createDictionaryTabContent(","switchDictionaryTab(","new YieldJellyTagBar("]), "Secondary view not wired"
+          assert all(k in main for k in ["if(index==0)","else if(index==1)","else if(index==2)"]), "Distinct lexicon panels missing"
+          assert "tabContentViewport" in main and "ValueAnimator.ofInt(oldHeight,newHeight)" in main, "Animated content height handoff required"
+          assert "dictionaryTabIndex=0;" in main, "New word should start with Chinese meaning"
+          assert 'TextView disclosureText=label("英文释义 · 例句"' not in main, "Old long accordion must be replaced by new tabs"
+          print("Lexi v1.11.0: real yield-jelly tabs, four distinct panels and animated content transition passed")
           PY
       - name: Generate offline Chinese dictionary
         run: python3 apps/lexi/scripts/make_dict.py
@@ -226,15 +248,15 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee dist/certificate.txt
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | head -4 | tee dist/package.txt
           grep -q 'com.c666249.lexi' dist/package.txt
-          grep -q "versionCode='13'" dist/package.txt
+          grep -q "versionCode='14'" dist/package.txt
           grep -iq '2d998bb3be4b04475fac38853e5c1f3e1221c4a9d241038318d719b35a3410b3' dist/certificate.txt
           sha256sum "$APK" | tee dist/checksum.txt
-          cp "$APK" dist/Lexi-CET6-v1.10.1-SIGNED.apk
+          cp "$APK" dist/Lexi-CET6-v1.11.0-SIGNED.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lexi-CET6-v1.10.1-SIGNED-APK
+          name: Lexi-CET6-v1.11.0-SIGNED-APK
           path: |
-            dist/Lexi-CET6-v1.10.1-SIGNED.apk
+            dist/Lexi-CET6-v1.11.0-SIGNED.apk
             dist/certificate.txt
             dist/package.txt
             dist/checksum.txt
