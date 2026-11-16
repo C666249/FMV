@@ -51,6 +51,7 @@ metadata:
 - 文件夹打开、标签/便签从文件夹弹出、漂浮碰撞 → `FMV-FOLDER-FLOAT-001`
 - 液位仪表、液体晃动、惯性倾斜、拖动液位 → `FMV-GAUGE-SLOSH-001`
 - 果冻单选、选中项膨胀、邻项让位、胶囊推挤 → `FMV-SELECT-JELLY-001`
+- **GlassMatch 底栏玻璃凝片果冻 Tab**：共享玻璃高亮片滑行、圆角非对称凝胶回弹、选中图标轻上浮、正文微滑入；属于果冻 Tab 子分支，**没有真实邻项推挤** → `FMV-TAB-GLASS-GEL-001` · [源码案例](references/motion/glassmatch-glass-gel-tab.md)
 - 词典/卡片详情二级标签：果冻胶囊连续移动、相邻标签真实让位、内容页轻滑联动 → `FMV-TAG-YIELD-JELLY-001`（Lexi v1.11）
 - 橡胶分段选择、可拖拽高亮块、stretch/squash、flick between slots → `FMV-SEG-RUBBER-001`
 - 点阵加载、AI Thinking、3×3/4×4 Loader、带耗时的任务状态 → `FMV-LOAD-LATTICE-001`
