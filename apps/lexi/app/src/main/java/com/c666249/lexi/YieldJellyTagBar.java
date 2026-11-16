@@ -68,21 +68,11 @@ public final class YieldJellyTagBar extends FrameLayout {
         setBackgroundColor(0x00000000);
     }
     private float[] centersFor(int active){
-        float w=Math.max(dp(230),getWidth())-dp(8);
-        float start=dp(4);
-        // Four widths have a constant sum: 1.30 + 3 * 0.90 = 4.0.
-        float base=w/4f;
-        float[] centers=new float[4];
-        for(int i=0;i<4;i++){
-            float weight=i==active?1.30f:.90f;
-            float width=base*weight;
-            centers[i]=start+width/2f;
-            start+=width;
-        }
-        return centers;
+        return YieldJellyGeometry.centers(active,
+                Math.max(0,getWidth()-dp(8)),dp(4));
     }
     private float pillWidth(int active){
-        return (Math.max(dp(230),getWidth())-dp(8))/4f*1.30f-dp(7);
+        return YieldJellyGeometry.pillWidth(Math.max(0,getWidth()-dp(8)),dp(7));
     }
     private float lerp(float a,float b,float t){return a+(b-a)*t;}
     public int current(){return selected;}
@@ -160,6 +150,11 @@ public final class YieldJellyTagBar extends FrameLayout {
         if(moving!=null){moving.cancel();moving=null;}
         progress=1f;frozenCenters=null;
         updateGeometry();
+    }
+    @Override protected void onLayout(boolean changed,int left,int top,int right,int bottom){
+        super.onLayout(changed,left,top,right,bottom);
+        // Child widths are unavailable in onSizeChanged on some MagicOS builds.
+        if(moving==null)updateGeometry();
     }
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
