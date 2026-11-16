@@ -827,9 +827,9 @@
     },
     {
       "id": "FMV-SEARCH-GROW-CASCADE-001",
-      "name": "搜索幕布滑入生长与历史级联",
-      "en": "Growing Search Sheet with Staggered History",
-      "origin": "Lexi search interaction user-approved 2026-11-15",
+      "name": "右侧滑入搜索幕布 × 历史自生长 × 逐项级联",
+      "en": "Right-Entry Search Curtain with Measured History Growth and Staggered Recall",
+      "origin": "Lexi Android search overlay · user explicitly endorsed combined motion again 2026-11-17",
       "family": "motion",
       "platforms": [
         "Android View",
@@ -838,7 +838,7 @@
       "level": "documented",
       "motion": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md",
       "code": [],
-      "keywords": "搜索 弹出 搜索框 纸幕 横向滑入 级项逐联 历史列表 高度生长 倒序收起 键盘 Back"
+      "keywords": "FMV-SEARCH-GROW-CASCADE-001 搜索框 右侧入场 从右向左滑入 搜索幕布生长 父容器真实高度 历史条目顺序出现 级项逐联 逐条展开 倒序收起 两级Back 搜索词共享元素 Wenku8 Nexa Lexi 搜索动画"
     },
     {
       "id": "FMV-SCOPE-GLASS-CASCADE-001",
