@@ -899,28 +899,14 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
 
     private void reviewScreen(){
-        LinearLayout headline=row();body.addView(headline,new LinearLayout.LayoutParams(-1,dp(56)));
-        TextView heading=label("学习",24,INK,true);
-        headline.addView(heading,new LinearLayout.LayoutParams(0,-1,1f));
-        // The label is subordinate to the chapter title; glass expands from the icon.
-        TextView scopeTag=label(bookRepository.displayName(learningScope),11,MUTED,false);
-        scopeTag.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        scopeTag.setMaxWidth(dp(106));scopeTag.setEllipsize(TextUtils.TruncateAt.END);
-        scopeTag.setSingleLine(true);
-        headline.addView(scopeTag);
-        View toggle=iconButton(InkIcon.LAYERS,PURPLE);
-        toggle.setContentDescription("选择学习范围，展开玻璃词书胶囊");
-        LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(dp(42),dp(42));
-        tp.leftMargin=dp(10);
-        headline.addView(toggle,tp);
-        toggle.setOnClickListener(v->openScopePicker(toggle));
-        gap(body,5);
+        // Full-page deck: remove the redundant 学习 / 六级核心精选 heading.
+        // The context is conveyed by the right-hand glass scope selector.
         List<ReviewDeckView.Word> cards=bookRepository.cards(learningScope);
         if(cards.isEmpty()){
             LinearLayout empty=col();empty.setBackground(bordered(PAPER,0xffd8dfd8,20));
             pad(empty,22,27,22,24);body.addView(empty);
             empty.addView(label("这本词书还是空的",18,INK,true));gap(empty,10);
-            empty.addView(label("可以从查词结果加入生词本或自己的词书。",13,MUTED,false));
+            empty.addView(label("从查词结果加入生词本，或在词书页添加单词。",13,MUTED,false));
             gap(empty,17);
             TextView go=action("查看词书",true);empty.addView(go);
             go.setOnClickListener(view->{nav.select(1,true);changeTab(1);});
@@ -928,15 +914,32 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         }
         String key="lexi_review_index_"+learningScope.replace(":","_");
         int savedIndex=getPreferences(MODE_PRIVATE).getInt(key,0);
+        float density=getResources().getDisplayMetrics().density;
+        int screenDp=Math.round(getResources().getDisplayMetrics().heightPixels/density);
+        int deckHeight=Math.min(660,Math.max(500,screenDp-252));
+        FrameLayout deckHost=new FrameLayout(this);
+        deckHost.setClipChildren(false);deckHost.setClipToPadding(false);
+        body.addView(deckHost,new LinearLayout.LayoutParams(-1,dp(deckHeight)));
         reviewDeck=new ReviewDeckView(this,cards,savedIndex,idx->
                 getPreferences(MODE_PRIVATE).edit().putInt(key,idx).apply());
-        body.addView(reviewDeck,new LinearLayout.LayoutParams(-1,dp(474)));
-        gap(body,9);
+        deckHost.addView(reviewDeck,new FrameLayout.LayoutParams(-1,-1));
+        FrameLayout selector=iconButton(InkIcon.LAYERS,PURPLE);
+        selector.setBackground(gradient(new int[]{0xeeffffff,0xdce6eee6,0xf3fafffa},16));
+        selector.setElevation(dp(4));
+        selector.setContentDescription("选择学习范围，当前为 "+bookRepository.displayName(learningScope));
+        selector.setTooltipText("选择词书");
+        FrameLayout.LayoutParams selectorP=new FrameLayout.LayoutParams(dp(44),dp(44),
+                Gravity.RIGHT|Gravity.TOP);
+        selectorP.topMargin=dp(3);
+        selectorP.rightMargin=dp(4);
+        deckHost.addView(selector,selectorP);
+        selector.setOnClickListener(v->openScopePicker(selector));
+        gap(body,7);
         LinearLayout navButtons=row();body.addView(navButtons);
         TextView previous=action("上一张",false),next=action("下一张",true);
-        LinearLayout.LayoutParams first=new LinearLayout.LayoutParams(0,dp(49),1f);
+        LinearLayout.LayoutParams first=new LinearLayout.LayoutParams(0,dp(44),1f);
         first.rightMargin=dp(7);navButtons.addView(previous,first);
-        LinearLayout.LayoutParams second=new LinearLayout.LayoutParams(0,dp(49),1f);
+        LinearLayout.LayoutParams second=new LinearLayout.LayoutParams(0,dp(44),1f);
         second.leftMargin=dp(7);navButtons.addView(next,second);
         previous.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(-1);});
         next.setOnClickListener(v->{if(reviewDeck!=null)reviewDeck.step(1);});
