@@ -914,6 +914,21 @@
       "motion": "skills/fluid-motion-vault/references/motion/glass-origin-sheet.md",
       "code": [],
       "keywords": "玻璃 真模糊 glass blur RenderEffect 输入 词书 新建 从点击位置 生长 级项逐联 起点卡片 温和收回"
+    },
+    {
+      "id": "FMV-TAG-YIELD-JELLY-001",
+      "name": "标签让位果冻切换",
+      "en": "Jelly Tag with Genuine Neighbor Yield and Content Handoff",
+      "origin": "Lexi v1.11.0 / FMV jelly tab + drag-yield distilled",
+      "family": "motion",
+      "platforms": [
+        "Android View",
+        "Web porting guide"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/tag-yield-jelly.md",
+      "code": [],
+      "keywords": "让位 果冻 标签 二级 Tab 连续形变 邻项挤压 同一胶囊 内容联动 高度动画 no overshoot"
     }
   ]
 }
