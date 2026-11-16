@@ -1,4 +1,4 @@
-# Lexi · 六级个人生词本 · v1.9.0
+# Lexi · 六级个人生词本 · v1.10.0
 
 原生 Android View，个人使用，无广告。包名 com.c666249.lexi。
 
@@ -100,3 +100,14 @@ GitHub Actions 可验证编译、签名、包名、版本、纯算法测试与�
 - 学习页删除学习标题及当前词书说明，增高卡片区域，词书选择胶囊保留；首页右上悬浮查词图标暂时隐藏。
 - 原 app 包名、发布签名、所有生词及自建词书 SQLite 表维持不变，新增的翻译缓存不破坏覆盖升级；versionCode=11。
 
+
+## v1.10.0 · 多词典引擎（ECDICT / Wiktionary / Tatoeba / Collins）
+
+- 离线 ECDICT 仍是主释义，不改变已保存的中文释义、收藏、1400 核心词书和自建词书。
+- 新增 Wiktionary 在线结构化英文释义，按词性分组独立列出，带来源/许可证链接。
+- 新增 Tatoeba API v1 中英人工句对：优先选择与所查英文词匹配、并有直接中文翻译的真实原句；例句展示保留来源链接和 CC BY 2.0 FR 署名。没有可用句对时回退现有 Free Dictionary + MyMemory，并标示机器翻译。
+- 新增可选的 Collins API：**未获得批准密钥前保持关闭**。在查词详情的“词典来源 → 配置 Collins API”录入来自官方的专属 API Key 和词典代码；通过 Android Keystore AES-GCM 加密存于本机，绝不公开到 GitHub。Collins 授权结果仅在查询时在线显示，不写入缓存/SQLite/词书。
+- 在线端点失败时静默降级到 ECDICT，不影响打开词书或复习，不要求为所有词语预下载商业词典。
+- 版本：versionCode 12 / versionName 1.10.0；沿用原包名和发布签名，支持覆盖旧版安装。
+
+详情与官方许可说明见 THIRD_PARTY_SOURCES.md。尚无柯林斯正式 API Key，故 Collins 实际联通未验证，不能称之为“已连接”。
