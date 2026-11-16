@@ -165,6 +165,22 @@
       "keywords": "flowledger tab 胶囊 橡胶 底部导航 流向记账 420ms"
     },
     {
+      "id": "FMV-TAB-GLASS-GEL-001",
+      "name": "玻璃凝片果冻 Tab",
+      "en": "Glass Gel Slider Dock",
+      "origin": "GlassMatch V3.1 · study-hub",
+      "family": "navigation",
+      "platforms": [
+        "Web"
+      ],
+      "level": "documented",
+      "parent": "FMV-SELECT-JELLY-001",
+      "motion": "skills/fluid-motion-vault/references/motion/glassmatch-glass-gel-tab.md",
+      "code": [],
+      "upstream": "https://github.com/C666249/study-hub/blob/master/glassmatch/index.html",
+      "keywords": "GlassMatch 玻璃凝片 果冻Tab Glass Gel Slider Dock 共享玻璃高亮滑片 非对称圆角变形 凝胶回弹 图标上浮 页面微滑入 无真实邻项推挤"
+    },
+    {
       "id": "FMV-GESTURE-LEDGER-SWIPE-001",
       "name": "双档橡皮筋左滑与触觉",
       "en": "Rubber Resistance Detent Swipe",
