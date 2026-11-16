@@ -138,6 +138,8 @@ public final class YieldJellyTagBar extends FrameLayout {
             item.setY((getHeight()-item.getHeight())/2f);
             float emphasis=i==selected?t:(i==fromIndex?1-t:0);
             item.setTextColor((int)colorBlend.evaluate(emphasis,secondary,ink));
+            item.setSelected(i==selected);
+            item.setContentDescription((i==selected?"已选中 ":"查看 ")+names[i]);
             if(t>=.99f)item.setTypeface(null,i==selected?1:0);
         }
         float targetCenter=finish[selected];
