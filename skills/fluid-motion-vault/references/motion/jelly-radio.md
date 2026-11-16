@@ -67,3 +67,9 @@
 - React Bits：Jelly Radio
 - 官方网址：https://www.reactbits.dev/micro/jelly-radio
 - Web 参考实现：React + `motion/react` + CSS
+
+
+## 子分支：GlassMatch 玻璃凝片果冻 Tab
+
+- **FMV-TAB-GLASS-GEL-001**：[玻璃凝片果冻 Tab](glassmatch-glass-gel-tab.md)。一枚共享玻璃高亮片滑行，途中非对称圆角形变、细微柔化；SVG 图标微抬；内容页微滑入。
+- **与本基础模式的边界**：此分支当前没有真实邻项物理推挤 / 距离衰减，不应把它错误地标为 `FMV-SELECT-JELLY-001` 的完全同构实现。它是 Jelly 视觉家族的**共享 Thumb 底栏变体**。
