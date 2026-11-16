@@ -556,6 +556,20 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         if(examples!=null&&!examples.trim().isEmpty())addExamplesSection();
         if(synonyms!=null&&!synonyms.trim().isEmpty())extraRow("近义词",synonyms);
         if(antonyms!=null&&!antonyms.trim().isEmpty())extraRow("反义词",antonyms);
+        if(!wiktionaryDefinitions.isEmpty()){
+            extraRow("Wiktionary · 结构化义项",wiktionaryDefinitions);
+            sourceLink("来自 Wiktionary · CC BY-SA / GFDL",
+                    "https://en.wiktionary.org/wiki/"+word);
+        }
+        if(!collinsDefinition.isEmpty()){
+            extraRow("Collins · 在线授权释义",collinsDefinition);
+            sourceLink("© Collins · 不保存或离线缓存",
+                    "https://www.collinsdictionary.com/");
+        }else if(!collinsStatus.isEmpty()){
+            LinearLayout section=drawerSection("Collins");
+            section.addView(label(collinsStatus,12,MUTED,false));
+        }
+        addDictionarySourcesSettings();
     }
     private LinearLayout drawerSection(String heading){
         LinearLayout section=col();
@@ -625,9 +639,92 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         }
         if(shown>0){
             gap(section,7);
-            section.addView(label("中文译文来自在线翻译服务，供理解参考",10,MUTED,false));
+            section.addView(label(exampleSource.isEmpty()?"例句来自在线词典":exampleSource,
+                    10,MUTED,false));
+            if(!tatoebaEntries.isEmpty()){
+                TextView credit=label("查看 Tatoeba 原句与作者 · 保留原始译文来源",11,PURPLE,false);
+                credit.setClickable(true);section.addView(credit);
+                credit.setOnClickListener(v->{
+                    try{startActivity(new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse(tatoebaEntries.get(0).url)));}
+                    catch(Exception ignored){}
+                });
+            }
         }
     }
+    private void sourceLink(String text,String url){
+        LinearLayout block=drawerSection("");
+        TextView link=label(text,11,MUTED,false);
+        link.setClickable(true);link.setContentDescription("查看词典来源 "+text);
+        block.addView(link);
+        link.setOnClickListener(v->{
+            try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
+            catch(Exception ignored){}
+        });
+    }
+    private void addDictionarySourcesSettings(){
+        LinearLayout block=drawerSection("词典来源");
+        String info="ECDICT 离线 · Wiktionary 在线 · Tatoeba 双语例句";
+        if(LexiCollinsCredentials.configured(this))info+=" · Collins 已配置";
+        else info+=" · Collins 待授权";
+        block.addView(label(info,11,MUTED,false));
+        gap(block,8);
+        LinearLayout row=row();row.setGravity(Gravity.CENTER_VERTICAL);
+        block.addView(row,new LinearLayout.LayoutParams(-1,dp(44)));
+        InkIcon settingsIcon=new InkIcon(this,InkIcon.BOOK,PURPLE);
+        row.addView(settingsIcon,new LinearLayout.LayoutParams(dp(31),dp(31)));
+        TextView manage=label("配置 Collins API",13,PURPLE,true);
+        LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(0,-1,1f);
+        mp.leftMargin=dp(8);row.addView(manage,mp);
+        InkIcon arrow=new InkIcon(this,InkIcon.CHEVRON,PURPLE);
+        row.addView(arrow,new LinearLayout.LayoutParams(dp(30),dp(30)));
+        attachPress(row);row.setClickable(true);
+        row.setOnClickListener(v->showCollinsConfig());
+    }
+    private void showCollinsConfig(){
+        LinearLayout form=col();
+        pad(form,18,13,18,9);
+        form.setBackground(gradient(new int[]{0xfff8fcf7,0xffebf3eb},18));
+        TextView hint=label("先在 Collins 官网申请非商业 API 密钥。两项信息都必须由官方批准后提供。",12,MUTED,false);
+        hint.setLineSpacing(dp(3),1f);form.addView(hint);
+        gap(form,12);
+        EditText key=dialogInput("Collins API Key（仅存储在手机）",false);
+        key.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        form.addView(key,new LinearLayout.LayoutParams(-1,dp(51)));
+        gap(form,9);
+        EditText code=dialogInput("授权词典代码（由 Collins 提供）",false);
+        code.setText(LexiCollinsCredentials.code(this));
+        form.addView(code,new LinearLayout.LayoutParams(-1,dp(51)));
+        gap(form,9);
+        TextView attribution=label("密钥使用 Android Keystore 加密；柯林斯释义只在线展示，不进入离线缓存。",11,MUTED,false);
+        attribution.setLineSpacing(dp(3),1f);form.addView(attribution);
+        AlertDialog dialog=new AlertDialog.Builder(this)
+            .setTitle("柯林斯词典授权")
+            .setView(form)
+            .setNegativeButton("取消",null)
+            .setNeutralButton("清除授权",(d,w)->{
+                LexiCollinsCredentials.clear(this);
+                renderPage();
+            })
+            .setPositiveButton("启用",null).create();
+        dialog.setOnShowListener(unused->{
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+                try{
+                    LexiCollinsCredentials.save(this,key.getText().toString(),
+                            code.getText().toString().trim());
+                    dialog.dismiss();
+                    android.widget.Toast.makeText(this,"已保存本地授权，重新查词后尝试 Collins",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    renderPage();
+                }catch(Exception e){
+                    android.widget.Toast.makeText(this,"请填写合法的密钥与词典代码",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+        dialog.show();
+    }
+
     private void extraRow(String title,String value){
         if(drawerContent==null)return;
         LinearLayout section=drawerSection(title);
