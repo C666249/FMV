@@ -18,6 +18,12 @@ Fluid Motion Vault 现在分为两类：
 官方网址：https://www.reactbits.dev/c/components/gooey-nav  
 读取：[motion/gooey-nav.md](motion/gooey-nav.md)
 
+## FMV-SEARCH-GROW-CASCADE-001 · 搜索幕布右滑入场、历史真实生长与级项逐联
+别名：Lexi 搜索动效组合、Right-entry Search Curtain、Search History Cascade。  
+**什么时候用**：搜索入口需要保留底层页面、先让细搜索条从右侧出现，再让历史区域随真实内容高度向下生长，一行行级联露出；关闭时逆序收回，系统返回分层处理。  
+**与 Wenku8 区别**：不是只做输入框横向展开，必须把幕布入场 + 父容器增高 + 子项级联作为一个有相位的交互。  
+读取：[完整时序、Android 源码索引与验收标准](motion/search-sheet-grow-cascade.md)。
+
 ## FMV-CARD-SWAP-001 · 弹性卡片栈轮换（Elastic Card Deck Swap）
 别名：CardSwap、3D card deck、卡片堆叠轮换。  
 读取：[motion/card-swap.md](motion/card-swap.md)
