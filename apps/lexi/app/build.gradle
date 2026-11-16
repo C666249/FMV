@@ -2,7 +2,7 @@ plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
  namespace 'com.c666249.lexi'
  compileSdk 35
- defaultConfig { applicationId 'com.c666249.lexi'; minSdk 26; targetSdk 35; versionCode 11; versionName '1.9.0' }
+ defaultConfig { applicationId 'com.c666249.lexi'; minSdk 26; targetSdk 35; versionCode 12; versionName '1.10.0' }
  signingConfigs {
   release {
    if (System.getenv('LEXI_SIGNING_FILE')) {
@@ -31,4 +31,4 @@ dependencies {
  implementation 'org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0'
 }
 
-// v1.9.0 final: original signing identity, phonetic TTS wave, real blur glass book sheet, bilingual example layout.
+// v1.10.0: keep first-build signing; independent Wiktionary/Tatoeba and opt-in encrypted Collins source.
