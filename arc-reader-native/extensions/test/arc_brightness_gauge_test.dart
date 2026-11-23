@@ -160,7 +160,10 @@ void main() {
     expect(upper.alignment, Alignment.bottomCenter);
     expect(upper.transform.storage[5], greaterThan(1.04));
     expect(upper.transform.storage[5], lessThan(1.20));
-    await tester.pump(const Duration(milliseconds: 360));
+    // Complete the forward animation and give the reverse animation a
+    // separate frame to start; one long pump would only START its reverse.
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 240));
     expect(tester.widget<Transform>(pulse).transform.storage[5],
         closeTo(1, .002));
 
@@ -171,7 +174,10 @@ void main() {
     final lower = tester.widget<Transform>(pulse);
     expect(lower.alignment, Alignment.topCenter);
     expect(lower.transform.storage[5], greaterThan(1.04));
-    await tester.pump(const Duration(milliseconds: 360));
+    // Complete the forward animation and give the reverse animation a
+    // separate frame to start; one long pump would only START its reverse.
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 240));
     expect(tester.widget<Transform>(pulse).transform.storage[5],
         closeTo(1, .002));
   });
