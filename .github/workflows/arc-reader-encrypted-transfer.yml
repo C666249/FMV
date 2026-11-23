@@ -15,7 +15,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="arc-reader-v2.2.15-staging-45120973293"
+          tag="arc-reader-v2.2.15-staging-45121118639"
           asset="ArcReader-Native-v2.2.15-ARM64-UNSIGNED.apk"
           # Build may still be creating the private Release when this job starts.
           for i in $(seq 1 180); do
