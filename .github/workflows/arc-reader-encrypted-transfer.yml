@@ -1,4 +1,4 @@
-name: Export Encrypted Arc Reader v2.2.16 APK
+name: Export Encrypted Arc Reader v2.2.17 APK
 on:
   push:
     branches: [arc-reader-native]
@@ -15,8 +15,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="arc-reader-v2.2.16-staging-45127495955"
-          asset="ArcReader-Native-v2.2.16-ARM64-UNSIGNED.apk"
+          tag="arc-reader-v2.2.17-staging-45131012975"
+          asset="ArcReader-Native-v2.2.17-ARM64-UNSIGNED.apk"
           # A release may exist several minutes before its APK asset.
           # Wait for the actual asset bytes, not merely the release tag.
           for i in $(seq 1 180); do
@@ -30,13 +30,13 @@ jobs:
           test -s "$RUNNER_TEMP/$asset"
           cat > "$RUNNER_TEMP/transport-public.pem" <<'PUBLIC_KEY'
           -----BEGIN PUBLIC KEY-----
-          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7ljQQkacxnM9KlZbJo7+
-          RM8Ct7z2eJLl3GOga5x4+HkL/GtjjEZ0wzC3wPXTLX77Fv5/ulLtLKAe2Ie0N2Ft
-          hPkCDl04Finnvgu8HPvbD4E7kxeVgLkzvSiYQGidY7ZJ7zRAZMLZHDECmCXQL+8l
-          /TxXL9DLFqbl034jqt19gLw7f+9bYI3cvapvjadJEwKSLYnVxAf24di4wS+laQc7
-          c4JQE2vDYEE2+j+O+y/VDRZy0USU+NUTJz3XPZCOkgMMwR0dHCLx1xAvkb7e6hJ3
-          z0rnQ2WY9syl3JJY19HQm8/HVgpfZw2TormOit8uElexfLOsLVdDmDSSSIH3NtcK
-          XwIDAQAB
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQEAqoPlY/TWCrlq/c0TG3Ip
+          f3fwEHmF953PMGXygKB5lROSDQTacQ5JnSNRmXDS7qJOpNsmb68NFMjZWe9ztz6l
+          j7QzWKniP8jjH1YKAJHRuphToj6Pr2VlPbCinVGOz22qe8FxBOo3QNCZ90g96ALP
+          DvHkui/Z5JHM7/slpV59seTGWCNDIDX0qsDwX94VMkT9uBD7TYGquZicWrYidHkV
+          pdd5KZZsOCcwOD7kb71KqaWznc1YJsghnJJl3yRmsJR94d1/n11pc5ajA4aMjmxl
+          ztGBoysfLoDJiT3ts57sjjLe/uzgleRDh+U7vyXzQpCfGcLc958T5DwFkek/Pz97
+          QwIDAQAB
           -----END PUBLIC KEY-----
           PUBLIC_KEY
           openssl rand -hex 32 > "$RUNNER_TEMP/transport-secret"
@@ -52,8 +52,8 @@ jobs:
           sha256sum "$RUNNER_TEMP/$asset" | awk '{print $1}' > "$RUNNER_TEMP/unsigned.sha256"
           (cd "$RUNNER_TEMP" && zip -0 -q arc-reader-encrypted.zip unsigned.apk.enc key.rsa unsigned.sha256)
           test -s "$RUNNER_TEMP/arc-reader-encrypted.zip"
-          release="arc-reader-v2.2.16-encrypted-$GITHUB_RUN_ID"
-          gh release create "$release" --title "Arc Reader v2.2.16 encrypted transport" \
+          release="arc-reader-v2.2.17-encrypted-$GITHUB_RUN_ID"
+          gh release create "$release" --title "Arc Reader v2.2.17 encrypted transport" \
             --notes "Private source, public-key-encrypted unsigned APK only; local signing remains offline."
           gh release upload "$release" "$RUNNER_TEMP/arc-reader-encrypted.zip"
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$release" \
