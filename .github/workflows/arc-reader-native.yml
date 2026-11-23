@@ -131,7 +131,7 @@ jobs:
           apk=upstream/build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "name='com.c666249.arc_reader' versionCode='25' versionName='2.2.13'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='25' versionName='2.2.14'" "$RUNNER_TEMP/apk-info"
           mkdir -p dist
           if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
             cp "$apk" dist/ArcReader-Native-v2.2.14-ARM64-UNSIGNED.apk
