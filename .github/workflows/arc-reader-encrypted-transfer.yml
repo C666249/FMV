@@ -20,16 +20,16 @@ jobs:
           gh release download "$tag" --pattern "$asset" --dir "$RUNNER_TEMP"
           test -s "$RUNNER_TEMP/$asset"
           cat > "$RUNNER_TEMP/transport-public.pem" <<'PUBLIC_KEY'
------BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0av84xdyC6S4cgDQJLz2
-earThORPTG4Kmp+osNSqXI7g0pq2iDAhICXD3chUBVObdCDyMMl/yBO0NwbE6t6M
-G0v105hdWBxSfy3YWJ3tBc9mhjZFdcHK9jo/SVaFQuIqtmZpfWxWNPqX8xqPExQa
-kKuO3Fno7kT7a5FfQVkoFPWYWw0CgnTLBJ8EH8B/JvXZCBBk4k15tco2UwuUddSl
-IiBe85Gcy8br9heB1NT7+/sEdxjpGgXuqgahE+BRb18GtKV6qw3iP485Rh4Zx5/q
-IvGZc6TEBOSPZLc99Nnyk6AsE61izigSOQUmGlsTl6/HfVZ0i0C3mygfj3yK91Xi
-UQIDAQAB
------END PUBLIC KEY-----
-PUBLIC_KEY
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0av84xdyC6S4cgDQJLz2
+          earThORPTG4Kmp+osNSqXI7g0pq2iDAhICXD3chUBVObdCDyMMl/yBO0NwbE6t6M
+          G0v105hdWBxSfy3YWJ3tBc9mhjZFdcHK9jo/SVaFQuIqtmZpfWxWNPqX8xqPExQa
+          kKuO3Fno7kT7a5FfQVkoFPWYWw0CgnTLBJ8EH8B/JvXZCBBk4k15tco2UwuUddSl
+          IiBe85Gcy8br9heB1NT7+/sEdxjpGgXuqgahE+BRb18GtKV6qw3iP485Rh4Zx5/q
+          IvGZc6TEBOSPZLc99Nnyk6AsE61izigSOQUmGlsTl6/HfVZ0i0C3mygfj3yK91Xi
+          UQIDAQAB
+          -----END PUBLIC KEY-----
+          PUBLIC_KEY
           openssl rand -hex 32 > "$RUNNER_TEMP/transport-secret"
           chmod 600 "$RUNNER_TEMP/transport-secret"
           openssl pkeyutl -encrypt -pubin \
