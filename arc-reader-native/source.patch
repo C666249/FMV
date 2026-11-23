@@ -4600,39 +4600,45 @@ index 0a5f47e..a16dd42 100644
      } finally {
        _cacheOpen = false;
      }
-@@ -5801,4 +5857,24 @@
+@@ -5801,4 +5857,30 @@
    final _verticalGlyphs = ReaderGlyphCache();
    final _selection = ReaderSelectionController();
    final _contentTapSurface = ReaderTapSurfaceController();
 +  final ValueNotifier<double?> _arcBrightnessFeedback = ValueNotifier(null);
-+  final ValueNotifier<double?> _arcBrightnessPointerY = ValueNotifier(null);
++  final ValueNotifier<double?> _arcBrightnessLimit = ValueNotifier(null);
 +  Timer? _arcBrightnessHide;
 +
 +  void _arcBrightnessUpdate(double value) {
 +    _arcBrightnessHide?.cancel();
 +    _arcBrightnessFeedback.value = value;
++    // Re-arm the next endpoint pulse once the user moves away from a limit.
++    if (value > 0 && value < 1 && _arcBrightnessLimit.value != null) {
++      _arcBrightnessLimit.value = null;
++    }
 +  }
 +
-+  void _arcBrightnessMove(double globalY) {
-+    _arcBrightnessPointerY.value = globalY;
++  void _arcBrightnessBoundary(double edge) {
++    // One stretch for each newly reached 0% or 100% boundary.
++    _arcBrightnessLimit.value = edge;
 +  }
 +
 +  void _arcBrightnessFinish() {
 +    _arcBrightnessHide?.cancel();
++    _arcBrightnessLimit.value = null;
 +    _arcBrightnessHide = Timer(const Duration(milliseconds: 400), () {
 +      if (mounted) _arcBrightnessFeedback.value = null;
 +    });
 +  }
 +
    late ReaderMode _readerMode;
-@@ -6474,3 +6550,6 @@
+@@ -6474,3 +6556,6 @@
      _bookmarkLanding.dispose();
      _selection.dispose();
 +    _arcBrightnessHide?.cancel();
 +    _arcBrightnessFeedback.dispose();
-+    _arcBrightnessPointerY.dispose();
++    _arcBrightnessLimit.dispose();
      _verticalGlyphs.dispose();
-@@ -9917,5 +9996,8 @@
+@@ -9917,5 +10002,8 @@
        return Positioned(
          top: footer ? null : preferences.statusTopOffset,
 -        bottom: footer ? safe.bottom + preferences.marginBottom : null,
@@ -4642,7 +4648,7 @@ index 0a5f47e..a16dd42 100644
 +            : null,
          left: safe.left,
          right: safe.right,
-@@ -10125,13 +10207,41 @@
+@@ -10125,13 +10213,32 @@
            if (LocalPlatform.readerAppearance)
              Positioned(
                left: 0,
@@ -4653,34 +4659,25 @@ index 0a5f47e..a16dd42 100644
                  state: widget.state,
                  onChanged: _applyReaderPreferences,
 +                onLevelChanged: _arcBrightnessUpdate,
-+                onEdgeYChanged: _arcBrightnessMove,
++                onBoundaryReached: _arcBrightnessBoundary,
 +                onGestureEnd: _arcBrightnessFinish,
                  onExitSwipe: LocalPlatform.ios ? _requestExit : null,
                ),
              ),
 +          if (LocalPlatform.readerAppearance)
-+            ValueListenableBuilder<double?>(
-+              valueListenable: _arcBrightnessPointerY,
-+              builder: (context, fingerY, child) {
-+                final media = MediaQuery.of(context);
-+                final minTop = media.padding.top + 28.0;
-+                final maxTop = math.max(
-+                  minTop,
-+                  media.size.height - media.padding.bottom - 108.0,
-+                );
-+                // 4dp glass HUD follows the finger without entering text.
-+                final top = ((fingerY ?? media.size.height / 2) - 36.0)
-+                    .clamp(minTop, maxTop)
-+                    .toDouble();
-+                return Positioned(
-+                  left: 7,
-+                  top: top,
-+                  child: IgnorePointer(child: child!),
-+                );
-+              },
-+              child: ArcSloshBrightnessGauge(
-+                level: _arcBrightnessFeedback,
-+                reduceMotion: widget.state.reduceMotion,
++            Positioned.fill(
++              child: IgnorePointer(
++                child: Align(
++                  alignment: Alignment.centerRight,
++                  child: Padding(
++                    padding: const EdgeInsets.only(right: 9),
++                    child: ArcSloshBrightnessGauge(
++                      level: _arcBrightnessFeedback,
++                      limitReached: _arcBrightnessLimit,
++                      reduceMotion: widget.state.reduceMotion,
++                    ),
++                  ),
++                ),
 +              ),
 +            ),
            _readerScrollInformation(chapter),
@@ -4693,7 +4690,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.14+25
++version: 2.2.15+26
  
  environment:
    sdk: ^3.11.3
@@ -5396,26 +5393,27 @@ diff --git a/lib/local_platform.dart b/lib/local_platform.dart
      required this.state,
      required this.onChanged,
 +    this.onLevelChanged,
-+    this.onEdgeYChanged,
++    this.onBoundaryReached,
 +    this.onGestureEnd,
      this.onExitSwipe,
    });
    final LibraryState state;
    final void Function(ReaderPreferences value, bool persist) onChanged;
 +  final ValueChanged<double>? onLevelChanged;
-+  final ValueChanged<double>? onEdgeYChanged;
++  final ValueChanged<double>? onBoundaryReached;
 +  final VoidCallback? onGestureEnd;
    final VoidCallback? onExitSwipe;
-@@ -289,7 +291,8 @@
+@@ -289,7 +291,9 @@
      }
      _lastHapticStep = step;
      _lastHapticValue = brightness;
 +    widget.onLevelChanged?.call(brightness);
++    if (boundary) widget.onBoundaryReached?.call(brightness);
      widget.onChanged(
        widget.state.readerPreferences.copyWith(brightness: brightness),
        persist,
      );
-@@ -303,8 +306,10 @@
+@@ -303,8 +307,10 @@
      _hasHapticStep = false;
      _fineAdjustmentPending = false;
      _pointerReleased = false;
@@ -5426,7 +5424,7 @@ diff --git a/lib/local_platform.dart b/lib/local_platform.dart
        try {
          final value = await LocalPlatform.readerControls.invokeMethod<double>(
            'brightness',
-@@ -322,11 +327,12 @@
+@@ -322,11 +328,12 @@
    void _end({bool cancelled = false}) {
      _fineAdjustmentPending =
          !cancelled &&
@@ -5439,23 +5437,3 @@ diff --git a/lib/local_platform.dart b/lib/local_platform.dart
      _confirmFineAdjustment();
      _ticket++;
      _base = null;
-@@ -360,12 +370,18 @@
-         child: GestureDetector(
-           key: const ValueKey('reader-edge-brightness'),
-           behavior: HitTestBehavior.translucent,
--          onVerticalDragStart: brightness ? (_) => _start() : null,
-+          onVerticalDragStart: brightness
-+              ? (details) {
-+                  widget.onEdgeYChanged?.call(details.globalPosition.dy);
-+                  _start();
-+                }
-+              : null,
-           onVerticalDragUpdate: brightness
-               ? (details) {
-+                  widget.onEdgeYChanged?.call(details.globalPosition.dy);
-                   _delta += details.delta.dy;
-                   _apply(false);
-                 }
-               : null,
-           onVerticalDragEnd: brightness ? (_) => _end() : null,
-           onVerticalDragCancel: brightness ? () => _end(cancelled: true) : null,
