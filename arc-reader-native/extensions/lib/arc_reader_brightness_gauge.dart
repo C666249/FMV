@@ -171,6 +171,7 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
               ? 12.0
               : 18.0;
           return Transform.translate(
+            key: const ValueKey('arc-brightness-slide-from-right'),
             offset: Offset(slide * (1 - progress), 0),
             child: Transform.scale(
               alignment: Alignment.centerRight,
