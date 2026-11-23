@@ -5365,7 +5365,10 @@ new file mode 100644
 +    expect(next.pageSpeed, old.pageSpeed);
 +  });
 +}
-diff --git a/lib/local_platform.dart b/lib/local_platform.dart--- a/lib/local_platform.dart+++ b/lib/local_platform.dart@@ -248,10 +0,14 @@
+diff --git a/lib/local_platform.dart b/lib/local_platform.dart
+--- a/lib/local_platform.dart
++++ b/lib/local_platform.dart
+@@ -248,10 +0,14 @@
  class ReaderBrightnessGesture extends StatefulWidget {
    const ReaderBrightnessGesture({
      super.key,
