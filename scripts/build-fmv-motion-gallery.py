@@ -121,7 +121,7 @@ def render() -> str:
     # Fully self-contained: no CDN, no external script or relative-path dependency.
     source_js = source_js.replace("</script", "<\\/script")
     from html import escape as html_escape
-    scene_ids = set(re.findall(r"'((?:FMV|APP|PAGE)-[A-Z0-9-]+-\\d{3})':'[a-z]+'", source_js))
+    scene_ids = set(re.findall(r"'((?:FMV|APP|PAGE)-[A-Z0-9-]+-\d{3})':'[a-z]+'", source_js))
     groups = {}
     for item in items:
         groups.setdefault(item.get("family", "other"), []).append(item)
@@ -134,7 +134,7 @@ def render() -> str:
             static.append('<details class="fallback-entry"><summary><span><b>' + html_escape(str(item["name"]), quote=True).replace("&#x27;", "&#x27;") + '</b><small>' + html_escape(str(id_), quote=True) + '</small></span><em>' + status + '</em></summary><p>' + html_escape(str(item.get("origin") or "FMV"), quote=True) + ' · ' + html_escape(str(item.get("keywords") or item.get("family", "")), quote=True) + '</p></details>')
         static.append('</div></section>')
     static.append('</div>')
-    return html.replace("__FMV_DATA__", embedded).replace("__FMV_SCENE_JS__", source_js).replace("__FMV_SCENE_CSS__", source_css).replace("__FMV_FALLBACK__", "\\n".join(static))
+    return html.replace("__FMV_DATA__", embedded).replace("__FMV_SCENE_JS__", source_js).replace("__FMV_SCENE_CSS__", source_css).replace("__FMV_FALLBACK__", "\n".join(static))
 
 
 def main() -> int:
