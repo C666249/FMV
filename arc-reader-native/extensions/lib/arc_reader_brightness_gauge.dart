@@ -7,6 +7,11 @@ import 'package:flutter/scheduler.dart';
 /// FMV-GAUGE-SLOSH-001: a read-only liquid meter for reader brightness.
 /// Input gestures belong to ReaderBrightnessGesture, never to this overlay.
 class ArcSloshBrightnessGauge extends StatefulWidget {
+  // Fast enough to react on the very first drag frame while still fading.
+  static const entranceDuration = Duration(milliseconds: 90);
+  static const exitDuration = Duration(milliseconds: 260);
+  static const releaseHold = Duration(milliseconds: 1500);
+
   const ArcSloshBrightnessGauge({
     super.key,
     required this.level,
@@ -26,8 +31,8 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
     with TickerProviderStateMixin {
   late final AnimationController _visibility = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 140),
-    reverseDuration: const Duration(milliseconds: 260),
+    duration: ArcSloshBrightnessGauge.entranceDuration,
+    reverseDuration: ArcSloshBrightnessGauge.exitDuration,
   )..addStatusListener(_status);
   late final AnimationController _limitStretch = AnimationController(
     vsync: this,
@@ -169,7 +174,7 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
           // Enter from the right edge; HUD stays fixed at screen midpoint.
           final slide = _visibility.status == AnimationStatus.reverse
               ? 12.0
-              : 18.0;
+              : 12.0;
           return Transform.translate(
             key: const ValueKey('arc-brightness-slide-from-right'),
             offset: Offset(slide * (1 - progress), 0),
