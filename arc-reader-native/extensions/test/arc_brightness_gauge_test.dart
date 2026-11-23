@@ -31,7 +31,7 @@ void main() {
         findsNothing);
   });
 
-  testWidgets('single glass edge line is 4x72 and fades immediately',
+  testWidgets('single right-edge glass is 8x98 and fades in smoothly',
       (tester) async {
     final level = ValueNotifier<double?>(null);
     addTearDown(level.dispose);
@@ -49,8 +49,8 @@ void main() {
       const ValueKey('arc-liquid-brightness-fluid'),
     );
     expect(gauge, findsOneWidget);
-    expect(tester.getSize(fluid), const Size(4, 72));
-    expect(tester.getSize(gauge), const Size(4, 72));
+    expect(tester.getSize(fluid), const Size(8, 98));
+    expect(tester.getSize(gauge), const Size(8, 98));
     expect(find.text('65%'), findsNothing);
     expect(find.byKey(const ValueKey('arc-liquid-brightness-percent')),
         findsNothing);
@@ -90,7 +90,118 @@ void main() {
     expect(find.text('42%'), findsNothing);
     expect(tester.getSize(
       find.byKey(const ValueKey('arc-liquid-brightness-fluid')),
-    ), const Size(4, 72));
+    ), const Size(8, 98));
+  });
+
+  testWidgets('HUD enters from right and remains fixed, not finger-following',
+      (tester) async {
+    final level = ValueNotifier<double?>(null);
+    addTearDown(level.dispose);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 9),
+                  child: ArcSloshBrightnessGauge(level: level),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ));
+    level.value = .5;
+    await tester.pump();
+    final slide = find.byKey(
+      const ValueKey('arc-brightness-slide-from-right'),
+    );
+    final start = tester.widget<Transform>(slide);
+    expect(start.transform.storage[12], greaterThan(12));
+    await tester.pump(const Duration(milliseconds: 160));
+    final ended = tester.widget<Transform>(slide);
+    expect(ended.transform.storage[12], closeTo(0, .001));
+    final hud = find.byKey(const ValueKey('arc-liquid-brightness-gauge'));
+    final center = tester.getCenter(hud);
+    final screen = tester.getSize(find.byType(Scaffold));
+    // The static right-center position is independent of input pointer Y.
+    expect(center.dy, closeTo(screen.height / 2, 1));
+    expect(screen.width - center.dx, closeTo(13, 1));
+  });
+
+  testWidgets('first max/min boundary triggers a temporary elastic lengthening',
+      (tester) async {
+    final level = ValueNotifier<double?>(.7);
+    final limit = ValueNotifier<double?>(null);
+    addTearDown(level.dispose);
+    addTearDown(limit.dispose);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: ArcSloshBrightnessGauge(
+            level: level,
+            limitReached: limit,
+          ),
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 180));
+    final pulse = find.byKey(
+      const ValueKey('arc-brightness-limit-stretch'),
+    );
+    expect(pulse, findsOneWidget);
+    limit.value = 1;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 75));
+    final upper = tester.widget<Transform>(pulse);
+    expect(upper.alignment, Alignment.bottomCenter);
+    expect(upper.transform.storage[5], greaterThan(1.04));
+    expect(upper.transform.storage[5], lessThan(1.20));
+    await tester.pump(const Duration(milliseconds: 360));
+    expect(tester.widget<Transform>(pulse).transform.storage[5],
+        closeTo(1, .002));
+
+    limit.value = null;
+    limit.value = 0;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 75));
+    final lower = tester.widget<Transform>(pulse);
+    expect(lower.alignment, Alignment.topCenter);
+    expect(lower.transform.storage[5], greaterThan(1.04));
+    await tester.pump(const Duration(milliseconds: 360));
+    expect(tester.widget<Transform>(pulse).transform.storage[5],
+        closeTo(1, .002));
+  });
+
+  testWidgets('reduced motion disables stretch but retains the visible HUD',
+      (tester) async {
+    final level = ValueNotifier<double?>(.8);
+    final limit = ValueNotifier<double?>(null);
+    addTearDown(level.dispose);
+    addTearDown(limit.dispose);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: ArcSloshBrightnessGauge(
+            level: level,
+            limitReached: limit,
+            reduceMotion: true,
+          ),
+        ),
+      ),
+    ));
+    limit.value = 1;
+    await tester.pump();
+    final pulse = tester.widget<Transform>(find.byKey(
+      const ValueKey('arc-brightness-limit-stretch'),
+    ));
+    expect(pulse.transform.storage[5], closeTo(1, .001));
+    expect(tester.getSize(find.byKey(
+      const ValueKey('arc-liquid-brightness-fluid'),
+    )), const Size(8, 98));
   });
 
   testWidgets('reduced motion still shows accurate brightness',
