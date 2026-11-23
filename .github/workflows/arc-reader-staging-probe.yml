@@ -36,6 +36,10 @@ jobs:
             result=$(curl --location --silent --show-error --max-time 25 -o "$RUNNER_TEMP/probe-downloaded" -w '%{http_code}' "$location")
             echo "Unsigned transfer HTTP status: $result"
             cmp "$name" "$RUNNER_TEMP/probe-downloaded"
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/arc-reader-transfer/probe.url" \
+              -f message="Save expiring private transfer probe [skip ci]" \
+              -f branch="arc-reader-native" \
+              -f content="$(printf '%s' "$location" | base64 -w0)" >/dev/null
           else
             echo "No location provided by GitHub. Release asset API returned bytes or JSON instead."
           fi
