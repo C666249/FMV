@@ -40,8 +40,9 @@ scenes = (ROOT / "docs/fmv-real-scenes.js").read_text(encoding="utf-8")
 styles = (ROOT / "docs/fmv-real-scenes.css").read_text(encoding="utf-8")
 assert "window.FMVScenes=" in scenes
 assert "function demoKind(x){var id=" not in PAGE
-assert "./fmv-real-scenes.js" in PAGE
-assert "./fmv-real-scenes.css" in PAGE
+assert "window.FMVScenes=" in PAGE, "scenes JS not bundled"
+assert ".fx-dock" in PAGE, "scenes CSS not bundled"
+assert 'src="./fmv-real-scenes.js"' not in PAGE, "script must be inline and offline"
 scene_ids = set(re.findall(r"'((?:FMV|APP|PAGE)-[A-Z0-9-]+-\d{3})':", scenes))
 assert len(scene_ids) >= 30, f"Expected at least 30 explicit per-ID scenes, got {len(scene_ids)}"
 assert scene_ids <= set(ids), "Scene registered without a catalog ID"

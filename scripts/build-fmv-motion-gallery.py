@@ -113,7 +113,14 @@ def render() -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     if html.count("__FMV_DATA__") != 1:
         raise ValueError("gallery template requires exactly one __FMV_DATA__ placeholder")
-    return html.replace("__FMV_DATA__", embedded)
+    source_js = (ROOT / "docs" / "fmv-real-scenes.js").read_text(encoding="utf-8")
+    source_css = (ROOT / "docs" / "fmv-real-scenes.css").read_text(encoding="utf-8")
+    for token in ("__FMV_SCENE_JS__", "__FMV_SCENE_CSS__"):
+        if html.count(token) != 1:
+            raise ValueError(f"gallery template must include exactly one {token}")
+    # Fully self-contained: no CDN, no external script or relative-path dependency.
+    source_js = source_js.replace("</script", "<\\/script")
+    return html.replace("__FMV_DATA__", embedded).replace("__FMV_SCENE_JS__", source_js).replace("__FMV_SCENE_CSS__", source_css)
 
 
 def main() -> int:
