@@ -15,10 +15,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="arc-reader-v2.2.11-transfer-check"
+          tag="arc-reader-v2.2.11-transfer-check-publication"
           name="arc-release-probe.txt"
           printf "Arc Reader release transfer probe\n" > "$name"
-          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --title "Private Arc Reader build transfer probe" --notes "Temporary probe; not an installable version."
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "Private Arc Reader build transfer probe" --notes "Temporary probe; not an installable version."
           gh release upload "$tag" "$name" --clobber
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq ".assets[] | select(.name==\"$name\") | .id")
           test -n "$id"
