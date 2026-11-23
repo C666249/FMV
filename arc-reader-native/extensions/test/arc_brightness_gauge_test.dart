@@ -60,9 +60,8 @@ void main() {
 
     // The fade is running in the first animation frame, rather than
     // jumping from absent directly to a fully visible card.
-    final fadeFinder = find.ancestor(
-      of: gauge,
-      matching: find.byType(FadeTransition),
+    final fadeFinder = find.byKey(
+      const ValueKey('arc-liquid-brightness-fade'),
     );
     expect(fadeFinder, findsOneWidget);
     final initial = tester.widget<FadeTransition>(fadeFinder);

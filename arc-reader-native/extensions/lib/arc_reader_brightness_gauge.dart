@@ -137,6 +137,7 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
     final percent = (_target * 100).round();
     return IgnorePointer(
       child: FadeTransition(
+        key: const ValueKey('arc-liquid-brightness-fade'),
         // Gesture-start signals the notifier immediately; never wait for
         // the asynchronous Android brightness read to begin this fade.
         opacity: CurvedAnimation(
