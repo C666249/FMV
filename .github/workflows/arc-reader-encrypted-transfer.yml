@@ -30,13 +30,13 @@ jobs:
           test -s "$RUNNER_TEMP/$asset"
           cat > "$RUNNER_TEMP/transport-public.pem" <<'PUBLIC_KEY'
           -----BEGIN PUBLIC KEY-----
-          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQEAq4rfx7Nu0Ku/8pqXjZSh
-          cuLNHDdRkhp9ym6RfM+8bu4w1cn5QLEerYxtMpEqYkRUY6TrqUQRxsR8x/zgxFRt
-          uw8kgFG3kpoFfRi3n2PB+gpXkkIDPL14+1V2/1X74cSzDROcgZSWxJZcQR+VgV0A
-          Pg4gSmidZm8sCHvYrdEO7uTxS4BPIfY+Wy9/ZZf5+6h6QfIdCEAUC0gxiGBRhaCs
-          bi2osek8JtiIZn93gbEKiRTFBM2fmCrkyIHFlpg3w6CuhqYLR2E5R7LmBQH9rtFT
-          9ERl7OcVpJAwFjD5zUjddE5DTT94Yg7rDXxW9E4CVwgYbVd40BNwsfI/tV5Xfa+p
-          lQIDAQAB
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQEA7ljQQkacxnM9KlZbJo7+
+          RM8Ct7z2eJLl3GOga5x4+HkL/GtjjEZ0wzC3wPXTLX77Fv5/ulLtLKAe2Ie0N2Ft
+          hPkCDl04Finnvgu8HPvbD4E7kxeVgLkzvSiYQGidY7ZJ7zRAZMLZHDECmCXQL+8l
+          /TxXL9DLFqbl034jqt19gLw7f+9bYI3cvapvjadJEwKSLYnVxAf24di4wS+laQc7
+          c4JQE2vDYEE2+j+O+y/VDRZy0USU+NUTJz3XPZCOkgMMwR0dHCLx1xAvkb7e6hJ3
+          z0rnQ2WY9syl3JJY19HQm8/HVgpfZw2TormOit8uElexfLOsLVdDmDSSSIH3NtcK
+          XwIDAQAB
           -----END PUBLIC KEY-----
           PUBLIC_KEY
           openssl rand -hex 32 > "$RUNNER_TEMP/transport-secret"
