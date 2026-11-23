@@ -1,8 +1,66 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show Listenable, ValueListenable, ValueNotifier;
+import 'package:flutter/foundation.dart' show Listenable, ValueListenable, ValueNotifier, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+
+/// A second, independent damped oscillator for the free liquid surface.
+///
+/// The mean fill tracks the real brightness; this wave is visual-only.
+/// Accumulating tiny drag increments makes *slow* deliberate adjustment
+/// visibly slosh without artificially changing screen brightness.
+@visibleForTesting
+class ArcLiquidSurfaceMotion {
+  static const double maxDisplacement = 7.5;
+  double displacement = 0;
+  double speed = 0;
+  double _pendingDrag = 0;
+  double _secondsSinceImpulse = 1;
+
+  void reset() {
+    displacement = 0;
+    speed = 0;
+    _pendingDrag = 0;
+    _secondsSinceImpulse = 1;
+  }
+
+  void onTargetDelta(double delta) {
+    if (!delta.isFinite || delta == 0) return;
+    _pendingDrag += delta;
+    // A 0.7% accumulated brightness change is enough to create a visible
+    // wave, even if that movement arrived in many tiny slow drag frames.
+    if (_pendingDrag.abs() < .007 || _secondsSinceImpulse < .07) return;
+    final direction = _pendingDrag.isNegative ? -1.0 : 1.0;
+    final kick = 76.0 + math.min(55.0, _pendingDrag.abs() * 1700);
+    speed = (speed + direction * kick).clamp(-145.0, 145.0);
+    _pendingDrag = 0;
+    _secondsSinceImpulse = 0;
+  }
+
+  void advance(double seconds) {
+    if (!seconds.isFinite || seconds <= 0) return;
+    final dt = seconds.clamp(.001, .020);
+    _secondsSinceImpulse += dt;
+    // x'' + 8x' + 205x = 0: underdamped (zeta ≈ 0.28).
+    // Deliberate overshoot, alternating rebound, then a smooth decay.
+    final acceleration = -205 * displacement - 8 * speed;
+    speed += acceleration * dt;
+    displacement += speed * dt;
+    if (displacement > maxDisplacement) {
+      displacement = maxDisplacement;
+      if (speed > 0) speed *= -.26;
+    } else if (displacement < -maxDisplacement) {
+      displacement = -maxDisplacement;
+      if (speed < 0) speed *= -.26;
+    }
+    if (displacement.abs() < .035 && speed.abs() < .45) {
+      displacement = 0;
+      speed = 0;
+    }
+  }
+
+  bool get isSettled => displacement == 0 && speed == 0;
+}
 
 /// FMV-GAUGE-SLOSH-001: a read-only liquid meter for reader brightness.
 /// Input gestures belong to ReaderBrightnessGesture, never to this overlay.
@@ -43,6 +101,7 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
   bool _stretchTop = true;
   Duration? _lastFrame;
   double _target = .5, _liquid = .5, _velocity = 0;
+  final ArcLiquidSurfaceMotion _surface = ArcLiquidSurfaceMotion();
   bool _shown = false;
 
   @override
@@ -85,9 +144,14 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
       }
       return;
     }
-    _target = value.clamp(0.0, 1.0);
+    final newTarget = value.clamp(0.0, 1.0);
+    if (_shown && !widget.reduceMotion) {
+      _surface.onTargetDelta(newTarget - _target);
+    }
+    _target = newTarget;
     if (!_shown) {
       _shown = true;
+      _surface.reset();
       _liquid = widget.reduceMotion
           ? _target
           : (_target - .08).clamp(0.0, 1.0);
@@ -97,6 +161,7 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
       _ticker.stop();
       _liquid = _target;
       _velocity = 0;
+      _surface.reset();
       _visibility.value = 1;
     } else {
       _visibility.forward();
@@ -116,9 +181,12 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
     _lastFrame = elapsed;
     final dt = seconds.clamp(.001, .034) / 2;
     for (var i = 0; i < 2; i++) {
-      final acceleration = 215 * (_target - _liquid) - 25 * _velocity;
+      // Lightly underdamped fill: perceptible height overshoot after
+      // releasing a slow gesture, rather than critically damped tracking.
+      final acceleration = 165 * (_target - _liquid) - 10 * _velocity;
       _velocity += acceleration * dt;
       _liquid += _velocity * dt;
+      _surface.advance(dt);
       if (_liquid < 0) {
         _liquid = 0;
         _velocity = math.max(0, -_velocity * .24);
@@ -127,7 +195,9 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
         _velocity = math.min(0, -_velocity * .24);
       }
     }
-    if ((_liquid - _target).abs() < .0005 && _velocity.abs() < .005) {
+    if ((_liquid - _target).abs() < .0005 &&
+        _velocity.abs() < .005 &&
+        _surface.isSettled) {
       _liquid = _target;
       _velocity = 0;
       _ticker.stop();
@@ -213,6 +283,8 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
                 painter: _BrightnessLiquidPainter(
                   level: _liquid,
                   velocity: widget.reduceMotion ? 0 : _velocity,
+                  waveOffset: widget.reduceMotion ? 0 : _surface.displacement,
+                  waveSpeed: widget.reduceMotion ? 0 : _surface.speed,
                 ),
               ),
             ),
@@ -227,8 +299,10 @@ class _BrightnessLiquidPainter extends CustomPainter {
   const _BrightnessLiquidPainter({
     required this.level,
     required this.velocity,
+    required this.waveOffset,
+    required this.waveSpeed,
   });
-  final double level, velocity;
+  final double level, velocity, waveOffset, waveSpeed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -240,9 +314,14 @@ class _BrightnessLiquidPainter extends CustomPainter {
     // The page shows through the unfilled portion.
     canvas.drawRRect(capsule, Paint()..color = const Color(0x4dffffff));
 
-    final y = size.height - size.height * level.clamp(0.0, 1.0);
-    final tilt = (velocity * .78).clamp(-2.0, 2.0);
-    final swell = math.min(2.1, velocity.abs() * .48);
+    // The surface can freely lag, overtake and oscillate around the fill.
+    // Keep the actual brightness value separate from these painted waves.
+    final y = size.height - size.height * level.clamp(0.0, 1.0) +
+        waveOffset;
+    final tilt = (velocity * .5 + waveSpeed * .022)
+        .clamp(-3.2, 3.2);
+    final swell = (waveOffset.abs() * .24 + waveSpeed.abs() * .017)
+        .clamp(0.0, 3.5);
     final liquid = Path()
       ..moveTo(0, y + tilt)
       ..cubicTo(
@@ -271,5 +350,8 @@ class _BrightnessLiquidPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BrightnessLiquidPainter old) =>
-      old.level != level || old.velocity != velocity;
+      old.level != level ||
+      old.velocity != velocity ||
+      old.waveOffset != waveOffset ||
+      old.waveSpeed != waveSpeed;
 }
