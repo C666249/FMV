@@ -1,10 +1,10 @@
-# Arc Reader Native 2.2.14
+# Arc Reader Native 2.2.15
 
 This release starts from the [official Wenku8 Flutter v0.5.6 tag](https://github.com/mikufoxxx/Wenku8_Flutter/releases/tag/v0.5.6), commit `24a31d1`. The public tag is a partial source snapshot. The build restores missing Dart modules and Android import, LAN, and speech plugins from [Wenku8 Flutter Next](https://github.com/yingxue6688/Wenku8_Flutter_Next/tree/50deba87938a188e5616c81e81be6a1db1b27d21) and missing preview and report art from the [Myfel1ne archive](https://github.com/Myfel1ne/Wenku8_Flutter/tree/1f54fa09f6aba16f810d47e77caa76235d519e0d). Both are pinned in the workflow. The official snapshot supplies the shelf, search and book-opening animation code.
 
 The original search UI queries the local shelf and the enabled online sources. Built-in Shuhai, D8 and Sudu rules search their public catalogs and read the chapters in the original reader, following directory and chapter pagination. Online favorites and local books share one shelf. The Download and Import tab opens the download center, which aggregates and reports chapter and task progress. Results are labelled by source and actions. Idejian entries open on the provider's platform. The application package includes selectors and links. The source manager lets users disable the built-in adapter or add compatible Legado rules.
 
-Android release package `com.c666249.arc_reader`, version code `25`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
+Android release package `com.c666249.arc_reader`, version code `26`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
 
 ## 2.2.1 minimal UI change
 
@@ -26,6 +26,14 @@ Android release package `com.c666249.arc_reader`, version code `25`. The distrib
 
 - Animated shared book, detail and chapter loading skeletons with a low-contrast shimmer (honours reduced-motion).
 - Each active online book download reports received bytes and sampled transfer speed, alongside chapter progress.
+
+## 2.2.15 · Fixed right-center HUD and elastic brightness limits
+
+- Retains the one-layer translucent glass with pure-black liquid, now a fixed **8×98dp** capsule at the **right-hand vertical midpoint** (9dp from edge), wider and taller than v2.2.14. The 20dp left-side brightness gesture remains unchanged; HUD never follows finger position.
+- Entrance from the physical right edge (18dp slide plus 140ms fade), then 400ms linger on release and 260ms fade/12dp retreat to the right.
+- Reaching **0% or 100%** triggers the reader's existing `HapticCue.boundary` vibration **once per newly reached boundary**, plus a 19%-height elastic stretch on the *same glass/fluid object* (135ms extension, 210ms recoil). At maximum the top extends; at minimum the bottom extends. Returning to an interior brightness re-arms the effect.
+- No extra layer, visible percentage, added touch target, or change to books, chapter reading, downloads, retry logic, app ID or fixed signing certificate.
+- Widget regressions cover the rightward entrance, fixed center alignment, max/min limit pulse and reduced-motion semantics.
 
 ## 2.2.14 · Single transparent-glass edge liquid HUD
 
