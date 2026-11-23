@@ -1,10 +1,10 @@
-# Arc Reader Native 2.2.13
+# Arc Reader Native 2.2.14
 
 This release starts from the [official Wenku8 Flutter v0.5.6 tag](https://github.com/mikufoxxx/Wenku8_Flutter/releases/tag/v0.5.6), commit `24a31d1`. The public tag is a partial source snapshot. The build restores missing Dart modules and Android import, LAN, and speech plugins from [Wenku8 Flutter Next](https://github.com/yingxue6688/Wenku8_Flutter_Next/tree/50deba87938a188e5616c81e81be6a1db1b27d21) and missing preview and report art from the [Myfel1ne archive](https://github.com/Myfel1ne/Wenku8_Flutter/tree/1f54fa09f6aba16f810d47e77caa76235d519e0d). Both are pinned in the workflow. The official snapshot supplies the shelf, search and book-opening animation code.
 
 The original search UI queries the local shelf and the enabled online sources. Built-in Shuhai, D8 and Sudu rules search their public catalogs and read the chapters in the original reader, following directory and chapter pagination. Online favorites and local books share one shelf. The Download and Import tab opens the download center, which aggregates and reports chapter and task progress. Results are labelled by source and actions. Idejian entries open on the provider's platform. The application package includes selectors and links. The source manager lets users disable the built-in adapter or add compatible Legado rules.
 
-Android release package `com.c666249.arc_reader`, version code `24`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
+Android release package `com.c666249.arc_reader`, version code `25`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
 
 ## 2.2.1 minimal UI change
 
@@ -26,6 +26,14 @@ Android release package `com.c666249.arc_reader`, version code `24`. The distrib
 
 - Animated shared book, detail and chapter loading skeletons with a low-contrast shimmer (honours reduced-motion).
 - Each active online book download reports received bytes and sampled transfer speed, alongside chapter progress.
+
+## 2.2.14 · Single transparent-glass edge liquid HUD
+
+- Replaces the center brightness capsule with **one** 4×72dp transparent glass silhouette, 7dp in from the left screen edge. The glass remains translucent so the underlying paper is visible; a **pure black** liquid fills the very same silhouette from below, independent of theme. One subtle 0.6dp contour; absolutely no nested track, outer card, second shell or green fill.
+- Removes the visible brightness percentage entirely (the current percent remains in the screen-reader semantics for accessibility).
+- Positions the read-only HUD at the active finger's vertical position (within status/navigation safe boundaries) without intercepting gestures, scrolling, page turns or taps. The original 20dp left-side brightness gesture stays unchanged.
+- 140ms ease-out fade/4dp slide/0.96→1 vertical settle on entry; a small spring/meniscus follow while sliding; 400ms hold after release, then 260ms fade/2dp retreat.
+- No changes to the book reader engine, offline caches, download concurrency, retry policy, package id or release signing certificate.
 
 ## 2.2.13 · Compact monochrome brightness HUD
 
