@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -136,8 +136,47 @@ jobs:
               grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
             cp "$apk" dist/ArcReader-Native-v2.2.11-arm64.apk
           fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ArcReader-Native-v2.2.11-ARM64
-          path: dist/*.apk
-          if-no-files-found: error
+      - name: Stage private unsigned APK via Release instead of Actions Artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # This repository's Actions Artifact quota is full. Release assets
+          # are held privately in the same private repository and do not
+          # consume the Actions Artifact quota.
+          tag="arc-reader-v2.2.11-staging-$GITHUB_RUN_ID"
+          file=$(find dist -maxdepth 1 -name '*.apk' -type f -print -quit)
+          test -n "$file" && test -s "$file"
+          name=$(basename "$file")
+          gh release create "$tag" --title "Arc Reader v2.2.11 (unsigned staging)" \
+            --notes "Private unsigned intermediate only. Sign with the existing Arc Reader certificate before Android installation."
+          gh release upload "$tag" "$file" --clobber
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+            --jq ".assets[] | select(.name==\"$name\") | .id")
+          test -n "$id"
+          curl -sS --max-time 35 -D "$RUNNER_TEMP/release-headers" \
+            -o /dev/null \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$id"
+          location=$(grep -i '^location:' "$RUNNER_TEMP/release-headers" \
+            | tail -1 | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r' || true)
+          test -n "$location"
+          case "$location" in
+            https://release-assets.githubusercontent.com/*) ;;
+            *) echo "::error::Private transfer URL host was unexpected"; exit 1 ;;
+          esac
+          # Verify the complete presigned asset is downloadable, not just
+          # that a URL was produced.
+          curl --fail --silent --show-error --location --retry 2 \
+            --max-time 180 "$location" -o "$RUNNER_TEMP/roundtrip.apk"
+          cmp "$file" "$RUNNER_TEMP/roundtrip.apk"
+          # Only a temporary, expiring transfer locator is stored. No
+          # signing material is ever uploaded to GitHub.
+          transfer="arc-reader-transfer/v2211-$GITHUB_RUN_ID.url"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$transfer" \
+            -f message="Save temporary private Arc Reader build link [skip ci]" \
+            -f branch="arc-reader-native" \
+            -f content="$(printf '%s' "$location" | base64 -w0)" >/dev/null
+          echo "Verified private Release staging and saved short-lived transfer locator: $transfer"
