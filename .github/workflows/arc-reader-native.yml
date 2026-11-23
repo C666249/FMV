@@ -1,4 +1,4 @@
-name: Arc Reader Native v2.2.11 ARM64
+name: Arc Reader Native v2.2.12 ARM64
 on:
   push:
     branches: [arc-reader-native]
@@ -40,6 +40,10 @@ jobs:
         run: |
           python3 arc-reader-native/hydrate_v056.py upstream donor-source donor-artwork
           git -C upstream apply ../arc-reader-native/source.patch
+      - name: Install FMV liquid-brightness overlay and widget test
+        run: |
+          cp arc-reader-native/extensions/lib/arc_reader_brightness_gauge.dart upstream/lib/
+          cp arc-reader-native/extensions/test/arc_brightness_gauge_test.dart upstream/test/
       - name: Bundle the supplied Legado book source catalog
         run: |
           python3 - <<'PY'
@@ -96,7 +100,7 @@ jobs:
         working-directory: upstream
         run: |
           flutter pub get
-          flutter analyze --no-fatal-infos --no-fatal-warnings lib/arc_catalog_search.dart lib/arc_sources.dart lib/arc_chapter_downloads.dart lib/arc_reader_launch.dart lib/pages.dart lib/main.dart lib/my_page.dart test/arc_reader_sources_test.dart test/arc_reader_launch_test.dart
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib/arc_catalog_search.dart lib/arc_sources.dart lib/arc_chapter_downloads.dart lib/arc_reader_launch.dart lib/arc_reader_brightness_gauge.dart lib/local_platform.dart lib/pages.dart lib/main.dart lib/my_page.dart test/arc_reader_sources_test.dart test/arc_reader_launch_test.dart test/arc_brightness_gauge_test.dart
       - name: Verify real EPUB files, local imports and offline reopening
         working-directory: upstream
         run: |
@@ -117,7 +121,7 @@ jobs:
           else
             echo '::warning::The optional open-fiction test fixture is unreachable.'
           fi
-          flutter test test/arc_reader_sources_test.dart test/arc_navigation_test.dart test/arc_reader_launch_test.dart
+          flutter test test/arc_reader_sources_test.dart test/arc_navigation_test.dart test/arc_reader_launch_test.dart test/arc_brightness_gauge_test.dart
       - name: Build Android ARM64
         working-directory: upstream
         run: flutter build apk --release --target-platform android-arm64
@@ -127,14 +131,14 @@ jobs:
           apk=upstream/build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/apk-info"
-          grep -F "name='com.c666249.arc_reader' versionCode='22' versionName='2.2.11'" "$RUNNER_TEMP/apk-info"
+          grep -F "name='com.c666249.arc_reader' versionCode='23' versionName='2.2.12'" "$RUNNER_TEMP/apk-info"
           mkdir -p dist
           if [[ "${ORG_GRADLE_PROJECT_arcReaderUnsignedStaging:-}" == true ]]; then
-            cp "$apk" dist/ArcReader-Native-v2.2.11-ARM64-UNSIGNED.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.12-ARM64-UNSIGNED.apk
           else
             "$tools/apksigner" verify --print-certs "$apk" |
               grep -F 'c5ddd6b83445914d64fab4771d25c124f6a51c88fc5b6d3d7de7d45a231d82a9'
-            cp "$apk" dist/ArcReader-Native-v2.2.11-arm64.apk
+            cp "$apk" dist/ArcReader-Native-v2.2.12-arm64.apk
           fi
       - name: Stage private unsigned APK via Release instead of Actions Artifact
         env:
@@ -144,11 +148,11 @@ jobs:
           # This repository's Actions Artifact quota is full. Release assets
           # are held privately in the same private repository and do not
           # consume the Actions Artifact quota.
-          tag="arc-reader-v2.2.11-staging-$GITHUB_RUN_ID"
+          tag="arc-reader-v2.2.12-staging-$GITHUB_RUN_ID"
           file=$(find dist -maxdepth 1 -name '*.apk' -type f -print -quit)
           test -n "$file" && test -s "$file"
           name=$(basename "$file")
-          gh release create "$tag" --title "Arc Reader v2.2.11 (unsigned staging)" \
+          gh release create "$tag" --title "Arc Reader v2.2.12 (unsigned staging)" \
             --notes "Private unsigned intermediate only. Sign with the existing Arc Reader certificate before Android installation."
           gh release upload "$tag" "$file" --clobber
           id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
@@ -174,7 +178,7 @@ jobs:
           cmp "$file" "$RUNNER_TEMP/roundtrip.apk"
           # Only a temporary, expiring transfer locator is stored. No
           # signing material is ever uploaded to GitHub.
-          transfer="arc-reader-transfer/v2211-$GITHUB_RUN_ID.url"
+          transfer="arc-reader-transfer/v2212-$GITHUB_RUN_ID.url"
           gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$transfer" \
             -f message="Save temporary private Arc Reader build link [skip ci]" \
             -f branch="arc-reader-native" \

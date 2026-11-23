@@ -4070,7 +4070,7 @@ diff --git a/lib/pages.dart b/lib/pages.dart
 index 0a5f47e..a16dd42 100644
 --- a/lib/pages.dart
 +++ b/lib/pages.dart
-@@ -11,6 +11,11 @@ import 'package:flutter/services.dart';
+@@ -11,6 +11,12 @@ import 'package:flutter/services.dart';
  import 'app_ui.dart';
  import 'app_window_insets.dart';
  import 'app_search_field.dart';
@@ -4079,10 +4079,11 @@ index 0a5f47e..a16dd42 100644
 +import 'arc_download_import_page.dart';
 +import 'arc_online_repository.dart';
 +import 'arc_sources.dart' show ArcRuleBook;
++import 'arc_reader_brightness_gauge.dart';
  import 'setting_menu.dart';
  import 'cover_images.dart';
  import 'font_settings_page.dart';
-@@ -65,7 +70,6 @@ import 'local_books.dart';
+@@ -65,7 +71,6 @@ import 'local_books.dart';
  import 'local_library_page.dart';
  import 'local_library_preferences.dart';
  import 'local_book_editor.dart';
@@ -4090,7 +4091,7 @@ index 0a5f47e..a16dd42 100644
  import 'local_text_reference.dart';
  import 'local_text_recovery.dart';
  import 'native_effects.dart' show NativeGlassGroup;
-@@ -163,7 +167,7 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -163,7 +168,7 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
    static const _dockItems = [
      GlassDockItem(CupertinoIcons.house, '发现'),
      GlassDockItem(CupertinoIcons.book, '书架', symbol: ArchiveSymbol.shelf),
@@ -4099,7 +4100,7 @@ index 0a5f47e..a16dd42 100644
      GlassDockItem(CupertinoIcons.person_crop_circle, '我的'),
    ];
    late final _catalog = NovelFeedController(
-@@ -175,31 +179,19 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -175,31 +180,19 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
    LocalBookStore? get _localBooks => widget.repository is OfflineNovelRepository
        ? (widget.repository as OfflineNovelRepository).local
        : null;
@@ -4137,7 +4138,7 @@ index 0a5f47e..a16dd42 100644
    List<Widget> _pageWidgets = const [];
    List<WidgetBuilder> _headers = const [];
    int _tab = 0;
-@@ -276,56 +268,27 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -276,56 +269,27 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
        repository: widget.repository,
        showHeader: false,
      );
@@ -4210,7 +4211,7 @@ index 0a5f47e..a16dd42 100644
      _ensureCatalog();
    }
  
-@@ -393,8 +356,6 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -393,8 +357,6 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
      _catalog.dispose();
      _searchFeed.dispose();
      _shelfSearch.dispose();
@@ -4219,7 +4220,7 @@ index 0a5f47e..a16dd42 100644
      for (final scroll in _tabScrolls) {
        scroll.dispose();
      }
-@@ -435,6 +396,66 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -435,6 +397,66 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
      }
    }
  
@@ -4286,7 +4287,7 @@ index 0a5f47e..a16dd42 100644
    void _focusOpenedSearch() {
      if (!_searchFocusPending ||
          !_searchOpen ||
-@@ -521,7 +542,6 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -521,7 +543,6 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
  
    void _selectTab(int index) {
      if (index == _tab || !_visibleTabs.contains(index)) return;
@@ -4294,7 +4295,7 @@ index 0a5f47e..a16dd42 100644
      FocusManager.instance.primaryFocus?.unfocus();
      final reduceMotion =
          widget.state.reduceMotion || MediaQuery.disableAnimationsOf(context);
-@@ -642,6 +662,10 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -642,6 +663,10 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
                                    state: widget.state,
                                    repository: widget.repository,
                                    onOpenBook: _dismissSearchKeyboard,
@@ -4305,7 +4306,7 @@ index 0a5f47e..a16dd42 100644
                                    allowBlockedTags: _searchScope == 0,
                                    showSources:
                                        _searchScope == 1 &&
-@@ -653,7 +677,7 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
+@@ -653,7 +678,7 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
                                        ? _recallSearch
                                        : null,
                                    emptyQueryTitle: switch (_searchScope) {
@@ -4314,7 +4315,7 @@ index 0a5f47e..a16dd42 100644
                                      2 => '本地书籍',
                                      _ => '你可能会喜欢',
                                    },
-@@ -1900,36 +1924,18 @@ class ShelfPage extends StatefulWidget {
+@@ -1900,36 +1925,18 @@ class ShelfPage extends StatefulWidget {
                label: '阅读历史',
                onPressed: () => openReadingHistory(context, state, repository),
              ),
@@ -4360,7 +4361,7 @@ index 0a5f47e..a16dd42 100644
              GlassIconButton(
                key: const ValueKey('shelf-search-entry'),
                icon: CupertinoIcons.search,
-@@ -2818,18 +2824,6 @@ class _ShelfPageState extends State<ShelfPage>
+@@ -2818,18 +2825,6 @@ class _ShelfPageState extends State<ShelfPage>
            onReading: (v) => save(filter: v),
            onSource: (v) => save(source: v),
            onSort: (v) => save(sort: v),
@@ -4379,7 +4380,7 @@ index 0a5f47e..a16dd42 100644
          );
        },
      ),
-@@ -3209,8 +3203,14 @@ class SettingsPage extends StatelessWidget {
+@@ -3209,8 +3204,14 @@ class SettingsPage extends StatelessWidget {
              key: const ValueKey('settings-start-page'),
              icon: CupertinoIcons.house,
              label: '启动页面',
@@ -4396,7 +4397,7 @@ index 0a5f47e..a16dd42 100644
              reduceMotion: state.reduceMotion,
              onChanged: (page) =>
                  _savePreference(context, () => state.setStartPage(page)),
-@@ -3226,24 +3226,14 @@ class SettingsPage extends StatelessWidget {
+@@ -3226,24 +3227,14 @@ class SettingsPage extends StatelessWidget {
              onChanged: state.setOpenRecentOnLaunch,
            ),
            const Divider(height: 22),
@@ -4423,7 +4424,7 @@ index 0a5f47e..a16dd42 100644
              value: state.adaptWhenOffline,
              onChanged: (value) =>
                  state.setNavigationMode(adaptWhenOffline: value),
-@@ -3254,7 +3244,7 @@ class SettingsPage extends StatelessWidget {
+@@ -3254,7 +3245,7 @@ class SettingsPage extends StatelessWidget {
              keyName: 'settings-local-reader-mode',
              icon: CupertinoIcons.book,
              title: '阅读器模式',
@@ -4432,7 +4433,7 @@ index 0a5f47e..a16dd42 100644
              value: state.localReaderMode,
              onChanged: (value) =>
                  state.setNavigationMode(localReaderMode: value),
-@@ -3735,11 +3725,15 @@ class InlineSearchResults extends StatelessWidget {
+@@ -3735,11 +3726,15 @@ class InlineSearchResults extends StatelessWidget {
      this.showSources = false,
      this.fromCache = false,
      this.allowBlockedTags = false,
@@ -4448,7 +4449,7 @@ index 0a5f47e..a16dd42 100644
    final ValueChanged<String>? onRecall;
    final String emptyQueryTitle;
    final bool showSources, fromCache, allowBlockedTags;
-@@ -4005,10 +3999,11 @@ class InlineSearchResults extends StatelessWidget {
+@@ -4005,10 +4000,11 @@ class InlineSearchResults extends StatelessWidget {
        onNotification: (notification) {
          if (notification.depth == 0 &&
              !feed.loading &&
@@ -4461,7 +4462,7 @@ index 0a5f47e..a16dd42 100644
          }
          return false;
        },
-@@ -4098,29 +4093,37 @@ class InlineSearchResults extends StatelessWidget {
+@@ -4098,29 +4094,37 @@ class InlineSearchResults extends StatelessWidget {
                return FeedFooter(feed: feed, horizontalPadding: 0);
              }
              final book = books[index - 1];
@@ -4509,7 +4510,7 @@ index 0a5f47e..a16dd42 100644
                      fromCache: fromCache,
                    );
                  },
-@@ -5621,27 +5624,77 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
+@@ -5621,27 +5625,77 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
      actions: [
        if (!isLocalBook(novel.id))
 +        GlassMenuAnchor(
@@ -4590,7 +4591,7 @@ index 0a5f47e..a16dd42 100644
          maxWidth: 720,
          builder: (_) => OfflineVolumeCacheSheet(
            repository: repository as OfflineNovelRepository,
-@@ -5648,6 +5701,8 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
+@@ -5648,6 +5702,8 @@ class _DetailPageState extends State<DetailPage> with TickerProviderStateMixin {
            novel: novel,
          ),
        );
@@ -4599,6 +4600,69 @@ index 0a5f47e..a16dd42 100644
      } finally {
        _cacheOpen = false;
      }
+@@ -5801,4 +5857,19 @@
+   final _verticalGlyphs = ReaderGlyphCache();
+   final _selection = ReaderSelectionController();
+   final _contentTapSurface = ReaderTapSurfaceController();
++  final ValueNotifier<double?> _arcBrightnessFeedback = ValueNotifier(null);
++  Timer? _arcBrightnessHide;
++
++  void _arcBrightnessUpdate(double value) {
++    _arcBrightnessHide?.cancel();
++    _arcBrightnessFeedback.value = value;
++  }
++
++  void _arcBrightnessFinish() {
++    _arcBrightnessHide?.cancel();
++    _arcBrightnessHide = Timer(const Duration(milliseconds: 900), () {
++      if (mounted) _arcBrightnessFeedback.value = null;
++    });
++  }
++
+   late ReaderMode _readerMode;
+@@ -6474,3 +6545,5 @@
+     _bookmarkLanding.dispose();
+     _selection.dispose();
++    _arcBrightnessHide?.cancel();
++    _arcBrightnessFeedback.dispose();
+     _verticalGlyphs.dispose();
+@@ -9917,5 +9990,8 @@
+       return Positioned(
+         top: footer ? null : preferences.statusTopOffset,
+-        bottom: footer ? safe.bottom + preferences.marginBottom : null,
++        // Preserve Android's system gesture inset; trim only our extra margin.
++        bottom: footer
++            ? safe.bottom + math.max(3.0, preferences.marginBottom - 7.0)
++            : null,
+         left: safe.left,
+         right: safe.right,
+@@ -10125,13 +10201,26 @@
+           if (LocalPlatform.readerAppearance)
+             Positioned(
+               left: 0,
+               width: 20,
+               top: MediaQuery.paddingOf(context).top + 80,
+               bottom: MediaQuery.paddingOf(context).bottom + 116,
+               child: ReaderBrightnessGesture(
+                 state: widget.state,
+                 onChanged: _applyReaderPreferences,
++                onLevelChanged: _arcBrightnessUpdate,
++                onGestureEnd: _arcBrightnessFinish,
+                 onExitSwipe: LocalPlatform.ios ? _requestExit : null,
+               ),
+             ),
++          if (LocalPlatform.readerAppearance)
++            Positioned.fill(
++              child: IgnorePointer(
++                child: Center(
++                  child: ArcSloshBrightnessGauge(
++                    level: _arcBrightnessFeedback,
++                    reduceMotion: widget.state.reduceMotion,
++                  ),
++                ),
++              ),
++            ),
+           _readerScrollInformation(chapter),
 diff --git a/pubspec.yaml b/pubspec.yaml
 index 40e6715..861a7d3 100644
 --- a/pubspec.yaml
@@ -4608,7 +4672,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.11+22
++version: 2.2.12+23
  
  environment:
    sdk: ^3.11.3
@@ -5301,3 +5365,40 @@ new file mode 100644
 +    expect(next.pageSpeed, old.pageSpeed);
 +  });
 +}
+diff --git a/lib/local_platform.dart b/lib/local_platform.dart--- a/lib/local_platform.dart+++ b/lib/local_platform.dart@@ -248,10 +0,14 @@
+ class ReaderBrightnessGesture extends StatefulWidget {
+   const ReaderBrightnessGesture({
+     super.key,
+     required this.state,
+     required this.onChanged,
++    this.onLevelChanged,
++    this.onGestureEnd,
+     this.onExitSwipe,
+   });
+   final LibraryState state;
+   final void Function(ReaderPreferences value, bool persist) onChanged;
++  final ValueChanged<double>? onLevelChanged;
++  final VoidCallback? onGestureEnd;
+   final VoidCallback? onExitSwipe;
+@@ -289,7 +289,8 @@
+     }
+     _lastHapticStep = step;
+     _lastHapticValue = brightness;
++    widget.onLevelChanged?.call(brightness);
+     widget.onChanged(
+       widget.state.readerPreferences.copyWith(brightness: brightness),
+       persist,
+     );
+@@ -322,11 +323,12 @@
+   void _end({bool cancelled = false}) {
+     _fineAdjustmentPending =
+         !cancelled &&
+         !_hasHapticStep &&
+         _base != null &&
+         _lastHapticValue != null &&
+         _lastHapticValue != _base;
+     _apply(true);
++    widget.onGestureEnd?.call();
+     _confirmFineAdjustment();
+     _ticket++;
+     _base = null;
