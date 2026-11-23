@@ -4672,7 +4672,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.12+23
++version: 2.2.13+24
  
  environment:
    sdk: ^3.11.3
@@ -5392,7 +5392,18 @@ diff --git a/lib/local_platform.dart b/lib/local_platform.dart
        widget.state.readerPreferences.copyWith(brightness: brightness),
        persist,
      );
-@@ -322,11 +323,12 @@
+@@ -303,8 +304,10 @@
+     _hasHapticStep = false;
+     _fineAdjustmentPending = false;
+     _pointerReleased = false;
+     _base = widget.state.readerPreferences.brightness;
++    // Fade in when the vertical drag starts, not after a platform reply.
++    widget.onLevelChanged?.call(_base ?? 0.5);
+     if (_base == null) {
+       try {
+         final value = await LocalPlatform.readerControls.invokeMethod<double>(
+           'brightness',
+@@ -322,11 +325,12 @@
    void _end({bool cancelled = false}) {
      _fineAdjustmentPending =
          !cancelled &&
