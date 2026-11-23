@@ -1,0 +1,69 @@
+name: Export Encrypted Arc Reader v2.2.11 APK
+on:
+  push:
+    branches: [arc-reader-native]
+    paths: [.github/workflows/arc-reader-encrypted-transfer.yml]
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Encrypt private release payload for local-only decryption
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="arc-reader-v2.2.11-staging-45090127613"
+          asset="ArcReader-Native-v2.2.11-ARM64-UNSIGNED.apk"
+          gh release download "$tag" --pattern "$asset" --dir "$RUNNER_TEMP"
+          test -s "$RUNNER_TEMP/$asset"
+          cat > "$RUNNER_TEMP/transport-public.pem" <<'PUBLIC_KEY'
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0av84xdyC6S4cgDQJLz2
+earThORPTG4Kmp+osNSqXI7g0pq2iDAhICXD3chUBVObdCDyMMl/yBO0NwbE6t6M
+G0v105hdWBxSfy3YWJ3tBc9mhjZFdcHK9jo/SVaFQuIqtmZpfWxWNPqX8xqPExQa
+kKuO3Fno7kT7a5FfQVkoFPWYWw0CgnTLBJ8EH8B/JvXZCBBk4k15tco2UwuUddSl
+IiBe85Gcy8br9heB1NT7+/sEdxjpGgXuqgahE+BRb18GtKV6qw3iP485Rh4Zx5/q
+IvGZc6TEBOSPZLc99Nnyk6AsE61izigSOQUmGlsTl6/HfVZ0i0C3mygfj3yK91Xi
+UQIDAQAB
+-----END PUBLIC KEY-----
+PUBLIC_KEY
+          openssl rand -hex 32 > "$RUNNER_TEMP/transport-secret"
+          chmod 600 "$RUNNER_TEMP/transport-secret"
+          openssl pkeyutl -encrypt -pubin \
+            -inkey "$RUNNER_TEMP/transport-public.pem" \
+            -in "$RUNNER_TEMP/transport-secret" \
+            -out "$RUNNER_TEMP/key.rsa"
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 150000 \
+            -in "$RUNNER_TEMP/$asset" \
+            -out "$RUNNER_TEMP/unsigned.apk.enc" \
+            -pass "file:$RUNNER_TEMP/transport-secret"
+          sha256sum "$RUNNER_TEMP/$asset" | awk '{print $1}' > "$RUNNER_TEMP/unsigned.sha256"
+          (cd "$RUNNER_TEMP" && zip -0 -q arc-reader-encrypted.zip unsigned.apk.enc key.rsa unsigned.sha256)
+          test -s "$RUNNER_TEMP/arc-reader-encrypted.zip"
+          release="arc-reader-v2.2.11-encrypted-$GITHUB_RUN_ID"
+          gh release create "$release" --title "Arc Reader v2.2.11 encrypted transport" \
+            --notes "Private source, public-key-encrypted unsigned APK only; local signing remains offline."
+          gh release upload "$release" "$RUNNER_TEMP/arc-reader-encrypted.zip"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$release" \
+            --jq '.assets[] | select(.name=="arc-reader-encrypted.zip") | .id')
+          test -n "$id"
+          curl -fsS --max-time 35 -D "$RUNNER_TEMP/h" -o /dev/null \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$id"
+          location=$(grep -i '^location:' "$RUNNER_TEMP/h" | tail -1 \
+            | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r' || true)
+          case "$location" in
+            https://release-assets.githubusercontent.com/*) ;;
+            *) echo "::error::Private signed transfer URI not returned"; exit 1 ;;
+          esac
+          export_path="arc-reader-transfer/encrypted-$GITHUB_RUN_ID.url"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$export_path" \
+            -f message="Save short-lived encrypted Arc Reader transfer URI [skip ci]" \
+            -f branch="arc-reader-native" \
+            -f content="$(printf '%s' "$location" | base64 -w0)" >/dev/null
+          echo "Encrypted archive successfully exported. Temporary location path: $export_path"
