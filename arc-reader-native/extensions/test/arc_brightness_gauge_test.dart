@@ -49,6 +49,12 @@ void main() {
       const ValueKey('arc-liquid-brightness-fluid'),
     );
     expect(gauge, findsOneWidget);
+    expect(ArcSloshBrightnessGauge.entranceDuration,
+        const Duration(milliseconds: 90));
+    expect(ArcSloshBrightnessGauge.releaseHold,
+        const Duration(milliseconds: 1500));
+    expect(ArcSloshBrightnessGauge.exitDuration,
+        const Duration(milliseconds: 260));
     expect(tester.getSize(fluid), const Size(8, 98));
     expect(tester.getSize(gauge), const Size(8, 98));
     expect(find.text('65%'), findsNothing);
@@ -63,12 +69,19 @@ void main() {
     expect(fadeFinder, findsOneWidget);
     final initial = tester.widget<FadeTransition>(fadeFinder);
     expect(initial.opacity.value, closeTo(0, .01));
-    await tester.pump(const Duration(milliseconds: 60));
+    // First actual rendered drag frame must already be visible.
+    await tester.pump(const Duration(milliseconds: 16));
+    final firstFrame = tester.widget<FadeTransition>(fadeFinder);
+    expect(firstFrame.opacity.value, greaterThan(.1));
+    expect(firstFrame.opacity.value, lessThan(1));
+
+    // Still a true fade rather than a one-frame pop.
+    await tester.pump(const Duration(milliseconds: 32));
     final partial = tester.widget<FadeTransition>(fadeFinder);
-    expect(partial.opacity.value, greaterThan(.01));
+    expect(partial.opacity.value, greaterThan(.5));
     expect(partial.opacity.value, lessThan(.99));
 
-    await tester.pump(const Duration(milliseconds: 220));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(tester.widget<FadeTransition>(fadeFinder).opacity.value,
         closeTo(1, .01));
     level.value = null;
