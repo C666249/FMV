@@ -120,7 +120,21 @@ def render() -> str:
             raise ValueError(f"gallery template must include exactly one {token}")
     # Fully self-contained: no CDN, no external script or relative-path dependency.
     source_js = source_js.replace("</script", "<\\/script")
-    return html.replace("__FMV_DATA__", embedded).replace("__FMV_SCENE_JS__", source_js).replace("__FMV_SCENE_CSS__", source_css)
+    from html import escape as html_escape
+    scene_ids = set(re.findall(r"'((?:FMV|APP|PAGE)-[A-Z0-9-]+-\d{3})':'[a-z]+'", source_js))
+    groups = {}
+    for item in items:
+        groups.setdefault(item.get("family", "other"), []).append(item)
+    static = ['<div class="fmv-fallback" id="fmv-fallback"><div class="fallback-top"><div><strong>FMV · 备用可读目录</strong><p>即使手机浏览器暂时无法执行交互脚本，全部动效档案也能在这里阅读。互动修复后，这份目录会自动替换为真正的实验卡片。</p></div><a href="./lite.html">进入轻量版</a></div>']
+    for family, assets in groups.items():
+        static.append('<section class="fallback-group"><h3>' + html_escape(str(family), quote=True) + ' <small>' + str(len(assets)) + '</small></h3><div class="fallback-entries">')
+        for item in assets:
+            id_ = item["id"]
+            status = "Web 复刻" if id_ in scene_ids else "规范档案"
+            static.append('<details class="fallback-entry"><summary><span><b>' + html_escape(str(item["name"]), quote=True).replace("&#x27;", "&#x27;") + '</b><small>' + html_escape(str(id_), quote=True) + '</small></span><em>' + status + '</em></summary><p>' + html_escape(str(item.get("origin") or "FMV"), quote=True) + ' · ' + html_escape(str(item.get("keywords") or item.get("family", "")), quote=True) + '</p></details>')
+        static.append('</div></section>')
+    static.append('</div>')
+    return html.replace("__FMV_DATA__", embedded).replace("__FMV_SCENE_JS__", source_js).replace("__FMV_SCENE_CSS__", source_css).replace("__FMV_FALLBACK__", "\n".join(static))
 
 
 def main() -> int:

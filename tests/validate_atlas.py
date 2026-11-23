@@ -52,3 +52,13 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["node", "--check", str(path)], check=True, capture_output=True)
 assert len(styles)>3000
 print(f"PASS: {len(scene_ids)} explicit Web motion scenes; category-based fake demos removed")
+
+# A JavaScript exception must never leave mobile users with an empty catalog.
+assert 'id="fmv-fallback"' in PAGE
+assert PAGE.count('class="fallback-entry"') == len(items)
+assert "root.replaceChildren(built)" in PAGE, "Render must atomically replace fallback only after scenes are built"
+lite=(ROOT / "docs/fmv-lite.html").read_text(encoding="utf-8")
+assert "<!doctype html>" in lite.lower()
+assert "<script" not in lite.lower(), "Fallback must run with JavaScript completely disabled"
+assert lite.count('class="entry"') == len(items), "Lite catalog must enumerate all current assets"
+print("PASS: static fallback directory and no-script backup verified")
