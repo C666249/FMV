@@ -3755,17 +3755,18 @@ diff --git a/lib/main.dart b/lib/main.dart
 index c9a56ed..a50b1cf 100644
 --- a/lib/main.dart
 +++ b/lib/main.dart
-@@ -12,7 +12,8 @@ import 'app_window_insets.dart';
+@@ -12,7 +12,9 @@ import 'app_window_insets.dart';
  import 'app_licenses.dart';
  import 'app_repository.dart';
  import 'catalog.dart';
 -import 'legacy_wenku_repository.dart';
 +import 'arc_online_repository.dart';
 +import 'arc_chapter_downloads.dart';
++import 'arc_reader_launch.dart';
  import 'library_state.dart';
  import 'local_platform.dart';
  import 'local_series_actions.dart';
-@@ -30,13 +31,8 @@ import 'performance_preferences.dart';
+@@ -30,13 +32,8 @@ import 'performance_preferences.dart';
  import 'haptic_preferences.dart';
  import 'touch_sampling.dart';
  import 'updates/app_updates.dart';
@@ -3779,7 +3780,13 @@ index c9a56ed..a50b1cf 100644
  import 'lan_reading_sync.dart';
  import 'lan_handoff_widgets.dart';
  import 'reader_handoff_navigation.dart';
-@@ -79,10 +75,7 @@ Future<void> main() async {
+@@ -59,4 +56,5 @@ Future<void> main() async {
+   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+   final state = await LibraryState.load();
++  await ArcReaderLaunch.initialize(state);
+   if (state.appPalette.source == AppPaletteSource.system ||
+       !state.appPalette.themedIcon) {
+@@ -79,10 +77,7 @@ Future<void> main() async {
        WidgetsBinding.instance.platformDispatcher.platformBrightness,
    };
    SystemChrome.setSystemUIOverlayStyle(novelSystemUiStyle(brightness));
@@ -3791,7 +3798,7 @@ index c9a56ed..a50b1cf 100644
    final repository = LocalPlatform.fileActions
        ? await openApplicationLibrary(remote: remote, network: network)
        : const DemoNovelRepository();
-@@ -93,20 +86,7 @@ Future<void> main() async {
+@@ -93,20 +88,7 @@ Future<void> main() async {
    if (repository is OfflineNovelRepository && repository.local != null) {
      await reconcileLocalSeries(repository.local!, state);
 +    unawaited(ArcChapterQueue.instance.restoreAndResume(repository.local!, state));
@@ -3813,7 +3820,7 @@ index c9a56ed..a50b1cf 100644
    final customSpeech = LocalPlatform.listening ? CustomSpeechSettings() : null;
    await customSpeech?.load();
    final listening = LocalPlatform.listening
-@@ -125,26 +105,8 @@ Future<void> main() async {
+@@ -125,26 +107,8 @@ Future<void> main() async {
      NovelApp(
        state: state,
        repository: repository,
@@ -3840,7 +3847,7 @@ index c9a56ed..a50b1cf 100644
      ),
    );
    if (listening != null) {
-@@ -152,7 +114,6 @@ Future<void> main() async {
+@@ -152,7 +116,6 @@ Future<void> main() async {
      // frame. A service-created engine also gets a handler, with no auto-play.
      unawaited(prepareListeningService(listening).catchError((Object _) {}));
    }
@@ -3848,7 +3855,7 @@ index c9a56ed..a50b1cf 100644
  }
  
  class NovelApp extends StatefulWidget {
-@@ -671,7 +632,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
+@@ -671,7 +634,7 @@ class _NovelAppState extends State<NovelApp> with WidgetsBindingObserver {
          _lastTypeface = state.appFontId;
          return MaterialApp(
            navigatorKey: _navigator,
@@ -4601,7 +4608,7 @@ index 40e6715..861a7d3 100644
  # In Windows, build-name is used as the major, minor, and patch parts
  # of the product and file versions while build-number is used as the build suffix.
 -version: 0.5.6+2277
-+version: 2.2.10+21
++version: 2.2.11+22
  
  environment:
    sdk: ^3.11.3
@@ -5206,3 +5213,91 @@ diff --git a/lib/loading_ui.dart b/lib/loading_ui.dart
            ),
          ),
        ),
+diff --git a/lib/arc_reader_launch.dart b/lib/arc_reader_launch.dart
+new file mode 100644
+--- /dev/null
++++ b/lib/arc_reader_launch.dart
+@@ -0,0 +1,26 @@
++import 'package:shared_preferences/shared_preferences.dart';
++
++import 'library_state.dart';
++
++/// Enables reading-first startup and the existing invisible left-edge gesture
++/// once per installation. Subsequent settings changes remain user-controlled.
++abstract final class ArcReaderLaunch {
++  static const migratedKey = 'arc_reader_reading_first_v2211';
++
++  static Future<void> initialize(LibraryState state) async {
++    final prefs = await SharedPreferences.getInstance();
++    if (prefs.getBool(migratedKey) == true) return;
++
++    // LibraryState already resolves the most recent saved reading position.
++    // Do not create a separate book ID or reset chapter/paragraph anchors.
++    await state.setOpenRecentOnLaunch(true);
++    if (!state.readerPreferences.edgeBrightness) {
++      await state.setReaderPreferences(
++        state.readerPreferences.copyWith(edgeBrightness: true),
++      );
++    }
++    // Persist the marker last. A crash while writing preferences will safely
++    // retry migration on the next launch.
++    await prefs.setBool(migratedKey, true);
++  }
++}
+diff --git a/test/arc_reader_launch_test.dart b/test/arc_reader_launch_test.dart
+new file mode 100644
+--- /dev/null
++++ b/test/arc_reader_launch_test.dart
+@@ -0,0 +1,52 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++import 'package:wenku8_flutter/arc_reader_launch.dart';
++import 'package:wenku8_flutter/library_state.dart';
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  setUp(() => SharedPreferences.setMockInitialValues({}));
++
++  test('existing installs open the last reader and enable silent edge control',
++      () async {
++    final state = await LibraryState.load();
++    addTearDown(state.dispose);
++    expect(state.openRecentOnLaunch, isFalse);
++    expect(state.readerPreferences.edgeBrightness, isFalse);
++
++    await ArcReaderLaunch.initialize(state);
++    expect(state.openRecentOnLaunch, isTrue);
++    expect(state.readerPreferences.edgeBrightness, isTrue);
++
++    final prefs = await SharedPreferences.getInstance();
++    expect(prefs.getBool(ArcReaderLaunch.migratedKey), isTrue);
++    // A second startup must respect the user's later manual preferences.
++    await state.setOpenRecentOnLaunch(false);
++    await state.setReaderPreferences(
++      state.readerPreferences.copyWith(edgeBrightness: false),
++    );
++    await ArcReaderLaunch.initialize(state);
++    expect(state.openRecentOnLaunch, isFalse);
++    expect(state.readerPreferences.edgeBrightness, isFalse);
++  });
++
++  test('migration preserves all existing brightness, pagination and styling',
++      () async {
++    final state = await LibraryState.load();
++    addTearDown(state.dispose);
++    final old = state.readerPreferences.copyWith(
++      brightness: .43,
++      pageSpeed: state.readerPreferences.pageSpeed,
++      hideSystemStatus: true,
++    );
++    await state.setReaderPreferences(old);
++    await ArcReaderLaunch.initialize(state);
++    final next = state.readerPreferences;
++    expect(next.brightness, .43);
++    expect(next.hideSystemStatus, isTrue);
++    expect(next.edgeBrightness, isTrue);
++    expect(next.mode, old.mode);
++    expect(next.pageSpeed, old.pageSpeed);
++  });
++}

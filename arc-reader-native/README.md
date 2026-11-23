@@ -1,10 +1,10 @@
-# Arc Reader Native 2.2.10
+# Arc Reader Native 2.2.11
 
 This release starts from the [official Wenku8 Flutter v0.5.6 tag](https://github.com/mikufoxxx/Wenku8_Flutter/releases/tag/v0.5.6), commit `24a31d1`. The public tag is a partial source snapshot. The build restores missing Dart modules and Android import, LAN, and speech plugins from [Wenku8 Flutter Next](https://github.com/yingxue6688/Wenku8_Flutter_Next/tree/50deba87938a188e5616c81e81be6a1db1b27d21) and missing preview and report art from the [Myfel1ne archive](https://github.com/Myfel1ne/Wenku8_Flutter/tree/1f54fa09f6aba16f810d47e77caa76235d519e0d). Both are pinned in the workflow. The official snapshot supplies the shelf, search and book-opening animation code.
 
 The original search UI queries the local shelf and the enabled online sources. Built-in Shuhai, D8 and Sudu rules search their public catalogs and read the chapters in the original reader, following directory and chapter pagination. Online favorites and local books share one shelf. The Download and Import tab opens the download center, which aggregates and reports chapter and task progress. Results are labelled by source and actions. Idejian entries open on the provider's platform. The application package includes selectors and links. The source manager lets users disable the built-in adapter or add compatible Legado rules.
 
-Android release package `com.c666249.arc_reader`, version code `21`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
+Android release package `com.c666249.arc_reader`, version code `22`. The distribution workflow enforces the same SHA-256 certificate as version 2.1.0. Unconfigured Actions runners produce an explicitly unsigned staging artifact for signing with the existing release key.
 
 ## 2.2.1 minimal UI change
 
@@ -26,6 +26,13 @@ Android release package `com.c666249.arc_reader`, version code `21`. The distrib
 
 - Animated shared book, detail and chapter loading skeletons with a low-contrast shimmer (honours reduced-motion).
 - Each active online book download reports received bytes and sampled transfer speed, alongside chapter progress.
+
+## 2.2.11 reading-first startup and invisible left-edge brightness
+
+- On the first launch after upgrading, enable the existing "open the last reading" preference. The app opens the last book's actual saved chapter and paragraph using its native reader loader; an empty reading history still opens the shelf normally. External file-open intents and reading widgets retain precedence.
+- Enable the built-in 20dp invisible left-edge vertical brightness gesture only while reading, with no slider or floating bar. Swipe up to brighten and down to dim; native window brightness resets to the system value when leaving the reader. Existing chapter swipes and tap gestures outside the narrow edge remain intact.
+- This is a one-time preference migration: both settings can subsequently be disabled in the existing Settings/Reader tools menus without being forced on again. Keep all existing font, brightness, paging, and gesture preferences.
+- Preserve applicationId `com.c666249.arc_reader`, fixed signing certificate, existing books and saved progress; no change to chapter downloader or retries.
 
 ## 2.2.10 compact retry settings icon
 
