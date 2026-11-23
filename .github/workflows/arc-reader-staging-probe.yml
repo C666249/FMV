@@ -1,0 +1,41 @@
+name: Probe Private Release Asset Transfer
+on:
+  push:
+    branches: [arc-reader-native]
+    paths: [.github/workflows/arc-reader-staging-probe.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe private release asset byte transfer without artifact quota
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="arc-reader-v2.2.11-transfer-check"
+          name="arc-release-probe.txt"
+          printf "Arc Reader release transfer probe\n" > "$name"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --draft --title "Private Arc Reader build transfer probe" --notes "Temporary probe; not an installable version."
+          gh release upload "$tag" "$name" --clobber
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq ".assets[] | select(.name==\"$name\") | .id")
+          test -n "$id"
+          curl -sS --max-time 30 -D "$RUNNER_TEMP/asset-headers" -o "$RUNNER_TEMP/asset-content" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/octet-stream" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$id"
+          status=$(head -1 "$RUNNER_TEMP/asset-headers" | tr -d '\r')
+          location=$(grep -i '^location:' "$RUNNER_TEMP/asset-headers" | tail -1 | sed 's/^[^:]*:[[:space:]]*//' | tr -d '\r' || true)
+          echo "API status: $status"
+          echo "Signed location present: $(test -n "$location" && echo yes || echo no)"
+          echo "Content type: $(grep -i '^content-type:' "$RUNNER_TEMP/asset-headers" | tail -1 || true)"
+          if test -n "$location"; then
+            result=$(curl --location --silent --show-error --max-time 25 -o "$RUNNER_TEMP/probe-downloaded" -w '%{http_code}' "$location")
+            echo "Unsigned transfer HTTP status: $result"
+            cmp "$name" "$RUNNER_TEMP/probe-downloaded"
+          else
+            echo "No location provided by GitHub. Release asset API returned bytes or JSON instead."
+          fi
