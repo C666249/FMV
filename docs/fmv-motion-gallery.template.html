@@ -106,7 +106,9 @@
 @media(max-width:370px){.hero h1{font-size:52px}.filter-left{gap:5px}.toggle-filter{padding:8px 9px;font-size:10px}.brand-word span{letter-spacing:0}.hero-stats{gap:22px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 </style>
-<link rel="stylesheet" href="./fmv-real-scenes.css">
+<style>
+__FMV_SCENE_CSS__
+</style>
 </head>
 <body>
 <div class="backdrop"></div>
@@ -141,7 +143,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="scrim" id="scrim"></div><aside class="detail" id="detail" aria-label="动效详情" aria-modal="true" role="dialog"><div class="detail-top"><span>FMV / MOTION SPECIFICATION</span><button class="icon-btn" id="close-detail" aria-label="关闭详情"><svg><use href="#i-close"/></svg></button></div><div id="detail-content"></div></aside>
 <script type="application/json" id="fmv-data">__FMV_DATA__</script>
-<script src="./fmv-real-scenes.js"></script>
+<script>
+__FMV_SCENE_JS__
+</script>
 <script>
 (function(){
 'use strict';
