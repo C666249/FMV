@@ -34,3 +34,20 @@ with tempfile.TemporaryDirectory() as tmp:
     path.write_text(scripts[-1], encoding="utf-8")
     subprocess.run(["node", "--check", str(path)], check=True, capture_output=True)
 print(f"PASS: FMV HTML is complete, JS parses, {len(items)} unique interactive entries")
+
+# A gallery that relies on generic category demos is not an acceptable FMV show-room.
+scenes = (ROOT / "docs/fmv-real-scenes.js").read_text(encoding="utf-8")
+styles = (ROOT / "docs/fmv-real-scenes.css").read_text(encoding="utf-8")
+assert "window.FMVScenes=" in scenes
+assert "function demoKind(x){var id=" not in PAGE
+assert "./fmv-real-scenes.js" in PAGE
+assert "./fmv-real-scenes.css" in PAGE
+scene_ids = set(re.findall(r"'((?:FMV|APP|PAGE)-[A-Z0-9-]+-\d{3})':", scenes))
+assert len(scene_ids) >= 30, f"Expected at least 30 explicit per-ID scenes, got {len(scene_ids)}"
+assert scene_ids <= set(ids), "Scene registered without a catalog ID"
+with tempfile.TemporaryDirectory() as tmp:
+    path = Path(tmp) / "scenes.js"
+    path.write_text(scenes, encoding="utf-8")
+    subprocess.run(["node", "--check", str(path)], check=True, capture_output=True)
+assert len(styles)>3000
+print(f"PASS: {len(scene_ids)} explicit Web motion scenes; category-based fake demos removed")
