@@ -4,6 +4,54 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wenku8_flutter/arc_reader_brightness_gauge.dart';
 
 void main() {
+  test('slow brightness steps cause visible inertial overshoot and damping', () {
+    final wave = ArcLiquidSurfaceMotion();
+    final samples = <double>[];
+    // A finger creeps through only two percentage points; each event is
+    // 0.2% and would previously make an almost invisible liquid wobble.
+    for (var frame = 0; frame < 180; frame++) {
+      if (frame < 10) wave.onTargetDelta(.002);
+      wave.advance(1 / 120);
+      wave.advance(1 / 120);
+      samples.add(wave.displacement);
+    }
+    final peak = samples.reduce((a, b) => a > b ? a : b);
+    final valley = samples.reduce((a, b) => a < b ? a : b);
+    expect(peak, greaterThan(4.0)); // clearly visible on 98dp meter
+    expect(valley, lessThan(-.8)); // crosses equilibrium, no flat easing
+    expect(wave.isSettled, isTrue); // no perpetual frame ticker
+    expect(wave.displacement, 0);
+  });
+
+  test('slosh changes direction on dimming and settles at zero', () {
+    final wave = ArcLiquidSurfaceMotion();
+    wave.onTargetDelta(-.01);
+    final samples = <double>[];
+    for (var frame = 0; frame < 160; frame++) {
+      wave.advance(1 / 120);
+      wave.advance(1 / 120);
+      samples.add(wave.displacement);
+    }
+    expect(samples.reduce((a, b) => a < b ? a : b), lessThan(-3));
+    expect(samples.reduce((a, b) => a > b ? a : b), greaterThan(.7));
+    expect(wave.isSettled, isTrue);
+  });
+
+  test('surface waves stay bounded and reset without residual motion', () {
+    final wave = ArcLiquidSurfaceMotion();
+    for (var frame = 0; frame < 65; frame++) {
+      wave.onTargetDelta(.04);
+      wave.advance(1 / 120);
+      wave.advance(1 / 120);
+      expect(wave.displacement.abs(),
+          lessThanOrEqualTo(ArcLiquidSurfaceMotion.maxDisplacement));
+    }
+    wave.reset();
+    expect(wave.displacement, 0);
+    expect(wave.speed, 0);
+    expect(wave.isSettled, isTrue);
+  });
+
   testWidgets('slosh meter tracks changes and hides after release',
       (tester) async {
     final level = ValueNotifier<double?>(null);
