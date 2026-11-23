@@ -30,7 +30,7 @@ jobs:
           test -s "$RUNNER_TEMP/$asset"
           cat > "$RUNNER_TEMP/transport-public.pem" <<'PUBLIC_KEY'
           -----BEGIN PUBLIC KEY-----
-          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQEAuaLhX2/8zl2ne/v8HY8c
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuaLhX2/8zl2ne/v8HY8c
           tzyXtymETjrWTQAqbd4oagd/m9bNEogIlS943KET2Ee3nDPJhmgus+Xaf1gWA1W9
           XHl1+CfOcVPgn+pa/e4u9qOpyzAPBRBayHvkzEHR9HhUTwIlqyImkMs/VuyafgL1
           Rj0IAMl0gkzzXn2qgefilv8KYP0J1pLYZsBGS+S6meuDihzCTfUwH1PcQ6Vs4amN
