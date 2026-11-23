@@ -10,9 +10,12 @@ class ArcSloshBrightnessGauge extends StatefulWidget {
   const ArcSloshBrightnessGauge({
     super.key,
     required this.level,
+    this.limitReached,
     this.reduceMotion = false,
   });
   final ValueListenable<double?> level;
+  /// 0 or 1 on a freshly reached brightness boundary; null otherwise.
+  final ValueListenable<double?>? limitReached;
   final bool reduceMotion;
   @override
   State<ArcSloshBrightnessGauge> createState() =>
@@ -26,7 +29,13 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
     duration: const Duration(milliseconds: 140),
     reverseDuration: const Duration(milliseconds: 260),
   )..addStatusListener(_status);
+  late final AnimationController _limitStretch = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 135),
+    reverseDuration: const Duration(milliseconds: 210),
+  )..addStatusListener(_limitStatus);
   late final Ticker _ticker = createTicker(_frame);
+  bool _stretchTop = true;
   Duration? _lastFrame;
   double _target = .5, _liquid = .5, _velocity = 0;
   bool _shown = false;
@@ -35,7 +44,20 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
   void initState() {
     super.initState();
     widget.level.addListener(_sync);
+    widget.limitReached?.addListener(_onLimitReached);
     _sync();
+  }
+
+  void _limitStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _limitStretch.reverse();
+  }
+
+  void _onLimitReached() {
+    final limit = widget.limitReached?.value;
+    if (limit == null || !_shown || widget.reduceMotion) return;
+    // The gesture layer emits one haptic on each new boundary crossing.
+    _stretchTop = limit >= 1.0;
+    _limitStretch.forward(from: 0);
   }
 
   void _status(AnimationStatus status) {
@@ -119,12 +141,18 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
     } else if (old.reduceMotion != widget.reduceMotion) {
       _sync();
     }
+    if (old.limitReached != widget.limitReached) {
+      old.limitReached?.removeListener(_onLimitReached);
+      widget.limitReached?.addListener(_onLimitReached);
+    }
   }
 
   @override
   void dispose() {
     widget.level.removeListener(_sync);
+    widget.limitReached?.removeListener(_onLimitReached);
     _ticker.dispose();
+    _limitStretch.dispose();
     _visibility.dispose();
     super.dispose();
   }
@@ -135,18 +163,28 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
     final percent = (_target * 100).round();
     return IgnorePointer(
       child: AnimatedBuilder(
-        animation: _visibility,
+        animation: Listenable.merge([_visibility, _limitStretch]),
         builder: (context, child) {
           final progress = _visibility.value.clamp(0.0, 1.0);
-          // Arrive from 4dp beyond the edge; retreat only 2dp on release.
-          final shift =
-              _visibility.status == AnimationStatus.reverse ? 2.0 : 4.0;
+          // Enter from the right edge; HUD stays fixed at screen midpoint.
+          final slide = _visibility.status == AnimationStatus.reverse
+              ? 12.0
+              : 18.0;
           return Transform.translate(
-            offset: Offset(-shift * (1 - progress), 0),
+            offset: Offset(slide * (1 - progress), 0),
             child: Transform.scale(
-              alignment: Alignment.centerLeft,
+              alignment: Alignment.centerRight,
               scaleY: .96 + .04 * progress,
-              child: child,
+              child: Transform.scale(
+                key: const ValueKey('arc-brightness-limit-stretch'),
+                alignment: _stretchTop
+                    ? Alignment.bottomCenter
+                    : Alignment.topCenter,
+                scaleY: 1 + (widget.reduceMotion
+                    ? 0
+                    : .19 * _limitStretch.value),
+                child: child,
+              ),
             ),
           );
         },
@@ -162,8 +200,8 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
             label: '阅读亮度 $percent%',
             child: SizedBox(
               key: const ValueKey('arc-liquid-brightness-gauge'),
-              width: 4,
-              height: 72,
+              width: 8,
+              height: 98,
               child: CustomPaint(
                 key: const ValueKey('arc-liquid-brightness-fluid'),
                 painter: _BrightnessLiquidPainter(
@@ -197,8 +235,8 @@ class _BrightnessLiquidPainter extends CustomPainter {
     canvas.drawRRect(capsule, Paint()..color = const Color(0x4dffffff));
 
     final y = size.height - size.height * level.clamp(0.0, 1.0);
-    final tilt = (velocity * .65).clamp(-1.6, 1.6);
-    final swell = math.min(1.8, velocity.abs() * .4);
+    final tilt = (velocity * .78).clamp(-2.0, 2.0);
+    final swell = math.min(2.1, velocity.abs() * .48);
     final liquid = Path()
       ..moveTo(0, y + tilt)
       ..cubicTo(
