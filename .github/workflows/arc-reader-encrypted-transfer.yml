@@ -17,12 +17,16 @@ jobs:
           set -euo pipefail
           tag="arc-reader-v2.2.15-staging-45121118639"
           asset="ArcReader-Native-v2.2.15-ARM64-UNSIGNED.apk"
-          # Build may still be creating the private Release when this job starts.
+          # A release may exist several minutes before its APK asset.
+          # Wait for the actual asset bytes, not merely the release tag.
           for i in $(seq 1 180); do
-            if gh release view "$tag" >/dev/null 2>&1; then break; fi
+            if gh release download "$tag" --pattern "$asset" \
+                --dir "$RUNNER_TEMP" --clobber >/dev/null 2>&1 &&
+                test -s "$RUNNER_TEMP/$asset"; then
+              break
+            fi
             sleep 10
           done
-          gh release download "$tag" --pattern "$asset" --dir "$RUNNER_TEMP"
           test -s "$RUNNER_TEMP/$asset"
           cat > "$RUNNER_TEMP/transport-public.pem" <<'PUBLIC_KEY'
           -----BEGIN PUBLIC KEY-----
