@@ -20,6 +20,8 @@ jobs:
         run: |
           python3 scripts/build-fmv-motion-gallery.py
           python3 scripts/build-fmv-motion-gallery.py --check
+      - name: FMV public atlas structure, data and script syntax audit
+        run: python3 tests/validate_atlas.py
       - name: Asset link and version audit
         run: python3 tests/validate_catalog.py
       - name: Responsive visualization pattern audit
