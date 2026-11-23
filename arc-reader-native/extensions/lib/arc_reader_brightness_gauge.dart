@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature;
 
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter/material.dart';
@@ -24,8 +23,8 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
     with TickerProviderStateMixin {
   late final AnimationController _visibility = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 190),
-    reverseDuration: const Duration(milliseconds: 300),
+    duration: const Duration(milliseconds: 140),
+    reverseDuration: const Duration(milliseconds: 260),
   )..addStatusListener(_status);
   late final Ticker _ticker = createTicker(_frame);
   Duration? _lastFrame;
@@ -133,59 +132,45 @@ class _ArcSloshBrightnessGaugeState extends State<ArcSloshBrightnessGauge>
   @override
   Widget build(BuildContext context) {
     if (!_shown) return const SizedBox.shrink();
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final percent = (_target * 100).round();
     return IgnorePointer(
-      child: FadeTransition(
-        key: const ValueKey('arc-liquid-brightness-fade'),
-        // Gesture-start signals the notifier immediately; never wait for
-        // the asynchronous Android brightness read to begin this fade.
-        opacity: CurvedAnimation(
-          parent: _visibility,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        ),
-        child: Semantics(
-          liveRegion: true,
-          label: '阅读亮度 $percent%',
-          child: SizedBox(
-            key: const ValueKey('arc-liquid-brightness-gauge'),
-            width: 26,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Only one capsule: no surrounding frosted card, padding,
-                // shadow or second inset capsule. Half the previous meter.
-                SizedBox(
-                  width: 26,
-                  height: 83,
-                  child: CustomPaint(
-                    key: const ValueKey('arc-liquid-brightness-fluid'),
-                    painter: _BrightnessLiquidPainter(
-                      level: _liquid,
-                      velocity: widget.reduceMotion ? 0 : _velocity,
-                      dark: dark,
-                    ),
-                  ),
+      child: AnimatedBuilder(
+        animation: _visibility,
+        builder: (context, child) {
+          final progress = _visibility.value.clamp(0.0, 1.0);
+          // Arrive from 4dp beyond the edge; retreat only 2dp on release.
+          final shift =
+              _visibility.status == AnimationStatus.reverse ? 2.0 : 4.0;
+          return Transform.translate(
+            offset: Offset(-shift * (1 - progress), 0),
+            child: Transform.scale(
+              alignment: Alignment.centerLeft,
+              scaleY: .96 + .04 * progress,
+              child: child,
+            ),
+          );
+        },
+        child: FadeTransition(
+          key: const ValueKey('arc-liquid-brightness-fade'),
+          opacity: CurvedAnimation(
+            parent: _visibility,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+          child: Semantics(
+            liveRegion: true,
+            label: '阅读亮度 $percent%',
+            child: SizedBox(
+              key: const ValueKey('arc-liquid-brightness-gauge'),
+              width: 4,
+              height: 72,
+              child: CustomPaint(
+                key: const ValueKey('arc-liquid-brightness-fluid'),
+                painter: _BrightnessLiquidPainter(
+                  level: _liquid,
+                  velocity: widget.reduceMotion ? 0 : _velocity,
                 ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  width: 26,
-                  child: Text(
-                    '$percent%',
-                    key: const ValueKey('arc-liquid-brightness-percent'),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: dark ? Colors.white : Colors.black,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.5,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -198,79 +183,49 @@ class _BrightnessLiquidPainter extends CustomPainter {
   const _BrightnessLiquidPainter({
     required this.level,
     required this.velocity,
-    required this.dark,
   });
   final double level, velocity;
-  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // One narrow, continuous monochrome capsule; the fill is clipped to
-    // this exact silhouette. No nested tank or outer glass plate.
+    // ONE transparent glass shell (no inner tank, backdrop card or shadow).
     final capsule = RRect.fromRectAndRadius(
       Offset.zero & size,
       Radius.circular(size.width / 2),
     );
-    canvas.drawRRect(
-      capsule,
-      Paint()..color = dark ? Colors.black : Colors.white,
-    );
-    final inside = capsule.deflate(1.8);
-    final inner = inside.outerRect;
-    canvas.save();
-    canvas.clipRRect(inside);
+    // The page shows through the unfilled portion.
+    canvas.drawRRect(capsule, Paint()..color = const Color(0x4dffffff));
 
-    final y = inner.bottom - inner.height * level.clamp(0.0, 1.0);
-    final tilt = (velocity * 1.45).clamp(-3.0, 3.0);
-    final swell = math.min(2.5, velocity.abs() * .85);
-    final meniscus = Path()
-      ..moveTo(inner.left, y + tilt)
+    final y = size.height - size.height * level.clamp(0.0, 1.0);
+    final tilt = (velocity * .65).clamp(-1.6, 1.6);
+    final swell = math.min(1.8, velocity.abs() * .4);
+    final liquid = Path()
+      ..moveTo(0, y + tilt)
       ..cubicTo(
-        inner.left + inner.width * .29,
-        y - swell,
-        inner.left + inner.width * .70,
-        y + swell,
-        inner.right,
-        y - tilt,
-      );
-    final liquid = Path.from(meniscus)
-      ..lineTo(inner.right, inner.bottom)
-      ..lineTo(inner.left, inner.bottom)
+        size.width * .28, y - swell,
+        size.width * .72, y + swell,
+        size.width, y - tilt,
+      )
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(
-      liquid,
-      Paint()..color = dark ? Colors.white : Colors.black,
-    );
-    canvas.drawPath(
-      meniscus,
-      Paint()
-        ..color = dark ? const Color(0xff808080) : const Color(0xffb0b0b0)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = .75,
-    );
-    // Single subtle glint on the inner surface; no second frame.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(inner.left + 2.2, inner.top + 5, 1.3, 24),
-        const Radius.circular(1),
-      ),
-      Paint()
-        ..color = dark
-            ? const Color(0x77ffffff)
-            : const Color(0x66ffffff),
-    );
-    canvas.restore();
 
+    // Solid black liquid in both light and dark reader themes.
+    // One clipping silhouette; do not paint another inset outline.
+    canvas.save();
+    canvas.clipRRect(capsule);
+    canvas.drawPath(liquid, Paint()..color = Colors.black);
+    canvas.restore();
     canvas.drawRRect(
-      capsule.deflate(.65),
+      capsule.deflate(.30),
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3
-        ..color = dark ? Colors.white : Colors.black,
+        ..strokeWidth = .6
+        ..color = const Color(0x88000000),
     );
   }
 
   @override
   bool shouldRepaint(covariant _BrightnessLiquidPainter old) =>
-      old.level != level || old.velocity != velocity || old.dark != dark;
+      old.level != level || old.velocity != velocity;
 }
