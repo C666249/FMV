@@ -108,6 +108,9 @@
 </style>
 <style>
 __FMV_SCENE_CSS__
+
+/* Fail-open catalog: never show an empty gallery when mobile JS fails. */
+.fmv-fallback{margin-top:15px}.fallback-top{display:flex;justify-content:space-between;gap:18px;padding:23px;border:1px solid var(--line);border-radius:20px;background:var(--paper)}.fallback-top strong{font-size:16px}.fallback-top p{margin:8px 0 0;font-size:12px;line-height:1.75;color:var(--muted);max-width:570px}.fallback-top a{align-self:center;flex:none;padding:10px 14px;font-size:12px;color:#252742;background:#e6e0ff;border-radius:11px;font-weight:780}.fallback-group{margin-top:25px}.fallback-group h3{font-size:16px;letter-spacing:-.025em;margin:12px 0}.fallback-group h3 small{font-size:11px;color:var(--faint);margin-left:9px}.fallback-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fallback-entry{border-radius:13px;border:1px solid var(--line);background:var(--paper);padding:12px 14px;min-width:0}.fallback-entry summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none}.fallback-entry summary::-webkit-details-marker{display:none}.fallback-entry summary span{min-width:0}.fallback-entry summary b{display:block;font-size:12px;font-weight:700;color:var(--ink)}.fallback-entry summary small{display:block;font-size:9px;color:var(--faint);margin-top:5px;overflow-wrap:anywhere}.fallback-entry summary em{font-style:normal;font-size:9px;color:var(--violet);flex:none}.fallback-entry p{font-size:11px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}.fmv-fallback-hint{font-size:11px;color:var(--muted);margin:14px 0}.fmv-fallback-hint a{color:var(--violet);text-decoration:underline;text-underline-offset:3px}@media(max-width:700px){.fallback-entries{grid-template-columns:1fr}.fallback-top{display:block;padding:18px}.fallback-top a{display:inline-block;margin-top:14px}}
 </style>
 </head>
 <body>
@@ -137,7 +140,7 @@ __FMV_SCENE_CSS__
 <div class="category-row" id="categories" aria-label="分类目录"></div>
 </div>
 <div class="subfilters"><div class="filter-left" id="status-filters"><button type="button" data-status="live" class="toggle-filter active">可直接体验</button><button type="button" data-status="all" class="toggle-filter">全部档案</button><button type="button" data-status="code" class="toggle-filter">有源码 / Web 实现</button><button type="button" data-status="documented" class="toggle-filter">规范研究</button><button type="button" data-status="saved" class="toggle-filter">我的收藏</button></div><div class="result-count" id="count" aria-live="polite"></div></div>
-<div id="groups"></div><div id="empty" class="empty" hidden><strong>没有找到匹配的动效</strong><p>试试清除筛选，或改用“果冻”“搜索”“玻璃”等关键词。</p></div>
+<div id="groups">__FMV_FALLBACK__</div><div id="empty" class="empty" hidden><strong>没有找到匹配的动效</strong><p>试试清除筛选，或改用“果冻”“搜索”“玻璃”等关键词。</p></div>
 </section></main>
 <footer class="shell footer" id="about"><div><span class="sig">FMV</span><p>Fluid Motion Vault · 源码私有，展示独立发布。<br>互动卡片为 Web 可操作复刻，不等同于原 App 的逐帧 1:1 移植验收。</p></div><div>Designed for motion. <a href="#top">回到顶部</a></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -181,9 +184,9 @@ function matches(x){var p=platform(x);if(state.category!=='all'&&state.category!
 if(state.platform==='web'&&!p.web||state.platform==='app'&&!p.app||state.platform==='shared'&&!(p.web&&p.app))return false;
 if(state.status==='live'&&!FMVScenes.has(x)||state.status==='code'&&statusKind(x.status)!=='code'||state.status==='documented'&&statusKind(x.status)==='code'||state.status==='saved'&&!state.favorites.includes(x.id))return false;
 var t=[x.id,x.name,x.en,x.family,x.origin,x.keywords,(x.platforms||[]).join(' ')].join(' ').toLowerCase();return !state.query||t.includes(state.query)}
-function render(){var filtered=items.filter(matches),root=el('groups');root.replaceChildren();var fams=sortedFamilies();
-fams.forEach(function(f){var list=filtered.filter(function(x){return (x.family||'other')===f});if(!list.length)return;var block=document.createElement('section');block.className='group';block.id='group-'+f;block.innerHTML='<div class="group-heading"><h3>'+escape(names[f]||f)+'</h3><span>'+escape(descriptions[f]||'')+' · '+list.length+' 项</span></div><div class="grid"></div>';var frag=document.createDocumentFragment();list.forEach(function(x){frag.append(makeCard(x))});block.querySelector('.grid').append(frag);root.append(block)});
-el('empty').hidden=filtered.length!==0;el('count').innerHTML='当前展示 <b>'+filtered.length+'</b> / '+items.length;
+function render(){var filtered=items.filter(matches),root=el('groups'),built=document.createDocumentFragment();var fams=sortedFamilies();
+fams.forEach(function(f){var list=filtered.filter(function(x){return (x.family||'other')===f});if(!list.length)return;var block=document.createElement('section');block.className='group';block.id='group-'+f;block.innerHTML='<div class="group-heading"><h3>'+escape(names[f]||f)+'</h3><span>'+escape(descriptions[f]||'')+' · '+list.length+' 项</span></div><div class="grid"></div>';var frag=document.createDocumentFragment();list.forEach(function(x){frag.append(makeCard(x))});block.querySelector('.grid').append(frag);built.append(block)});
+root.replaceChildren(built);el('empty').hidden=filtered.length!==0;el('count').innerHTML='当前展示 <b>'+filtered.length+'</b> / '+items.length;
 el('categories').querySelectorAll('.cat').forEach(function(b){b.classList.toggle('active',b.dataset.family===state.category)})}
 function makeCats(){var m=Object.create(null);items.forEach(function(x){m[x.family]=(m[x.family]||0)+1});var box=el('categories');box.innerHTML='<button class="cat active" data-family="all">全部 <small>'+items.length+'</small></button>'+sortedFamilies().filter(function(f){return m[f]}).map(function(f){return '<button class="cat" data-family="'+f+'">'+escape(names[f]||f)+' <small>'+m[f]+'</small></button>'}).join('');
 box.addEventListener('click',function(e){var b=e.target.closest('.cat');if(!b)return;state.category=b.dataset.family;render();b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})})}
