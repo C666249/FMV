@@ -42,3 +42,11 @@ git push -u origin feature/fmv-new-effect
 - 正式单文件由 `scripts/build-fmv-motion-gallery.py` 读取三个目录并生成到 `docs/fmv-motion-gallery.html`；不要手工编辑生成结果，设计修改在 `docs/fmv-motion-gallery.template.html`。
 - 展厅使用 84 个脱敏/非密钥的公开可理解目录字段，**不发布任何 Android 原生工程、付费密钥、私有源码及用户资料**；可交互 Web 预览是视觉复刻，不能被标为生产组件或原版逐帧复制。
 - FMV main 每次新收录时，私有仓库 CI 可自动刷新内部 HTML，但**公开镜像目前需要再同步该生成 HTML 到 study-hub/fmv/index.html**。跨仓库自动化需要额外配置只具备目标目录写入权限的凭据，当前没有配置，不得声称已经自动双向同步。
+
+
+## V2 修复：禁止通用动画冒充独立资产（2026-11-23）
+
+- `docs/fmv-real-scenes.js` 以 **精确 FMV ID** 绑定 35 个独立可运行交互场景；`docs/fmv-real-scenes.css` 储存专用样式。前版 `demoKind` 按 `family` 或模糊字符串分类，制造大量重复的粗糙卡片与 Tab，现已废弃。
+- HTML 不再将缺少实现的条目画成假动效，而是展示「规范已收录」说明；默认筛选可操作场景，可切换「全部档案」浏览其余目录。
+- 发布静态站点应同时同步这三个文件：`docs/fmv-motion-gallery.html` → `study-hub/fmv/index.html`、`docs/fmv-real-scenes.js` → `study-hub/fmv/fmv-real-scenes.js`、`docs/fmv-real-scenes.css` → `study-hub/fmv/fmv-real-scenes.css`。三个文件 SHA/内容必须逐一核对，否则会再次展示空白或错误场景。
+- 35 个场景以源码审阅和规范复现为标准；严格区别来自现有生产源码的几何参数与为了 Web 演示实现的教学场景。
