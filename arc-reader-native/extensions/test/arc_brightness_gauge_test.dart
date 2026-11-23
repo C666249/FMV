@@ -133,7 +133,8 @@ void main() {
       const ValueKey('arc-brightness-slide-from-right'),
     );
     final start = tester.widget<Transform>(slide);
-    expect(start.transform.storage[12], greaterThan(12));
+    // 12dp initial rightward slide; the old test expected the prior 18dp.
+    expect(start.transform.storage[12], closeTo(12, .001));
     await tester.pump(const Duration(milliseconds: 160));
     final ended = tester.widget<Transform>(slide);
     expect(ended.transform.storage[12], closeTo(0, .001));
