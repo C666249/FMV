@@ -6,9 +6,9 @@
 
 ## 动效总展厅 · FMV Motion Atlas（自动同步）
 
-**[查看 Web + App 全部动效、编号与触发词](docs/fmv-motion-gallery.html)** · [生成器](scripts/build-fmv-motion-gallery.py) · [模板](docs/fmv-motion-gallery.template.html)
+**[直接打开 FMV 动效展厅（GitHub Pages · 手机/电脑均可）](https://c666249.github.io/study-hub/fmv/)** · [仓库内离线 HTML](docs/fmv-motion-gallery.html) · [生成器](scripts/build-fmv-motion-gallery.py) · [模板](docs/fmv-motion-gallery.template.html)
 
-单 HTML，嵌入组件目录，可下载后离线打开。支持分类检索、微缩动效原理预览、一键复制 FMV 编号调用语句、查看源码/平台/移植状态。**每次动效资源提交到 GitHub main，Actions 自动重建 HTML 并回写主分支**，无需人工维护列表；本地已下载的副本不会自动联网刷新。只把可用 Web 实现标为有源码，Android 纯规范条目展示为原理示意。
+**V2 全站交互版**：现有总展厅从 `catalog/components.json`、Web 与 Page 模式清单自动生成，当前完整快照含 84 个不重复条目。提供手机可触控的复刻实验、13 类分组、搜索、平台/状态筛选、私有收藏和详情源码链接。由于此仓库是 Private 且未启用 Pages，公开可访问站点以 **`C666249/study-hub/fmv/` 静态镜像**发布，只有展示 HTML 和公开可理解的动效元数据，不公开原始私有源码；镜像发布需随私有仓库新版目录另行同步。单 HTML 也可下载离线打开。支持分类检索、微缩动效原理预览、一键复制 FMV 编号调用语句、查看源码/平台/移植状态。**每次动效资源提交到 GitHub main，Actions 自动重建 HTML 并回写主分支**，无需人工维护列表；本地已下载的副本不会自动联网刷新。只把可用 Web 实现标为有源码，Android 纯规范条目展示为原理示意。
 
 ## 新收录 · GlassMatch 玻璃凝片果冻 Tab
 
@@ -34,7 +34,7 @@
 | 层 | 目录 | 当前状态 |
 |---|---|---|
 | 总入口 | [`AGENTS.md`](AGENTS.md) + [`catalog/components.json`](catalog/components.json) | 可检索/机器可读 |
-| Motion 规则 | [`skills/fluid-motion-vault`](skills/fluid-motion-vault/SKILL.md) | **v3.2.0**，新增 Wenku8 34 项官方源码模式与八条版式准则；保留 FlowLedger 双档橡胶左滑/触觉/飞出/FLIP，以及原生 Tab 案例 |
+| Motion 规则 | [`skills/fluid-motion-vault`](skills/fluid-motion-vault/SKILL.md) | **v3.2.1**；持续增补动效规范，组件目录 59 项及 Web/Page 扩展，总展厅 84 项 |
 | Design 规则 | [`baselines/apple-fluid-app-design-4.0.3.skill`](baselines/apple-fluid-app-design-4.0.3.skill) | 原样保留为基线 |
 | 组件复用 | [`skills/app-forge`](skills/app-forge/SKILL.md) | **v1.0.0** |
 | 跨平台计算 | [`packages/core`](packages/core/yield.mjs) | 纯 JS，可测试 |
