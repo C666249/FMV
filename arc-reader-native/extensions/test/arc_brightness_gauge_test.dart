@@ -17,11 +17,11 @@ void main() {
         findsNothing);
     level.value = .24;
     await tester.pump();
-    expect(find.text('24%'), findsOneWidget);
+    expect(find.text('24%'), findsNothing);
     await tester.pump(const Duration(milliseconds: 300));
     level.value = .86;
     await tester.pump();
-    expect(find.text('86%'), findsOneWidget);
+    expect(find.text('86%'), findsNothing);
     expect(find.byKey(const ValueKey('arc-liquid-brightness-fluid')),
         findsOneWidget);
     level.value = null;
@@ -31,7 +31,7 @@ void main() {
         findsNothing);
   });
 
-  testWidgets('compact monochrome meter has no outer card and fades immediately',
+  testWidgets('single glass edge line is 4x72 and fades immediately',
       (tester) async {
     final level = ValueNotifier<double?>(null);
     addTearDown(level.dispose);
@@ -48,15 +48,12 @@ void main() {
     final fluid = find.byKey(
       const ValueKey('arc-liquid-brightness-fluid'),
     );
-    final percent = find.byKey(
-      const ValueKey('arc-liquid-brightness-percent'),
-    );
     expect(gauge, findsOneWidget);
-    expect(tester.getSize(fluid), const Size(26, 83));
-    expect(tester.getSize(gauge).width, 26);
-    expect(tester.getSize(gauge).height, lessThan(120));
-    expect(tester.getSize(percent).width, 26);
-    expect(find.text('65%'), findsOneWidget);
+    expect(tester.getSize(fluid), const Size(4, 72));
+    expect(tester.getSize(gauge), const Size(4, 72));
+    expect(find.text('65%'), findsNothing);
+    expect(find.byKey(const ValueKey('arc-liquid-brightness-percent')),
+        findsNothing);
 
     // The fade is running in the first animation frame, rather than
     // jumping from absent directly to a fully visible card.
@@ -80,7 +77,7 @@ void main() {
     expect(gauge, findsNothing);
   });
 
-  testWidgets('dark theme uses black and white rather than green',
+  testWidgets('dark theme retains the same single glass-only geometry',
       (tester) async {
     final level = ValueNotifier<double?>(.42);
     addTearDown(level.dispose);
@@ -90,11 +87,10 @@ void main() {
         body: Center(child: ArcSloshBrightnessGauge(level: level)),
       ),
     ));
-    final text = tester.widget<Text>(find.text('42%'));
-    expect(text.style?.color, Colors.white);
+    expect(find.text('42%'), findsNothing);
     expect(tester.getSize(
       find.byKey(const ValueKey('arc-liquid-brightness-fluid')),
-    ), const Size(26, 83));
+    ), const Size(4, 72));
   });
 
   testWidgets('reduced motion still shows accurate brightness',
@@ -108,9 +104,13 @@ void main() {
         ),
       ),
     ));
-    expect(find.text('38%'), findsOneWidget);
+    expect(find.byKey(const ValueKey('arc-liquid-brightness-gauge')),
+        findsOneWidget);
+    expect(find.text('38%'), findsNothing);
     level.value = 1;
     await tester.pump();
-    expect(find.text('100%'), findsOneWidget);
+    expect(find.byKey(const ValueKey('arc-liquid-brightness-gauge')),
+        findsOneWidget);
+    expect(find.text('100%'), findsNothing);
   });
 }
