@@ -15,7 +15,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="arc-reader-v2.2.14-staging-45109232364"
+          tag="arc-reader-v2.2.14-staging-45115477093"
           asset="ArcReader-Native-v2.2.14-ARM64-UNSIGNED.apk"
           # Build may still be creating the private Release when this job starts.
           for i in $(seq 1 180); do
@@ -26,13 +26,13 @@ jobs:
           test -s "$RUNNER_TEMP/$asset"
           cat > "$RUNNER_TEMP/transport-public.pem" <<'PUBLIC_KEY'
           -----BEGIN PUBLIC KEY-----
-          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQEAz9xnbKEReGMMLiRe7Unz
-          a7KlFgSdyWEQSxtPn9m1BQ4DO50rdM9hWimuIwlIMGBUFk81TzbT2xn0bRB8jaSt
-          RIPaj8cbo8kWZa7vBgG0WjR2bCOt4keFQVv0z4XKWV4i6oQJ94sCV6/NVTxzSpGu
-          NzqdZzdL04RT8vZe+qJu0LKc2drLIk2mUTdj+mEEPqAhAK7ofwFDhKei2bVe3f4d
-          Nf2vj2CxXAAorY9NVSFMlYub88GDPm3Pc578+xza2xHCyq+0ZELKVzEPiJeB5/9Y
-          MmZKgLhn+iRmdvK22aVWHJU6fjfbSEkt2vQNtZsa4H5Q5Zn7dDo9Uz9ueMRQcxp7
-          +wIDAQAB
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiH1Jcem/hfIbC4qW5tvO
+          rhIlAxWN3EsE/XaQDv0cG+a7CNyWp+6l/iuSQiC/O+jc/xxvQJsQ9/lv5/9y7hc5
+          tvzKrSWTXJpvXkFzBEnORvYN7INgL56ne0yWpZJFyRHjp3twKLtpiYUv3m8zpyyE
+          tMqsk2quxxnuZH2OLeQt3Cx9Jb7JYjP9p++UBDLlpp5q0gsWj+hklTzQPT30lXrJ
+          QcLdwRH4xWJnSXMJAM03Jly5CaFVdPriur3SpakaGwdWHG3PuNw7mQ5GRCkeKO7D
+          r8K0oBxsT7V7ZiEWz+ggD0bxZGGpjjgOOPn6KBRxko86CH8+OeUcXPxZXbQ6Lhod
+          zQIDAQAB
           -----END PUBLIC KEY-----
           PUBLIC_KEY
           openssl rand -hex 32 > "$RUNNER_TEMP/transport-secret"
