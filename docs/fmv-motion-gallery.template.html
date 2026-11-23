@@ -42,7 +42,7 @@
 @keyframes orbBreathe{0%,100%{border-radius:29px 40px 29px 41px;transform:rotate(-3deg) scale(1)}50%{border-radius:43px 27px 41px 31px;transform:rotate(5deg) scale(1.09)}}
 .lab-title{font-size:25px;font-weight:620;color:#f7f5ff;letter-spacing:-.05em}.lab-sub{font-size:12px;color:#b6b9d0;margin-top:8px}
 .lab-tabs{width:min(340px,100%);height:57px;border:1px solid #ffffff30;border-radius:19px;background:#dde1ff1c;backdrop-filter:blur(25px);padding:5px;display:flex;position:relative;gap:0;margin-top:28px;box-shadow:inset 0 1px 0 #fff2}
-.lab-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);transform:translateX(calc(var(--i,0) * 100%));border:1px solid #ffffffad;background:linear-gradient(145deg,#eae8fff7,#a6b7f1e5);border-radius:15px;box-shadow:0 7px 22px #03072040,inset 0 2px 2px #fff8;transition:transform .54s cubic-bezier(.2,1.3,.35,1),border-radius .4s;pointer-events:none}
+.lab-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);transform:translateX(calc(var(--i,0) * 100%));border:1px solid #ffffffad;background:linear-gradient(145deg,#eae8fff7,#a6b7f1e5);border-radius:15px;box-shadow:0 7px 22px #03072040,inset 0 2px 2px #fff8;transition:transform .51s cubic-bezier(.20,1.36,.33,1),border-radius .51s;pointer-events:none}.lab-pill.jiggle{animation:lab-gel .51s both}@keyframes lab-gel{0%,100%{border-radius:19px}35%{border-radius:24px 15px 25px 12px}70%{border-radius:15px 23px 14px 22px}}
 .lab-tabs button{z-index:2;flex:1;border:0;background:transparent;color:#c6c8df;font-size:11px;font-weight:690;transition:color .25s}.lab-tabs button.active{color:#26243d}
 .lab-bottom{position:absolute;bottom:17px;right:28px;color:#ffffff80;font-size:10px;letter-spacing:.05em}
 .separator{height:1px;background:var(--line);width:100%}
@@ -127,7 +127,7 @@
 </section></div>
 <div class="separator"></div>
 <section class="shell catalog" id="library" aria-labelledby="lib-title">
-<div class="section-head"><div><div class="section-label">01 / THE LIBRARY</div><h2 id="lib-title">Explore the movement.</h2></div><p>每一张卡片都是一个可操作的微型实验。点击体验，展开了解实现状态与复用来源。</p></div>
+<div class="section-head"><div><div class="section-label">01 / THE LIBRARY</div><h2 id="lib-title">Explore the movement.</h2></div><p>只展示具有独立交互实现的真实复刻场景；其余记录保留为规范档案，不再用通用假动画充数。</p></div>
 <div class="toolbelt">
 <div class="searchline"><label class="searchbox"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="搜索动效名称、编号、来源或关键词..." autocomplete="off" aria-label="搜索所有动效"><span class="keytip">/</span></label>
 <button class="clearbtn" id="clear" title="清除筛选" aria-label="清除筛选"><svg><use href="#i-close"/></svg></button>
@@ -206,7 +206,7 @@ el('clear').addEventListener('click',function(){state.query='';state.category='a
 el('status-filters').addEventListener('click',function(e){var b=e.target.closest('[data-status]');if(!b)return;state.status=b.dataset.status;el('status-filters').querySelectorAll('button').forEach(function(t){t.classList.toggle('active',t===b)});render()});
 el('theme').addEventListener('click',function(){var html=document.documentElement;html.dataset.theme=html.dataset.theme==='day'?'night':'day';el('theme').innerHTML=icon(html.dataset.theme==='day'?'moon':'sun');try{localStorage.setItem('fmv-atlas-theme',html.dataset.theme)}catch(e){}});
 try{var stored=localStorage.getItem('fmv-atlas-theme');if(stored==='day'||stored==='night'){document.documentElement.dataset.theme=stored;el('theme').innerHTML=icon(stored==='day'?'moon':'sun')}}catch(e){}
-el('lab-tabs').addEventListener('click',function(e){var buttons=[...el('lab-tabs').querySelectorAll('button')],i=buttons.indexOf(e.target.closest('button'));if(i<0)return;el('lab-tabs').style.setProperty('--i',i);buttons.forEach(function(b,j){b.classList.toggle('active',i===j)});var texts=[['A softer response.','共享对象，高亮从不瞬间跳走'],['A glass-like touch.','轻薄玻璃，光影跟随选中状态'],['A little momentum.','轻微过冲、再自然回落'],['Stay continuous.','切换中再次触发也可以转向']];el('lab-title').textContent=texts[i][0];el('lab-sub').textContent=texts[i][1]});
+el('lab-tabs').addEventListener('click',function(e){var buttons=[...el('lab-tabs').querySelectorAll('button')],i=buttons.indexOf(e.target.closest('button'));if(i<0)return;el('lab-tabs').style.setProperty('--i',i);var pill=el('lab-tabs').querySelector('.lab-pill');pill.classList.remove('jiggle');void pill.offsetWidth;pill.classList.add('jiggle');buttons.forEach(function(b,j){b.classList.toggle('active',i===j)});var texts=[['A softer response.','共享对象，高亮从不瞬间跳走'],['A glass-like touch.','轻薄玻璃，光影跟随选中状态'],['A little momentum.','轻微过冲、再自然回落'],['Stay continuous.','切换中再次触发也可以转向']];el('lab-title').textContent=texts[i][0];el('lab-sub').textContent=texts[i][1]});
 var count=items.filter(function(x){return statusKind(x.status)==='code'}).length;
 el('stat-total').textContent=items.length;el('stat-groups').textContent=[...new Set(items.map(function(x){return x.family}))].length;el('stat-source').textContent=FMVScenes.count();
 makeCats();render();
