@@ -1,3 +1,8 @@
+## 2026-11-29 · Lily Portfolio V3 Web 动效案例
+
+- 新增四项 Web Motion DNA，源自共同创作的作品集 V3；原始站点、既有组件和 Android 均不改动。
+- 提炼 opt-in ES module、独立示例、纯逻辑单测；目录自动同步。浏览器验收待执行。
+
 ## 2026-11-13 · Chicago V21 响应式图表避让提炼
 
 - 新增 `FMV-WEB-VIZ-REFLOW-001`，整理真实 V21 手机色标覆盖坐标轴问题。

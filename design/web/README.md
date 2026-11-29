@@ -75,3 +75,9 @@ App / Web / 跨端共用一个统一索引，通过编号、中文名、触发�
 - **零侵入**：既有桌面布局维持基线；仅改窄图卡内图例，不重置月份/主题/模式状态。验证 360、390、430 和窄桌面侧栏。
 
 V21 是「布局原则/有源码 CSS」，不是独立原生 App 动效组件。
+
+
+## Real Case 003 · Lily Portfolio V3
+
+[案例说明](cases/lily-portfolio-v3.md) · [独立演示](../../examples/portfolio-reveal/index.html) · [Web 模块](../../packages/web/fmv-portfolio-reveal.mjs)。
+新增 `FMV-WEB-REVEAL-REPLAY-001`、`FMV-WEB-REVEAL-DIRECTION-001`、`FMV-WEB-REVEAL-STAGGER-001`、`FMV-WEB-HERO-CONVERGE-001`；可重复视口渐显、方向入场、仅同屏逐联与首页汇聚。复用既有按压和焦点规则，不含液态形变。来源固定 V3，手机/桌面浏览器验收待执行。

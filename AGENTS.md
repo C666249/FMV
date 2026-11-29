@@ -103,3 +103,8 @@
 遇到「手机图例盖住坐标轴」「桌面正常、手机重叠」「地图色条要横排」时，先读取 `design/web/cases/chicago-2011-v21-responsive.md` 和 `catalog/web-patterns.json` 的 `FMV-WEB-VIZ-REFLOW-001`。推荐 opt-in `packages/web/responsive-viz.css`，但不要机械套用到没有安全留白的桌面图表。
 
 复用准则：按图卡容器宽度适配；窄屏图例从覆盖层迁到图下；完整轴线、色度语义、坐标比例不变；桌面基线保留；resize 不清空业务状态、不重播全图入场。该 Web 布局模式不能冒称 Native 已适配。
+
+
+## Lily Portfolio V3 Web Motion · 2026-11-29
+
+长页卡片渐显、上下重播、左右入场、同屏级项逐联及四面八方首页开场，优先读取 [design/web/cases/lily-portfolio-v3.md](design/web/cases/lily-portfolio-v3.md) 并按 catalog/web-patterns.json 检索四个新 ID，使用 packages/web/fmv-portfolio-reveal.mjs；区别图表一次性 reveal 与 Nexa 展开 cascade。禁止父子叠加、未可见先播放、页面液态拉伸；保留 reduced-motion 与键盘焦点。

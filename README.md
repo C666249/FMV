@@ -126,3 +126,9 @@
 - [可复用 Web JS](packages/web/fmv-chicago-motion.mjs) + [可选择性 CSS](packages/web/fmv-chicago-motion.css) — FMV-GAUGE-SLOSH-001、FMV-WEB-GUIDE-GROW-001、FMV-WEB-REVEAL-ONCE-001、FMV-WEB-COUNT-001
 
 原有 Android Stable、签名、包名、旧组件和服务不做任何修改；旧资源与所有原路径有效。
+
+
+## Real Case 003 · Lily Portfolio V3
+
+[案例说明](design/web/cases/lily-portfolio-v3.md) · [独立演示](examples/portfolio-reveal/index.html) · [Web 模块](packages/web/fmv-portfolio-reveal.mjs)。
+新增 `FMV-WEB-REVEAL-REPLAY-001`、`FMV-WEB-REVEAL-DIRECTION-001`、`FMV-WEB-REVEAL-STAGGER-001`、`FMV-WEB-HERO-CONVERGE-001`；可重复视口渐显、方向入场、仅同屏逐联与首页汇聚。复用既有按压和焦点规则，不含液态形变。来源固定 V3，手机/桌面浏览器验收待执行。
