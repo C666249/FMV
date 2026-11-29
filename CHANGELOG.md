@@ -1,3 +1,8 @@
+## 2026-11-29 · Lily Portfolio V3 Web Motion Real Case 003
+
+- 新增四个 Web motion ID、通用 opt-in 模块/CSS、中性独立演示和几何/延迟单测；已有按压与焦点 ID 复用。
+- 原 Lily 网页、历史版本和 FMV 既有 Native 模块不修改；不导入私人照片或项目数据。独立浏览器与真机验收待完成。
+
 ## 2026-11-13 · Chicago V21 响应式图表避让提炼
 
 - 新增 `FMV-WEB-VIZ-REFLOW-001`，整理真实 V21 手机色标覆盖坐标轴问题。
