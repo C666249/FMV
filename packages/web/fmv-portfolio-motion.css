@@ -1,0 +1,4 @@
+/* Opt-in; no global focus or transform overrides. */
+.fmv-reveal-waiting{opacity:0}
+.fmv-reveal-waiting:focus-within{opacity:1}
+@media(prefers-reduced-motion:reduce){.fmv-reveal-waiting{opacity:1}}

@@ -33,3 +33,8 @@
 - `responsive-viz.css`：显式启用的零依赖 CSS（`fmv-viz`、`fmv-viz--overlay-desktop`），按图卡宽度将桌面竖排/悬浮图例转换为窄屏图下方横排，避免覆盖坐标轴。
 - [真实案例与验收](../../design/web/cases/chicago-2011-v21-responsive.md) / [可拖动宽度演示](../../examples/responsive-viz/index.html)。
 - 本组件是**布局适配器**，不是新动画；SVG 维持 viewBox 比例，Canvas/Plotly/ECharts 业务代码需要在容器变化后调用 resize。
+
+
+## Portfolio V3 · 可视区动效
+
+`fmv-portfolio-motion.mjs` + `fmv-portfolio-motion.css`：显式 data-fmv-reveal 角色、可重复实际视口入场、多方向渐显、同屏逐联、首页汇聚；调用 attachPortfolioMotion(root) 返回清理函数。参考 [案例](../../design/web/cases/lily-portfolio-v3.md) / [独立演示](../../examples/portfolio-motion/index.html)。Web adapter 尚待实机验收。
