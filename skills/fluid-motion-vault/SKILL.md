@@ -143,3 +143,7 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 ## Web P0 · 逐级返回、可逆侧栏、真实可视范围入场
 
 所有网页任务必须先读 `design/web/navigation-viewport-contract.md`，不因已有 FMV 组件名而省略验收。浏览器 History / popstate 与内部返回共用分层路由（`FMV-WEB-BACK-STACK-001`）；PC 侧栏真宽度、移动侧栏双向位移和关闭入口（`FMV-WEB-ADAPTIVE-SIDEBAR-001`）；滚动列表按 IntersectionObserver 实际可见与稳定 ID 一次入场（强化 `FMV-WEB-REVEAL-ONCE-001`）。禁止首 N 项离屏预播、筛选全页重播和只开不关。PC + 360/390/430px 手机交互实测后才标 verified。
+
+## Web P0 · Content-first
+
+工具型网页不默认生成大 Hero、宣传语、多重解释性文案、冗余统计。导航身份清晰后只保留简短模块标识、核心操作（搜索/筛选）和内容；必要信息放详情或按需展示。见 `design/web/README.md`。按下方 H/3 的滚动渐显档案时，首屏带内元素同样位置驱动，目录未变不得刷新网格，真实离屏后的可选重播遵循 `design/web/navigation-viewport-contract.md`。
