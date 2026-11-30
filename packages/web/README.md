@@ -33,3 +33,5 @@
 - `responsive-viz.css`：显式启用的零依赖 CSS（`fmv-viz`、`fmv-viz--overlay-desktop`），按图卡宽度将桌面竖排/悬浮图例转换为窄屏图下方横排，避免覆盖坐标轴。
 - [真实案例与验收](../../design/web/cases/chicago-2011-v21-responsive.md) / [可拖动宽度演示](../../examples/responsive-viz/index.html)。
 - 本组件是**布局适配器**，不是新动画；SVG 维持 viewBox 比例，Canvas/Plotly/ECharts 业务代码需要在容器变化后调用 resize。
+
+- `search-morph.mjs`：PDV v0.4.6 用户确认版下沉生长，独立 Web adapter。[可调时长实验室](../../examples/search-morph/index.html)；真机验收待完成。

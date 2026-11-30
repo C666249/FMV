@@ -147,3 +147,7 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 ## Web P0 · Content-first
 
 工具型网页不默认生成大 Hero、宣传语、多重解释性文案、冗余统计。导航身份清晰后只保留简短模块标识、核心操作（搜索/筛选）和内容；必要信息放详情或按需展示。见 `design/web/README.md`。按下方 H/3 的滚动渐显档案时，首屏带内元素同样位置驱动，目录未变不得刷新网格，真实离屏后的可选重播遵循 `design/web/navigation-viewport-contract.md`。
+
+## 用户确认的 PDV 搜索 Morph
+
+- “PDV 搜索生长”“放大镜下沉”“FMV-WEB-SEARCH-MORPH-001” → `FMV-WEB-SEARCH-MORPH-001`，先读 [Motion DNA](references/motion/web-search-morph.md)。默认 300/30/350/1080ms。每次单独调用先出可实际点击的时长调节卡（下沉、停顿、生长、收纳、恢复默认），或明确用户直接要求默认时直接复用。无聊天交互能力时提供实验室链接，不伪称已显示互动。确认后应用，保留阻尼和真实布局；不是 Lexi 搜索幕布。

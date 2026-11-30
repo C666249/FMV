@@ -144,3 +144,6 @@ Fluid Motion Vault 现在分为两类：
 | **合计** | | **34** | 全局机器索引在 `catalog/components.json` |
 
 **阅读路线**：[完整学习报告](case-studies/wenku8-flutter-v056.md) → [整体布局排版思想](layout/wenku8-layout-system.md) → [原版 Motion 实现](motion/wenku8-navigation.md)。原版 [发现页](https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/docs/images/discovery.png) / [阅读页](https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/docs/images/reader.png) / [设置页](https://github.com/mikufoxxx/Wenku8_Flutter/blob/24a31d15093fbdab2131872fcfbd97d1801da98d/docs/images/settings.png) 均链接到上游原版。
+
+## FMV-WEB-SEARCH-MORPH-001 · 搜索图标下沉生长与逆序收纳
+别名：PDV 搜索生长 搜索下沉 下沉搜索 放大镜下沉 逆序收纳。读取：[motion/web-search-morph.md](motion/web-search-morph.md)。默认 300/30/350/1080ms；调用时提供可调时长的交互预览。

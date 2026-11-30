@@ -215,6 +215,33 @@
         "web",
         "native-via-layout-adapter"
       ]
+    },
+    {
+      "id": "FMV-WEB-SEARCH-MORPH-001",
+      "name": "搜索图标下沉生长与逆序收纳",
+      "trigger": [
+        "PDV",
+        "搜索生长",
+        "搜索下沉",
+        "下沉搜索",
+        "放大镜下沉",
+        "逆序收纳"
+      ],
+      "status": "web-module-available",
+      "implementation": "packages/web/search-morph.mjs",
+      "demo": "examples/search-morph/index.html",
+      "contract": "skills/fluid-motion-vault/references/motion/web-search-morph.md",
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ],
+      "defaultsMs": {
+        "sink": 300,
+        "hold": 30,
+        "grow": 350,
+        "close": 1080
+      },
+      "previewPolicy": "interactive-timing-card-first"
     }
   ],
   "brand": "FMV · Fluid Motion Vault",

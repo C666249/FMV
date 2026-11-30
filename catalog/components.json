@@ -945,6 +945,23 @@
       "motion": "skills/fluid-motion-vault/references/motion/tag-yield-jelly.md",
       "code": [],
       "keywords": "让位 果冻 标签 二级 Tab 连续形变 邻项挤压 同一胶囊 内容联动 高度动画 no overshoot"
+    },
+    {
+      "id": "FMV-WEB-SEARCH-MORPH-001",
+      "name": "搜索图标下沉生长与逆序收纳",
+      "en": "Search Icon Sink, Grow & Reverse",
+      "origin": "PDV v0.4.6 · user approved",
+      "family": "search",
+      "platforms": [
+        "Web"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/web-search-morph.md",
+      "code": [
+        "packages/web/search-morph.mjs",
+        "examples/search-morph/index.html"
+      ],
+      "keywords": "PDV 搜索生长 搜索下沉 下沉搜索 放大镜下沉 逆序收纳"
     }
   ]
 }
