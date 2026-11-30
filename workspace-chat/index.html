@@ -291,7 +291,13 @@ function paramsFor(id){
  const v=(key,label,def,min,max,step=10)=>({key,label,def,min,max,step});
  if(id==="FMV-WEB-SEARCH-MORPH-001")return [v("sink","下沉",250,100,650),v("grow","横向生长",210,80,650),v("gap","衔接（负值提前）",-210,-650,200),v("close","逆序收纳",420,150,1500)];
  if(id==="FMV-TAB-GLASS-GEL-001")return [v("duration","凝胶滑行",760,150,1600),v("bounce","回弹幅度",1.36,1,1.7,.02)];
- if(id==="FMV-DISCLOSURE-CASCADE-001")return [v("open","抽屉展开",420,100,1200),v("close","抽屉收起",350,100,1200),v("stagger","子项间隔",42,0,150,2),v("item","子项入场",245,80,900,5),v("distance","子项浮动",9,0,30,1)];
+ if(id==="FMV-DISCLOSURE-CASCADE-001")return [v("open","抽屉展开",446,100,1200,2),v("close","抽屉收起",342,100,1200,2),v("stagger","子项间隔",42,0,150,2),v("item","子项入场",245,80,900,5),v("distance","子项浮动",9,0,30,1)];
+ if(id==="FMV-CARD-FLIP-001")return [v("duration","翻转",520,150,1600)];
+ if(id==="FMV-MASK-SLIDE-001")return [v("duration","遮蔽条滑移",560,150,1600)];
+ if(id==="FMV-GAUGE-SLOSH-001")return [v("duration","液面收敛",1300,200,2800)];
+ if(id==="FMV-MODE-RIPPLE-MASK-001")return [v("duration","水波扩散",750,150,1600)];
+ if(id==="FMV-LIST-LEDGER-REFLOW-001")return [v("duration","FLIP 补位",360,100,1200)];
+ if(id==="FMV-CARD-LEDGER-FLIGHT-001")return [v("flight","飞出",640,200,1600),v("reflow","补位",360,100,1200)];
  return [v("timeScale","预览时间倍率",1,.25,2.5,.05)];
 }
 function sceneDoc(id,v){
@@ -307,9 +313,15 @@ function sceneDoc(id,v){
  }else if(id==="FMV-TAB-GLASS-GEL-001"){
    css=css.replaceAll('510ms',v.duration+'ms').replaceAll('.51s',v.duration/1000+'s').replaceAll('1.36',String(v.bounce));
  }else if(id==="FMV-DISCLOSURE-CASCADE-001"){
-   src=src.replace(/duration=open\?\d+:\d+/,'duration=open?'+v.open+':'+v.close);
+   src=src.replace('duration=open?Math.min(535,350+rows.length*24):Math.min(420,270+rows.length*18)','duration=open?'+v.open+':'+v.close);
    src=src.replace('pos*(open?42:32)','pos*(open?'+v.stagger+':'+Math.round(v.stagger*.76)+')').replace('open?245:175','open?'+v.item+':'+Math.round(v.item*.71)).replaceAll('translateY(-9px)','translateY(-'+v.distance+'px)');
  }
+ if(id==="FMV-CARD-FLIP-001")css=css.replace('transition:transform .52s cubic-bezier(.2,1,.35,1)','transition:transform '+v.duration/1000+'s cubic-bezier(.2,1,.35,1)');
+ if(id==="FMV-MASK-SLIDE-001")css=css.replace('transition:transform .56s','transition:transform '+v.duration/1000+'s');
+ if(id==="FMV-GAUGE-SLOSH-001")src=src.replace('duration=reduced()?1:1300','duration=reduced()?1:'+v.duration);
+ if(id==="FMV-MODE-RIPPLE-MASK-001")css=css.replace('transition:clip-path .75s','transition:clip-path '+v.duration/1000+'s');
+ if(id==="FMV-LIST-LEDGER-REFLOW-001")src=src.replace('duration:reduced()?1:360,easing:', 'duration:reduced()?1:'+v.duration+',easing:');
+ if(id==="FMV-CARD-LEDGER-FLIGHT-001"){src=src.replace('duration:reduced()?1:640','duration:reduced()?1:'+v.flight).replace("type==='flight'?620:40","type==='flight'?"+Math.max(0,v.flight-20)+":40").replace('duration:reduced()?1:360,easing:', 'duration:reduced()?1:'+v.reflow+',easing:')}
  const rate=v.timeScale||1;
  const prefix='const scale='+rate+';const nativeAnimate=Element.prototype.animate;Element.prototype.animate=function(k,o){if(typeof o==="number")o=o*scale;else if(o){o={...o};for(const k of ["duration","delay","endDelay"])if(typeof o[k]==="number")o[k]*=scale;}return nativeAnimate.call(this,k,o)};const nativeTimeout=window.setTimeout.bind(window);window.setTimeout=(f,d,...a)=>nativeTimeout(f,(d||0)*scale,...a);const originalNow=performance.now.bind(performance),originalRAF=requestAnimationFrame.bind(window),origin=originalNow();try{Object.defineProperty(performance,"now",{value:()=>origin+(originalNow()-origin)/scale});window.requestAnimationFrame=f=>originalRAF(now=>f(origin+(now-origin)/scale));}catch{};';
  if(rate!==1)css=css.replace(/(-?(?:\d+(?:\.\d+)?|\.\d+))(ms|s)\b/g,(_,n,u)=>Number(n)*rate+u);
@@ -327,8 +339,8 @@ function paintDetail(r,s){
   const output=el("div","labsummary");const refresh=()=>{clearTimeout(timer);timer=setTimeout(()=>{iframe.srcdoc=sceneDoc(r.id,values)},90);output.textContent=Object.entries(values).map(([k,v])=>k+": "+v).join(" · ")};
   sec.append(el("h3","","参数实验室"),iframe);const inputs=[];
   for(const x of definitions){const line=el("label","paramline");const label=el("span","",x.label),val=el("output","",String(values[x.key]));const range=el("input");range.type="range";range.min=x.min;range.max=x.max;range.step=x.step;range.value=values[x.key];range.oninput=()=>{values[x.key]=Number(range.value);val.textContent=range.value;refresh()};line.append(label,val,range);sec.append(line);inputs.push([x,range,val])}
-  const controls=el("div","detailactions");controls.append(act("重新播放","refresh",refresh,true),act("恢复默认","refresh",()=>{values={...defaults};for(const [x,i,v] of inputs)i.value=v.textContent=values[x.key];refresh()}),act("复制参数","copy",()=>copy(JSON.stringify({id:r.id,source:r.url,profile:r.id==="FMV-WEB-SEARCH-MORPH-001"?"PDV overlap":"Web scene",parameters:values},null,2))));
-  sec.append(output,controls,el("p","note",definitions.length===1?"原仓库 Web 场景的统一时间倍率；专属物理参数尚未提取，不能直接当作原生生产参数。":"此处调整对应运动代码；Web 适配器不是原生运行环境。"));refresh();
+  const controls=el("div","detailactions");controls.append(act("重置预览","refresh",refresh,true),act("恢复默认","refresh",()=>{values={...defaults};for(const [x,i,v] of inputs)i.value=v.textContent=values[x.key];refresh()}),act("复制参数","copy",()=>copy(JSON.stringify({id:r.id,source:r.url,profile:r.id==="FMV-WEB-SEARCH-MORPH-001"?"PDV overlap":"Web scene",parameters:values},null,2))));
+  sec.append(output,controls,el("p","note","调整参数后重新点击预览内的控件或拖动对象，体验新参数。"),el("p","note",definitions.some(x=>x.key==="timeScale")?"原仓库 Web 场景的统一时间倍率；专属物理参数尚未提取，不能直接当作原生生产参数。":"此处调整对应运动代码；Web 适配器不是原生运行环境。"));refresh();
  }else{sec.append(el("h3","","Web 适配待补齐"),el("p","note","已同步真实档案。当前没有专属可运行 Web 场景，暂不生成伪造动画。"));if(r.demo)sec.append(anchor("仓库中的参考演示",repoURL(r.demo)))}
  panel.append(sec,el("div","section",r.description||r.note));$("overlay").classList.add("open");$("overlay").setAttribute("aria-hidden","false");panel.scrollTop=0;close.focus({preventScroll:true});if(start&&!reduced()){panel.style.transition="none";panel.style.transform="none";const dest=d.getBoundingClientRect();panel.style.transition="";panel.style.transform="";flyHero(s,d,false,start,dest)}
 }
