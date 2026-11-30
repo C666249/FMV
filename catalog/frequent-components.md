@@ -28,3 +28,26 @@
 | 点击原点水波 | `FMV-MODE-RIPPLE-MASK-001` | Lexi | 原点扩散 |
 | Lexi 遮蔽条 | `FMV-MASK-SLIDE-001` | Lexi | 纸片滑移 |
 | 星空粒子 | `FMV-BG-PARTICLES-001` | FMV | 漂浮粒子 |
+
+## 区别、组合与 PDV v0.4.7 参数
+
+以下补充保留上表的简称，并登记易混淆的组件区别。两个展厅读取同一份 MD；单个 ID 可有多个检索简称。
+
+| 简称 | 正式ID | 源项目 | 区别 |
+| --- | --- | --- | --- |
+| PDV 搜索生长 | FMV-WEB-SEARCH-MORPH-001 | PDV v0.4.7 | 下沉250ms、横向210ms、提前重叠210ms、逆序420ms；不同于旧版顺序220/30/170/430 |
+| 凝胶 Tab | FMV-TAB-GLASS-GEL-001 | GlassMatch / PDV | 同一高亮片移动和非对称圆角回弹；PDV 760ms，不做邻项推挤 |
+| 果冻推挤 | FMV-SELECT-JELLY-001 | Lunaxy | 选中项膨胀，邻项真实横移让位；区别于仅移动高亮片 |
+| 橡胶 Tab | FMV-NAV-LEDGER-TAB-001 | FlowLedger | 共享胶囊拉长、压扁和回摆；区别于凝胶圆角变形 |
+| 拖拽橡胶分段 | FMV-SEG-RUBBER-001 | FMV / Lunaxy | 高亮片可拖拽，速度预测归槽与边界阻力 |
+| 级项逐联 | FMV-DISCLOSURE-CASCADE-001 + FMV-DISCLOSURE-TODO-001 | Nexa / Lunaxy | 父容器真实高度生长，子项依次进入、逆序退出，几何箭头同步旋转 |
+| 搜索幕布 | FMV-SEARCH-GROW-CASCADE-001 | Lexi | 搜索条横入、历史抽屉真实高度生长、级联与逆序回收 |
+| 共享元素生长 | FMV-HERO-CONTINUITY-001 | FMV / PDV | 保留视觉对象身份，测量起终位置，生长到详情再逆向归位 |
+| 惯性卡片栈 | FMV-CARD-SWAP-001 | Lunaxy / FMV | 前卡退出，后卡弹性补位；区别于四向学习卡 |
+| 360° 学习卡 | FMV-STUDY-DECK-360-001 | Lexi | 任意角度甩飞、方向决定前后卡、首末边界阻尼 |
+| 惯性液面 | FMV-GAUGE-SLOSH-001 | Arc Reader / Chicago | 固定容器内液面高度与速度双状态；不可整体缩放柱形冒充 |
+| 数字弹簧 | FMV-NUM-COUNTER-001 | FMV / FlowLedger | 数字滚动/弹性计数，区别于单纯淡入替换文字 |
+| 点击原点水波 | FMV-WEB-RIPPLE-001 | FlowLedger / FMV Web | 全屏主题以点击点扩散；区别于局部地图水波 |
+| 学习模式水波 | FMV-MODE-RIPPLE-MASK-001 | Lexi | 模式刷新水波，词条遮蔽片继续独立滑移 |
+| 下三分之一渐显 | FMV-WEB-REVEAL-ONCE-001 | PDV v0.4.7 | 按真实视口下1/3的滚动进度渐显，稳定 ID 首次触发 |
+| 长按悬浮排序 | FMV-DRAG-REORDER-001 + FMV-DRAG-YIELD-001 | Lunaxy / FMV | 长按拾起、邻项提前让位、落位后提交顺序 |
