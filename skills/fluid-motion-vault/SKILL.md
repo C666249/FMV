@@ -139,3 +139,7 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 ## Real Case 001 / Chicago V16 (Web adapter)
 
 共享 FMV-GAUGE-SLOSH-001 的目标/当前/速度惯性模型，已在 `packages/web/fmv-chicago-motion.mjs` 形成浏览器 DOM/SVG 适配器，并与 `FMV-WEB-GUIDE-GROW-001`（白色实线自底长出）、`FMV-WEB-REVEAL-ONCE-001`（首次可见才入场）、`FMV-WEB-COUNT-001`（500ms 可取消数值滚动）组成真实案例。见 `design/web/cases/chicago-2011-v16.md`。原生 Android/Compose 尚不能把该 Web 实现标为 verified；只迁移动效 DNA。口头简称「FMV」统一指整仓 Web + App + Motion，而不只是本 SKILL 子目录。
+
+## Web P0 · 逐级返回、可逆侧栏、真实可视范围入场
+
+所有网页任务必须先读 `design/web/navigation-viewport-contract.md`，不因已有 FMV 组件名而省略验收。浏览器 History / popstate 与内部返回共用分层路由（`FMV-WEB-BACK-STACK-001`）；PC 侧栏真宽度、移动侧栏双向位移和关闭入口（`FMV-WEB-ADAPTIVE-SIDEBAR-001`）；滚动列表按 IntersectionObserver 实际可见与稳定 ID 一次入场（强化 `FMV-WEB-REVEAL-ONCE-001`）。禁止首 N 项离屏预播、筛选全页重播和只开不关。PC + 360/390/430px 手机交互实测后才标 verified。

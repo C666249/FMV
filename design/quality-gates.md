@@ -52,3 +52,10 @@
 - 不通过叠加 `!important`、藏刻度或缩小地图来伪修复；宽度变化不得重播全图入场。
 
 参考：`design/web/cases/chicago-2011-v21-responsive.md`，通用 CSS：`packages/web/responsive-viz.css`。
+
+## P0 Web navigation / responsive sidebar / visible-only reveal（PDV v0.3.1）
+
+- 必须遵循 [Web interaction contract](web/navigation-viewport-contract.md)，浏览器 Back/Forward 与网页内返回按实际层级工作，恢复滚动/查询；根页允许正常退出。
+- PC 与手机分别测试侧栏开→关→快速反向、关闭控件/遮罩/Escape/Back、断点变化；关闭后不能拦截背景。
+- 检查首屏及后续屏幕滚动：实际可见的稳定 ID 才入场，离屏不播放，局部更新/返回/缩放不重播；不要用前 N 项或全页面刷新模拟。
+- 360×780、390×844、430×932、1280×800、1440×900，实际浏览器检查；记录通过/未测/失败、截图或录屏、SHA。静态语法检查不能代替运行验收。

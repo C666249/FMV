@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "track": "web",
   "status": "documented",
   "sharedMotion": "skills/fluid-motion-vault/SKILL.md",
@@ -114,11 +114,15 @@
     },
     {
       "id": "FMV-WEB-REVEAL-ONCE-001",
-      "name": "First-Visibility One-Shot Chart Reveal",
+      "name": "First-Visibility One-Shot Reveal (Charts, Cards & Lists)",
       "trigger": [
         "初次滑到图表",
         "只播一次",
-        "避免反复刷新"
+        "避免反复刷新",
+        "滑到哪里才播",
+        "真实可视范围",
+        "卡片逐项入场",
+        "手机滚动动效"
       ],
       "status": "web-module-available",
       "implementation": "packages/web/fmv-chicago-motion.mjs",
@@ -126,7 +130,8 @@
       "portableTo": [
         "web",
         "native-via-adapter"
-      ]
+      ],
+      "contract": "design/web/navigation-viewport-contract.md"
     },
     {
       "id": "FMV-WEB-COUNT-001",
@@ -162,6 +167,41 @@
       "implementation": "packages/web/responsive-viz.css",
       "case": "design/web/cases/chicago-2011-v21-responsive.md",
       "demo": "examples/responsive-viz/index.html",
+      "portableTo": [
+        "web",
+        "native-via-layout-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-BACK-STACK-001",
+      "name": "Hierarchical Browser Back Stack",
+      "trigger": [
+        "逐级返回",
+        "浏览器返回直接退出",
+        "浏览器历史",
+        "恢复滚动",
+        "popstate"
+      ],
+      "status": "documented",
+      "implementation": "packages/web/app-shell.mjs",
+      "contract": "design/web/navigation-viewport-contract.md",
+      "portableTo": [
+        "web",
+        "webview-via-adapter"
+      ]
+    },
+    {
+      "id": "FMV-WEB-ADAPTIVE-SIDEBAR-001",
+      "name": "Reversible Responsive Sidebar",
+      "trigger": [
+        "侧栏展开收起",
+        "手机菜单无法关闭",
+        "双端侧栏",
+        "响应式抽屉"
+      ],
+      "status": "documented",
+      "implementation": null,
+      "contract": "design/web/navigation-viewport-contract.md",
       "portableTo": [
         "web",
         "native-via-layout-adapter"

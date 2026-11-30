@@ -75,3 +75,12 @@ App / Web / 跨端共用一个统一索引，通过编号、中文名、触发�
 - **零侵入**：既有桌面布局维持基线；仅改窄图卡内图例，不重置月份/主题/模式状态。验证 360、390、430 和窄桌面侧栏。
 
 V21 是「布局原则/有源码 CSS」，不是独立原生 App 动效组件。
+
+## P0 网页交互：逐级返回、可逆侧栏、真实视口逐项入场（PDV 回归）
+
+必须执行 [Web interaction contract](navigation-viewport-contract.md)。
+- `FMV-WEB-BACK-STACK-001`：网页内返回、浏览器 Back/Forward 同一历史栈；详情/抽屉先退，根页才退出，保留滚动和筛选。
+- `FMV-WEB-ADAPTIVE-SIDEBAR-001`：PC 真实宽度让位，手机双向抽屉、关闭按钮和遮罩；同一状态驱动触摸命中。
+- `FMV-WEB-REVEAL-ONCE-001`：扩展到列表/卡片，按实际 viewport 首次可见触发，稳定 ID 去重，禁止首 N 项全量刷新或离屏预播。
+
+优先参考 `packages/web/app-shell.mjs`（历史/滚动）和 `packages/web/fmv-chicago-motion.mjs`（onceVisible），不能只使用动效 ID 或曲线名。按质量门槛完成 PC+手机实际浏览器验收。
