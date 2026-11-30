@@ -13,6 +13,11 @@ metadata:
 
 使用本 Skill 时，不要只按“看起来很炫”来选动画，而要先判断：**哪个 UI 对象（Object）发生了什么状态变化（State Change），以及它在变化前后是否应该保持同一个对象身份（Object Identity）**。
 
+
+## P0 Web 迭代发布规则
+
+每次网站迭代、GitHub Pages 发布或动效对照，先读 [FMV-WEB-RELEASE-IMMUTABLE-001](../../design/web/release-version-contract.md)（仓库根 `design/web/release-version-contract.md`；从 Skill 目录应使用 `../../design/web/release-version-contract.md`）。各版本独立 URL，历史成品冻结；不允许旧链接跟随最新版。仅明确授权的 live 入口可实时同步。保留前后版本供双窗口比较，遵循发布验收。
+
 ## P0 硬规则：所有功能图标必须是真实几何／矢量图形
 
 **全局禁止**以 Unicode 字符、Emoji、文字字形、HTML 实体或 CSS `content` 字符模拟功能图标，包括箭头、下拉、菜单、搜索、设置、星标和 Tab 图标。禁止 `Text('...')`、`<span>字符</span>`、`innerText` 等字符冒充图标；即使旧示例曾采用也不能复用。**必须**使用 SVG Path、CSS 边框几何、Canvas/CustomPainter、VectorDrawable 或形状吻合的真实图标资源。完整禁令：[Icon Policy](references/icon-policy.md)。

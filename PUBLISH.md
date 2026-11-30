@@ -50,3 +50,7 @@ git push -u origin feature/fmv-new-effect
 - HTML 不再将缺少实现的条目画成假动效，而是展示「规范已收录」说明；默认筛选可操作场景，可切换「全部档案」浏览其余目录。
 - 发布静态站点应同时同步这三个文件：`docs/fmv-motion-gallery.html` → `study-hub/fmv/index.html`、`docs/fmv-real-scenes.js` → `study-hub/fmv/fmv-real-scenes.js`、`docs/fmv-real-scenes.css` → `study-hub/fmv/fmv-real-scenes.css`。三个文件 SHA/内容必须逐一核对，否则会再次展示空白或错误场景。
 - 35 个场景以源码审阅和规范复现为标准；严格区别来自现有生产源码的几何参数与为了 Web 演示实现的教学场景。
+
+## P0 GitHub Pages 版本管理（全局）
+
+按 [FMV-WEB-RELEASE-IMMUTABLE-001](design/web/release-version-contract.md) 发布：独立版本目录、旧版资源冻结、固定历史链接、版本登记、发布前差异检查与上线对比。已交付根地址不跟随最新版。此前本文涉及自动生成、公开镜像同步的内容仅适用于明确授权的 live 展厅入口；冻结版本不得被工作流覆盖。

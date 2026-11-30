@@ -126,3 +126,7 @@
 - [可复用 Web JS](packages/web/fmv-chicago-motion.mjs) + [可选择性 CSS](packages/web/fmv-chicago-motion.css) — FMV-GAUGE-SLOSH-001、FMV-WEB-GUIDE-GROW-001、FMV-WEB-REVEAL-ONCE-001、FMV-WEB-COUNT-001
 
 原有 Android Stable、签名、包名、旧组件和服务不做任何修改；旧资源与所有原路径有效。
+
+## P0 全局网站迭代规范
+
+[FMV-WEB-RELEASE-IMMUTABLE-001 · 历史 URL 永久绑定](design/web/release-version-contract.md)：每个网站版本必须可独立打开与比较。历史成品和地址不覆盖、不自动跳最新版；实时同步目录单独标识为 live。适用于所有 FMV Web 项目。

@@ -64,3 +64,8 @@
 
 - 工具类网页首屏只保留必要标识、核心操作与真实内容；禁止把重复宣传文案、解释性副标题、统计和无行动价值状态占据大块首屏。计数/帮助/来源按需展示，不牺牲错误提示、单位和无障碍状态。
 - 验证 360/390/430px 和 PC：无需先滑过巨大标题区才看得到实际资源；同步、搜索、滚动动效不应重建未变化内容。以首屏截图和浏览器实测作为验收证据。
+
+## P0 Immutable Web Release Gate
+
+- [FMV-WEB-RELEASE-IMMUTABLE-001](web/release-version-contract.md) 为所有 Web 发布的必过规则。旧版目录和资源 tree SHA 不变；旧入口、hash 与深链不自动转向新版。
+- 发布前核对版本登记及冻结路径差异；运行 `node scripts/verify-web-release.mjs <base-ref> <head-ref> <frozen-path>...` 或等价检查。上线后同时打开新旧独立 URL、检查最终 URL、资源依赖与刷新，并记录未验证项。明确授权的 live 入口单列，不充当历史版本。

@@ -2,6 +2,11 @@
 
 > 本文件应由 Codex、ChatGPT Work 和其他编码助手在开发用户 App 时首先读取。
 
+
+## P0 全局网站迭代：旧 URL 永久绑定原版本
+
+所有 FMV 网页发布/升级必须遵循 [FMV-WEB-RELEASE-IMMUTABLE-001](design/web/release-version-contract.md)。首次和每次迭代用独立版本目录，旧版 HTML/CSS/JS/assets 与地址冻结，不能覆盖或跳转最新版；无版本旧入口也保持固定映射。只允许用户明确指定的 live 入口实时同步。发布前检查历史目录树 SHA，交付版本专属 Pages URL 和旧版对照。此规则覆盖旧的 Lily 无版本入口随最新版更新约定。
+
 ## 角色
 
 - **FMV 3.2.1** (`skills/fluid-motion-vault/SKILL.md`)：怎么动？精确 Motion DNA、触发词、原版时间参数、跨端移植规则。
