@@ -53,4 +53,4 @@ git push -u origin feature/fmv-new-effect
 
 ## P0 GitHub Pages 版本管理（全局）
 
-按 [FMV-WEB-RELEASE-IMMUTABLE-001](design/web/release-version-contract.md) 发布：独立版本目录、旧版资源冻结、固定历史链接、版本登记、发布前差异检查与上线对比。已交付根地址不跟随最新版。此前本文涉及自动生成、公开镜像同步的内容仅适用于明确授权的 live 展厅入口；冻结版本不得被工作流覆盖。
+按 [FMV-WEB-RELEASE-IMMUTABLE-001](design/web/release-version-contract.md) 发布。默认先判断 Version（UI、布局、动效、功能或交互逻辑的迭代，独立版本 URL 并冻结历史快照）、Content（新增学习题目、文章、作品或词汇等，独立内容 ID 与档案，更新内容索引而非复制网站）、Live（明确需要实时同步的目录，使用单独可变入口）。具体情况具体分析，用户当次明确要求优先；不得把已交付历史版本链接转向最新版。 版本、内容、live 分开登记并验证；已交付历史根入口保持固定。此前自动生成、公开镜像同步的内容仅适用于明确授权的 live 入口。

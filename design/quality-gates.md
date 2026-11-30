@@ -67,5 +67,7 @@
 
 ## P0 Immutable Web Release Gate
 
-- [FMV-WEB-RELEASE-IMMUTABLE-001](web/release-version-contract.md) 为所有 Web 发布的必过规则。旧版目录和资源 tree SHA 不变；旧入口、hash 与深链不自动转向新版。
-- 发布前核对版本登记及冻结路径差异；运行 `node scripts/verify-web-release.mjs <base-ref> <head-ref> <frozen-path>...` 或等价检查。上线后同时打开新旧独立 URL、检查最终 URL、资源依赖与刷新，并记录未验证项。明确授权的 live 入口单列，不充当历史版本。
+- [FMV-WEB-RELEASE-IMMUTABLE-001](web/release-version-contract.md) 为所有 Web 发布的必过规则。默认先判断 Version（UI、布局、动效、功能或交互逻辑的迭代，独立版本 URL 并冻结历史快照）、Content（新增学习题目、文章、作品或词汇等，独立内容 ID 与档案，更新内容索引而非复制网站）、Live（明确需要实时同步的目录，使用单独可变入口）。具体情况具体分析，用户当次明确要求优先；不得把已交付历史版本链接转向最新版。 旧版目录和资源 tree SHA 不变；旧入口、hash 与深链不自动转向新版。
+- Version 发布前核对版本登记及冻结路径差异；运行 `node scripts/verify-web-release.mjs <base-ref> <head-ref> <frozen-path>...` 或等价检查。上线后同时打开新旧独立 URL、检查最终 URL、资源依赖与刷新，并记录未验证项。明确授权的 live 入口单列，不充当历史版本。
+
+- Content 验收：内容 ID、schema、索引、独立链接、旧档案兼容性；不复制整站。Live 验收：只更新明确授权的可变入口，检查同步及冻结快照未变化。

@@ -129,4 +129,4 @@
 
 ## P0 全局网站迭代规范
 
-[FMV-WEB-RELEASE-IMMUTABLE-001 · 历史 URL 永久绑定](design/web/release-version-contract.md)：每个网站版本必须可独立打开与比较。历史成品和地址不覆盖、不自动跳最新版；实时同步目录单独标识为 live。适用于所有 FMV Web 项目。
+[FMV-WEB-RELEASE-IMMUTABLE-001 · 三类更新与历史 URL 永久绑定](design/web/release-version-contract.md)：默认先判断 Version（UI、布局、动效、功能或交互逻辑的迭代，独立版本 URL 并冻结历史快照）、Content（新增学习题目、文章、作品或词汇等，独立内容 ID 与档案，更新内容索引而非复制网站）、Live（明确需要实时同步的目录，使用单独可变入口）。具体情况具体分析，用户当次明确要求优先；不得把已交付历史版本链接转向最新版。 适用于所有 FMV Web 项目。

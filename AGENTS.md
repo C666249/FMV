@@ -5,7 +5,7 @@
 
 ## P0 全局网站迭代：旧 URL 永久绑定原版本
 
-所有 FMV 网页发布/升级必须遵循 [FMV-WEB-RELEASE-IMMUTABLE-001](design/web/release-version-contract.md)。首次和每次迭代用独立版本目录，旧版 HTML/CSS/JS/assets 与地址冻结，不能覆盖或跳转最新版；无版本旧入口也保持固定映射。只允许用户明确指定的 live 入口实时同步。发布前检查历史目录树 SHA，交付版本专属 Pages URL 和旧版对照。此规则覆盖旧的 Lily 无版本入口随最新版更新约定。
+所有 FMV 网页发布/升级必须遵循 [FMV-WEB-RELEASE-IMMUTABLE-001](design/web/release-version-contract.md)。默认先判断 Version（UI、布局、动效、功能或交互逻辑的迭代，独立版本 URL 并冻结历史快照）、Content（新增学习题目、文章、作品或词汇等，独立内容 ID 与档案，更新内容索引而非复制网站）、Live（明确需要实时同步的目录，使用单独可变入口）。具体情况具体分析，用户当次明确要求优先；不得把已交付历史版本链接转向最新版。 首次设计交付与需要对照的功能迭代保留独立版本；内容更新仅添加数据及登记。历史冻结路径发布前核对 tree SHA；交付与变更类型相符的专属链接。
 
 ## 角色
 
