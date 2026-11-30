@@ -55,7 +55,9 @@ function applySceneCSS(stage,type,p){
  if(type==='gel'){
   css('.fx-thumb','transitionDuration',p.duration+'ms');css('.fx-thumb','animationDuration',p.duration+'ms');
   stage.style.setProperty('--gel-deform',p.deform);
+  stage.querySelector('.fx-head').textContent='GLASSMATCH / PDV · '+p.duration+' MS';
  }
+ if(type==='ledger')stage.querySelector('.fx-head').textContent='FLOWLEDGER · '+p.duration+' MS';
  if(type==='arc')css('.fx-arc-thumb','transitionDuration',p.duration+'ms');
  if(type==='flip')css('.fx-cardflip','perspective',p.perspective+'px');
  if(type==='mask')stage.style.setProperty('--mask-reveal',p.reveal+'%');
