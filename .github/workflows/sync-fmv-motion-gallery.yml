@@ -30,12 +30,12 @@ jobs:
         run: python3 scripts/build-fmv-motion-gallery.py
       - name: Commit generated snapshot only if changed
         run: |
-          if git diff --quiet -- docs/fmv-motion-gallery.html; then
+          if git diff --quiet -- docs/fmv-motion-gallery.html docs/fmv-lite.html; then
             echo "FMV Atlas is already in sync."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/fmv-motion-gallery.html
+          git add docs/fmv-motion-gallery.html docs/fmv-lite.html
           git commit -m "chore(fmv): auto-sync Web & App Motion Atlas [skip ci]"
           git push origin HEAD:main

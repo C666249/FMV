@@ -137,17 +137,40 @@ def render() -> str:
     return html.replace("__FMV_DATA__", embedded).replace("__FMV_SCENE_JS__", source_js).replace("__FMV_SCENE_CSS__", source_css).replace("__FMV_FALLBACK__", "\n".join(static))
 
 
+def render_lite() -> str:
+    """Keep the existing no-script UI; rebuild only its directory from the same IDs."""
+    from html import escape
+    lite = (ROOT / 'docs/fmv-lite.html').read_text(encoding='utf-8')
+    groups = {}
+    for item in catalog_records():
+        groups.setdefault(item['family'], []).append(item)
+    content = ['<nav class="index" aria-label="动效分组导航">']
+    for family, items in groups.items():
+        content.append('<a href="#' + escape(family, quote=True) + '">' + escape(family) + ' · ' + str(len(items)) + '</a>')
+    content.append('</nav>')
+    for family, items in groups.items():
+        content.append('<section class="group" id="' + escape(family, quote=True) + '"><h2>' + escape(family) + '<small>' + str(len(items)) + ' 项</small></h2><div class="items">')
+        for item in items:
+            content.append('<details class="entry"><summary><span>' + escape(item['name']) + '<small>' + escape(item['id']) + '</small></span><i></i></summary><p>' + escape(item.get('origin', 'FMV') + ' · ' + item.get('keywords', '')) + '</p></details>')
+        content.append('</div></section>')
+    start, end = lite.index('<nav class="index"'), lite.index('<div class="footer"')
+    return lite[:start] + ''.join(content) + lite[end:]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Fail if generated HTML is out of sync")
     args = parser.parse_args()
     html = render()
+    lite = render_lite()
+    lite_output = ROOT / 'docs/fmv-lite.html'
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != html:
+        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != html or lite_output.read_text(encoding='utf-8') != lite:
             print("FMV gallery is out of sync. Run: python3 scripts/build-fmv-motion-gallery.py")
             return 1
     else:
         OUTPUT.write_text(html, encoding="utf-8")
+        lite_output.write_text(lite, encoding='utf-8')
         print(f"FMV gallery: {len(catalog_records())} entries -> {OUTPUT.relative_to(ROOT)}")
     return 0
 

@@ -1,4 +1,4 @@
-const ID=/^(?:FMV|APP|PAGE)-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}$/;
+const ID=/^(?:FMV|APP|PAGE)-[A-Z0-9]+(?:-[A-Z0-9]+)*-(?:\d{3}|CANDIDATE)$/;
 export function safePath(p){return typeof p==='string'&&!!p&&!p.includes('..')&&!/^[a-z]+:/i.test(p)&&!p.startsWith('/')&&!p.includes('\\');}
 export function normalizeCatalogs(components={},web={},pages={}){
  const records=new Map();

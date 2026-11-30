@@ -5,6 +5,7 @@ test('three indexes merge by stable ID, retain executable paths and source evide
  const rows=normalizeCatalogs({assets:[{id:'FMV-A-001',name:'A',code:['packages/a.mjs'],motion:'skills/a.md'}]}, {patterns:[{id:'FMV-A-001',implementation:'packages/b.mjs'},{id:'FMV-B-001',name:'B'}]}, {patterns:[{id:'PAGE-C-001',doc:'design/c.md'}]});
  assert.equal(rows.length,3);assert.equal(rows[0].source,'packages/b.mjs');assert.equal(rows[0].motion,'skills/a.md');
  assert.equal(normalizeCatalogs({assets:[{id:'bad',name:'x'}]}, {}, {}).length,0);
+ assert.equal(normalizeCatalogs({assets:[{id:'APP-AGENT-PANEL-CANDIDATE',name:'Candidate'}]}, {}, {})[0].status,'documented');
 });
 test('frequent markdown preserves exact IDs, distinctions and multiple IDs',()=>{
  const rows=parseFrequent('| 简称 | 正式ID | 源项目 | 区别 |\n| --- | --- | --- | --- |\n| 搜索 | `FMV-A-001` + `FMV-B-001` | PDV | 联动 |');
