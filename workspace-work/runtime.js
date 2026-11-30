@@ -28,7 +28,7 @@ function render(anim=true){
 function paintDetail(r,s){
  workCleanup();if(s)settleReveal(s.closest('.card'));source=s;const start=visibleRect(s);++detailToken;detailOpen=true;
  const panel=$('dialog');panel.replaceChildren();const top=el('div','dialogtop'),close=el('button','close fmv-press');close.append(icon('close'));close.setAttribute('aria-label','关闭详情');close.onclick=closeDetail;top.append(el('div','eyebrow',r.id),close);
- const cover=el('div','detailcover',r.title);panel.append(top,cover,el('h2','',r.title),el('p','',r.origin||'FMV'));
+ const cover=el('div','detailcover');if(r.preview)cover.append(image(r.preview,r.title+' · 同一场景'));else cover.textContent=r.title;panel.append(top,cover,el('h2','',r.title),el('p','',r.origin||'FMV'));
  const alias=frequentRows.filter(row=>row.ids.includes(r.id));for(const row of alias)panel.append(el('p','note',row.alias+' · '+row.distinction));
  const lab=el('section','section');panel.append(lab);const actions=el('div','detailactions');if(safePath(r.source))actions.append(anchor('真实源码 / 规范',repoURL(r.source),'code'));if(safePath(r.motion||r.note))actions.append(anchor('Motion DNA',repoURL(r.motion||r.note),'book'));if(workType(r))actions.append(anchor('Web adapter',repoURL('workspace-work/'+(WORK_EXTRA[r.id]?'real-adapters.js':'scenes.js')),'code'));actions.append(act('复制调用信息','copy',()=>copy(call(r))));panel.append(actions,el('pre','params',call(r)));
  $('overlay').classList.add('open');$('overlay').setAttribute('aria-hidden','false');panel.scrollTop=0;mountWorkLab(lab,r);close.focus({preventScroll:true});
