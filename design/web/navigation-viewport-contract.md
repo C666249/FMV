@@ -28,3 +28,7 @@ PC 1280×800/1440×900，手机 360×780/390×844/430×932：每个断点实际�
 3. 慢速及快速滚动，只有真正进入可视范围的元素第一次动；离屏未播放。收藏、筛选、窗口尺寸改变与返回不重播已有 ID；新可见项正常入场。
 4. 360/390/430px 无横向溢出；键盘焦点、减少动画正常；记录实际 browser/device/viewport、SHA、截图或录屏。仅静态语法检查不得称为 verified。
 5. 必须先读现有 app-shell.mjs、fmv-chicago-motion.mjs 和本契约，再迁移具体实现，不得只引用 FMV ID。未通过测试明确标注 pending，不将源码提交当作上线或真机验证。
+
+## 可选视觉档案：Lower-third Scroll-linked Reveal（PDV v0.3.3）
+
+用户要求明显的下方三分之一渐显级联时，不把 Lily portfolio 的可见阈值照搬为范围，也不把 H/3 作为单一触发点。对滚动新内容，将实际有效可视高度 H（visualViewport.height，扣除固定头部/底部遮挡，缺失时 innerHeight）划出下方 H/3。用未被动画 translate 改变的元素布局顶部计算 p = clamp((viewportBottom - elementTop)/(H/3),0,1)。按同一可视行的 sibling lag 错峰，归一化保证到带上缘时全部 p=1；opacity 0→1 与向上位移（PDV 36px mobile / 54px desktop）随 p 连续变化，而非固定时长提前播完。首屏或跳转已过带上缘的项目可采用独立时间驱动入场，避免突现。visualViewport resize/scroll、窗口 resize、横竖屏变更重算；稳定 ID 不重播，焦点/Reduced Motion 立即完成，离屏不继续排队。该档案用于强调视觉叙事的页面，可按用户要求选用，并不强制所有普通工具列表采用 1/3 动画。公式与语法已核验，真实浏览器和设备效果待测。

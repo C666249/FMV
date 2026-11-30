@@ -122,7 +122,10 @@
         "滑到哪里才播",
         "真实可视范围",
         "卡片逐项入场",
-        "手机滚动动效"
+        "手机滚动动效",
+        "屏幕下方三分之一渐显",
+        "随滚动浮上来",
+        "visualViewport 自适应"
       ],
       "status": "web-module-available",
       "implementation": "packages/web/fmv-chicago-motion.mjs",
@@ -131,7 +134,10 @@
         "web",
         "native-via-adapter"
       ],
-      "contract": "design/web/navigation-viewport-contract.md"
+      "contract": "design/web/navigation-viewport-contract.md",
+      "profiles": [
+        "lower-third-scroll-linked"
+      ]
     },
     {
       "id": "FMV-WEB-COUNT-001",
