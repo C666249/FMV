@@ -6,7 +6,7 @@ function springProgress(t,omega=7.2,zeta=.94){
  return clamp01(response(t)/response(1));
 }
 
-const defaults=Object.freeze({sink:300,hold:30,grow:350,close:1080});
+const defaults=Object.freeze({sink:220,hold:30,grow:170,close:430});
 function geometry(p,width,timing=defaults){
  const sinkMs=Math.max(1,Number(timing.sink)||1),holdMs=Math.max(0,Number(timing.hold)||0),growMs=Math.max(1,Number(timing.grow)||1),total=sinkMs+holdMs+growMs;
  const sink=springProgress(clamp01(p)*total/sinkMs,6.8),grow=springProgress((clamp01(p)*total-sinkMs-holdMs)/growMs,7.0);

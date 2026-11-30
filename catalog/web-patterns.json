@@ -236,10 +236,10 @@
         "native-via-adapter"
       ],
       "defaultsMs": {
-        "sink": 300,
+        "sink": 220,
         "hold": 30,
-        "grow": 350,
-        "close": 1080
+        "grow": 170,
+        "close": 430
       },
       "previewPolicy": "interactive-timing-card-first"
     }

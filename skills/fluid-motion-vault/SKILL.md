@@ -150,4 +150,4 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 
 ## 用户确认的 PDV 搜索 Morph
 
-- “PDV 搜索生长”“放大镜下沉”“FMV-WEB-SEARCH-MORPH-001” → `FMV-WEB-SEARCH-MORPH-001`，先读 [Motion DNA](references/motion/web-search-morph.md)。默认 300/30/350/1080ms。每次单独调用先出可实际点击的时长调节卡（下沉、停顿、生长、收纳、恢复默认），或明确用户直接要求默认时直接复用。无聊天交互能力时提供实验室链接，不伪称已显示互动。确认后应用，保留阻尼和真实布局；不是 Lexi 搜索幕布。
+- “PDV 搜索生长”“放大镜下沉”“FMV-WEB-SEARCH-MORPH-001” → `FMV-WEB-SEARCH-MORPH-001`，先读 [Motion DNA](references/motion/web-search-morph.md)。默认 220/30/170/430ms。每次单独调用先出可实际点击的时长调节卡（下沉、停顿、生长、收纳、恢复默认），或明确用户直接要求默认时直接复用。无聊天交互能力时提供实验室链接，不伪称已显示互动。确认后应用，保留阻尼和真实布局；不是 Lexi 搜索幕布。
