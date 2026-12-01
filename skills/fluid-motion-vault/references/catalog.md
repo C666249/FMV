@@ -147,3 +147,6 @@ Fluid Motion Vault 现在分为两类：
 
 ## FMV-WEB-SEARCH-MORPH-001 · 搜索图标下沉生长与逆序收纳
 别名：PDV 搜索生长 搜索下沉 下沉搜索 放大镜下沉 逆序收纳。读取：[motion/web-search-morph.md](motion/web-search-morph.md)。默认 220/30/170/430ms；调用时提供可调时长的交互预览。
+
+## FMV-MATERIAL-LUME-GLASS-001 · Lume 液态玻璃材质
+[完整 Material DNA](motion/lume-liquid-glass.md) · [三端契约](../../../design/shared/lume-glass-platform-contract.md) · WebGL2 实验代码，native 适配未验收。

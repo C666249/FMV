@@ -156,3 +156,6 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 ## 用户确认的 PDV 搜索 Morph
 
 - “PDV 搜索生长”“放大镜下沉”“FMV-WEB-SEARCH-MORPH-001” → `FMV-WEB-SEARCH-MORPH-001`，先读 [Motion DNA](references/motion/web-search-morph.md)。默认 220/30/170/430ms。每次单独调用先出可实际点击的时长调节卡（下沉、停顿、生长、收纳、恢复默认），或明确用户直接要求默认时直接复用。无聊天交互能力时提供实验室链接，不伪称已显示互动。确认后应用，保留阻尼和真实布局；不是 Lexi 搜索幕布。
+
+## FMV-MATERIAL-LUME-GLASS-001 · Lume 材质系统
+“Lume 液态玻璃”“真实折射玻璃”优先阅读 [Material DNA](references/motion/lume-liquid-glass.md) 与 [三端契约](../../design/shared/lume-glass-platform-contract.md)，复用实际 MIT WebGL2 源码及原版默认 29 字段。材质、动效、背景捕获解耦；不得将普通 blur 冒充液态玻璃。Android/iOS/PC native 移植未验收。

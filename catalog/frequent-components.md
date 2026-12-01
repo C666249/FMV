@@ -51,3 +51,9 @@
 | 学习模式水波 | FMV-MODE-RIPPLE-MASK-001 | Lexi | 模式刷新水波，词条遮蔽片继续独立滑移 |
 | 下三分之一渐显 | FMV-WEB-REVEAL-ONCE-001 | PDV v0.4.7 | 按真实视口下1/3的滚动进度渐显，稳定 ID 首次触发 |
 | 长按悬浮排序 | FMV-DRAG-REORDER-001 + FMV-DRAG-YIELD-001 | Lunaxy / FMV | 长按拾起、邻项提前让位、落位后提交顺序 |
+
+## 材质系统
+
+| 简称 | 正式 ID | 来源 | 区别 |
+|---|---|---|---|
+| Lume 液态玻璃 | FMV-MATERIAL-LUME-GLASS-001 | Lume Desktop / Studio | 折射、色散、Fresnel、暗边、实时采样；[V1 实验室](../docs/materials/lume-glass/v1/index.html) |

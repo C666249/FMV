@@ -37,7 +37,7 @@ def catalog_records() -> list[dict]:
             platforms=raw.get("platforms", []), status=raw.get("level", "documented"),
             source=(raw.get("code") or [raw.get("motion", "")])[0],
             motion=raw.get("motion", ""), keywords=raw.get("keywords", ""),
-            upstream=raw.get("upstream", "")
+            upstream=raw.get("upstream", ""), demo=raw.get("demo", "")
         )
         records[item["id"]] = item
 

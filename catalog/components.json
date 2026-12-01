@@ -962,6 +962,29 @@
         "examples/search-morph/index.html"
       ],
       "keywords": "PDV 搜索生长 搜索下沉 下沉搜索 放大镜下沉 逆序收纳"
+    },
+    {
+      "id": "FMV-MATERIAL-LUME-GLASS-001",
+      "name": "Lume 液态玻璃材质系统",
+      "en": "Lume Liquid Glass Material",
+      "origin": "Lume Desktop / MIT Liquid Glass Studio",
+      "family": "material",
+      "platforms": [
+        "Web（实验）",
+        "Android/iOS（适配规范）",
+        "Windows/macOS（适配规范）"
+      ],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/lume-liquid-glass.md",
+      "code": [
+        "docs/materials/lume-glass/v1/liquid-glass.mjs",
+        "docs/materials/lume-glass/v1/shaders.mjs",
+        "docs/materials/lume-glass/v1/geometry.mjs",
+        "docs/materials/lume-glass/v1/index.html"
+      ],
+      "demo": "docs/materials/lume-glass/v1/index.html",
+      "keywords": "Lume 液态玻璃 真实折射 色散 菲涅尔 透镜 透明 材质 GPU WebGL2 Android Windows PC",
+      "upstream": "https://github.com/HloongDev/Lumedesktop"
     }
   ]
 }
