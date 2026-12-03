@@ -985,6 +985,32 @@
       "demo": "docs/materials/lume-glass/v1/index.html",
       "keywords": "Lume 液态玻璃 真实折射 色散 菲涅尔 透镜 透明 材质 GPU WebGL2 Android Windows PC",
       "upstream": "https://github.com/HloongDev/Lumedesktop"
+    },
+    {
+      "id": "FMV-TAB-ELASTIC-UNDERLINE-001",
+      "name": "双端弹性下划线",
+      "en": "Elastic Tab Underline",
+      "origin": "Lunaxy PC 1.4.4",
+      "family": "navigation",
+      "platforms": ["Electron", "Web"],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/lunaxy-tab-underline.md",
+      "code": ["packages/web/elastic-tab-underline.mjs", "packages/web/elastic-tab-underline.css"],
+      "demo": "examples/lunaxy-pc-reuse-v1/index.html",
+      "keywords": "双端弹簧 下划线 先拉长后收拢 播放列表 标签切换 Lunaxy"
+    },
+    {
+      "id": "FMV-MATERIAL-LUNAXY-GLASS-001",
+      "name": "Lunaxy PC 薄边液态玻璃",
+      "en": "Lunaxy PC Thin-Rim Liquid Glass",
+      "origin": "Lunaxy PC 1.4.5",
+      "family": "material",
+      "platforms": ["Electron", "Web"],
+      "level": "extracted-beta",
+      "motion": "docs/materials/lume-glass/lunaxy-pc-v1/README.md",
+      "code": ["packages/web/lunaxy-glass-material.mjs", "packages/web/lunaxy-glass-pass.mjs"],
+      "demo": "examples/lunaxy-pc-reuse-v1/index.html",
+      "keywords": "Lunaxy 迷你播放器 薄边液态玻璃 真实折射 色散 同上下文 帧缓冲 Three.js"
     }
   ]
 }
