@@ -35,3 +35,13 @@
 - 本组件是**布局适配器**，不是新动画；SVG 维持 viewBox 比例，Canvas/Plotly/ECharts 业务代码需要在容器变化后调用 resize。
 
 - `search-morph.mjs`：PDV v0.4.6 用户确认版下沉生长，独立 Web adapter。[可调时长实验室](../../examples/search-morph/index.html)；真机验收待完成。
+
+
+## 列表详情的共享元素与「一带一收」交叉开关
+
+- `fmv-crossflight.mjs`：零依赖 ES Module，导出 `flyShared` / `drawerTo` / `cascade` / `revealScrollBy` / `createCrossSwitcher`。
+- **每帧重测**：飞行体插值的是起点与落点的「实时」矩形，滚屏、相邻卡片折叠、容器重排引起的位移会自动成为轨迹的一部分（合速度），不需要监听 scroll 补偿。
+- **一带一收**：`createCrossSwitcher` 让已展开项带飞行收起与新项带飞行展开在**同一帧**启动，并把旧卡收起造成的上移量预先计入补滚预算。
+- 它只操作「高度抽屉 + 通道元素 + 状态类名」，业务状态仍归宿主；宿主通过 `channels()` 声明哪些元素是同一对象的两个实例。
+- [真实案例 003](../../design/web/cases/workbuddy-checkin-v5.md) / [完整源码示例](../../examples/checkin-panel-motion/index.html) / [模块最小示例](../../examples/crossflight-switch/index.html) / [动效规范](../../skills/fluid-motion-vault/references/motion/web-crossflight.md)
+- 浏览器实测（390/375px）：切换 150ms 时两卡同时在中间高度、6 个飞行体，垂距 ≤7px；动画中滚屏与快速连点后均为「恰好一项展开、零残留代理」。原生端需按同一 Motion DNA 独立实现，CSS 过渡不算适配证据。
