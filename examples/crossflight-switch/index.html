@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FMV-WEB-CROSSFLIGHT-001 · 交叉共享元素开关</title>
+<style>
+  :root{
+    --bg:#f3f5fa;--card:#fff;--line:#eceff6;--text:#151a26;--mid:#4a5468;--sub:#8a93a6;
+    --brand:#3b6ef5;--inc:#12955f;--inc2:#34c98a;--exp:#e0555c;--exp2:#f0807f;
+    --pad:16px;--r:18px;
+    --ease-out:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Inter,sans-serif}
+  body{display:flex;justify-content:center}
+  .wrap{width:100%;max-width:430px;min-height:100vh;padding:14px var(--pad) calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:12px}
+  .head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0}
+  .head h1{font-size:17px;margin:0;letter-spacing:-.3px}
+  .head span{font-size:11px;color:var(--sub)}
+  .card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(21,26,38,.04),0 8px 22px -16px rgba(21,26,38,.22)}
+  .list{overflow:hidden}
+  .item + .item{border-top:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:12px;padding:20px 15px;cursor:pointer;user-select:none}
+  .row:active{background:#f7f9ff}
+  .ava{width:40px;height:40px;border-radius:13px;flex:none;display:grid;place-items:center;
+    background:#eaf0ff;color:var(--brand);font-weight:700;font-size:15px;transition:transform .38s cubic-bezier(.34,1.4,.64,1)}
+  .item.open .ava{transform:scale(.92)}
+  .main{flex:1;min-width:0}
+  .main .n{font-size:14.5px;font-weight:600;letter-spacing:-.1px}
+  .main .meta{font-size:11px;color:var(--sub);margin-top:5px;transition:opacity .16s}
+  .item.open .main .meta{opacity:0}
+  .right{text-align:right;flex:none;transition:opacity .16s}
+  .item.open .right{opacity:0}
+  .right .bal{font-size:19px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+  .right .st{font-size:10px;color:var(--inc);margin-top:3px}
+  /* FMV-DISCLOSURE-TODO-001：8×8 双边框几何，绕中心 420ms 转 180° */
+  .chev{width:8px;height:8px;flex:none;box-sizing:content-box;margin:0 6px 0 1px;
+    border-right:2px solid #c2c9d8;border-bottom:2px solid #c2c9d8;transform:translateY(-2px) rotate(45deg);transform-origin:center}
+  .item.anim .chev{transition:transform 420ms cubic-bezier(.22,1.35,.36,1),border-color .2s}
+  .item.open .chev{transform:translateY(2px) rotate(225deg);border-color:var(--brand)}
+  .item.closing .chev{transform:translateY(-2px) rotate(45deg);border-color:#c2c9d8}
+  .item.closing .ava{transform:scale(1)}
+
+  .detail{height:0;overflow:hidden}
+  .detail-in{padding:0 15px 16px}
+  .d-hero{display:flex;align-items:flex-end;justify-content:space-between;padding:0 0 12px}
+  .d-bal{font-size:30px;font-weight:700;letter-spacing:-1.3px;line-height:1}
+  .d-hero small{font-size:11px;color:var(--sub);margin-left:4px}
+  .pills{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+  .pill{font-size:10px;padding:2px 8px;border-radius:999px;background:#f1f4fa;color:#6b7285}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tile{background:#f8fafd;border-radius:12px;padding:9px 6px;text-align:center}
+  .tile b{display:block;font-size:14px;font-weight:700;letter-spacing:-.3px}
+  .tile i{display:block;font-size:9.5px;color:var(--sub);margin-top:3px;font-style:normal}
+  .c-inc{color:var(--inc)} .c-exp{color:var(--exp)}
+  .chart{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .chart .h{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub);margin-bottom:8px}
+  .cols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:56px;align-items:end;border-bottom:1px solid #e9edf5;
+    background-image:linear-gradient(to top,#f2f5fb 1px,transparent 1px);background-size:100% 14px}
+  .cell{height:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+  .cell i{flex:1;min-width:0;height:0;border-radius:4px 4px 2px 2px;position:relative;overflow:hidden;
+    transition:height .84s cubic-bezier(.2,.86,.26,1),border-radius .42s cubic-bezier(.3,.86,.3,1)}
+  .cell i.bi{background:linear-gradient(180deg,var(--inc2),var(--inc))}
+  .cell i.be{background:linear-gradient(180deg,var(--exp2),var(--exp))}
+  .cell i::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.34),transparent 48%)}
+  .cell i.lq{border-radius:50% 50% 2px 2px / 11px 11px 2px 2px}
+  .cell i::after{content:'';position:absolute;left:-55%;top:-3px;width:210%;height:7px;border-radius:50%;
+    background:rgba(255,255,255,.42);filter:blur(3px);opacity:0;transition:opacity .34s;animation:tide 5.4s ease-in-out infinite}
+  .cell i.lq::after{opacity:1}
+  @keyframes tide{0%,100%{transform:translateX(-6%)}50%{transform:translateX(6%)}}
+  .axis{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:5px;font-size:8.5px;color:#aeb5c4;text-align:center}
+  .note{font-size:9.5px;color:var(--sub);margin-top:6px;line-height:1.4}
+  .foot{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-top:10px}
+
+  .hint{font-size:10.5px;color:var(--sub);text-align:center;padding:2px 8px 4px;line-height:1.5;margin-top:auto}
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:1ms!important;transition-duration:1ms!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>团队额度</h1>
+    <span>FMV-WEB-CROSSFLIGHT-001</span>
+  </div>
+
+  <div class="card list" id="list"></div>
+
+  <div class="hint">点开一张会带共享元素展开；点另一张时，旧的带飞行收回、新的同时展开。</div>
+</div>
+
+<script type="module">
+import { createCrossSwitcher } from '../../packages/web/fmv-crossflight.mjs';
+
+const DAYS = ['11-27','11-28','11-29','11-30','12-01','12-02','12-03'];
+const DATA = [
+  { id:'a', name:'设计规范组', tag:'近 7 天净增 420', bal:1180.89, streak:8, today:100, used:1619.11,
+    inc:[0,0,48,0,48,48,48], exp:[0,0,0,0,0,0,118.85] },
+  { id:'b', name:'基础设施组', tag:'近 7 天净增 356', bal:1429.34, streak:22, today:100, used:2240.5,
+    inc:[50.88,52.32,72,48,48,48,48], exp:[0,0,0,0,0,0,0] },
+  { id:'c', name:'数据平台组', tag:'近 7 天净增 288', bal:2600.19, streak:10, today:100, used:980.2,
+    inc:[0,0,48,0,0,0,48], exp:[0,0,0,0,0,0,3.89] }
+];
+
+const fmt = n => n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fn = n => (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '');
+
+function cells(n) {
+  return Array.from({ length: n }, () => '<div class="cell"><i class="bi"></i><i class="be"></i></div>').join('');
+}
+
+function itemHtml(d, i) {
+  const c = (v, cls) => v ? `<b class="${cls}">${v > 0 ? '+' : '−'}${fn(Math.abs(v))}</b>` : '';
+  return `
+  <div class="item" data-id="${d.id}" data-expanded="0" data-i="${i}">
+    <div class="row" role="button" tabindex="0" aria-expanded="false">
+      <div class="ava">${d.name.slice(0, 1)}</div>
+      <div class="main">
+        <div class="n">${d.name}</div>
+        <div class="meta">${d.tag}</div>
+      </div>
+      <div class="right">
+        <div class="bal">${fmt(d.bal)}</div>
+        <div class="st">额度正常</div>
+      </div>
+      <span class="chev" aria-hidden="true"></span>
+    </div>
+    <div class="detail">
+      <div class="detail-in">
+        <div class="d-hero stable">
+          <div><span class="d-bal">${fmt(d.bal)}</span><small>积分</small></div>
+          <div class="pills">
+            <span class="pill">今日已同步</span>
+            <span class="pill">#${d.id.toUpperCase()}</span>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><b class="t-streak">${d.streak}</b><i>连续达标</i></div>
+          <div class="tile"><b class="t-inc c-inc">${c(d.today, '')}</b><i>今日收入</i></div>
+          <div class="tile"><b class="t-exp c-exp">${fn(d.used)}</b><i>累计消耗</i></div>
+        </div>
+        <div class="chart">
+          <div class="h"><span>近 7 天收支</span><span>今日 +${fn(d.today)}</span></div>
+          <div class="cols">${cells(7)}</div>
+          <div class="axis">${DAYS.map(x => `<span>${x}</span>`).join('')}</div>
+          <div class="note">绿＝当日到账，红＝当日消耗，同一基线共用刻度。</div>
+        </div>
+        <div class="foot"><span>周期 2026-12-03</span><span>凭证至 2027-01-31</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+const list = document.getElementById('list');
+list.innerHTML = DATA.map(itemHtml).join('');
+
+/* 详情里的液柱：涨的过程带圆顶液面，落定后回到圆角矩形 */
+function paintBars(item, animate) {
+  const d = DATA[+item.dataset.i];
+  const cols = item.querySelectorAll('.cols .cell');
+  const max = Math.max(...d.inc, ...d.exp, 1);
+  const H = Math.round(cols[0].querySelector('i').parentElement.getBoundingClientRect().height) || 56;
+
+  cols.forEach((c, i) => {
+    const bi = c.children[0], be = c.children[1];
+    const hi = d.inc[i] ? Math.max(3, Math.round(d.inc[i] / max * H * 0.94)) : 0;
+    const he = d.exp[i] ? Math.max(3, Math.round(d.exp[i] / max * H * 0.94)) : 0;
+    if (animate) {
+      bi.style.transition = 'none'; be.style.transition = 'none';
+      bi.style.height = '0px'; be.style.height = '0px';
+      bi.classList.add('lq'); be.classList.add('lq');
+      setTimeout((() => () => {
+        bi.style.transition = ''; be.style.transition = '';
+        bi.style.height = hi + 'px'; be.style.height = he + 'px';
+      })(), 90 + i * 16);
+      clearTimeout(c._t);
+      c._t = setTimeout(() => { bi.classList.remove('lq'); be.classList.remove('lq'); }, 90 + 7 * 16 + 900);
+    } else {
+      bi.style.height = hi + 'px'; be.style.height = he + 'px';
+    }
+  });
+}
+
+const switcher = createCrossSwitcher({
+  items: () => [...list.querySelectorAll('.item')],
+  detail: el => el.querySelector('.detail'),
+  rows: el => [...el.querySelectorAll('.detail-in > *')],
+  channels: el => {
+    const row = el.querySelector('.row');
+    const inner = el.querySelector('.detail-in');
+    const pick = (a, b) => {
+      const s = row.querySelector(a), t = inner.querySelector(b);
+      return s && t ? { src: s, dst: t } : null;
+    };
+    return [
+      pick('.bal', '.d-bal'),
+      pick('.n', '.t-streak'),
+      pick('.meta', '.t-inc')
+    ].filter(Boolean);
+  },
+  foldMs: 430,
+  unfoldMs: 620,
+  onExpand: el => paintBars(el, true)
+});
+
+list.addEventListener('click', e => {
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const item = row.parentElement;
+  if (item.dataset.expanded === '1') switcher.close(item);
+  else switcher.open(item);
+});
+list.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const row = e.target.closest('.row');
+  if (!row) return;
+  e.preventDefault();
+  const item = row.parentElement;
+  if (item.dataset.expanded === '1') switcher.close(item);
+  else switcher.open(item);
+});
+
+// 窗口尺寸变化后重画柱高（不清展开状态）
+let rz = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => {
+    list.querySelectorAll('.item.open').forEach(el => paintBars(el, false));
+  }, 180);
+});
+
+// 供自动化验收读取
+window.__fmv = { switcher, list };
+</script>
+</body>
+</html>
