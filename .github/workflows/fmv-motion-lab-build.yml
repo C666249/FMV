@@ -1,0 +1,92 @@
+name: FMV Motion Lab Android APK
+on:
+  push:
+    branches: [fmv-motion-lab-v1.2, fmv-motion-lab-v1.3-design, fmv-motion-lab-v1.4]
+    paths:
+      - "fmv-motion-lab/**"
+      - ".github/workflows/fmv-motion-lab-build.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "fmv-motion-lab/**"
+      - ".github/workflows/fmv-motion-lab-build.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android platform
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          SDKMANAGER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - name: Compile native APK
+        run: gradle -p fmv-motion-lab :app:assembleDebug --stacktrace --no-daemon
+      - name: Copy named APK
+        run: |
+          mkdir -p fmv-release
+          cp fmv-motion-lab/app/build/outputs/apk/debug/app-debug.apk fmv-release/FMV-Motion-Lab-v1.4-debug.apk
+          sha256sum fmv-release/FMV-Motion-Lab-v1.4-debug.apk > fmv-release/SHA256.txt
+      - name: Attach downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FMV-Motion-Lab-v1.4-APK
+          path: fmv-release/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Stage verified APK as private Base64 transfer files
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/fmv-motion-lab-v1.4')
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, hashlib, pathlib
+          p=pathlib.Path("fmv-release/FMV-Motion-Lab-v1.4-debug.apk")
+          encoded=base64.b64encode(p.read_bytes()).decode("ascii")
+          out=pathlib.Path("fmv-transfer");out.mkdir(exist_ok=True)
+          for stale in out.glob("chunk-*.b64"):stale.unlink()
+          width=600000
+          for index,pos in enumerate(range(0,len(encoded),width),start=1):
+              (out/("chunk-%03d.b64"%index)).write_text(encoded[pos:pos+width])
+          (out/"SHA256.txt").write_text(hashlib.sha256(p.read_bytes()).hexdigest()+"  FMV-Motion-Lab-v1.4-debug.apk\n")
+          (out/"COUNT.txt").write_text(str((len(encoded)+width-1)//width)+"\n")
+          print("Verified chunks:",(len(encoded)+width-1)//width)
+          PY
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git checkout -B fmv-apk-transfer-v1.4
+          git add fmv-transfer/
+          git commit -m "chore(fmv): stage verified 1.3 Ribbon Glide APK binary for public distribution" || true
+          git push origin HEAD:refs/heads/fmv-apk-transfer-v1.4 --force
+      - name: Publish prerelease on repository (push only)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="fmv-motion-lab-v1.4.0"
+          APK="fmv-release/FMV-Motion-Lab-v1.4-debug.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" \
+              --title "FMV Motion Lab v1.4 (Debug APK)" \
+              --notes "34 项 FMV 原生动效目录和去灰色点击阴影的丝带导航、Nexa 逐级展开与纯矢量箭头。此 APK 使用 Debug 签名，供个人测试；正式发布请自行签名。" \
+              --prerelease
+          fi
