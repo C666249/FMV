@@ -1,0 +1,52 @@
+name: App Factory Generated Project · 3 Channel Debug
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Android SDK 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -r | head -n 1)"
+          "$SDKMANAGER" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build three isolated debug packages
+        run: gradle --no-daemon :app:assembleStableDebug :app:assembleBetaDebug :app:assembleCloudDebug
+      - name: Validate package identities and signers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          BASE="$(python3 -c 'import json;print(json.load(open("source-manifest.json"))["applicationId"])')"
+          for channel in stable beta cloud; do
+            f="app/build/outputs/apk/$channel/debug/app-$channel-debug.apk"
+            test -s "$f"
+            expected="$BASE"
+            if [ "$channel" != stable ]; then expected="$BASE.$channel"; fi
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$f" | grep -F "name='$expected'"
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$f"
+            cp "$f" "dist/$channel-debug.apk"
+          done
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          cp source-manifest.json dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Generated-AppFactory-3Channel-Debug
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
