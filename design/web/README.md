@@ -4,7 +4,7 @@
 
 ## 路由
 
-- 跨端交互行为：`design/shared/interaction-feedback.md` 与 `skills/fluid-motion-vault/SKILL.md`
+- 跳端交互行为：`design/shared/interaction-feedback.md` 与 `skills/fluid-motion-vault/SKILL.md`
 - 网页布局/主题/地图可视化：本目录 `design/web/`
 - 可复用且显式启用的浏览器样式：`packages/web/clean-press.css`
 - App/Android 入口：`design/app/README.md`，保留原 `packages/android/`、App Forge、Stable 源码
@@ -24,10 +24,11 @@
 
 ## 交互组件约定
 
-| 用途 | FMV 跨端语义 | Web 适配 |
+| 用途 | FMV 跳端语义 | Web 适配 |
 | --- | --- | --- |
 | 胶囊/Tab | `FMV-SEG-RUBBER-001` 与 `FMV-NAV-LEDGER-TAB-001` | 单一 Thumb，点击弹性移位 |
 | 展开抽屉 | `FMV-DISCLOSURE-TODO-001` + `FMV-DISCLOSURE-CASCADE-001` | 几何箭头 + 真高度 + capped stagger |
+| 列表→详情 | `FMV-HERO-CONTINUITY-001` | `FMV-WEB-SHARED-FLIGHT-001` + `FMV-WEB-CROSSFLIGHT-001` |
 | 主题扩散 | `FMV-WEB-RIPPLE-001`（Web documented） | 以点击位置为圆心，全屏遮罩，提交主题于过渡中段 |
 | 地图视图扩散 | `FMV-WEB-MAP-RIPPLE-001`（Web documented） | 以点击位置为圆心，仅 Viewport 内剪裁 |
 | 按压/反馈 | `FMV-WEB-PRESS-001`、`FMV-WEB-FOCUS-001` | 短缩放、回弹、无残留阴影；键盘焦点扁平 |
@@ -37,7 +38,7 @@
 
 ## 验收
 
-遵循 `design/quality-gates.md`；电脑 1280/1440px 和移动端 360/390/430px 分别截图；检查 Android 浏览器点击残留、焦点、长页滚动、暗色底图、跨月切换帧率，说明未验证项。
+遵循 `design/quality-gates.md`；电脑 1280/1440px 和移动端 360/390/430px 分别截图；检查 Android 浏览器点击残留、焦点、长页滚动、暗色底图、跳月切换帧率，说明未验证项。
 
 ## 平台边界
 
@@ -62,7 +63,7 @@ Web 与 App 共用**相同的语义、Motion DNA、颜色角色与设计意图**
 
 [打开自动生成的 HTML](../../docs/fmv-motion-gallery.html) · [目录生成脚本](../../scripts/build-fmv-motion-gallery.py)
 
-App / Web / 跨端共用一个统一索引，通过编号、中文名、触发词和源码路径调用。索引从三份 catalogs + 独立 FMV 动效文档自动构建，推送 GitHub main 后自动更新。演示卡片中“微缩预览”对只有规范而无 Web 执行文件的模式属于**视觉原理示意**，不能当成已验证原生效果。生成后的 HTML 为单文件可离线查看；与原始 Chicago V16 完整作业网页分开维护。
+App / Web / 跳端共用一个统一索引，通过编号、中文名、触发词和源码路径调用。索引从三份 catalogs + 独立 FMV 动效文档自动构建，推送 GitHub main 后自动更新。演示卡片中“微缩预览”对只有规范而无 Web 执行文件的模式属于**视觉原理示意**，不能当成已验证原生效果。生成后的 HTML 为单文件可离线查看；与原始 Chicago V16 完整作业网页分开维护。
 
 
 ## Real Case 002 / V21：图表色标在手机端零重叠
@@ -98,3 +99,17 @@ V21 是「布局原则/有源码 CSS」，不是独立原生 App 动效组件。
 - 手机、桌面响应式为所有网页默认要求，无需用户反复强调；能打开不等于双端适配。桌面应利用可用宽度，按任务重排多列/对照/侧栏，同时控制阅读行长；禁止将手机窄容器简单居中并留下无意义的大块空白。已有用户确认的手机样式不得因桌面优化退化。
 - 全宽吸顶导航的背景覆盖视口左右边缘，不能露出底层色带或滚动正文；内部按钮的合理边距、圆角与动效保持独立。使用不造成横向溢出的背景延伸方式，区别于将所有控件硬拉满。
 - 至少验证 360/390/430px 手机及 1280/1440/1920px 桌面，检查实际内容宽度、横向溢出、吸顶覆盖、滚动与交互、断点切换；记录真实浏览器截图/测试结果和未测试真机，不以 CSS 媒体查询或语法检查代替视觉验收。
+
+
+## Real Case 003 · 列表详情共享元素与「一带一收」交叉转场
+
+[真实案例](cases/workbuddy-checkin-v5.md) | [完整源码示例](../../examples/checkin-panel-motion/index.html) | [转场模块](../../packages/web/fmv-crossflight.mjs) | [模块最小示例](../../examples/crossflight-switch/index.html) | [动效规范](../../skills/fluid-motion-vault/references/motion/web-crossflight.md)
+
+用户连续打回四轮才收敛的终态，每一条规则都对应一次真实可见的失败：
+
+- `FMV-WEB-SHARED-FLIGHT-001`：飞行体是 `position:fixed` 的视觉代理，但**每帧重测**起点与落点的实时矩形。滚动、相邻卡片折叠、容器重排的位移自动并入轨迹（合速度），不需要监听 scroll 补偿。前提：起飞前把终点 `visibility:hidden`，落定瞬间交接。
+- `FMV-WEB-CROSSFLIGHT-001`：点开另一项时，旧的带飞行收起与新的一起展开**同帧启动**；顺序必须是"先置新项状态、再收旧项"，并把旧卡收起造成的上移量 `shiftUp` 减进补滚预算。串行瞬收（先 190ms 收完再展开）安全但是更差的答案，不要因为怕乱飞就退回。
+- `FMV-WEB-LIQUID-COLUMN-001`：柱高脚本驱动 + 上涨期圆顶液面与波光，落定后必须收回圆角矩形；每次静默轮询都重放液态是错的。
+- **页面范式**：剩余高度由 `fitChart()` 迭代测量后分配给图表与行高（先图表 64→150px，再行内边距 25→34px，溢出回吐），不靠 `space-between` 均分空白。
+
+实测：390/375px 下切换 150ms 时两卡同时在中间高度（189/219px）、6 个飞行体；动画中手动滚 ±70px、快速连点 A→B→C→A、飞行中反向，垂距均 ≤7px，结束态「恰好一项展开、零残留代理、零隐藏落点」。原件与模块均在真实浏览器验过，未做原生移植。
