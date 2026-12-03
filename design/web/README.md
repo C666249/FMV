@@ -4,7 +4,7 @@
 
 ## 路由
 
-- 跳端交互行为：`design/shared/interaction-feedback.md` 与 `skills/fluid-motion-vault/SKILL.md`
+- 跨端交互行为：`design/shared/interaction-feedback.md` 与 `skills/fluid-motion-vault/SKILL.md`
 - 网页布局/主题/地图可视化：本目录 `design/web/`
 - 可复用且显式启用的浏览器样式：`packages/web/clean-press.css`
 - App/Android 入口：`design/app/README.md`，保留原 `packages/android/`、App Forge、Stable 源码
@@ -24,7 +24,7 @@
 
 ## 交互组件约定
 
-| 用途 | FMV 跳端语义 | Web 适配 |
+| 用途 | FMV 跨端语义 | Web 适配 |
 | --- | --- | --- |
 | 胶囊/Tab | `FMV-SEG-RUBBER-001` 与 `FMV-NAV-LEDGER-TAB-001` | 单一 Thumb，点击弹性移位 |
 | 展开抽屉 | `FMV-DISCLOSURE-TODO-001` + `FMV-DISCLOSURE-CASCADE-001` | 几何箭头 + 真高度 + capped stagger |
@@ -38,7 +38,7 @@
 
 ## 验收
 
-遵循 `design/quality-gates.md`；电脑 1280/1440px 和移动端 360/390/430px 分别截图；检查 Android 浏览器点击残留、焦点、长页滚动、暗色底图、跳月切换帧率，说明未验证项。
+遵循 `design/quality-gates.md`；电脑 1280/1440px 和移动端 360/390/430px 分别截图；检查 Android 浏览器点击残留、焦点、长页滚动、暗色底图、跨月切换帧率，说明未验证项。
 
 ## 平台边界
 
@@ -63,7 +63,7 @@ Web 与 App 共用**相同的语义、Motion DNA、颜色角色与设计意图**
 
 [打开自动生成的 HTML](../../docs/fmv-motion-gallery.html) · [目录生成脚本](../../scripts/build-fmv-motion-gallery.py)
 
-App / Web / 跳端共用一个统一索引，通过编号、中文名、触发词和源码路径调用。索引从三份 catalogs + 独立 FMV 动效文档自动构建，推送 GitHub main 后自动更新。演示卡片中“微缩预览”对只有规范而无 Web 执行文件的模式属于**视觉原理示意**，不能当成已验证原生效果。生成后的 HTML 为单文件可离线查看；与原始 Chicago V16 完整作业网页分开维护。
+App / Web / 跨端共用一个统一索引，通过编号、中文名、触发词和源码路径调用。索引从三份 catalogs + 独立 FMV 动效文档自动构建，推送 GitHub main 后自动更新。演示卡片中“微缩预览”对只有规范而无 Web 执行文件的模式属于**视觉原理示意**，不能当成已验证原生效果。生成后的 HTML 为单文件可离线查看；与原始 Chicago V16 完整作业网页分开维护。
 
 
 ## Real Case 002 / V21：图表色标在手机端零重叠
