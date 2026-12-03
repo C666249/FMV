@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "track": "web",
   "status": "documented",
   "sharedMotion": "skills/fluid-motion-vault/SKILL.md",
@@ -242,9 +242,84 @@
         "close": 430
       },
       "previewPolicy": "interactive-timing-card-first"
+    },
+    {
+      "id": "FMV-WEB-SHARED-FLIGHT-001",
+      "name": "Per-Frame Re-measured Shared Element Flight",
+      "trigger": [
+        "共享元素转场",
+        "数字飞过去",
+        "列表到详情",
+        "详情展开飞行",
+        "滚屏时乱飞",
+        "飞行体落错位置",
+        "shared element",
+        "hero transition"
+      ],
+      "status": "web-module-available",
+      "implementation": "packages/web/fmv-crossflight.mjs",
+      "case": "design/web/cases/workbuddy-checkin-v5.md",
+      "demo": "examples/checkin-panel-motion/index.html",
+      "contract": "skills/fluid-motion-vault/references/motion/web-crossflight.md",
+      "upstream": "FMV-HERO-CONTINUITY-001",
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ],
+      "defaultsMs": {
+        "fly": 620
+      }
+    },
+    {
+      "id": "FMV-WEB-CROSSFLIGHT-001",
+      "name": "One-Opens-While-One-Folds Cross Flight",
+      "trigger": [
+        "切换账号乱飞",
+        "旧的收起新的展开",
+        "同时收放",
+        "两张详情同时动画",
+        "列表互斥展开",
+        "手风琴切换",
+        "accordion cross flight"
+      ],
+      "status": "web-module-available",
+      "implementation": "packages/web/fmv-crossflight.mjs",
+      "case": "design/web/cases/workbuddy-checkin-v5.md",
+      "demo": "examples/crossflight-switch/index.html",
+      "contract": "skills/fluid-motion-vault/references/motion/web-crossflight.md",
+      "upstream": "FMV-HERO-CONTINUITY-001 + FMV-DISCLOSURE-CASCADE-001",
+      "portableTo": [
+        "web",
+        "native-via-adapter"
+      ],
+      "defaultsMs": {
+        "unfold": 620,
+        "fold": 430
+      }
+    },
+    {
+      "id": "FMV-WEB-LIQUID-COLUMN-001",
+      "name": "Liquid-Rise Column that Settles into Rounded Rect",
+      "trigger": [
+        "液态柱状图",
+        "柱子液体上涨",
+        "液面圆顶",
+        "柱状图涨水",
+        "liquid bar",
+        "收尾要圆角矩形"
+      ],
+      "status": "web-css-available",
+      "implementation": "examples/checkin-panel-motion/index.html",
+      "case": "design/web/cases/workbuddy-checkin-v5.md",
+      "contract": "skills/fluid-motion-vault/references/motion/web-crossflight.md",
+      "note": "轻量版：CSS height 过渡 + 波光，是非积分弹簧的廉价替代；定格态必须是圆角矩形，圆顶只允许出现在上涨过程。与 FMV-GAUGE-SLOSH-001 的惯性液面不是同一实现。",
+      "portableTo": [
+        "web"
+      ]
     }
   ],
   "brand": "FMV · Fluid Motion Vault",
   "repositoryAlias": "FMV",
-  "caseStudy": "design/web/cases/chicago-2011-v16.md"
+  "caseStudy": "design/web/cases/chicago-2011-v16.md",
+  "latestCase": "design/web/cases/workbuddy-checkin-v5.md"
 }
