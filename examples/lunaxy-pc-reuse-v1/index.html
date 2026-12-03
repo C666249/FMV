@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lunaxy PC 动效与玻璃</title>
+<link rel="stylesheet" href="../../packages/web/elastic-tab-underline.css">
+<style>
+  :root { color-scheme: dark; font: 16px system-ui; background: #0b0d19; color: #eae8ff; }
+  body { margin: auto; max-width: 660px; padding: 16px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .tabs { display: flex; position: relative; gap: 7px; border-bottom: 1px solid #454465; }
+  .tabs button { min-height: 44px; padding: 0 13px; border: 0; background: transparent; color: #b7b3ca; }
+  .tabs button[aria-selected="true"] { color: #fff; }
+  .stage { position: relative; overflow: hidden; height: 155px; border-radius: 16px; background: linear-gradient(125deg,#211844,#253656); }
+  .stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .glass { position: absolute; inset: auto 14px 25px; min-height: 56px; display: grid; place-items: center; border-radius: 28px; background: #181d3cbb; }
+  .glass[data-glass-active] { background: transparent; }
+  #parameters { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 12px; margin: 16px 0; }
+  #parameters label { display: flex; flex-direction: column; gap: 4px; }
+</style>
+<h1>Lunaxy PC</h1>
+<h2>弹性标签下划线</h2>
+<div class="tabs" role="tablist" aria-label="歌曲来源">
+  <button id="lists" type="button" role="tab" aria-controls="selection">从歌单</button>
+  <button id="favorites" type="button" role="tab" aria-controls="selection">收藏</button>
+  <button id="search" type="button" role="tab" aria-controls="selection">搜索</button>
+  <span class="fmv-tab-underline" aria-hidden="true"></span>
+</div>
+<p id="selection" role="tabpanel"></p>
+<h2>薄边液态玻璃</h2>
+<div class="stage"><canvas aria-hidden="true"></canvas><div class="glass">迷你播放器</div></div>
+<p id="glass-status" role="status" hidden>当前使用半透明材质。</p>
+<div id="parameters"></div>
+<button id="reset" type="button" disabled>恢复默认</button>
+<script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}
+</script>
+<script type="module" src="./demo.mjs"></script>
+</html>

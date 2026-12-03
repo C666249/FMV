@@ -1,0 +1,16 @@
+.fmv-tab-underline {
+  --leading-edge: .32s cubic-bezier(.18,.8,.23,1);
+  --trailing-edge: .5s cubic-bezier(.53,.05,.24,1);
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--fmv-tab-underline-fill, linear-gradient(90deg,#b19cff,#8cceff));
+  transition-property: none;
+  pointer-events: none;
+}
+.fmv-tab-underline[data-slide="right"] { transition: left var(--trailing-edge), right var(--leading-edge); }
+.fmv-tab-underline[data-slide="left"] { transition: left var(--leading-edge), right var(--trailing-edge); }
+@media (prefers-reduced-motion: reduce) {
+  .fmv-tab-underline[data-slide] { transition-property: none; }
+}
