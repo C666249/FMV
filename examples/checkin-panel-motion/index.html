@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!--
+  FMV Real Case 003 · WorkBuddy 签到面板 —— 账户详情共享元素转场（真实投产源码）
+
+  来源：用户线上运行中的签到面板 2026-12-03 v5.2 前端源码，原样收录。
+  与线上版的唯一差异：数据层换成这份内置脱敏快照，并跳过访问码门。
+  UI、排版、全部动效代码一字未改；线上原件是单文件，这里为便于阅读按 html/css/js 拆分，可直接双击打开。
+
+  重点入口：
+  1. fly()              每帧重测两端 rect 的共享元素飞行：滚屏或相邻卡片折叠引起的位移
+                        自动变成轨迹的一部分，落点永远是最新坐标（不会先落错位置再跳）
+  2. openTarget()       同一帧启动「旧卡带飞行收起」+「新卡带飞行展开」，不再瞬收
+  3. closeWithFlight()  带飞行的收起通道；与 setExpanded() 展开共用 pairsOf() 通道定义
+  4. drawerTo() / cascade()  FMV-DISCLOSURE-CASCADE-001 的真实高度抽屉 + 子项错峰（可反向）
+  5. fitChart()         按剩余高度自适应铺满一屏
+
+  规范：skills/fluid-motion-vault/references/motion/web-crossflight.md
+  案例：design/web/cases/workbuddy-checkin-v5.md
+-->
+
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<title>签到</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <div class="logo">签</div>
+    <h2>输入访问码</h2>
+    <input id="keyInput" type="text" autocomplete="off" inputmode="latin">
+    <button class="btn primary" id="gateBtn">进入</button>
+    <div class="gate-err" id="gateErr"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="head">
+    <div class="logo">签</div>
+    <div class="ht">
+      <h1>账号签到</h1>
+      <p id="headSub">—</p>
+    </div>
+    <button class="icon-btn" id="topRefresh" aria-label="刷新">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="card hero" id="hero">
+    <div class="hero-top">
+      <div>
+        <div class="k">合计余额</div>
+        <div class="v"><span id="totalBal">—</span><small>积分</small></div>
+      </div>
+      <div class="side">
+        <div class="badge wait" id="sumBadge">—</div>
+        <div class="live" id="liveTag"><i></i><span id="stamp">—</span></div>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hs"><b class="c-inc" id="hsToday">—</b><i>今日收入</i></div>
+      <div class="hs"><b class="c-exp" id="hsExp">—</b><i>今日消耗</i></div>
+      <div class="hs"><b id="hsNet">—</b><i>今日净变化</i></div>
+    </div>
+
+    <div class="trend">
+      <div class="tr-h">
+        <h3>近 7 天收支<span class="sc" id="scaleTxt"></span></h3>
+        <span class="net">净<b id="netTxt">—</b></span>
+      </div>
+      <div class="gcols" id="colsG"></div>
+      <div class="axis" id="axis"></div>
+      <div class="dayline">
+        <span class="d" id="dayLabel">—</span>
+        <span class="v"><span class="c-inc" id="dayInc">—</span><span class="c-exp" id="dayExp">—</span></span>
+      </div>
+      <div class="reasons" id="dayReasons"></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>账号</h2></div>
+  <div class="card list" id="list">
+    <div class="sk-row"><span class="sk sk-ava"></span><span class="sk-lines"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></span><span class="sk sk-num"></span></div>
+    <div class="sk-row"><span class="sk sk-ava"></span><span class="sk-lines"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></span><span class="sk sk-num"></span></div>
+    <div class="sk-row"><span class="sk sk-ava"></span><span class="sk-lines"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></span><span class="sk sk-num"></span></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="signBtn">一键签到</button>
+    <button class="btn ghost" id="liveBtn">刷新</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="motion.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
