@@ -1,3 +1,11 @@
+## 2026-12-03 · Real Case 003 · 共享元素转场与「一带一收」交叉开关
+
+- 新增真实案例 `design/web/cases/workbuddy-checkin-v5.md`：用户线上运行中的 WorkBuddy 多账号签到面板 v5.2，连续四轮返修后收敛的转场终态，逐条记录每次失败对应的规则。
+- 新增完整源码示例 `examples/checkin-panel-motion/`（真实投产前端源码按 html/css/js 拆为 7 个文件，只做顶层块搬移，代码一字未改；比对 `#app` 文本与柱高数组确认与原 58KB 单文件一致。不比对截图——两次加载的时钟与轮询时间戳不同，像素必然有差异；仅数据层替换为脱敏快照并跳过访问码门）、可复用模块 `packages/web/fmv-crossflight.mjs`、模块最小示例 `examples/crossflight-switch/index.html`、动效规范 `skills/fluid-motion-vault/references/motion/web-crossflight.md`。
+- 登记三个 Web 模式并升至 `catalog/web-patterns.json` 1.4.0：`FMV-WEB-SHARED-FLIGHT-001`（每帧重测两端的共享元素飞行，滚动位移自动成为合速度）、`FMV-WEB-CROSSFLIGHT-001`（旧项带飞行收起与新项带飞行展开同帧启动，串行瞬收方案废弃）、`FMV-WEB-LIQUID-COLUMN-001`（上涨期圆顶液面，落定必须收回圆角矩形）。
+- 记录三个真实踩坑：坐标只算一次导致滚屏后飞行体留在旧位置；详情高度仍为 0 时测落点导致"先落错位置再跳一下"；旧卡折叠使新卡及其落点上移导致互斥切换乱飞（解法：先置新项状态再收旧项，并把 `shiftUp` 计入补滚预算）。
+- 浏览器实测（390/375px）：切换 150ms 时两卡同时在中间高度、6 个飞行体；动画中滚屏 ±70px、快速连点、飞行中反向，飞行体相对两端连线垂距 ≤7px，结束态「恰好一项展开、零残留代理、零隐藏落点」。未做 Android 原生移植，不标 verified；未修改任何 App Stable / 支付 / 数据库 / 签名源码。
+
 ## 2026-11-30 · P0 Web 三类更新机制
 
 - 根据用户确认，细化 Version / Content / Live 默认分类；纯内容增量不创建完整网站版本，新题独立档案、稳定 ID 与内容索引。UI/功能迭代保留冻结版本链接，实时同步单列。
@@ -40,7 +48,7 @@
 
 - 唯一推荐 Nexa 8×8px、2px 双线几何 Chevron，固定中心旋转 180°、420ms 一次轻越界；不允许 Unicode 字符/Emoji/默认字体图标替代。
 - 原 FMV Starter Showcase 的错误 Unicode 展开箭头已删除，改用 CSS 实体绘制；清理其它 Demo、Portal、FlowLedger Lab 的字符图标并换为 SVG。
-- 新增跨 FMV、App Forge、AGENTS 的 P0 icon policy 与代码级回归检查；提高版本号至 3.2.1。
+- 新增跳 FMV、App Forge、AGENTS 的 P0 icon policy 与代码级回归检查；提高版本号至 3.2.1。
 - 无更改原稳定版 App、业务逻辑、原有 FMV 模式 ID。
 
 ## FMV 3.2.0 · Wenku8 Flutter v0.5.6 原版组件与布局研究 · 2026-11-10
