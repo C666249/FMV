@@ -45,3 +45,7 @@ card.flipToBack(false); // 途中可以反向
 ```
 
 若封面/歌词数据变了，更新各自 View，而非再次 `setFaces()`。无障碍可遍历性会在 0.5 进度处切换。
+
+
+## 原生液态玻璃（Android 13+）
+[FMV-MATERIAL-ANDROID-GLASS-001](../../skills/fluid-motion-vault/references/motion/android-liquid-glass.md)：原生 [glass Java 模块](src/main/java/dev/personalapp/forge/glass/) 与 [Lunaxy Lab4 原始源码档案](reference/lunaxy-v140-lab4/README.md)，含 16 项参数及 7 预设。独立宿主、真实同窗背景、宽范围 GPU 保护；不要整体复制业务 Activity。

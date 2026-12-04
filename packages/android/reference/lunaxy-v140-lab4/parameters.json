@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "id": "FMV-MATERIAL-ANDROID-GLASS-001",
+  "sourceCommit": "0ff54216651d2a349e3cfdd22eaf7421f04b3848",
+  "defaults": {
+    "thickness": 20,
+    "index": 1.4,
+    "travel": 28,
+    "dispersion": 7,
+    "highlight": 0.32,
+    "tint": 0.08,
+    "rimWidth": 2.4,
+    "fresnel": 0.065,
+    "angle": 237,
+    "opposite": 0.55,
+    "hue": 225,
+    "saturation": 0.24,
+    "softness": 0.18,
+    "darkEdge": 0.3,
+    "glint": 0.17,
+    "frostRadius": 0
+  },
+  "parameters": [
+    {
+      "key": "thickness",
+      "label": "玻璃厚度",
+      "unit": "dp",
+      "sourceRange": [
+        3,
+        30
+      ],
+      "expandedRange": [
+        0,
+        64
+      ],
+      "default": 20
+    },
+    {
+      "key": "index",
+      "label": "折射率",
+      "unit": "",
+      "sourceRange": [
+        1,
+        2.2
+      ],
+      "expandedRange": [
+        1,
+        3
+      ],
+      "default": 1.4
+    },
+    {
+      "key": "travel",
+      "label": "折射距离",
+      "unit": "dp",
+      "sourceRange": [
+        0,
+        45
+      ],
+      "expandedRange": [
+        0,
+        90
+      ],
+      "default": 28
+    },
+    {
+      "key": "dispersion",
+      "label": "RGB 色散",
+      "unit": "",
+      "sourceRange": [
+        0,
+        10
+      ],
+      "expandedRange": [
+        0,
+        25
+      ],
+      "default": 7
+    },
+    {
+      "key": "highlight",
+      "label": "高光强度",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        0.9
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.32
+    },
+    {
+      "key": "tint",
+      "label": "染色浓度",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        0.7
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.08
+    },
+    {
+      "key": "rimWidth",
+      "label": "白边宽度",
+      "unit": "dp",
+      "sourceRange": [
+        0.3,
+        12
+      ],
+      "expandedRange": [
+        0,
+        24
+      ],
+      "default": 2.4
+    },
+    {
+      "key": "fresnel",
+      "label": "菲涅尔反射",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        0.35
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.065
+    },
+    {
+      "key": "angle",
+      "label": "光照角度",
+      "unit": "degree",
+      "sourceRange": [
+        0,
+        360
+      ],
+      "expandedRange": [
+        0,
+        360
+      ],
+      "default": 237
+    },
+    {
+      "key": "opposite",
+      "label": "对侧高光",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        1
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.55
+    },
+    {
+      "key": "hue",
+      "label": "玻璃色相",
+      "unit": "degree",
+      "sourceRange": [
+        0,
+        360
+      ],
+      "expandedRange": [
+        0,
+        360
+      ],
+      "default": 225
+    },
+    {
+      "key": "saturation",
+      "label": "染色饱和度",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        1
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.24
+    },
+    {
+      "key": "softness",
+      "label": "微柔化",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        1
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.18
+    },
+    {
+      "key": "darkEdge",
+      "label": "暗边强度",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        0.85
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.3
+    },
+    {
+      "key": "glint",
+      "label": "细边反光",
+      "unit": "ratio",
+      "sourceRange": [
+        0,
+        0.7
+      ],
+      "expandedRange": [
+        0,
+        1
+      ],
+      "default": 0.17
+    },
+    {
+      "key": "frostRadius",
+      "label": "背景雾化 / 清晰度",
+      "unit": "dp",
+      "sourceRange": [
+        0,
+        24
+      ],
+      "expandedRange": [
+        0,
+        48
+      ],
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "清透液态",
+      "values": {
+        "thickness": 20,
+        "index": 1.4,
+        "travel": 28,
+        "dispersion": 7,
+        "highlight": 0.32,
+        "tint": 0.08,
+        "rimWidth": 2.4,
+        "fresnel": 0.065,
+        "angle": 237,
+        "opposite": 0.55,
+        "hue": 225,
+        "saturation": 0.24,
+        "softness": 0.18,
+        "darkEdge": 0.3,
+        "glint": 0.17,
+        "frostRadius": 0
+      }
+    },
+    {
+      "name": "经典厚边",
+      "values": {
+        "thickness": 20,
+        "index": 1.4,
+        "travel": 28,
+        "dispersion": 7,
+        "highlight": 0.52,
+        "tint": 0.08,
+        "rimWidth": 12,
+        "fresnel": 0.14,
+        "angle": 237,
+        "opposite": 0.55,
+        "hue": 225,
+        "saturation": 0.24,
+        "softness": 0.18,
+        "darkEdge": 0.3,
+        "glint": 0.24,
+        "frostRadius": 0
+      }
+    },
+    {
+      "name": "轻雾玻璃",
+      "values": {
+        "thickness": 20,
+        "index": 1.4,
+        "travel": 28,
+        "dispersion": 7,
+        "highlight": 0.32,
+        "tint": 0.12,
+        "rimWidth": 2.4,
+        "fresnel": 0.065,
+        "angle": 237,
+        "opposite": 0.55,
+        "hue": 225,
+        "saturation": 0.24,
+        "softness": 0.18,
+        "darkEdge": 0.3,
+        "glint": 0.17,
+        "frostRadius": 5
+      }
+    },
+    {
+      "name": "磨砂晶体",
+      "values": {
+        "thickness": 20,
+        "index": 1.4,
+        "travel": 28,
+        "dispersion": 3,
+        "highlight": 0.28,
+        "tint": 0.19,
+        "rimWidth": 2.4,
+        "fresnel": 0.065,
+        "angle": 237,
+        "opposite": 0.55,
+        "hue": 225,
+        "saturation": 0.24,
+        "softness": 0.18,
+        "darkEdge": 0.3,
+        "glint": 0.17,
+        "frostRadius": 12
+      }
+    },
+    {
+      "name": "雾面亚克力",
+      "values": {
+        "thickness": 20,
+        "index": 1.4,
+        "travel": 28,
+        "dispersion": 1.5,
+        "highlight": 0.16,
+        "tint": 0.48,
+        "rimWidth": 1.8,
+        "fresnel": 0.035,
+        "angle": 237,
+        "opposite": 0.55,
+        "hue": 225,
+        "saturation": 0.24,
+        "softness": 0.18,
+        "darkEdge": 0.3,
+        "glint": 0.17,
+        "frostRadius": 22
+      }
+    },
+    {
+      "name": "烟晶玻璃",
+      "values": {
+        "thickness": 20,
+        "index": 1.4,
+        "travel": 28,
+        "dispersion": 7,
+        "highlight": 0.2,
+        "tint": 0.37,
+        "rimWidth": 2.4,
+        "fresnel": 0.04,
+        "angle": 237,
+        "opposite": 0.55,
+        "hue": 225,
+        "saturation": 0.08,
+        "softness": 0.18,
+        "darkEdge": 0.3,
+        "glint": 0.17,
+        "frostRadius": 4
+      }
+    },
+    {
+      "name": "冰蓝晶体",
+      "values": {
+        "thickness": 20,
+        "index": 1.4,
+        "travel": 28,
+        "dispersion": 7,
+        "highlight": 0.42,
+        "tint": 0.24,
+        "rimWidth": 3.2,
+        "fresnel": 0.065,
+        "angle": 237,
+        "opposite": 0.55,
+        "hue": 202,
+        "saturation": 0.68,
+        "softness": 0.18,
+        "darkEdge": 0.3,
+        "glint": 0.17,
+        "frostRadius": 3
+      }
+    }
+  ],
+  "effectiveLimits": {
+    "maxCropPixels": 4000000,
+    "maxCropAxisPx": 4096,
+    "thicknessAndRimMax": "0.48 × lens height",
+    "travelAndFrost": "proportionally reduced when padded capture exceeds budget"
+  }
+}

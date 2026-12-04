@@ -24,3 +24,7 @@
 视觉：原版与目标同背景、同尺寸、DPI、预设、位置的并排截图，检查边缘 RGB、中心透明、细线扭曲、亮暗反射、曲率、环形和多形状；像素差/色差仅在对齐条件下有意义。透明降级必须标明，不可伪称原版。
 性能：静态页面按需渲染，视频输入主动逐帧更新，后台暂停；限制 DPR 和捕获面积，设备丢失时释放/重建；键盘/触摸反馈与原业务隔离。PC+360/390/430px、Android 真机、Windows WGC、iOS 真机分别验收。Web demo 只测试单个可拖动材质及可选融合形状，不宣称任意 DOM 多组件合成、系统桌面或原生 API 已完成。
 预览：[V1 固定快照](https://c666249.github.io/FMV/materials/lume-glass/v1/)（取决于 Pages 配置和发布）。
+
+
+## 原生 Android 分支（Lunaxy V140 Lab 4）
+[FMV-MATERIAL-ANDROID-GLASS-001](android-liquid-glass.md) 已沉淀用户认可的实际 Android AGSL/RenderNode 源码、完整调控室和独立背景雾化。原生 Android 13+ 项目应优先该适配，不需要再从 PC WebGL/HLSL 重写。通用扩展版仍为 extracted-beta，不代表 iOS/Windows 或跨端像素等同。

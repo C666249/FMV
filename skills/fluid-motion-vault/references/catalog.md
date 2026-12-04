@@ -150,3 +150,7 @@ Fluid Motion Vault 现在分为两类：
 
 ## FMV-MATERIAL-LUME-GLASS-001 · Lume 液态玻璃材质
 [完整 Material DNA](motion/lume-liquid-glass.md) · [三端契约](../../../design/shared/lume-glass-platform-contract.md) · WebGL2 实验代码，native 适配未验收。
+
+
+## FMV-MATERIAL-ANDROID-GLASS-001 · Android 原生液态玻璃调控室
+[Material DNA / 完整原始源索引](motion/android-liquid-glass.md) · Lume 材质族 Android 13+ 原生适配 · 16 维参数、7 预设、宽范围探索。

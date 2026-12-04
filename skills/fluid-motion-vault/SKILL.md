@@ -159,3 +159,7 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 
 ## FMV-MATERIAL-LUME-GLASS-001 · Lume 材质系统
 “Lume 液态玻璃”“真实折射玻璃”优先阅读 [Material DNA](references/motion/lume-liquid-glass.md) 与 [三端契约](../../design/shared/lume-glass-platform-contract.md)，复用实际 MIT WebGL2 源码及原版默认 29 字段。材质、动效、背景捕获解耦；不得将普通 blur 冒充液态玻璃。Android/iOS/PC native 移植未验收。
+
+
+## FMV-MATERIAL-ANDROID-GLASS-001 · 用户认可的 Android 原生液态玻璃
+“Lunaxy 液态玻璃”“手机液态玻璃调控室”“透明折射 / 雾化亚克力”在 Android 13+ 优先读取 [真实源码 Material DNA](references/motion/android-liquid-glass.md)；父 ID FMV-MATERIAL-LUME-GLASS-001 仍负责跨端来源。直接使用 NativeLiquidGlassDrawable + NativeBackdropFrame + NativeGlassStudio；16 参数、7 原始预设，扩展范围与原始默认分离。必须先采样真实背景再雾化、再折射，前景不模糊；禁止用渐变或普通 blur 冒充。原始案例快照和通用移植分开，扩展范围尚待真机验证。
