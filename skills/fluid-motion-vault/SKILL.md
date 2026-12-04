@@ -48,6 +48,7 @@ metadata:
 - 生词本遮蔽条点击左滑露出释义、再次点击从当前位移弹性遮回，遮挡层本身保持身份 → `FMV-MASK-SLIDE-001`（Lexi 2026-11-15）
 - 词书展示/遮蔽模式以点击点为圆心用水波扩散刷新，词条细遮挡片继续滑移揭示 → `FMV-MODE-RIPPLE-MASK-001`
 - 输入框里的词/书本封面/任务条等视觉上同一个对象跨页面移动并生长到详情，不瞬间消失换节点 → `FMV-HERO-CONTINUITY-001`
+- **共享元素转场按项目调用**：[同族入口](references/motion/shared-element-continuity.md#shared-element-projects)。“Lunaxy 迷你播放器到播放详情的转场框” → `FMV-HERO-PLAYER-LANDING-001`（材质可换）。“Lunaxy 歌单到歌单详情” → `FMV-HERO-PLAYLIST-001`。“签到网页展开收起数据飞” → `FMV-WEB-SHARED-FLIGHT-001`，换账号时加 `FMV-WEB-CROSSFLIGHT-001`。
 - **Lexi 用户特别认可的完整搜索联动**：搜索条从屏幕右侧滑入 → 历史抽屉测量真实高度并撑大整张幕布 → 历史一条条级联出现 → 倒序收回 → 搜索词连续飞向详情；系统 Back 先回收历史、再退出搜索，默认输入空白 → `FMV-SEARCH-GROW-CASCADE-001`（已复核 Lexi 源码，优先复用整套时序，禁止拆成普通搜索弹窗）
 - 右上小玻璃胶囊从点击处生长成词书/范围选择列表、子项依次出现、选中逆序收回 → `FMV-SCOPE-GLASS-CASCADE-001`（Lexi）
 - 新建词书/输入表单以点击点为原点生长，Android12+ 背景真实 RenderEffect 模糊，渐变高光玻璃材质和子项级联 → `FMV-GLASS-ORIGIN-SHEET-001`（Lexi v1.9）

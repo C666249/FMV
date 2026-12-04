@@ -10,6 +10,10 @@
 
 **V2 修正版（真实场景优先）**：完整目录保留 84 个不重复条目，35 个按具体编号开发、具有独立动作状态与触控响应的 Web 交互复现；其它只有规范的条目不显示伪造的通用预览。13 类目录仍可完整查询。交互包含 Gel 510ms 偏心圆角、FlowLedger 420ms 拉伸、Jelly 邻项让位、Lexi measured history、Nexa measured cascade 等按原始 Motion DNA 编排的行为。**复现不等同于已逐帧复刻或生产级原生移植。** 新增**防空白兜底**：JS 未执行时静态显示全部 84 个条目；`docs/fmv-lite.html` 是零外部脚本的轻量备份页，包含 CSS 交互示例与完整档案（公开网址 `https://c666249.github.io/study-hub/fmv/lite.html`）。由于此仓库是 Private 且未启用 Pages，公开可访问站点以 **`C666249/study-hub/fmv/` 静态镜像**发布，只有展示 HTML 和公开可理解的动效元数据，不公开原始私有源码；镜像发布需随私有仓库新版目录另行同步。公开展示依赖相邻 `fmv-real-scenes.js` / `fmv-real-scenes.css`，离线使用需连同这两个文件保存到同目录。支持分类检索、微缩动效原理预览、一键复制 FMV 编号调用语句、查看源码/平台/移植状态。**每次动效资源提交到 GitHub main，Actions 自动重建 HTML 并回写主分支**，无需人工维护列表；本地已下载的副本不会自动联网刷新。只把可用 Web 实现标为有源码，Android 纯规范条目展示为原理示意。
 
+## 共享元素转场
+
+[按项目查找原版动效](skills/fluid-motion-vault/references/motion/shared-element-continuity.md#shared-element-projects)。可直接用「Lunaxy 迷你播放器到播放详情的转场框」「Lunaxy 歌单到歌单详情」或「签到网页展开收起数据飞」调用。
+
 ## 新收录 · GlassMatch 玻璃凝片果冻 Tab
 
 - **FMV-TAB-GLASS-GEL-001 · 玻璃凝片果冻 Tab / Glass Gel Slider Dock**：归入果冻 Tab 子分支。一个共享的玻璃高亮片跨选项滑行，经过非对称圆角轻微凝胶变形；选中图标上浮，内容同步微滑入。**没有真正推动邻项**，不同于 Jelly Radio / FlowLedger Thumb 的算法。参见 [FMV 动效说明与源码索引](skills/fluid-motion-vault/references/motion/glassmatch-glass-gel-tab.md)。

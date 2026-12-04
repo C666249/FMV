@@ -839,7 +839,33 @@
       "level": "documented",
       "motion": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md",
       "code": [],
-      "keywords": "Hero 连续对象 页面过渡 相同对象 视觉身份 搜索词输入到词条 从源到详情 书本封面 shared element morph rect flight"
+      "keywords": "Hero 共享元素转场 按项目调用 连续对象 页面过渡 相同对象 视觉身份 搜索词输入到词条 书本封面 Lunaxy 迷你播放器 播放详情 歌单详情 WorkBuddy 签到 数据飞行 shared element morph rect flight"
+    },
+    {
+      "id": "FMV-HERO-PLAYER-LANDING-001",
+      "name": "Lunaxy 迷你播放器到播放详情的转场框",
+      "en": "Mini Player Shared Surface Landing",
+      "origin": "Lunaxy Music Android Lab 10 (59a8900)",
+      "family": "motion",
+      "platforms": ["Android View"],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md",
+      "upstream": "FMV-HERO-CONTINUITY-001",
+      "code": [],
+      "keywords": "共享元素转场 Lunaxy 迷你播放器 迷你播放 播放条 播放详情 转场框 框材质可换 双向展开收回 完整缩到原位 减速落位 mini player now playing"
+    },
+    {
+      "id": "FMV-HERO-PLAYLIST-001",
+      "name": "Lunaxy 歌单卡片到歌单详情",
+      "en": "Playlist Card to Detail Shared Hero",
+      "origin": "Lunaxy Music Android Lab 10 (59a8900)",
+      "family": "motion",
+      "platforms": ["Android View"],
+      "level": "documented",
+      "motion": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md",
+      "upstream": "FMV-HERO-CONTINUITY-001",
+      "code": [],
+      "keywords": "共享元素转场 Lunaxy 歌单到歌单详情 歌单封面飞入 卡片 标题 副标题 原行 滚动位置 双向 playlist card hero"
     },
     {
       "id": "FMV-SEARCH-GROW-CASCADE-001",

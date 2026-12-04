@@ -9,6 +9,10 @@ Fluid Motion Vault 现在分为两类：
 
 # A. UI Motion｜交互动效
 
+## FMV-HERO-CONTINUITY-001 · 共享元素转场
+
+[按项目调用](motion/shared-element-continuity.md#shared-element-projects)收录 Lunaxy 播放条完整落位、Lunaxy 歌单卡片到详情，以及 WorkBuddy 签到网页的数据飞行。选定案例后使用对应平台的原版参数。
+
 ## FMV-STATUS-001 · 生命周期状态变形（Lifecycle Status Morph）
 别名：Status Mark、任务完成变勾、progress-to-check。  
 读取：[motion/status-mark.md](motion/status-mark.md)

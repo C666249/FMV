@@ -2,6 +2,8 @@
 
 状态：真实投产页面（WorkBuddy 签到面板 v5.2）浏览器实测通过，含可复用模块与两个可运行示例；未做原生移植，不标 verified。
 
+同属 [FMV 共享元素转场](shared-element-continuity.md#shared-element-projects)。可以说「FMV 共享元素转场 · WorkBuddy 签到网页」或「签到网页展开收起数据飞」。同族的原生页面案例有 [Lunaxy 播放条落位](lunaxy-player-landing.md) 和 [Lunaxy 歌单卡片到详情](lunaxy-playlist-hero.md)。
+
 ## 调用词
 
 「点开详情数字飞过去」「切换账号会乱飞」「旧的收起新的展开要同时」「共享元素转场」「列表到详情」「detail expand shared element」「cross flight」「展开和收起要同步」。用户描述「打开 A 再点 B 时，A 瞬间消失、B 才开始长」时，直接调用本条，不要临时现写。
