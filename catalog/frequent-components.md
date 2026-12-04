@@ -57,3 +57,5 @@
 | 简称 | 正式 ID | 来源 | 区别 |
 |---|---|---|---|
 | Lume 液态玻璃 | FMV-MATERIAL-LUME-GLASS-001 | Lume Desktop / Studio | 折射、色散、Fresnel、暗边、实时采样；[V1 实验室](../docs/materials/lume-glass/v1/index.html) |
+
+| Android 液态玻璃 / Lunaxy 玻璃调控室 | FMV-MATERIAL-ANDROID-GLASS-001 | Lunaxy V140 Lab 4 | 真实 GPU 折射、独立雾化、薄边、16 项扩展参数、7 预设；Lume 材质族原生适配，优先复用真实源码。 |

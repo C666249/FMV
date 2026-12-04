@@ -1,0 +1,484 @@
+// Original MainActivity.java method excerpts; reference only, not a standalone Java class.
+// No original method body changed.
+
+// MainActivity.java lines 1687-1698
+    private void applyLabGlass(View owner, float radius) {
+        if (owner == null) return;
+        if (Build.VERSION.SDK_INT < 33 || !(pageHost instanceof com.xingyu.music.ui.LabBackdropFrame)) {
+            owner.setBackground(Ui.functionalGlass(radius, this));
+            return;
+        }
+        if (!(owner.getBackground() instanceof com.xingyu.music.ui.LabLiquidGlassDrawable)) {
+            owner.setBackground(new com.xingyu.music.ui.LabLiquidGlassDrawable(owner, radius, stars,
+                    privateRadioDiscoveryBackdrop, (com.xingyu.music.ui.LabBackdropFrame)pageHost));
+        }
+        owner.invalidate();
+    }
+
+// MainActivity.java lines 1636-1685
+    private void buildShell() {
+        appRoot = new FrameLayout(this);
+        appRoot.setBackgroundColor(Ui.BG);
+        stars = new StarfieldView(this);
+        appRoot.addView(stars, Ui.frame(-1, -1, Gravity.FILL));
+        // Only the private radio drawer uses this full-bleed wall. It sits
+        // between the global starfield and the entire safe-area/page hierarchy.
+        privateRadioDiscoveryBackdrop = new View(this);
+        privateRadioDiscoveryBackdrop.setBackground(new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xff0d2136, 0xff111c36, 0xff231738, 0xff100f1d}));
+        privateRadioDiscoveryBackdrop.setVisibility(View.GONE);
+        appRoot.addView(privateRadioDiscoveryBackdrop, Ui.frame(-1, -1, Gravity.FILL));
+
+        safeLayer = new FrameLayout(this);
+        appRoot.addView(safeLayer, Ui.frame(-1, -1, Gravity.FILL));
+        appRoot.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets sys = insets.getInsets(WindowInsets.Type.systemBars());
+                android.graphics.Insets cutout = insets.getInsets(WindowInsets.Type.displayCutout());
+                systemTopInset = Math.max(sys.top, cutout.top);
+                systemBottomInset = sys.bottom;
+            } else {
+                systemTopInset = insets.getSystemWindowInsetTop();
+                if (Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout() != null)
+                    systemTopInset = Math.max(systemTopInset, insets.getDisplayCutout().getSafeInsetTop());
+                systemBottomInset = insets.getSystemWindowInsetBottom();
+            }
+            safeLayer.setPadding(0, systemTopInset, 0, systemBottomInset);
+            if (privateRadioDeckView != null) privateRadioDeckView.setSystemInsets(systemTopInset, systemBottomInset);
+            if (modalOverlay != null) modalOverlay.setPadding(0, systemTopInset, 0, systemBottomInset);
+            if (snackbar != null) {
+                FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) snackbar.getLayoutParams();
+                sp.topMargin = systemTopInset + Ui.dp(this, 12);
+                snackbar.setLayoutParams(sp);
+            }
+            if (agentPanel != null) agentPanel.setPadding(0, systemTopInset, 0, systemBottomInset);
+            return insets;
+        });
+
+        pageHost = new com.xingyu.music.ui.LabBackdropFrame(this);
+        safeLayer.addView(pageHost, Ui.frame(-1, -1, Gravity.FILL));
+        buildMiniPlayer();
+        buildNav();
+        buildBusy();
+        buildModalLayer();
+        buildSnackbar();
+        buildAgentLayer();
+        setContentView(appRoot);
+    }
+
+// MainActivity.java lines 1700-1785
+    private void buildNav() {
+        navHost = new FrameLayout(this);
+        navHost.setPadding(Ui.dp(this, 6), Ui.dp(this, 5), Ui.dp(this, 6), Ui.dp(this, 5));
+        applyLabGlass(navHost, 36f);
+        navHost.setElevation(Ui.dp(this, 8));
+
+        navSelectionPill = new View(this);
+        navSelectionPill.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        navHost.addView(navSelectionPill, Ui.frame(Ui.dp(this, 62), Ui.dp(this, 44), Gravity.TOP | Gravity.START));
+
+        navBar = Ui.row(this);
+        navBar.setBackgroundColor(Color.TRANSPARENT);
+        navHost.addView(navBar, Ui.frame(-1, -1, Gravity.FILL));
+
+        IconView.Type[] icons = {IconView.Type.HOME, IconView.Type.SEARCH, IconView.Type.PLAYLIST, IconView.Type.HEART};
+        String[] labels = {"首页", "搜索", "歌单", "收藏"};
+
+        // Five visual slots, four real root tabs. Agent owns the center slot as a persistent task
+        // layer, so opening it never mutates the R5 navigation/tool state underneath.
+        for (int slot = 0; slot < 5; slot++) {
+            if (slot == 2) {
+                agentNavItem = Ui.column(this);
+                agentNavItem.setGravity(Gravity.CENTER);
+                agentNavItem.setClickable(true);
+                agentNavItem.setFocusable(true);
+                agentNavItem.setContentDescription("Lunaxy Agent");
+
+                FrameLayout orbShell = new FrameLayout(this);
+                // R11 Hotfix 1: keep the center Agent identity itself, without an extra outer glass ring.
+                // AgentOrbView still owns the rotating core/ring motion; this host is layout-only.
+                orbShell.setBackgroundColor(Color.TRANSPARENT);
+                agentNavOrb = new AgentOrbView(this);
+                orbShell.addView(agentNavOrb, Ui.frame(Ui.dp(this, 37), Ui.dp(this, 37), Gravity.CENTER));
+                LinearLayout.LayoutParams op = Ui.lp(Ui.dp(this, 46), Ui.dp(this, 40));
+                op.gravity = Gravity.CENTER_HORIZONTAL;
+                agentNavItem.addView(orbShell, op);
+
+                agentNavLabel = Ui.text(this, "Agent", 10.5f, Ui.TEXT, true);
+                agentNavLabel.setGravity(Gravity.CENTER);
+                agentNavItem.addView(agentNavLabel, Ui.lp(-1, Ui.dp(this, 18)));
+                Ui.applyRipple(agentNavItem, Color.TRANSPARENT);
+                installNavPressFeedback(agentNavItem);
+                agentNavItem.setOnClickListener(v -> {
+                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                    showAgentPanel();
+                });
+                agentNavItem.setOnLongClickListener(v -> {
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    showAgentPanel();
+                    main.postDelayed(this::showAgentSettings, 180L);
+                    return true;
+                });
+                navBar.addView(agentNavItem, new LinearLayout.LayoutParams(0, -1, 1f));
+                continue;
+            }
+
+            final int idx = slot < 2 ? slot : slot - 1;
+            LinearLayout item = Ui.column(this);
+            item.setGravity(Gravity.CENTER);
+            item.setClickable(true);
+            item.setFocusable(true);
+            item.setContentDescription(labels[idx]);
+
+            FrameLayout iconShell = new FrameLayout(this);
+            IconView icon = new IconView(this, icons[idx], Ui.DIM);
+            iconShell.addView(icon, Ui.frame(Ui.dp(this, 23), Ui.dp(this, 23), Gravity.CENTER));
+            item.addView(iconShell, Ui.lp(-1, Ui.dp(this, 30)));
+
+            TextView label = Ui.text(this, labels[idx], 10.5f, Ui.DIM, false);
+            label.setGravity(Gravity.CENTER);
+            item.addView(label, Ui.lp(-1, Ui.dp(this, 24)));
+            Ui.applyRipple(item, Color.TRANSPARENT);
+            installNavPressFeedback(item);
+            item.setOnClickListener(v -> switchRootTab(idx, item));
+
+            navItems[idx] = item;
+            navIcons[idx] = icon;
+            navLabels[idx] = label;
+            navBar.addView(item, new LinearLayout.LayoutParams(0, -1, 1f));
+        }
+
+        FrameLayout.LayoutParams fp = Ui.frame(-1, Ui.dp(this, 72), Gravity.BOTTOM);
+        Ui.margins(fp, 16, 0, 16, 10, this);
+        safeLayer.addView(navHost, fp);
+        refreshNav();
+    }
+
+// MainActivity.java lines 1999-2069
+    private void buildMiniPlayer() {
+        miniBar = new FrameLayout(this);
+        miniBar.setVisibility(View.GONE);
+        applyLabGlass(miniBar, 23f);
+        miniBar.setElevation(Ui.dp(this, 8));
+        miniBar.setClickable(true);
+        Ui.applyRipple(miniBar, Color.argb(30, 255, 255, 255));
+        miniBar.setOnClickListener(v -> openNowPlayingFrom(miniCover));
+
+        miniCover = new ImageView(this);
+        miniCover.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        miniCover.setBackground(Ui.round(Color.rgb(22, 22, 28), 12, this));
+        miniCover.setClipToOutline(true);
+        FrameLayout.LayoutParams cp = Ui.frame(Ui.dp(this, 48), Ui.dp(this, 48), Gravity.START | Gravity.CENTER_VERTICAL);
+        Ui.margins(cp, 8, 0, 0, 0, this);
+        miniBar.addView(miniCover, cp);
+
+        LinearLayout texts = Ui.column(this);
+        miniTitle = Ui.text(this, "", 14, Ui.TEXT, true);
+        miniTitle.setSingleLine(true);
+        miniTitle.setEllipsize(TextUtils.TruncateAt.END);
+        miniArtist = Ui.text(this, "", 11.2f, Ui.DIM, false);
+        miniArtist.setSingleLine(true);
+        miniArtist.setEllipsize(TextUtils.TruncateAt.END);
+        texts.addView(miniTitle, new LinearLayout.LayoutParams(-1, 0, 1f));
+        texts.addView(miniArtist, new LinearLayout.LayoutParams(-1, 0, 1f));
+        FrameLayout.LayoutParams tp = Ui.frame(-1, Ui.dp(this, 44), Gravity.CENTER_VERTICAL);
+        tp.leftMargin = Ui.dp(this, 68);
+        tp.rightMargin = Ui.dp(this, 98);
+        miniBar.addView(texts, tp);
+
+        FrameLayout play = Ui.iconButton(this, IconView.Type.PLAY, 42, Ui.TEXT, Color.argb(18, 255, 255, 255));
+        miniPlayButton = play;
+        miniPlayIcon = (IconView) play.getChildAt(0);
+        play.setOnClickListener(v -> { if (playback != null) playback.toggle(); });
+        FrameLayout.LayoutParams pp = Ui.frame(Ui.dp(this, 42), Ui.dp(this, 42), Gravity.END | Gravity.CENTER_VERTICAL);
+        pp.rightMargin = Ui.dp(this, 50);
+        miniBar.addView(play, pp);
+
+        FrameLayout queue = Ui.iconButton(this, IconView.Type.PLAYLIST, 38, Ui.TEXT_2, Color.TRANSPARENT);
+        miniQueueIcon = (IconView) queue.getChildAt(0);
+        queue.setContentDescription("打开播放列表");
+        queue.setOnClickListener(v -> showPlaybackQueue());
+        FrameLayout.LayoutParams np = Ui.frame(Ui.dp(this, 38), Ui.dp(this, 38), Gravity.END | Gravity.CENTER_VERTICAL);
+        np.rightMargin = Ui.dp(this, 7);
+        miniBar.addView(queue, np);
+
+        // Keep V129's exact 2dp, position and variable-width mini progress strip.
+        miniProgress = new LightSweepMiniProgressView(this);
+        miniProgress.setRendering(playerVisualsResumed);
+        FrameLayout.LayoutParams prog = Ui.frame(0, Ui.dp(this, 2), Gravity.BOTTOM | Gravity.START);
+        prog.leftMargin = Ui.dp(this, 22);
+        prog.bottomMargin = 0;
+        miniBar.addView(miniProgress, prog);
+
+        FrameLayout.LayoutParams fp = Ui.frame(-1, Ui.dp(this, 62), Gravity.BOTTOM);
+        Ui.margins(fp, 16, 0, 16, 91, this);
+        safeLayer.addView(miniBar, fp);
+        installMiniPlayerMorphGesture();
+
+        // Playlist-only locator: floats just above the mini player without changing its layout.
+        playlistLocateButton = Ui.iconButton(this, IconView.Type.LOCATE, 38, Ui.CYAN, Color.argb(222, 10, 12, 17));
+        playlistLocateButton.setBackground(Ui.tintedGlass(Ui.CYAN, 19, this));
+        playlistLocateButton.setContentDescription("定位到当前播放歌曲");
+        playlistLocateButton.setVisibility(View.GONE);
+        playlistLocateButton.setOnClickListener(v -> locateCurrentSongInOpenPlaylist());
+        FrameLayout.LayoutParams locateLp = Ui.frame(Ui.dp(this, 38), Ui.dp(this, 38), Gravity.END | Gravity.BOTTOM);
+        locateLp.rightMargin = Ui.dp(this, 24);
+        locateLp.bottomMargin = Ui.dp(this, 160);
+        safeLayer.addView(playlistLocateButton, locateLp);
+    }
+
+// MainActivity.java lines 6028-6093
+    private void showLabGlassStudio() {
+        LinearLayout card=Ui.column(this);
+        card.setPadding(Ui.dp(this,18),Ui.dp(this,12),Ui.dp(this,18),Ui.dp(this,16));
+        card.setBackground(Ui.transientGlass(27,this));
+        LinearLayout header=Ui.row(this);
+        TextView title=Ui.text(this,"液态玻璃调控室",19f,Ui.TEXT,true);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(title,new LinearLayout.LayoutParams(0,Ui.dp(this,48),1f));
+        TextView done=Ui.text(this,"完成",13f,Ui.CYAN,true);
+        done.setGravity(Gravity.CENTER);done.setClickable(true);done.setOnClickListener(v->hideModal());
+        header.addView(done,Ui.lp(Ui.dp(this,58),Ui.dp(this,48)));
+        card.addView(header);
+        TextView sub=Ui.text(this,"折射 · 白边 · 雾化独立调节，前景文字保持清晰",11f,Ui.TEXT_2,false);
+        card.addView(sub,Ui.lp(-1,Ui.dp(this,28)));
+        // The preview renders the same captured star/page layers with the same shader.
+        FrameLayout preview=new FrameLayout(this);
+        preview.setBackground(Ui.round(Ui.BG,26,this));
+        FrameLayout lens=new FrameLayout(this);
+        FrameLayout.LayoutParams lp=Ui.frame(-1,Ui.dp(this,62),Gravity.CENTER);
+        lp.leftMargin=Ui.dp(this,9);lp.rightMargin=Ui.dp(this,9);
+        preview.addView(lens,lp);
+        applyLabGlass(lens,31f);
+        TextView sample=Ui.text(this,"✦        Liquid Glass        ✧",14f,Ui.TEXT,true);
+        sample.setGravity(Gravity.CENTER);
+        lens.addView(sample,Ui.frame(-1,-1,Gravity.CENTER));
+        card.addView(preview,Ui.lp(-1,Ui.dp(this,84)));
+        HorizontalScrollView presetScroll=new HorizontalScrollView(this);
+        presetScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout presets=Ui.row(this);
+        presetScroll.addView(presets);
+        card.addView(presetScroll,Ui.lp(-1,Ui.dp(this,46)));
+        TextView presetNote=Ui.text(this,"自由调节或选择材质预设",10.8f,Ui.TEXT_2,false);
+        card.addView(presetNote,Ui.lp(-1,Ui.dp(this,24)));
+        ScrollView scroll=new ScrollView(this);scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout body=Ui.column(this);scroll.addView(body);
+        card.addView(scroll,new LinearLayout.LayoutParams(-1,0,1f));
+        Runnable render=()->{
+            body.removeAllViews();
+            if(Build.VERSION.SDK_INT<33){body.addView(starInfoCard("设备不支持","Android 13+ 才支持原生光学着色器。",Ui.CYAN));return;}
+            if(AppearanceSystem.reduceTransparency())body.addView(starInfoCard("当前减少透明度已开启","在外观与动效关闭后可观察实时折射。",Ui.PURPLE));
+            for(int i=0;i<com.xingyu.music.ui.LabLiquidGlassDrawable.KEYS.length;i++){
+                if(i==0)body.addView(starStudioSection("折射","保留真实背景，改变镜片的光路。"),marginTop(8));
+                if(i==4)body.addView(starStudioSection("边缘与光照","白边宽度与折射厚度独立。"),marginTop(12));
+                if(i==9)body.addView(starStudioSection("色调与细节","染色、柔化、暗边与细反光。"),marginTop(12));
+                if(i==15)body.addView(starStudioSection("背景雾化","0 dp 为清透；增大后背景文字和图案逐渐雾化，前景文字不变。"),marginTop(12));
+                body.addView(labGlassSlider(i,lens),marginTop(3));
+            }
+        };
+        for(int i=0;i<com.xingyu.music.ui.LabLiquidGlassDrawable.PRESET_NAMES.length;i++){
+            final int preset=i;
+            TextView chip=Ui.text(this,com.xingyu.music.ui.LabLiquidGlassDrawable.PRESET_NAMES[i],12f,Ui.TEXT,true);
+            chip.setPadding(Ui.dp(this,12),0,Ui.dp(this,12),0);
+            chip.setGravity(Gravity.CENTER);
+            chip.setBackground(Ui.tintedGlass(Ui.CYAN,15,this));
+            chip.setClickable(true);chip.setFocusable(true);
+            LinearLayout.LayoutParams cp=Ui.lp(-2,Ui.dp(this,36));cp.rightMargin=Ui.dp(this,6);
+            presets.addView(chip,cp);
+            chip.setOnClickListener(v->{
+                com.xingyu.music.ui.LabLiquidGlassDrawable.applyPreset(this,preset);
+                presetNote.setText(com.xingyu.music.ui.LabLiquidGlassDrawable.PRESET_NOTES[preset]);
+                applyLabGlass(navHost,36f);applyLabGlass(miniBar,23f);lens.invalidate();render.run();
+            });
+        }
+        render.run();
+        presentFractionModal(card,.88f);
+    }
+
+// MainActivity.java lines 6095-6120
+    private View labGlassSlider(final int index, View preview) {
+        LinearLayout box=Ui.column(this);
+        float min=com.xingyu.music.ui.LabLiquidGlassDrawable.MIN[index],max=com.xingyu.music.ui.LabLiquidGlassDrawable.MAX[index];
+        float val=com.xingyu.music.ui.LabLiquidGlassDrawable.option(this,index);
+        String name=com.xingyu.music.ui.LabLiquidGlassDrawable.LABELS[index];
+        String unit=com.xingyu.music.ui.LabLiquidGlassDrawable.UNIT[index];
+        TextView label=Ui.text(this,name+"  "+String.format(java.util.Locale.ROOT,"%.2f",val)+unit,12f,Ui.TEXT_2,true);
+        box.addView(label,Ui.lp(-1,Ui.dp(this,24)));
+        android.widget.SeekBar seek=new android.widget.SeekBar(this);
+        seek.setMax(200);seek.setProgress(Math.round(200*(val-min)/(max-min)));
+        seek.setProgressTintList(android.content.res.ColorStateList.valueOf(Ui.CYAN));
+        seek.setThumbTintList(android.content.res.ColorStateList.valueOf(Ui.CYAN));
+        seek.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(android.widget.SeekBar b,int p,boolean user) {
+                if(!user)return;
+                float next=min+(max-min)*p/200f;
+                com.xingyu.music.ui.LabLiquidGlassDrawable.setOption(MainActivity.this,index,next);
+                label.setText(name+"  "+String.format(java.util.Locale.ROOT,"%.2f",next)+unit);
+                applyLabGlass(navHost,36f);applyLabGlass(miniBar,23f);preview.invalidate();
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar b) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar b) {}
+        });
+        box.addView(seek,Ui.lp(-1,Ui.dp(this,38)));
+        return box;
+    }
+
+// MainActivity.java lines 5942-6026
+    private void showAppearanceSheet() {
+        LinearLayout card = Ui.column(this);
+        card.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 16));
+        card.setBackground(Ui.transientGlass(27, this));
+        card.setElevation(Ui.dp(this, 12));
+
+        LinearLayout header = Ui.row(this);
+        LinearLayout titles = Ui.column(this);
+        TextView title = Ui.text(this, "外观与动效", 18.8f, Ui.TEXT, true);
+        TextView subtitle = Ui.text(this, "Lunaxy Visual System · 全局生效", 10.7f, Ui.TEXT_2, false);
+        titles.addView(title, Ui.lp(-1, Ui.dp(this, 29)));
+        titles.addView(subtitle, Ui.lp(-1, Ui.dp(this, 22)));
+        header.addView(titles, new LinearLayout.LayoutParams(0, Ui.dp(this, 54), 1f));
+        TextView done = Ui.text(this, "完成", 10.8f, Color.rgb(12, 16, 22), true);
+        done.setGravity(Gravity.CENTER);
+        done.setBackground(Ui.primaryFill(Ui.PURPLE, 14, this));
+        done.setClickable(true); Ui.applyRipple(done, Color.TRANSPARENT);
+        done.setOnClickListener(v -> hideModal());
+        header.addView(done, Ui.lp(Ui.dp(this, 58), Ui.dp(this, 34)));
+        card.addView(header, Ui.lp(-1, Ui.dp(this, 56)));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout body = Ui.column(this);
+        body.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
+        scroll.addView(body);
+        card.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        final Runnable[] redraw = new Runnable[1];
+        redraw[0] = () -> {
+            card.setBackground(Ui.transientGlass(27, this));
+            title.setTextColor(Ui.TEXT);
+            subtitle.setTextColor(Ui.TEXT_2);
+            done.setBackground(Ui.primaryFill(Ui.PURPLE, 14, this));
+            body.removeAllViews();
+            body.addView(appearanceHero(), marginTop(2));
+            body.addView(starStudioSection("主题", "四套外观共享同一信息结构；跟随系统会在深色与月白之间自动选择。"), marginTop(14));
+
+            LinearLayout row1 = Ui.row(this);
+            row1.addView(appearanceModeChoice("跟随系统", AppearanceSystem.effectiveMode() == AppearanceSystem.MODE_MOONLIGHT ? "当前：月白" : "当前：深空",
+                    AppearanceSystem.MODE_SYSTEM, Ui.CYAN, redraw[0]), new LinearLayout.LayoutParams(0, Ui.dp(this, 66), 1f));
+            LinearLayout.LayoutParams r12 = new LinearLayout.LayoutParams(0, Ui.dp(this, 66), 1f); r12.leftMargin = Ui.dp(this, 8);
+            row1.addView(appearanceModeChoice("深空", "Lunaxy 默认", AppearanceSystem.MODE_DEEP, Ui.PURPLE, redraw[0]), r12);
+            body.addView(row1, marginTop(8));
+
+            LinearLayout row2 = Ui.row(this);
+            row2.addView(appearanceModeChoice("OLED", "纯黑 · 更克制", AppearanceSystem.MODE_OLED, Ui.GREEN, redraw[0]), new LinearLayout.LayoutParams(0, Ui.dp(this, 66), 1f));
+            LinearLayout.LayoutParams r22 = new LinearLayout.LayoutParams(0, Ui.dp(this, 66), 1f); r22.leftMargin = Ui.dp(this, 8);
+            row2.addView(appearanceModeChoice("月白", "浅色 · 清透纸白", AppearanceSystem.MODE_MOONLIGHT, Ui.GOLD, redraw[0]), r22);
+            body.addView(row2, marginTop(8));
+
+            body.addView(starStudioSection("可访问性", "减少动态效果会保留状态变化但缩短空间运动；减少透明度会把玻璃层降级为更实的色调表面。"), marginTop(18));
+            body.addView(appearanceToggle("减少动态效果", "大型页面位移、主题扩散与持续星空运动会自动降级",
+                    AppearanceSystem.reduceMotion(), Ui.CYAN, v -> {
+                        AppearanceSystem.setReduceMotion(this, !AppearanceSystem.reduceMotion());
+                        if (stars != null) stars.invalidate();
+                        if (playerStars != null) playerStars.invalidate();
+                        if (playerStars2D != null) playerStars2D.invalidate();
+                        if (nowVinyl != null) nowVinyl.invalidate();
+                        if (nowVinylStack != null) nowVinylStack.invalidate();
+                        redraw[0].run();
+                    }), marginTop(8));
+            body.addView(appearanceToggle("减少透明度", "Navigation、Mini Player、Sheet 使用更实的表面并保持层级",
+                    AppearanceSystem.reduceTransparency(), Ui.PINK, v -> {
+                        AppearanceSystem.setReduceTransparency(this, !AppearanceSystem.reduceTransparency());
+                        rebuildHiddenPlayerForAppearance();
+                        applyAppearanceToShell();
+                        rememberRootTabContext();
+                        suppressNextPageAnimation = true;
+                        renderTab();
+                        refreshNav();
+                        redraw[0].run();
+                    }), marginTop(8));
+
+            TextView glassEntry = Ui.text(this, "进入液态玻璃调控室", 14f, Ui.CYAN, true);
+            glassEntry.setGravity(Gravity.CENTER);
+            glassEntry.setBackground(Ui.tintedGlass(Ui.CYAN, 16, this));
+            glassEntry.setClickable(true);
+            glassEntry.setOnClickListener(v -> showLabGlassStudio());
+            body.addView(glassEntry, Ui.lp(-1,Ui.dp(this,46)));
+            body.addView(starInfoCard("材质层级", "内容层保持稳定阅读；Navigation / Mini Player 属于功能悬浮层；Sheet 属于临时交互层。玻璃不再作为所有卡片的默认装饰。", Ui.PURPLE), marginTop(14));
+        };
+        redraw[0].run();
+        presentFractionModal(card, .76f);
+    }
+
+// MainActivity.java lines 1567-1602
+    private void applyAppearanceToShell() {
+        getWindow().setNavigationBarColor(Ui.BG);
+        getWindow().getDecorView().setBackgroundColor(Ui.BG);
+        applySystemBarAppearance();
+        if (appRoot != null) appRoot.setBackgroundColor(Ui.BG);
+        if (stars != null) {
+            stars.setBackgroundColor(Ui.BG);
+            stars.setAccentColor(playlistPlaybackAccent);
+            stars.invalidate();
+        }
+        if (playerOverlay != null) playerOverlay.setBackgroundColor(Ui.BG);
+        if (playerStars != null) {
+            playerStars.setBackgroundColor(Ui.BG);
+            playerStars.setAccentColor(resolvedStarfieldColor());
+            playerStars.invalidate();
+        }
+        if (playerStars2D != null) {
+            playerStars2D.setBackgroundColor(Ui.BG);
+            playerStars2D.setAccentColor(resolvedStarfieldColor());
+            playerStars2D.invalidate();
+        }
+        if (navHost != null) applyLabGlass(navHost, 36f);
+        if (miniBar != null) applyLabGlass(miniBar, 23f);
+        if (miniTitle != null) miniTitle.setTextColor(Ui.TEXT);
+        if (miniArtist != null) miniArtist.setTextColor(Ui.DIM);
+        if (miniPlayIcon != null) miniPlayIcon.setIconColor(Ui.TEXT);
+        if (miniQueueIcon != null) miniQueueIcon.setIconColor(Ui.TEXT_2);
+        if (miniPlayButton != null) miniPlayButton.setBackground(Ui.playerControlSurface(Ui.PURPLE, 21, this));
+        if (miniProgress != null) miniProgress.invalidate();
+        if (modalOverlay != null) modalOverlay.setBackgroundColor(AppearanceSystem.isLight()
+                ? Color.argb(88, 30, 34, 44) : Color.argb(175, 0, 0, 0));
+        if (snackbar != null) {
+            snackbar.setTextColor(Ui.TEXT);
+            snackbar.setBackground(Ui.functionalGlass(18, this));
+        }
+    }
+
+// MainActivity.java lines 1879-1901
+    private void refreshNav() {
+        if (navBar == null) return;
+        int[] accents = {Ui.PURPLE, Ui.CYAN, Ui.GREEN, Ui.PINK};
+        int idleNav = AppearanceSystem.isLight() ? Ui.TEXT_2 : Ui.DIM;
+        for (int i = 0; i < 4; i++) {
+            boolean selected = tab == i;
+            if (navIcons[i] != null) {
+                navIcons[i].setIconColor(selected ? accents[i] : idleNav);
+                navIcons[i].animate().cancel();
+                navIcons[i].animate().scaleX(selected ? 1.08f : 1f).scaleY(selected ? 1.08f : 1f)
+                        .setDuration(SpringMotion.selectionDuration()).setInterpolator(SpringMotion.SNAPPY).start();
+            }
+            if (navLabels[i] != null) {
+                navLabels[i].setTextColor(selected ? Ui.TEXT : idleNav);
+                navLabels[i].setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            }
+            if (navItems[i] != null) navItems[i].setSelected(selected);
+        }
+        if (agentNavLabel != null) agentNavLabel.setTextColor(Ui.TEXT);
+        if (agentNavOrb != null && agentNavOrb.phase() != AgentOrbView.Phase.LISTENING) agentNavOrb.setPhase(AgentOrbView.Phase.IDLE);
+        if (navHost != null) applyLabGlass(navHost, 36f);
+        navBar.post(this::animateNavSelectionPill);
+    }
+
+// Home top-right FluidToolDock wiring (original lines 5252-5258)
+        FluidToolDock homeTools = new FluidToolDock(this, FluidToolDock.Direction.DOWN,
+                IconView.Type.GRID, Ui.CYAN, "首页工具，点击展开引擎矩阵");
+        FrameLayout engineTool = homeTools.addAction(IconView.Type.SCAN, Ui.CYAN, "引擎矩阵",
+                () -> showEngineMatrixCenter(0));
+        homeTools.addAction(IconView.Type.LAYERS, Ui.PURPLE, "液态玻璃调控室", this::showLabGlassStudio);
+        homeTools.addAction(IconView.Type.REFRESH, Ui.GREEN, "检查 Lab 更新", () -> com.xingyu.music.update.LabUpdater.check(this));
+        onboardingSourceTarget = homeTools.hubView();

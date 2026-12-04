@@ -130,3 +130,7 @@
 ## P0 全局网站迭代规范
 
 [FMV-WEB-RELEASE-IMMUTABLE-001 · 三类更新与历史 URL 永久绑定](design/web/release-version-contract.md)：默认先判断 Version（UI、布局、动效、功能或交互逻辑的迭代，独立版本 URL 并冻结历史快照）、Content（新增学习题目、文章、作品或词汇等，独立内容 ID 与档案，更新内容索引而非复制网站）、Live（明确需要实时同步的目录，使用单独可变入口）。具体情况具体分析，用户当次明确要求优先；不得把已交付历史版本链接转向最新版。 适用于所有 FMV Web 项目。
+
+
+## Lunaxy V140 Lab 4 · 原生液态玻璃（用户认可案例）
+**FMV-MATERIAL-ANDROID-GLASS-001**：Lume 材质族 Android View 分支，[真实源码归档](packages/android/reference/lunaxy-v140-lab4/README.md)、[16 参数 / 7 预设](packages/android/reference/lunaxy-v140-lab4/parameters.json)、[通用 Java 组件](packages/android/src/main/java/dev/personalapp/forge/glass/)、[调用与验收规则](skills/fluid-motion-vault/references/motion/android-liquid-glass.md)。扩大可调范围，原版默认和预设不变；通用版待真机回归。没有修改 Lunaxy 或其他 Stable。

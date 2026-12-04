@@ -1,0 +1,109 @@
+{
+  "sourceRepository": "C666249/LunaxyMusic",
+  "sourceCommit": "0ff54216651d2a349e3cfdd22eaf7421f04b3848",
+  "sourceVersion": "140-lab.4",
+  "distribution": "UI-only source archive; original full files preserved, relevant MainActivity methods extracted verbatim",
+  "files": [
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/LabLiquidGlassDrawable.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/LabLiquidGlassDrawable.java",
+      "gitBlobSha": "ec8790c268edb7ef5a5163abce878626582f2b2d"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/LabBackdropFrame.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/LabBackdropFrame.java",
+      "gitBlobSha": "453a021a6c744b3bddcb5b8e4ca6ab41854de952"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/StarfieldView.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/StarfieldView.java",
+      "gitBlobSha": "6951c23a8aa75620a3ef2bfb07f3ff3ef95311c8"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/FluidToolDock.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/FluidToolDock.java",
+      "gitBlobSha": "65a604ef65967ff5edaf761fb561e364f02f12ac"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/AppearanceSystem.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/AppearanceSystem.java",
+      "gitBlobSha": "a250508ca57916438674f7e4851e24d12864e30e"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/Ui.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/Ui.java",
+      "gitBlobSha": "fae8d657d1dedaad60e022bb3121ac7197d412ce"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/SpringMotion.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/SpringMotion.java",
+      "gitBlobSha": "cf93bdd8f45dbb62bda4dbd18596a728940c774d"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/AudioLevelProvider.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/AudioLevelProvider.java",
+      "gitBlobSha": "c5e5759431e994db9a0e7fd6e6d8f9b18a5b7018"
+    },
+    {
+      "source": "app/src/main/java/com/xingyu/music/ui/IconView.java",
+      "archive": "packages/android/reference/lunaxy-v140-lab4/upstream/ui/IconView.java",
+      "gitBlobSha": "ce06b3488d1b8c232c1b6c1edcb6a69ed962c784"
+    }
+  ],
+  "activityExcerpts": [
+    {
+      "method": "applyLabGlass",
+      "startLine": 1687,
+      "endLine": 1698
+    },
+    {
+      "method": "buildShell",
+      "startLine": 1636,
+      "endLine": 1685
+    },
+    {
+      "method": "buildNav",
+      "startLine": 1700,
+      "endLine": 1785
+    },
+    {
+      "method": "buildMiniPlayer",
+      "startLine": 1999,
+      "endLine": 2069
+    },
+    {
+      "method": "showLabGlassStudio",
+      "startLine": 6028,
+      "endLine": 6093
+    },
+    {
+      "method": "labGlassSlider",
+      "startLine": 6095,
+      "endLine": 6120
+    },
+    {
+      "method": "showAppearanceSheet",
+      "startLine": 5942,
+      "endLine": 6026
+    },
+    {
+      "method": "applyAppearanceToShell",
+      "startLine": 1567,
+      "endLine": 1602
+    },
+    {
+      "method": "refreshNav",
+      "startLine": 1879,
+      "endLine": 1901
+    },
+    {
+      "method": "home top-right hub wiring",
+      "startLine": 5252,
+      "endLine": 5258
+    }
+  ],
+  "activitySource": {
+    "path": "app/src/main/java/com/xingyu/music/MainActivity.java",
+    "gitBlobSha": "15e578cc72f263c464936bd8d7b8a78325bf9da7"
+  }
+}

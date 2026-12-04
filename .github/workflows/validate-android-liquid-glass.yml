@@ -1,0 +1,39 @@
+name: Validate native liquid glass archive
+on:
+  push:
+    branches: [main, 'feature/**']
+    paths:
+      - 'packages/android/**'
+      - 'tests/validate_android_liquid_glass.py'
+      - 'catalog/**'
+      - '.github/workflows/validate-android-liquid-glass.yml'
+  pull_request:
+    paths:
+      - 'packages/android/**'
+      - 'tests/validate_android_liquid_glass.py'
+      - 'catalog/**'
+      - '.github/workflows/validate-android-liquid-glass.yml'
+permissions:
+  contents: read
+jobs:
+  native-glass:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify original archive hashes and parameter contract
+        run: python3 tests/validate_android_liquid_glass.py
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager 'platforms;android-36'
+      - name: Compile independent native renderer, controls and demo
+        run: |
+          mkdir -p /tmp/fmv-native-glass
+          javac --release 17 -classpath "$ANDROID_HOME/platforms/android-36/android.jar" -d /tmp/fmv-native-glass packages/android/src/main/java/dev/personalapp/forge/glass/*.java

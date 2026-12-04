@@ -19,3 +19,7 @@
 ## 固定安全边界
 
 Stable/Beta/Cloud 固定 package/applicationId、签名连续性、递增 versionCode、默认保护数据库与升级兼容；纯 UI 设计升级不得顺手改动这些。原 Apple Fluid 基线与旧 FMV 模式 ID 不改动。
+
+
+## 原生材质优先路由
+Android 13+ 真实液态玻璃、光学折射、磨砂亚克力优先 [FMV-MATERIAL-ANDROID-GLASS-001](../../skills/fluid-motion-vault/references/motion/android-liquid-glass.md)。保留实际背景采样、AGSL 折射和独立雾化；提供调控室、七预设与宽范围，原 App 默认不被覆盖。
