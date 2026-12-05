@@ -18,6 +18,8 @@
 
 ## 固定安全边界
 
+- [App 发布与设计协作契约](release-and-preview-contract.md)适用于所有新建和升级的 App，覆盖 Stable、Lab 及其他发布渠道。
+
 Stable/Beta/Cloud 固定 package/applicationId、签名连续性、递增 versionCode、默认保护数据库与升级兼容；纯 UI 设计升级不得顺手改动这些。原 Apple Fluid 基线与旧 FMV 模式 ID 不改动。
 
 
