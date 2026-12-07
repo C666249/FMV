@@ -11,3 +11,24 @@ export function sample(from={},enter=true,elapsed=0,options={}){const p={...defa
 export function stagger(n,enter=true,options={}){const p={...defaults,...options},step=n>1?Math.min(enter?p.staggerIn:p.staggerOut,(enter?p.maxIn:p.maxOut)/(n-1)):0;return Array.from({length:n},(_,i)=>(enter?i:n-1-i)*step)}
 export function interpolateRect(a,b,t){return Object.fromEntries(['x','y','w','h'].map(k=>[k,lerp(a[k],b[k],out(t))]))}
 export function duration(n,enter=true,options={}){const p={...defaults,...options};const delays=stagger(n,enter,p);return Math.max(p.layoutMin,(enter?Math.max(p.enterTotal,p.inkIn,p.lag+p.revealIn,p.lag+p.fadeIn):Math.max(p.exitTotal,p.revealOut,p.fadeOut,p.withdrawLag+p.inkOut))+Math.max(0,...delays))}
+
+// Geometry-only bilateral tree layout. Inputs are measured rectangles, never content.
+// Node shape: {id,w,h,side?,note?:{id,w,h},children:[]}; visible(id) decides the expanded state.
+// Note is below its owner, has no edge and consumes layout space. Output uses centered coordinates.
+export function layoutForest(root,{visible=()=>true,gapX=70,gapY=24,noteGap=8}={}){
+ const positions=new Map(),blocks=new Map(),children=n=>visible(n.id)?(n.children||[]):[];
+ function measure(n){if(blocks.has(n.id))return blocks.get(n.id);const note=visible(n.id)?n.note:null;
+ if(note&&note.w>n.w)throw Error('Measure footnote to owner width before layout: '+n.id);
+ const w=n.w,h=n.h+(note?noteGap+note.h:0),cs=children(n).map(measure);
+ const sum=a=>a.reduce((v,c)=>v+c.span,0)+Math.max(0,a.length-1)*gapY;
+ const span=n===root?Math.max(h,sum(cs.filter((_,i)=>children(n)[i].side===-1)),sum(cs.filter((_,i)=>children(n)[i].side!==-1))):Math.max(h,sum(cs));
+ const b={w,h,span,note};blocks.set(n.id,b);return b}
+ function place(n,x,y,parent=null,side=0){const b=measure(n),cy=y-b.h/2+n.h/2;positions.set(n.id,{id:n.id,parent,side,x,y:cy,w:n.w,h:n.h});if(b.note)positions.set(b.note.id,{id:b.note.id,parent:n.id,side,x,y:cy+n.h/2+noteGap+b.note.h/2,w:b.note.w,h:b.note.h,note:true});
+ const list=children(n),groups=n===root?[-1,1].map(k=>[k,list.filter(c=>(c.side===-1?-1:1)===k)]):[[side,list]];
+ for(const [k,arr] of groups){let top=y-(arr.reduce((sum,c)=>sum+measure(c).span,0)+Math.max(0,arr.length-1)*gapY)/2;
+ for(const c of arr){const m=measure(c);place(c,x+k*(n.w/2+gapX+c.w/2),top+m.span/2,n.id,k);top+=m.span+gapY}}
+ }measure(root);place(root,0,0);return positions
+}
+// Layout tween by stable identity; callers choose whether disappearing nodes remain in the overlay.
+// This is a presentation interpolator, not a collision-free animation solver.
+export function reflowRects(before,after,t){const m=new Map();for(const [id,b] of after){const a=before.get(id)||b;m.set(id,{...b,...interpolateRect(a,b,t)})}return m}
