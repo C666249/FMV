@@ -69,11 +69,15 @@
         "measured-layout",
         "stagger",
         "layered-back",
-        "anchored-overlay"
+        "anchored-overlay",
+        "optional-sink",
+        "independent-entry",
+        "reverse-clip-budget"
       ],
       "topologies": [
         "vertical",
-        "overlay"
+        "overlay",
+        "horizontal"
       ],
       "invariants": [
         "single logical input",
@@ -89,7 +93,7 @@
         "history limit"
       ],
       "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
-      "reference": "design/web/cases/study-hub-transfer-20261207.md",
+      "reference": "skills/fluid-motion-vault/references/motion/search-transfer.md",
       "scenarios": [
         {
           "layout": "overlay",
@@ -100,9 +104,14 @@
           "layout": "vertical",
           "use": "inline library search",
           "rule": "input stays put, anchored history only, no scrim or focus trap"
+        },
+        {
+          "layout": "horizontal",
+          "use": "toolbar magnifier",
+          "rule": "choose sink or same-row growth according to real space, then optionally open history"
         }
       ],
-      "limits": "Source-inspected adaptation; no mobile keyboard regression certification; original Lexi full choreography remains unchanged"
+      "limits": "PDV and Lexi source reviewed, plus Study Hub fixed adaptation; new numerical and simulated tests only."
     },
     {
       "id": "FMV-TAG-YIELD-JELLY-001",
@@ -203,6 +212,124 @@
         }
       ],
       "limits": "Existing numeric-tested Web module, native not validated"
+    },
+    {
+      "id": "FMV-HERO-CONTINUITY-001",
+      "intents": [
+        "identity-continuity",
+        "causal-reveal",
+        "detail-navigation",
+        "shared-element",
+        "return-to-origin"
+      ],
+      "mechanisms": [
+        "shared-proxy",
+        "rect-interpolation",
+        "baseline-interpolation",
+        "live-anchors",
+        "multi-track",
+        "retarget",
+        "visual-ownership",
+        "handoff"
+      ],
+      "topologies": [
+        "free",
+        "overlay",
+        "vertical",
+        "horizontal",
+        "grid",
+        "tree"
+      ],
+      "invariants": [
+        "stable logical object/track ID",
+        "common coordinate system",
+        "one visual owner per track",
+        "source sampled before removal",
+        "true measured destination",
+        "exact endpoint and cleanup",
+        "interruptible visual state independent of business routing"
+      ],
+      "variables": [
+        "renderer/material",
+        "surface vs media vs text",
+        "arc/profile/timing",
+        "single vs grouped tracks",
+        "static vs live endpoints",
+        "layout and host route",
+        "focus/scroll policy"
+      ],
+      "source": "https://github.com/C666249/LunaxyMusic/blob/59a890016ade0348badd1784901f8753854cfede/app/src/main/java/com/xingyu/music/MainActivity.java",
+      "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+      "scenarios": [
+        {
+          "layout": "grid",
+          "use": "photo thumbnail to preview",
+          "rule": "preserve image identity and adapt crop/scale"
+        },
+        {
+          "layout": "overlay",
+          "use": "notification to message detail",
+          "rule": "surface and independent text tracks; fast independent body reveal"
+        },
+        {
+          "layout": "vertical",
+          "use": "account row to expanding metric",
+          "rule": "live anchors; two independent groups for simultaneous crossflight"
+        },
+        {
+          "layout": "free",
+          "use": "search word to title",
+          "rule": "baseline interpolation without artificial arc"
+        }
+      ],
+      "limits": "Three original cases and Lexi source reviewed; new Web adapter numerical and simulated lifecycle tests only; native and visual/device checks pending."
+    },
+    {
+      "id": "FMV-WEB-SEARCH-MORPH-001",
+      "intents": [
+        "search-entry",
+        "compact-toolbar",
+        "space-release"
+      ],
+      "mechanisms": [
+        "optional-sink",
+        "shared-proxy",
+        "horizontal-growth",
+        "retarget"
+      ],
+      "topologies": [
+        "horizontal",
+        "vertical",
+        "overlay"
+      ],
+      "invariants": [
+        "one input identity",
+        "real layout where space is released",
+        "reverse path",
+        "independent history and query state"
+      ],
+      "variables": [
+        "sink/grow/inline",
+        "timing",
+        "anchor",
+        "keyboard focus",
+        "history presence"
+      ],
+      "source": "https://github.com/C666249/PDV/blob/e614e56e72cc5ffb2fb26f4bcd35dd949385ad02/index.html",
+      "reference": "skills/fluid-motion-vault/references/motion/search-transfer.md",
+      "scenarios": [
+        {
+          "layout": "horizontal",
+          "use": "compact file toolbar",
+          "rule": "grow in place when space exists"
+        },
+        {
+          "layout": "vertical",
+          "use": "mobile asset browser",
+          "rule": "sink to new row, release actual height"
+        }
+      ],
+      "limits": "Original PDV adapter remains available; generic search geometry is not a pixel-identical recreation."
     }
   ]
 }
