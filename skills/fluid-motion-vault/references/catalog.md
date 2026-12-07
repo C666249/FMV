@@ -158,3 +158,7 @@ Fluid Motion Vault 现在分为两类：
 
 ## FMV-MATERIAL-ANDROID-GLASS-001 · Android 原生液态玻璃调控室
 [Material DNA / 完整原始源索引](motion/android-liquid-glass.md) · Lume 材质族 Android 13+ 原生适配 · 16 维参数、7 预设、宽范围探索。
+
+
+## FMV-INK-GROWTH-001 · 笔画生长与对象显形
+[双模式 Motion DNA](motion/ink-growth.md) · [原版案例](../../../design/web/cases/knowledge-map-v12.md) · [独立核心模块](../../../packages/web/fmv-ink-growth.mjs) · [可调实验室](https://c666249.github.io/study-hub/fmv/ink-growth/)；extracted-beta，原生未验收。
