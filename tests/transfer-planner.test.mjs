@@ -9,3 +9,12 @@ test('vertical and novel grid',()=>{const v=cascadePlan({count:3,open:true});ass
 test('sampled retarget and reduced motion',()=>{const p=cascadePlan({count:3,open:false,topology:'horizontal'});const h=extentAt(100,0,p.holdMs+120,p);assert.ok(h>0&&h<100);const n=cascadePlan({count:3,open:true,topology:'horizontal'});assert.equal(extentAt(h,100,0,n),h);assert.equal(extentAt(h,100,n.parentMs,n),100);const r=cascadePlan({count:1,open:true,reduced:true});assert.equal(r.totalMs,0);assert.equal(extentAt(0,100,0,r),100);assert.deepEqual(cascadePlan({count:0,open:false}).children,[])});
 test('normalized slots and bad geometry',()=>{for(const n of [2,4,5,9]){const s=weightedSlots(360,Array.from({length:n},(_,i)=>i===1?1.3:.9),3);assert.ok(Math.abs(s.at(-1).x+s.at(-1).width-360)<1e-9);assert.ok(s[1].width>s[0].width)}assert.throws(()=>weightedSlots(2,[1,1],4));assert.throws(()=>cascadePlan({count:-1,open:true}))});
 test('recipe evidence',()=>{const ids=new Set;for(const r of recipes){assert.ok(!ids.has(r.id));ids.add(r.id);assert.ok(r.invariants.length&&r.variables.length&&r.scenarios.length>=2&&r.source&&r.reference&&r.limits)}});
+
+test('all primary catalog assets explicitly registered for dual-use review',()=>{
+ const registry=JSON.parse(readFileSync(new URL('../catalog/components.json',import.meta.url),'utf8')).assets;
+ const inventory=JSON.parse(readFileSync(new URL('../catalog/dual-use-inventory.json',import.meta.url),'utf8')).assets;
+ const map=new Map(inventory.map(x=>[x.id,x]));
+ assert.equal(map.size,inventory.length);
+ for(const entry of registry){const record=map.get(entry.id);assert.ok(record?.directReuse?.status&&record?.transferReuse?.status,'Missing dual-use review: '+entry.id);}
+ for(const recipe of recipes){assert.ok(map.has(recipe.id));readFileSync(new URL('../'+recipe.reference,import.meta.url),'utf8');}
+});
