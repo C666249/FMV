@@ -83,3 +83,9 @@
 - 添加 Lunaxy V133 衍生的 Android View 组件与纯逻辑 / Web 适配；保留原版数值。
 - 添加可搜索主页、手势/翻转交互 Demo、测试与 GitHub CI。
 - 明确源码状态为 extracted-beta，尚未声明经过目标 Android 真机验收。
+
+
+## 2026-12-07 · Principle transfer workflow
+- 默认原理迁移，明确复刻才 Exact；新增机制检索与可执行级联、权重几何规划。
+- 复核 Study Hub 横向幕布、非模态搜索、四槽科目 Tab，保留原版参数与现有 Stable。
+- 增加六组数值/规则回归测试；未做原生或完整真机验证。
