@@ -170,3 +170,7 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 
 ## FMV-MATERIAL-ANDROID-GLASS-001 · 用户认可的 Android 原生液态玻璃
 “Lunaxy 液态玻璃”“手机液态玻璃调控室”“透明折射 / 雾化亚克力”在 Android 13+ 优先读取 [真实源码 Material DNA](references/motion/android-liquid-glass.md)；父 ID FMV-MATERIAL-LUME-GLASS-001 仍负责跨端来源。直接使用 NativeLiquidGlassDrawable + NativeBackdropFrame + NativeGlassStudio；16 参数、7 原始预设，扩展范围与原始默认分离。必须先采样真实背景再雾化、再折射，前景不模糊；禁止用渐变或普通 blur 冒充。原始案例快照和通用移植分开，扩展范围尚待真机验证。
+
+
+## P0 · 原理迁移优先（FMV-TRANSFER-WORKFLOW-001）
+新开发默认 Transfer，不因已有相似组件而机械复制。先读 [全库迁移工作流](../../design/shared/transfer-workflow.md) 与 [机制索引](../../catalog/transfer-recipes.json)，分析对象、空间拓扑、真实布局、时序、业务约束，选用或组合 DNA 并适配参数。明确要求复刻才使用 Exact 原始参数。父子动画必须检查裁剪轴、实际可见顺序；横排共享裁剪带先逆序退场再缩高度。使用 [数值规划器](../../packages/core/transfer-planner.mjs) 辅助，不把规划或数值测试冒充真机验证。新旧资产的双模式证据遵守原契约；缺口先回源，未核验不得标 verified。
