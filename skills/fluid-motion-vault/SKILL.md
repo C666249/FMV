@@ -174,3 +174,7 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 
 ## P0 · 原理迁移优先（FMV-TRANSFER-WORKFLOW-001）
 新开发默认 Transfer，不因已有相似组件而机械复制。先读 [全库迁移工作流](../../design/shared/transfer-workflow.md) 与 [机制索引](../../catalog/transfer-recipes.json)，分析对象、空间拓扑、真实布局、时序、业务约束，选用或组合 DNA 并适配参数。明确要求复刻才使用 Exact 原始参数。父子动画必须检查裁剪轴、实际可见顺序；横排共享裁剪带先逆序退场再缩高度。使用 [数值规划器](../../packages/core/transfer-planner.mjs) 辅助，不把规划或数值测试冒充真机验证。新旧资产的双模式证据遵守原契约；缺口先回源，未核验不得标 verified。
+
+
+## P0 高频原理资产
+共享元素优先阅读 [共享元素通用核心研究](references/motion/shared-element-core.md)，原版三案例与 Lexi 文字基线独立保留。通用 Web adapter 按 ID/几何/所有权/时间轴/材质/落位组织，可独立使用 surface、media、text、多轨或动态锚点。搜索读 [组合指南](references/motion/search-transfer.md)：入口下沉可省略、历史独立实测生长和逆序回收、文字交接可选；不照抄原始业务形态。实验室 examples/hero-transfer/index.html；新通用模块未经真机视觉验收，不覆盖原版。
