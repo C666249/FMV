@@ -178,3 +178,7 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 
 ## P0 高频原理资产
 共享元素优先阅读 [共享元素通用核心研究](references/motion/shared-element-core.md)，原版三案例与 Lexi 文字基线独立保留。通用 Web adapter 按 ID/几何/所有权/时间轴/材质/落位组织，可独立使用 surface、media、text、多轨或动态锚点。搜索读 [组合指南](references/motion/search-transfer.md)：入口下沉可省略、历史独立实测生长和逆序回收、文字交接可选；不照抄原始业务形态。实验室 examples/hero-transfer/index.html；新通用模块未经真机视觉验收，不覆盖原版。
+
+
+## P0 · 连续生成式动效设计体系（全资产默认）
+先读 [FMV-CONTINUOUS-MOTION-001](../../design/shared/continuous-motion-contract.md)，根据任务意图确定真正发生变化的对象与因果，选择笔画、生长、连续、物理、传递、材质六种运动语言；复用的是规律而非模板。知图的因果生长是核心范例：来源、传播前沿、目标显形和实测布局让位协同。只动画有语义的最小作用域，状态反馈即时，内容不等待指示器，真实笔画沿路径长度绘制，反向从当前可见状态开始；不强制 Hero、下沉或回弹。明确原版参数优先。使用 `packages/core/continuous-motion.mjs` 的独立数值工具或已成熟的资产；按规范验证无闪烁、准确终态、可中断、可访问性与真机性能。新收录必须补 Motion Brief、两种迁移场景与不适用反例。
