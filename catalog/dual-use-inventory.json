@@ -1,6 +1,6 @@
 {
   "policy": "design/shared/dual-use-contract.md",
-  "notes": "每项既有资产待实际源码复核，不等同已完成；本次新案例有双模式记录。",
+  "notes": "原有待复核项保持 pending；首批三个 Study Hub Web 适配已回源分析，不等同完整原版复刻或真机验证。",
   "assets": [
     {
       "id": "FMV-DRAG-REORDER-001",
@@ -51,13 +51,23 @@
     {
       "id": "FMV-DISCLOSURE-CASCADE-001",
       "directReuse": {
-        "status": "documented-no-executable-or-unreviewed",
+        "status": "original-reference-and-fixed-web-adaptation",
         "code": [],
-        "reference": "skills/fluid-motion-vault/references/motion/disclosure-cascade.md"
+        "reference": "skills/fluid-motion-vault/references/motion/disclosure-cascade.md",
+        "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
+        "limitations": "固定 Web 案例可查，原版源码/独立组件及逐帧复刻尚未重新验收；不得标 verified"
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
-        "reference": "skills/fluid-motion-vault/references/motion/disclosure-cascade.md"
+        "status": "source-reviewed-web-adaptation",
+        "reference": "design/web/cases/study-hub-transfer-20261207.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "vertical checklist",
+          "horizontal action row",
+          "grid shortcuts"
+        ],
+        "native": "not validated",
+        "validation": "source review; pure planner tests, not device UI tests"
       }
     },
     {
@@ -678,13 +688,23 @@
     {
       "id": "FMV-SEARCH-GROW-CASCADE-001",
       "directReuse": {
-        "status": "documented-no-executable-or-unreviewed",
+        "status": "original-reference-and-fixed-web-adaptation",
         "code": [],
-        "reference": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md"
+        "reference": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md",
+        "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
+        "limitations": "固定 Web 案例可查，原版源码/独立组件及逐帧复刻尚未重新验收；不得标 verified"
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
-        "reference": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md"
+        "status": "source-reviewed-web-adaptation",
+        "reference": "design/web/cases/study-hub-transfer-20261207.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "modal dictionary search",
+          "nonmodal anchored search history",
+          "command palette"
+        ],
+        "native": "not validated",
+        "validation": "source review; pure planner tests, not device UI tests"
       }
     },
     {
@@ -750,13 +770,23 @@
     {
       "id": "FMV-TAG-YIELD-JELLY-001",
       "directReuse": {
-        "status": "documented-no-executable-or-unreviewed",
+        "status": "original-reference-and-fixed-web-adaptation",
         "code": [],
-        "reference": "skills/fluid-motion-vault/references/motion/tag-yield-jelly.md"
+        "reference": "skills/fluid-motion-vault/references/motion/tag-yield-jelly.md",
+        "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
+        "limitations": "固定 Web 案例可查，原版源码/独立组件及逐帧复刻尚未重新验收；不得标 verified"
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
-        "reference": "skills/fluid-motion-vault/references/motion/tag-yield-jelly.md"
+        "status": "source-reviewed-web-adaptation",
+        "reference": "design/web/cases/study-hub-transfer-20261207.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "four-slot subject navigation",
+          "filter chips",
+          "desktop section selector"
+        ],
+        "native": "not validated",
+        "validation": "source review; pure planner tests, not device UI tests"
       }
     },
     {
