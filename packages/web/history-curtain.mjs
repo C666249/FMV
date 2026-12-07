@@ -12,7 +12,7 @@ export function mountHistoryCurtain(shell,{inner=shell.firstElementChild,items=(
   goal=open;shell.style.height=height+'px';shell.inert=!open;shell.setAttribute('aria-hidden',String(!open));onState(open);
   const target=open?inner.getBoundingClientRect().height:0;
   const plan=historyPlan(rows.length,open,{reduced:reduced()||!shell.animate});
-  if(!plan.parentMs||!target&&open){shell.style.height=open?'auto':'0px';return Promise.resolve('landed')}
+  if(!plan.parentMs||!target&&open){shell.style.height=open&&rows.length&&target?'auto':'0px';return Promise.resolve('landed')}
   const ease=open?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)';
   const frames=open?[{height:height+'px'},{height:target+'px'}]:[{height:height+'px',offset:0},{height:height+'px',offset:plan.holdMs/plan.parentMs,easing:ease},{height:'0px',offset:1}];
   const animations=[shell.animate(frames,{duration:plan.parentMs,easing:open?ease:'linear',fill:'forwards'})];
