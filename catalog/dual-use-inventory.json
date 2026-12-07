@@ -831,5 +831,253 @@
         "native": "not validated"
       }
     }
-  ]
+  ],
+  "relatedCatalogs": {
+    "catalog/page-patterns.json": [
+      {
+        "id": "PAGE-DASHBOARD-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "design/page-patterns.md"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/page-patterns.md"
+        }
+      },
+      {
+        "id": "PAGE-LIBRARY-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "design/page-patterns.md"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/page-patterns.md"
+        }
+      },
+      {
+        "id": "PAGE-AGENT-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "design/page-patterns.md"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/page-patterns.md"
+        }
+      },
+      {
+        "id": "PAGE-SETTINGS-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "design/page-patterns.md"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/page-patterns.md"
+        }
+      },
+      {
+        "id": "PAGE-MEDIA-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "design/page-patterns.md"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/page-patterns.md"
+        }
+      },
+      {
+        "id": "PAGE-OVERLAY-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "design/page-patterns.md"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/page-patterns.md"
+        }
+      }
+    ],
+    "catalog/web-patterns.json": [
+      {
+        "id": "FMV-WEB-PRESS-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/clean-press.css"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-FOCUS-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/clean-press.css"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-RIPPLE-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": null
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-MAP-RIPPLE-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": null
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-CELL-LIFT-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": null
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-GAUGE-SLOSH-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/fmv-chicago-motion.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-GUIDE-GROW-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/fmv-chicago-motion.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-REVEAL-ONCE-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/fmv-chicago-motion.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/web/navigation-viewport-contract.md"
+        }
+      },
+      {
+        "id": "FMV-WEB-COUNT-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/fmv-chicago-motion.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-VIZ-REFLOW-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/responsive-viz.css"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": null
+        }
+      },
+      {
+        "id": "FMV-WEB-BACK-STACK-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/app-shell.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/web/navigation-viewport-contract.md"
+        }
+      },
+      {
+        "id": "FMV-WEB-ADAPTIVE-SIDEBAR-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": null
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "design/web/navigation-viewport-contract.md"
+        }
+      },
+      {
+        "id": "FMV-WEB-SEARCH-MORPH-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/search-morph.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "skills/fluid-motion-vault/references/motion/web-search-morph.md"
+        }
+      },
+      {
+        "id": "FMV-WEB-SHARED-FLIGHT-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/fmv-crossflight.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "skills/fluid-motion-vault/references/motion/web-crossflight.md"
+        }
+      },
+      {
+        "id": "FMV-WEB-CROSSFLIGHT-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "packages/web/fmv-crossflight.mjs"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "skills/fluid-motion-vault/references/motion/web-crossflight.md"
+        }
+      },
+      {
+        "id": "FMV-WEB-LIQUID-COLUMN-001",
+        "directReuse": {
+          "status": "needs-review",
+          "reference": "examples/checkin-panel-motion/index.html"
+        },
+        "transferReuse": {
+          "status": "needs-source-based-review",
+          "reference": "skills/fluid-motion-vault/references/motion/web-crossflight.md"
+        }
+      }
+    ]
+  }
 }
