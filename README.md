@@ -138,3 +138,8 @@
 
 ## Lunaxy V140 Lab 4 · 原生液态玻璃（用户认可案例）
 **FMV-MATERIAL-ANDROID-GLASS-001**：Lume 材质族 Android View 分支，[真实源码归档](packages/android/reference/lunaxy-v140-lab4/README.md)、[16 参数 / 7 预设](packages/android/reference/lunaxy-v140-lab4/parameters.json)、[通用 Java 组件](packages/android/src/main/java/dev/personalapp/forge/glass/)、[调用与验收规则](skills/fluid-motion-vault/references/motion/android-liquid-glass.md)。扩大可调范围，原版默认和预设不变；通用版待真机回归。没有修改 Lunaxy 或其他 Stable。
+
+
+## FMV 双模式资产契约与笔画生长
+[全库 P0 双模式规范](design/shared/dual-use-contract.md) · [历史补齐清单](catalog/dual-use-inventory.json) · [FMV-INK-GROWTH-001 技术分析](skills/fluid-motion-vault/references/motion/ink-growth.md) · [可调参数实验室（在线）](https://c666249.github.io/study-hub/fmv/ink-growth/) · [知图案例](https://c666249.github.io/study-hub/mindmap/)。
+新资产必须同时提供直接复用与可迁移原理；旧资产按真实源码逐项补齐，不把目录标注当作验证完成。原生平台未验收不标 verified。
