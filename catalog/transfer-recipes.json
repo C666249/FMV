@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "scope": "Curated mechanism-based starting points, not exhaustive; source review and platform validation remain required.",
+  "recipes": [
+    {
+      "id": "FMV-DISCLOSURE-CASCADE-001",
+      "intents": [
+        "hierarchy",
+        "progressive-disclosure",
+        "ordered-reveal",
+        "space-release"
+      ],
+      "mechanisms": [
+        "measured-layout",
+        "stagger",
+        "reverse-order",
+        "retarget"
+      ],
+      "topologies": [
+        "vertical",
+        "horizontal",
+        "grid",
+        "tree"
+      ],
+      "invariants": [
+        "real measured parent extent",
+        "stable child identity",
+        "ordered visible release and reverse recall",
+        "interrupt from presentation state",
+        "bounded total stagger"
+      ],
+      "variables": [
+        "axis",
+        "visual ordering",
+        "clip strategy",
+        "duration",
+        "child transform",
+        "material"
+      ],
+      "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
+      "reference": "design/web/cases/study-hub-transfer-20261207.md",
+      "scenarios": [
+        {
+          "layout": "vertical",
+          "use": "nested settings",
+          "rule": "parallel parent height and child stagger if visible"
+        },
+        {
+          "layout": "horizontal",
+          "use": "three actions under a card",
+          "rule": "hold height until reverse child cascade completes"
+        },
+        {
+          "layout": "grid",
+          "use": "filter tiles",
+          "rule": "use measured rows and protect still-visible tiles from clipping"
+        }
+      ],
+      "limits": "Nexa original archived as specification; Study Hub web case source inspected; no native or full visual verification"
+    },
+    {
+      "id": "FMV-SEARCH-GROW-CASCADE-001",
+      "intents": [
+        "search-history",
+        "progressive-disclosure",
+        "focus-preservation"
+      ],
+      "mechanisms": [
+        "measured-layout",
+        "stagger",
+        "layered-back",
+        "anchored-overlay"
+      ],
+      "topologies": [
+        "vertical",
+        "overlay"
+      ],
+      "invariants": [
+        "single logical input",
+        "history size follows actual content",
+        "ordered entries and reverse recall",
+        "back resolves transient layer first"
+      ],
+      "variables": [
+        "modal vs nonmodal",
+        "entry direction",
+        "keyboard timing",
+        "shared-word handoff",
+        "history limit"
+      ],
+      "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
+      "reference": "design/web/cases/study-hub-transfer-20261207.md",
+      "scenarios": [
+        {
+          "layout": "overlay",
+          "use": "dictionary dedicated search",
+          "rule": "right entry + scrim + two-level Back + optional text bridge"
+        },
+        {
+          "layout": "vertical",
+          "use": "inline library search",
+          "rule": "input stays put, anchored history only, no scrim or focus trap"
+        }
+      ],
+      "limits": "Source-inspected adaptation; no mobile keyboard regression certification; original Lexi full choreography remains unchanged"
+    },
+    {
+      "id": "FMV-TAG-YIELD-JELLY-001",
+      "intents": [
+        "selection",
+        "continuity",
+        "space-release"
+      ],
+      "mechanisms": [
+        "shared-indicator",
+        "real-neighbor-yield",
+        "retarget",
+        "content-handoff"
+      ],
+      "topologies": [
+        "horizontal",
+        "vertical"
+      ],
+      "invariants": [
+        "one indicator",
+        "real adjacent item reallocation",
+        "stable item identity",
+        "current geometry retarget",
+        "selection state immediately changes"
+      ],
+      "variables": [
+        "slot count",
+        "axis",
+        "width weights",
+        "stretch cap",
+        "scroll strategy",
+        "content timing"
+      ],
+      "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
+      "reference": "design/web/cases/study-hub-transfer-20261207.md",
+      "scenarios": [
+        {
+          "layout": "horizontal",
+          "use": "many subject categories",
+          "rule": "four slots per viewport with native scroll and measured indicator"
+        },
+        {
+          "layout": "horizontal",
+          "use": "compact filter chips",
+          "rule": "normalize weights within available width; do not stretch across whole rail"
+        },
+        {
+          "layout": "vertical",
+          "use": "desktop section selector",
+          "rule": "use actual height allocation only if it helps; otherwise choose simple indicator instead"
+        }
+      ],
+      "limits": "Original Lexi spec and actual Study Hub four-slot adaptation reviewed; vertical proposed only"
+    },
+    {
+      "id": "FMV-INK-GROWTH-001",
+      "intents": [
+        "causal-reveal",
+        "continuity",
+        "hierarchy"
+      ],
+      "mechanisms": [
+        "path-prefix",
+        "measured-layout",
+        "stable-identity",
+        "retarget"
+      ],
+      "topologies": [
+        "tree",
+        "free",
+        "overlay"
+      ],
+      "invariants": [
+        "visible path precedes target reveal",
+        "real target geometry",
+        "coherent layout and line anchors",
+        "reverse recall"
+      ],
+      "variables": [
+        "path shape",
+        "target shape",
+        "timing",
+        "stroke width",
+        "layout solver"
+      ],
+      "source": "https://github.com/C666249/study-hub/blob/8d70e51cbfd66378d98c23fc7a1b38c33019e5e5/management/chapter-03/v12/index.html",
+      "reference": "skills/fluid-motion-vault/references/motion/ink-growth.md",
+      "scenarios": [
+        {
+          "layout": "tree",
+          "use": "knowledge map",
+          "rule": "connect source and target, measure subtree"
+        },
+        {
+          "layout": "overlay",
+          "use": "button grows a panel",
+          "rule": "stroke or edge leads into actual panel geometry"
+        }
+      ],
+      "limits": "Existing numeric-tested Web module, native not validated"
+    }
+  ]
+}
