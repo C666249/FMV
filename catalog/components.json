@@ -847,7 +847,9 @@
       "en": "Mini Player Shared Surface Landing",
       "origin": "Lunaxy Music Android Lab 10 (59a8900)",
       "family": "motion",
-      "platforms": ["Android View"],
+      "platforms": [
+        "Android View"
+      ],
       "level": "documented",
       "motion": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md",
       "upstream": "FMV-HERO-CONTINUITY-001",
@@ -860,7 +862,9 @@
       "en": "Playlist Card to Detail Shared Hero",
       "origin": "Lunaxy Music Android Lab 10 (59a8900)",
       "family": "motion",
-      "platforms": ["Android View"],
+      "platforms": [
+        "Android View"
+      ],
       "level": "documented",
       "motion": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md",
       "upstream": "FMV-HERO-CONTINUITY-001",
@@ -1035,6 +1039,42 @@
       ],
       "parent": "FMV-MATERIAL-LUME-GLASS-001",
       "keywords": "Lunaxy 液态玻璃调控室 手机 Android 原生液态玻璃 真实折射 厚度 折射率 薄白边 雾化 亚克力 磨砂 RGB 色散 AGSL RenderNode 16参数 7预设"
+    },
+    {
+      "id": "FMV-INK-GROWTH-001",
+      "name": "笔画生长与对象显形",
+      "en": "Ink-to-object Growth",
+      "origin": "知图管理学 V12 / V10 motion",
+      "family": "motion",
+      "platforms": [
+        "Web",
+        "Native porting guide"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/ink-growth.md",
+      "code": [
+        "packages/web/fmv-ink-growth.mjs"
+      ],
+      "demo": "examples/ink-growth/index.html",
+      "case": "design/web/cases/knowledge-map-v12.md",
+      "keywords": "笔画生长 连线生长 手绘曲线 SVG De Casteljau 自动避让 节点 容器 页面转场 逆序收纳 retarget",
+      "directReuse": {
+        "status": "source-and-demo",
+        "source": "https://github.com/C666249/study-hub/blob/8d70e51cbfd66378d98c23fc7a1b38c33019e5e5/management/chapter-03/v12/index.html",
+        "module": "packages/web/fmv-ink-growth.mjs",
+        "demo": "examples/ink-growth/index.html"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/ink-growth.md",
+        "scenarios": [
+          "node",
+          "container",
+          "shape",
+          "page"
+        ],
+        "native": "not validated"
+      }
     }
   ]
 }
