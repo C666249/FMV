@@ -19,3 +19,6 @@
  
 ## 验收及边界
 已做核心数学数值测试：零长度、终点、线先行、当前值反向连续、stagger 上限、终态。Demo 是通用模块演示，不等同完整原树的自动避让；原树独立适配器有静态布局模拟检查，真机流畅度、动态碰撞、各端可达性待实际测试。禁止标 verified 或夸大平台状态。与 FMV-MENU-BRANCH-001、FMV-DISCLOSURE-CASCADE-001、FMV-HERO-CONTINUITY-001 为组合关系，不替代已有模式。
+
+## 独立避让接口（补充）
+`layoutForest(root,{visible,gapX,gapY,noteGap})` 接受已测量的 {id,w,h,side?,note?,children} 树，递归求 span 并为子树和脚注预留真实高度；顶层左右分区，返回 Map<id, centeredRect>。`reflowRects(before,after,t)` 按稳定 ID 对中心点与尺寸插值，避免整体重新挂载。用同一 progress 更新连接线锚点、目标表面和旁边对象。数值测试覆盖初始/展开可见性、脚注居中、静态矩形不重叠、兄弟让位及零进度连续。不是通用图布局或运动中严格避碰求解器；后者需约束求解。
