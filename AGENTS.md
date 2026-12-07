@@ -2,6 +2,10 @@
 
 > 本文件应由 Codex、ChatGPT Work 和其他编码助手在开发用户 App 时首先读取。
 
+## P0 全局动效审美与运动设计能力
+
+**默认遵循 [FMV-CONTINUOUS-MOTION-001 连续生成式动效设计体系](design/shared/continuous-motion-contract.md)。** 用户核心要求：有过程、有生长感、连续感、物理感，适合时具有笔画感，而不是瞬发替换。每次设计先分析真实变化的对象、起点、因果、曲线、最小作用域与中断，选择 Ink / Growth / Continuity / Physics / Propagation / Material；业务状态立即正确、视觉轨道独立。知图连线生长→节点显形→布局让位是核心范例，Study Hub 勾号是局部笔画范例。不为用组件而强加动画；共享元素只有真实身份与体验收益才使用，勾号只画 path，稳定框和页面不得随局部状态重绘。明确用户参数与原版复刻优先；Reduced Motion、操作优先及真机证据不得省略。纯数值工具 `packages/core/continuous-motion.mjs`，已有组件仍保持独立。
+
 ## P0 全库双模式复用（直接复用 + 原理迁移）
 **默认迁移，明确复刻才按原版复制。** 每个新页面/App 先执行 [原理迁移工作流](design/shared/transfer-workflow.md)，从任务目的、对象身份、几何拓扑、时间关系、业务约束检索 [机制配方](catalog/transfer-recipes.json)，而不是只按组件名匹配。已有实现需与目标场景匹配才直接使用；不得因相似而机械照抄。
 任何组件、案例、材质、页面模式必须遵循 [FMV-DUAL-USE-001](design/shared/dual-use-contract.md)。直接复用必须固定来源、入口、默认参数、依赖和验证级别；迁移复用必须分析对象、几何、时序、布局、中断、可变形态、跨端及至少两个应用场景。不是看到相似效果就套原案例。历史待复核见 [补齐清单](catalog/dual-use-inventory.json)，未复核不得标已完成。
