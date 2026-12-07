@@ -14,6 +14,12 @@ metadata:
 使用本 Skill 时，不要只按“看起来很炫”来选动画，而要先判断：**哪个 UI 对象（Object）发生了什么状态变化（State Change），以及它在变化前后是否应该保持同一个对象身份（Object Identity）**。
 
 
+## P0 双模式收录与调用
+[FMV-DUAL-USE-001](../../design/shared/dual-use-contract.md) 适用于全部资产。先判定直接复刻还是迁移设计；A 保留实际代码/默认值/案例，B 保留核心技术与对象/状态/时序可变性，至少两个其他场景、跨端及验收。缺项须从真实源补充，不用虚构可执行实现。历史资产按 [清单](../../catalog/dual-use-inventory.json) 逐项复核。
+
+- 笔画生长、对象从线端长出、图形/容器/页面连续转场、节点避让 → [FMV-INK-GROWTH-001](references/motion/ink-growth.md)；先选择 A（原版知图 V12 或 module）/ B（通用 Motion DNA）；与级联和共享元素组合。
+
+
 ## P0 Web 迭代发布规则
 
 每次网站迭代、GitHub Pages 发布或动效对照，先读 [FMV-WEB-RELEASE-IMMUTABLE-001](../../design/web/release-version-contract.md)。默认先判断 Version（UI、布局、动效、功能或交互逻辑的迭代，独立版本 URL 并冻结历史快照）、Content（新增学习题目、文章、作品或词汇等，独立内容 ID 与档案，更新内容索引而非复制网站）、Live（明确需要实时同步的目录，使用单独可变入口）。具体情况具体分析，用户当次明确要求优先；不得把已交付历史版本链接转向最新版。 不为纯内容新增重复复制 HTML/CSS/JS；版本发布保留双窗口对照能力。
