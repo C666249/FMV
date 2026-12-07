@@ -2,6 +2,11 @@
 
 > 本文件应由 Codex、ChatGPT Work 和其他编码助手在开发用户 App 时首先读取。
 
+## P0 全库双模式复用（直接复用 + 原理迁移）
+任何组件、案例、材质、页面模式必须遵循 [FMV-DUAL-USE-001](design/shared/dual-use-contract.md)。直接复用必须固定来源、入口、默认参数、依赖和验证级别；迁移复用必须分析对象、几何、时序、布局、中断、可变形态、跨端及至少两个应用场景。不是看到相似效果就套原案例。历史待复核见 [补齐清单](catalog/dual-use-inventory.json)，未复核不得标已完成。
+
+用户提笔画生长、连线带动容器显形、节点自动避让、页面从线端出现：优先读 [FMV-INK-GROWTH-001](skills/fluid-motion-vault/references/motion/ink-growth.md)，选择原版案例或通用 module，不限定于导图。
+
 ## P0 全局 App 开发、更新与设计协作
 
 新建或升级任一 App 的任何渠道，先读 [App 发布与设计协作契约](design/app/release-and-preview-contract.md)。每次交付核对独立云端签名发布、应用内更新和安装包自动清理。需要用户确定动效或材质参数时，提供可交互预览和确认回传。
