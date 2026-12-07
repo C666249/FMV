@@ -151,3 +151,7 @@
 
 ## 高频动效核心 · Hero 与 Search
 [共享元素深度研究](skills/fluid-motion-vault/references/motion/shared-element-core.md) · [搜索组合指南](skills/fluid-motion-vault/references/motion/search-transfer.md) · [可运行实验室](examples/hero-transfer/index.html) · [测试](tests/hero-search-transfer.test.mjs)。运行仓库根目录 `python -m http.server 8000` 后打开 `/examples/hero-transfer/`。新 core 与 Web adapter 独立于业务；原版复刻路径保留，未经真机验收不称 verified。
+
+
+## FMV 核心审美 · 连续生成式动效
+[全库 P0 设计契约](design/shared/continuous-motion-contract.md) · [纯数值运动工具](packages/core/continuous-motion.mjs) · [回归测试](tests/continuous-motion.test.mjs)。笔画、生长、连续、物理、传递、材质六类基础运动语言；以知图因果生长与 Study Hub 勾号为核心范例。默认以语义、真实几何、过程、可中断和最小作用域推演新设计，而非机械套用组件。原版复刻与已确认参数保留。当前为代表性源码/档案归纳及数值验证，非全库真机认证。
