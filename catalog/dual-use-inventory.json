@@ -1,0 +1,835 @@
+{
+  "policy": "design/shared/dual-use-contract.md",
+  "notes": "每项既有资产待实际源码复核，不等同已完成；本次新案例有双模式记录。",
+  "assets": [
+    {
+      "id": "FMV-DRAG-REORDER-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/android/src/main/java/dev/personalapp/forge/LongPressReorderController.java",
+          "packages/web/reorder.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/drag-reorder.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/drag-reorder.md"
+      }
+    },
+    {
+      "id": "FMV-DRAG-YIELD-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/core/yield.mjs",
+          "packages/android/src/main/java/dev/personalapp/forge/NeighborYield.java"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/drag-yield.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/drag-yield.md"
+      }
+    },
+    {
+      "id": "FMV-CARD-FLIP-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/android/src/main/java/dev/personalapp/forge/DualFaceCardView.java",
+          "packages/web/flip-card.mjs",
+          "packages/web/flip-card.css"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/card-flip.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/card-flip.md"
+      }
+    },
+    {
+      "id": "FMV-DISCLOSURE-CASCADE-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/disclosure-cascade.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/disclosure-cascade.md"
+      }
+    },
+    {
+      "id": "FMV-NUM-COUNTER-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/counter.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/counter.md"
+      }
+    },
+    {
+      "id": "FMV-BG-PARTICLES-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/backgrounds/particles.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/backgrounds/particles.md"
+      }
+    },
+    {
+      "id": "APP-AGENT-PANEL-CANDIDATE",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/app-forge/references/backlog.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/app-forge/references/backlog.md"
+      }
+    },
+    {
+      "id": "APP-OVERLAY-TOOLKIT-CANDIDATE",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/app-forge/references/backlog.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/app-forge/references/backlog.md"
+      }
+    },
+    {
+      "id": "APP-LIGHT-SWEEP-CANDIDATE",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/app-forge/references/backlog.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/app-forge/references/backlog.md"
+      }
+    },
+    {
+      "id": "FMV-NAV-LEDGER-TAB-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/android/reference/flowledger-v2.1.14/ElasticSegmentBar.kt",
+          "packages/core/flowledger-motion.mjs",
+          "packages/web/flowledger-motion-demo.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-elastic-tab.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-elastic-tab.md"
+      }
+    },
+    {
+      "id": "FMV-TAB-GLASS-GEL-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/glassmatch-glass-gel-tab.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/glassmatch-glass-gel-tab.md"
+      }
+    },
+    {
+      "id": "FMV-GESTURE-LEDGER-SWIPE-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/android/reference/flowledger-v2.1.14/LedgerSwipeRow.kt",
+          "packages/core/flowledger-motion.mjs",
+          "packages/web/flowledger-motion-demo.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-rubber-swipe.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-rubber-swipe.md"
+      }
+    },
+    {
+      "id": "FMV-CARD-LEDGER-FLIGHT-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/android/reference/flowledger-v2.1.14/LedgerDeleteFlight.kt",
+          "packages/core/flowledger-motion.mjs",
+          "packages/web/flowledger-motion-demo.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-delete-flight.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-delete-flight.md"
+      }
+    },
+    {
+      "id": "FMV-LIST-LEDGER-REFLOW-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/android/reference/flowledger-v2.1.14/LedgerListReflow.kt",
+          "packages/core/flowledger-motion.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-list-reflow.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/ledger-list-reflow.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-002",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-003",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-004",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-005",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-006",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-007",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-GLASS-008",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-glass.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-NAV-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-NAV-002",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-NAV-003",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-NAV-004",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-NAV-005",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-NAV-006",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-navigation.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-SEARCH-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-SEARCH-002",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-SEARCH-003",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-SEARCH-004",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-search.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-COVER-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-COVER-002",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-COVER-003",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-COVER-004",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-COVER-005",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-COVER-006",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-COVER-007",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-cover-shelf.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-MOTION-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-MOTION-002",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-MOTION-003",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-MOTION-004",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-MOTION-005",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-MOTION-006",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-content.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-READER-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-reader.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-reader.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-READER-002",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-reader.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-reader.md"
+      }
+    },
+    {
+      "id": "FMV-WK8-READER-003",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-reader.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wenku8-reader.md"
+      }
+    },
+    {
+      "id": "FMV-STUDY-DECK-360-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/lexi-study-deck-360.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/lexi-study-deck-360.md"
+      }
+    },
+    {
+      "id": "FMV-CARD-SWAP-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/card-swap.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/card-swap.md"
+      }
+    },
+    {
+      "id": "FMV-MASK-SLIDE-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/lexi-meaning-mask.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/lexi-meaning-mask.md"
+      }
+    },
+    {
+      "id": "FMV-HERO-CONTINUITY-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md"
+      }
+    },
+    {
+      "id": "FMV-HERO-PLAYER-LANDING-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md"
+      }
+    },
+    {
+      "id": "FMV-HERO-PLAYLIST-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md"
+      }
+    },
+    {
+      "id": "FMV-SEARCH-GROW-CASCADE-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md"
+      }
+    },
+    {
+      "id": "FMV-SCOPE-GLASS-CASCADE-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/lexi-liquid-scope-picker.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/lexi-liquid-scope-picker.md"
+      }
+    },
+    {
+      "id": "FMV-ICON-SEMANTIC-FIRST-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/layout/icon-first-information-density.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/layout/icon-first-information-density.md"
+      }
+    },
+    {
+      "id": "FMV-RICHTEXT-COMPOSE-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/layout/compose-markdown-richtext.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/layout/compose-markdown-richtext.md"
+      }
+    },
+    {
+      "id": "FMV-MODE-RIPPLE-MASK-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/wordbook-ripple-mask.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/wordbook-ripple-mask.md"
+      }
+    },
+    {
+      "id": "FMV-GLASS-ORIGIN-SHEET-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/glass-origin-sheet.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/glass-origin-sheet.md"
+      }
+    },
+    {
+      "id": "FMV-TAG-YIELD-JELLY-001",
+      "directReuse": {
+        "status": "documented-no-executable-or-unreviewed",
+        "code": [],
+        "reference": "skills/fluid-motion-vault/references/motion/tag-yield-jelly.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/tag-yield-jelly.md"
+      }
+    },
+    {
+      "id": "FMV-WEB-SEARCH-MORPH-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/web/search-morph.mjs",
+          "examples/search-morph/index.html"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/web-search-morph.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/web-search-morph.md"
+      }
+    },
+    {
+      "id": "FMV-MATERIAL-LUME-GLASS-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "docs/materials/lume-glass/v1/liquid-glass.mjs",
+          "docs/materials/lume-glass/v1/shaders.mjs",
+          "docs/materials/lume-glass/v1/geometry.mjs",
+          "docs/materials/lume-glass/v1/index.html"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/lume-liquid-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/lume-liquid-glass.md"
+      }
+    },
+    {
+      "id": "FMV-MATERIAL-ANDROID-GLASS-001",
+      "directReuse": {
+        "status": "existing-source-needs-review",
+        "code": [
+          "packages/android/src/main/java/dev/personalapp/forge/glass/NativeLiquidGlassDrawable.java",
+          "packages/android/src/main/java/dev/personalapp/forge/glass/NativeBackdropFrame.java",
+          "packages/android/src/main/java/dev/personalapp/forge/glass/NativeGlassStudio.java",
+          "packages/android/src/main/java/dev/personalapp/forge/glass/NativeGlassDemoActivity.java",
+          "packages/android/reference/lunaxy-v140-lab4/parameters.json",
+          "packages/android/reference/lunaxy-v140-lab4/upstream/ui/LabLiquidGlassDrawable.java",
+          "packages/android/reference/lunaxy-v140-lab4/upstream/MainActivity-glass-excerpts.java.txt"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/android-liquid-glass.md"
+      },
+      "transferReuse": {
+        "status": "needs-source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/android-liquid-glass.md"
+      }
+    },
+    {
+      "id": "FMV-INK-GROWTH-001",
+      "directReuse": {
+        "status": "source-and-demo",
+        "source": "https://github.com/C666249/study-hub/blob/8d70e51cbfd66378d98c23fc7a1b38c33019e5e5/management/chapter-03/v12/index.html",
+        "module": "packages/web/fmv-ink-growth.mjs",
+        "demo": "examples/ink-growth/index.html"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/ink-growth.md",
+        "scenarios": [
+          "node",
+          "container",
+          "shape",
+          "page"
+        ],
+        "native": "not validated"
+      }
+    }
+  ]
+}
