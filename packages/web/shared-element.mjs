@@ -7,13 +7,14 @@ export function measureElement(el,{radius=0,baseline,fontSize}={}){
 }
 export function createHeroController({raf=requestAnimationFrame,caf=cancelAnimationFrame,reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,now=()=>performance.now()}={}){
  let jobs=new Map(),frameId=0,disposed=false;
- const restore=job=>{for(const [el,v] of job.hidden){el.style.visibility=v}job.hidden.clear()};
- const hide=(job,el)=>{if(el&&!job.hidden.has(el)){job.hidden.set(el,el.style.visibility);el.style.visibility='hidden'}};
+ const owners=new Map();
+ const restore=job=>{for(const [el,v] of job.hidden){if(owners.get(el)===job){el.style.visibility=v;owners.delete(el)}}job.hidden.clear()};
+ const hide=(job,el)=>{if(!el)return;if(owners.has(el)&&owners.get(el)!==job)throw Error('shared endpoint is owned by another group');if(!job.hidden.has(el)){job.hidden.set(el,el.style.visibility);owners.set(el,job);el.style.visibility='hidden'}};
  const finish=(job,status)=>{
   if(jobs.get(job.id)!==job)return;
   jobs.delete(job.id);restore(job);
   for(const t of job.tracks){try{t.proxy.destroy()}catch{}}
-  try{job.done?.(status)}catch(e){console.error(e)}
+  if(status!=='superseded'){try{job.done?.(status)}catch(e){console.error(e)}}
  };
  function schedule(){if(!frameId&&jobs.size&&!disposed)frameId=raf(tick)}
  function tick(time){
@@ -42,10 +43,10 @@ export function createHeroController({raf=requestAnimationFrame,caf=cancelAnimat
  }
  function start({id,tracks,ms=620,curve='damped',done}){
   if(disposed)throw Error('controller disposed');
-  if(!id||!tracks.length||new Set(tracks.map(t=>t.id)).size!==tracks.length)throw Error('unique group/track IDs required');
+  if(!id||!Number.isFinite(ms)||ms<0||!tracks.length||new Set(tracks.map(t=>t.id)).size!==tracks.length)throw Error('unique group/track IDs required');
   const old=jobs.get(id),saved=new Map(old?.tracks.map(t=>[t.id,t.current])||[]);
   // Keep sampled pose across same-ID retarget. A host must not reuse a track ID for a different object.
-  if(old)finish(old,'superseded');
+  if(old)finish(old,'superseded'); // same task: do not commit obsolete route via old done
   if(reduced()){done?.('reduced');return false}
   const job={id,tracks:[],hidden:new Map(),ms:Math.max(0,ms),curve,done,start:now(),landing:false};
   jobs.set(id,job);
