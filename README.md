@@ -143,3 +143,7 @@
 ## FMV 双模式资产契约与笔画生长
 [全库 P0 双模式规范](design/shared/dual-use-contract.md) · [历史补齐清单](catalog/dual-use-inventory.json) · [FMV-INK-GROWTH-001 技术分析](skills/fluid-motion-vault/references/motion/ink-growth.md) · [可调参数实验室（在线）](https://c666249.github.io/study-hub/fmv/ink-growth/) · [知图案例](https://c666249.github.io/study-hub/mindmap/)。
 新资产必须同时提供直接复用与可迁移原理；旧资产按真实源码逐项补齐，不把目录标注当作验证完成。原生平台未验收不标 verified。
+
+
+## 原理迁移工作流 · 2026-12-07
+[全库默认开发流程](design/shared/transfer-workflow.md) · [机制索引](catalog/transfer-recipes.json) · [可执行规划器](packages/core/transfer-planner.mjs) · [Study Hub 三个真实适配复盘](design/web/cases/study-hub-transfer-20261207.md)。默认根据交互目的、对象和拓扑推演，不机械套组件；用户明确要求复刻时保留原版。首批机制索引覆盖级联、搜索、让位与笔画生长。其余资产仍需逐项复核；仅源码/数值测试不代表跨端视觉验收。
