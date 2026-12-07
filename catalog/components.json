@@ -852,12 +852,36 @@
       "platforms": [
         "Android View",
         "Web porting guide",
-        "Compose porting guide"
+        "Compose porting guide",
+        "Core",
+        "Web"
       ],
-      "level": "documented",
+      "level": "extracted-beta",
       "motion": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md",
-      "code": [],
-      "keywords": "Hero 共享元素转场 按项目调用 连续对象 页面过渡 相同对象 视觉身份 搜索词输入到词条 书本封面 Lunaxy 迷你播放器 播放详情 歌单详情 WorkBuddy 签到 数据飞行 shared element morph rect flight"
+      "code": [
+        "packages/core/shared-element.mjs",
+        "packages/web/shared-element.mjs"
+      ],
+      "keywords": "Hero 共享元素转场 按项目调用 连续对象 页面过渡 相同对象 视觉身份 搜索词输入到词条 书本封面 Lunaxy 迷你播放器 播放详情 歌单详情 WorkBuddy 签到 数据飞行 shared element morph rect flight",
+      "directReuse": {
+        "status": "source-reviewed-original-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
+      },
+      "transferReuse": {
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "surface morph",
+          "media identity",
+          "baseline text",
+          "moving anchor multi-track"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
+      },
+      "demo": "examples/hero-transfer/index.html"
     },
     {
       "id": "FMV-HERO-PLAYER-LANDING-001",
@@ -872,7 +896,25 @@
       "motion": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md",
       "upstream": "FMV-HERO-CONTINUITY-001",
       "code": [],
-      "keywords": "共享元素转场 Lunaxy 迷你播放器 迷你播放 播放条 播放详情 转场框 框材质可换 双向展开收回 完整缩到原位 减速落位 mini player now playing"
+      "keywords": "共享元素转场 Lunaxy 迷你播放器 迷你播放 播放条 播放详情 转场框 框材质可换 双向展开收回 完整缩到原位 减速落位 mini player now playing",
+      "directReuse": {
+        "status": "source-reviewed-original-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
+      },
+      "transferReuse": {
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "surface morph",
+          "media identity",
+          "baseline text",
+          "moving anchor multi-track"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
+      }
     },
     {
       "id": "FMV-HERO-PLAYLIST-001",
@@ -887,7 +929,25 @@
       "motion": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md",
       "upstream": "FMV-HERO-CONTINUITY-001",
       "code": [],
-      "keywords": "共享元素转场 Lunaxy 歌单到歌单详情 歌单封面飞入 卡片 标题 副标题 原行 滚动位置 双向 playlist card hero"
+      "keywords": "共享元素转场 Lunaxy 歌单到歌单详情 歌单封面飞入 卡片 标题 副标题 原行 滚动位置 双向 playlist card hero",
+      "directReuse": {
+        "status": "source-reviewed-original-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
+      },
+      "transferReuse": {
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "surface morph",
+          "media identity",
+          "baseline text",
+          "moving anchor multi-track"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
+      }
     },
     {
       "id": "FMV-SEARCH-GROW-CASCADE-001",
@@ -897,30 +957,36 @@
       "family": "motion",
       "platforms": [
         "Android View",
-        "Web porting guide"
+        "Web porting guide",
+        "Web",
+        "Core"
       ],
-      "level": "documented",
+      "level": "extracted-beta",
       "motion": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md",
-      "code": [],
+      "code": [
+        "packages/core/search-transfer.mjs",
+        "packages/web/history-curtain.mjs"
+      ],
       "keywords": "FMV-SEARCH-GROW-CASCADE-001 搜索框 右侧入场 从右向左滑入 搜索幕布生长 父容器真实高度 历史条目顺序出现 级项逐联 逐条展开 倒序收起 两级Back 搜索词共享元素 Wenku8 Nexa Lexi 搜索动画",
       "directReuse": {
-        "status": "original-reference-and-fixed-web-adaptation",
+        "status": "source-reviewed-original-reference",
         "reference": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md",
         "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
-        "limitations": "固定 Web 案例可查，原版源码/独立组件及逐帧复刻尚未重新验收；不得标 verified"
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
       },
       "transferReuse": {
-        "status": "source-reviewed-web-adaptation",
-        "reference": "design/web/cases/study-hub-transfer-20261207.md",
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/search-transfer.md",
         "recipe": "catalog/transfer-recipes.json",
         "scenarios": [
-          "modal dictionary search",
-          "nonmodal anchored search history",
-          "command palette"
+          "optional sink/grow/inline",
+          "nonmodal history",
+          "reverse measured curtain"
         ],
         "native": "not validated",
-        "validation": "source review; pure planner tests, not device UI tests"
-      }
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
+      },
+      "demo": "examples/hero-transfer/index.html"
     },
     {
       "id": "FMV-SCOPE-GLASS-CASCADE-001",
@@ -1045,7 +1111,24 @@
         "packages/web/search-morph.mjs",
         "examples/search-morph/index.html"
       ],
-      "keywords": "PDV 搜索生长 搜索下沉 下沉搜索 放大镜下沉 逆序收纳"
+      "keywords": "PDV 搜索生长 搜索下沉 下沉搜索 放大镜下沉 逆序收纳",
+      "directReuse": {
+        "status": "source-reviewed-original-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/web-search-morph.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
+      },
+      "transferReuse": {
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/search-transfer.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "optional sink/grow/inline",
+          "nonmodal history",
+          "reverse measured curtain"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
+      }
     },
     {
       "id": "FMV-MATERIAL-LUME-GLASS-001",

@@ -127,3 +127,7 @@
 
 ## FMV-MATERIAL-LUME-GLASS-001 · Lume 液态玻璃
 所有“Lume 玻璃/真实液态玻璃”任务先读 [材质 DNA](skills/fluid-motion-vault/references/motion/lume-liquid-glass.md) 和 [三端适配契约](design/shared/lume-glass-platform-contract.md)。浏览器使用实际 shader，原生平台分别实现和验收，禁止把 Web 试验当成 Android/PC 原生已验证组件。遵守上游 MIT 与 Lume AGPL 的区别。
+
+
+## P0 高频动效路由 · 共享元素与搜索
+用户说“共享元素转场 / 同一对象连续变化 / 卡片展开返回 / 数据飞行”时，优先读 [深度研究与通用核心](skills/fluid-motion-vault/references/motion/shared-element-core.md)，按稳定 ID、实测几何、单一视觉所有权、多轨同步、动态锚点、落位交接设计，不将整页缩放或淡入冒充 Hero。可执行 core + Web adapter 分别在 packages/core/shared-element.mjs、packages/web/shared-element.mjs；原版三个项目入口仍有效。搜索优先读 [组合指南](skills/fluid-motion-vault/references/motion/search-transfer.md)：下沉、原行生长、常驻输入、历史级联、词语 Hero 独立组合；按场景选，不强制下沉或聚焦。先验证身份和目标布局，再适配。通用适配器是 beta，原生/视觉验收不得省略。

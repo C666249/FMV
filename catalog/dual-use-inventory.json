@@ -1,6 +1,6 @@
 {
   "policy": "design/shared/dual-use-contract.md",
-  "notes": "原有待复核项保持 pending；首批三个 Study Hub Web 适配已回源分析，不等同完整原版复刻或真机验证。",
+  "notes": "保留未复核项；新完成的共享元素/搜索研究为源码、数值与模拟生命周期级证据，不等同全端真机验证。",
   "assets": [
     {
       "id": "FMV-DRAG-REORDER-001",
@@ -652,59 +652,89 @@
     {
       "id": "FMV-HERO-CONTINUITY-001",
       "directReuse": {
-        "status": "documented-no-executable-or-unreviewed",
+        "status": "source-reviewed-original-reference",
         "code": [],
-        "reference": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md"
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
-        "reference": "skills/fluid-motion-vault/references/motion/shared-element-continuity.md"
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "surface morph",
+          "media identity",
+          "baseline text",
+          "moving anchor multi-track"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
       }
     },
     {
       "id": "FMV-HERO-PLAYER-LANDING-001",
       "directReuse": {
-        "status": "documented-no-executable-or-unreviewed",
+        "status": "source-reviewed-original-reference",
         "code": [],
-        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md"
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
-        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-landing.md"
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "surface morph",
+          "media identity",
+          "baseline text",
+          "moving anchor multi-track"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
       }
     },
     {
       "id": "FMV-HERO-PLAYLIST-001",
       "directReuse": {
-        "status": "documented-no-executable-or-unreviewed",
+        "status": "source-reviewed-original-reference",
         "code": [],
-        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md"
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
-        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-playlist-hero.md"
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "surface morph",
+          "media identity",
+          "baseline text",
+          "moving anchor multi-track"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
       }
     },
     {
       "id": "FMV-SEARCH-GROW-CASCADE-001",
       "directReuse": {
-        "status": "original-reference-and-fixed-web-adaptation",
+        "status": "source-reviewed-original-reference",
         "code": [],
         "reference": "skills/fluid-motion-vault/references/motion/search-sheet-grow-cascade.md",
         "source": "https://github.com/C666249/study-hub/blob/cf83f31ddb37edb7ce05015309d557cb010b104b/v1.2/index.html",
-        "limitations": "固定 Web 案例可查，原版源码/独立组件及逐帧复刻尚未重新验收；不得标 verified"
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
       },
       "transferReuse": {
-        "status": "source-reviewed-web-adaptation",
-        "reference": "design/web/cases/study-hub-transfer-20261207.md",
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/search-transfer.md",
         "recipe": "catalog/transfer-recipes.json",
         "scenarios": [
-          "modal dictionary search",
-          "nonmodal anchored search history",
-          "command palette"
+          "optional sink/grow/inline",
+          "nonmodal history",
+          "reverse measured curtain"
         ],
         "native": "not validated",
-        "validation": "source review; pure planner tests, not device UI tests"
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
       }
     },
     {
@@ -792,16 +822,25 @@
     {
       "id": "FMV-WEB-SEARCH-MORPH-001",
       "directReuse": {
-        "status": "existing-source-needs-review",
+        "status": "source-reviewed-original-reference",
         "code": [
           "packages/web/search-morph.mjs",
           "examples/search-morph/index.html"
         ],
-        "reference": "skills/fluid-motion-vault/references/motion/web-search-morph.md"
+        "reference": "skills/fluid-motion-vault/references/motion/web-search-morph.md",
+        "limitations": "Original references retained; generic adapter is independent and not pixel-identical; target-device validation pending."
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
-        "reference": "skills/fluid-motion-vault/references/motion/web-search-morph.md"
+        "status": "source-reviewed-core-and-adapter",
+        "reference": "skills/fluid-motion-vault/references/motion/search-transfer.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "optional sink/grow/inline",
+          "nonmodal history",
+          "reverse measured curtain"
+        ],
+        "native": "not validated",
+        "validation": "source review, numerical and mocked lifecycle tests; no visual/device verification"
       }
     },
     {
@@ -1078,23 +1117,25 @@
       {
         "id": "FMV-WEB-SHARED-FLIGHT-001",
         "directReuse": {
-          "status": "needs-review",
+          "status": "source-reviewed-existing-web-module",
           "reference": "packages/web/fmv-crossflight.mjs"
         },
         "transferReuse": {
-          "status": "needs-source-based-review",
-          "reference": "skills/fluid-motion-vault/references/motion/web-crossflight.md"
+          "status": "source-reviewed-core-and-adapter",
+          "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+          "validation": "original case and implementation read; new numeric/mocked tests; no new visual/device verification"
         }
       },
       {
         "id": "FMV-WEB-CROSSFLIGHT-001",
         "directReuse": {
-          "status": "needs-review",
+          "status": "source-reviewed-existing-web-module",
           "reference": "packages/web/fmv-crossflight.mjs"
         },
         "transferReuse": {
-          "status": "needs-source-based-review",
-          "reference": "skills/fluid-motion-vault/references/motion/web-crossflight.md"
+          "status": "source-reviewed-core-and-adapter",
+          "reference": "skills/fluid-motion-vault/references/motion/shared-element-core.md",
+          "validation": "original case and implementation read; new numeric/mocked tests; no new visual/device verification"
         }
       },
       {

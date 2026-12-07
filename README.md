@@ -147,3 +147,7 @@
 
 ## 原理迁移工作流 · 2026-12-07
 [全库默认开发流程](design/shared/transfer-workflow.md) · [机制索引](catalog/transfer-recipes.json) · [可执行规划器](packages/core/transfer-planner.mjs) · [Study Hub 三个真实适配复盘](design/web/cases/study-hub-transfer-20261207.md)。默认根据交互目的、对象和拓扑推演，不机械套组件；用户明确要求复刻时保留原版。首批机制索引覆盖级联、搜索、让位与笔画生长。其余资产仍需逐项复核；仅源码/数值测试不代表跨端视觉验收。
+
+
+## 高频动效核心 · Hero 与 Search
+[共享元素深度研究](skills/fluid-motion-vault/references/motion/shared-element-core.md) · [搜索组合指南](skills/fluid-motion-vault/references/motion/search-transfer.md) · [可运行实验室](examples/hero-transfer/index.html) · [测试](tests/hero-search-transfer.test.mjs)。运行仓库根目录 `python -m http.server 8000` 后打开 `/examples/hero-transfer/`。新 core 与 Web adapter 独立于业务；原版复刻路径保留，未经真机验收不称 verified。
