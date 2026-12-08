@@ -1,0 +1,2 @@
+# Motion Core
+不重复发明原有数学引擎。复用 [continuous-motion.mjs](../../packages/core/continuous-motion.mjs) 的 cubicOut、smoothStep、minimumJerk、strokeAt、retargetDuration、orderedStagger。保留 [shared-element](../../packages/core/shared-element.mjs)、[search-transfer](../../packages/core/search-transfer.mjs)、[flowledger-motion](../../packages/core/flowledger-motion.mjs) 等原件。新增 [orchestration](../orchestration/README.md) 仅处理多轨依赖计划，不替代原生渲染和手势引擎。下一阶段结合真实任务提炼缺失机制，保留每个原版独特参数与案例。

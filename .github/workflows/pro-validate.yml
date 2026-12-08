@@ -1,0 +1,44 @@
+name: FMV Pro isolated verification
+on:
+  push:
+    branches: [pro]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/pro'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Pro numeric tests
+        run: node --test pro/verification/*.test.mjs
+      - name: Verify initial baseline and references
+        run: python3 pro/verification/verify-baseline.py
+  baseline-tag:
+    if: github.ref == 'refs/heads/pro'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create immutable-by-policy baseline tag only if absent
+        run: |
+          set -eu
+          base=6def2ffa29a4e27a754beac03588f9cfcabf93cb
+          tag=fmv-pre-pro-baseline
+          git fetch origin --tags
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "$tag^{commit}")" = "$base"
+          else
+            git tag "$tag" "$base"
+            git push origin "refs/tags/$tag"
+          fi

@@ -1,0 +1,66 @@
+{
+  "version": "0.1.0",
+  "note": "分类索引，不代表新增渲染器；保留原始组件及证据等级",
+  "materials": [
+    {
+      "id": "M01",
+      "name": "柔和实体",
+      "use": [
+        "卡片",
+        "内容容器"
+      ],
+      "reference": "design/tokens.json",
+      "evidence": "existing-tokens"
+    },
+    {
+      "id": "M02",
+      "name": "柔和渐变浮雕",
+      "use": [
+        "搜索",
+        "表单",
+        "AI输入"
+      ],
+      "reference": "packages/web/soft-gradient-input.css",
+      "evidence": "existing-web-css"
+    },
+    {
+      "id": "M03",
+      "name": "轻雾玻璃",
+      "use": [
+        "业务弹窗",
+        "浮层",
+        "播放列表"
+      ],
+      "reference": "design/shared/default-ui-contract.md",
+      "evidence": "documented-native-case"
+    },
+    {
+      "id": "M04",
+      "name": "真实液态玻璃",
+      "use": [
+        "导航",
+        "悬浮控件"
+      ],
+      "reference": "design/shared/lume-glass-platform-contract.md",
+      "evidence": "existing-reference-platform-specific"
+    },
+    {
+      "id": "M05",
+      "name": "渐隐雾化",
+      "use": [
+        "顶部底部过渡"
+      ],
+      "reference": "design/app/release-and-preview-contract.md",
+      "evidence": "documented"
+    },
+    {
+      "id": "M06",
+      "name": "环境光晕",
+      "use": [
+        "主题背景"
+      ],
+      "reference": "design/shared/continuous-motion-contract.md",
+      "evidence": "design-profile"
+    }
+  ]
+}
