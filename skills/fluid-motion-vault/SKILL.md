@@ -14,6 +14,9 @@ metadata:
 使用本 Skill 时，不要只按“看起来很炫”来选动画，而要先判断：**哪个 UI 对象（Object）发生了什么状态变化（State Change），以及它在变化前后是否应该保持同一个对象身份（Object Identity）**。
 
 
+## P0 默认控件（跨端）
+[FMV-DEFAULT-UI-001](../../design/shared/default-ui-contract.md)：默认勾号笔画、Study Hub 柔和渐变立体输入框、项目化自定义业务弹窗；强制系统安全确认例外。Web 可按需使用 packages/web/soft-gradient-input.css，其他平台迁移材质原理。
+
 ## P0 双模式收录与调用
 [FMV-DUAL-USE-001](../../design/shared/dual-use-contract.md) 适用于全部资产。先判定直接复刻还是迁移设计；A 保留实际代码/默认值/案例，B 保留核心技术与对象/状态/时序可变性，至少两个其他场景、跨端及验收。缺项须从真实源补充，不用虚构可执行实现。历史资产按 [清单](../../catalog/dual-use-inventory.json) 逐项复核。
 

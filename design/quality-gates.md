@@ -1,5 +1,8 @@
 # Product Quality Gates · 禁止用“炫”代替品质
 
+## P0 默认 UI 门禁
+[FMV-DEFAULT-UI-001](shared/default-ui-contract.md)：所有勾号新出现时检查沿真实路径绘制而非瞬发；输入框检查柔和渐变、无硬描边圆角及常态轻柔阴影；业务弹窗检查自定义视觉与真实取消/错误/重试/焦点。平台强制权限、安装、UAC 等可信安全界面保留。记录未测试项，静态检查不等于真机。
+
 ## 交付等级
 - **reference-only**：有来源、行为说明，未做独立可用组件。
 - **web-demo / web-demo-simulated**：浏览器中可运行；可能用模拟数据，严禁当成真实生产服务。

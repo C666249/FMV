@@ -9,6 +9,9 @@
 - 跨端点击反馈新规范：`design/shared/interaction-feedback.md`
 - 新增网页设计路由：`design/web/README.md`
 
+## P0 原生与桌面控件默认
+遵循 [FMV-DEFAULT-UI-001](../shared/default-ui-contract.md)。使用各端真实路径绘制、主题渐变软阴影、自定义弹层；强制权限、安装与 UAC 等安全确认保留。
+
 ## 与 Web 双向调用
 
 - Web 中成熟的胶囊、水波、抽屉、网格浮起交互，可作为 Native **行为参考**；先匹配 Motion DNA，再使用 Compose / Canvas / View 实现。

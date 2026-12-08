@@ -4,6 +4,9 @@
 
 > 从 Lunaxy Music V133、Nexa V1.0.25、LumiFloat V0.5.7 沉淀成的个人开发资产。**把优秀动效保存为真实可复用能力，而不是反复让 AI 模仿。**
 
+## P0 默认控件风格
+[FMV-DEFAULT-UI-001](design/shared/default-ui-contract.md) 为 Web、App、桌面统一默认：勾号真实笔画、Study Hub 浅渐变立体输入框、自定义业务弹层；系统强制安全确认例外。Web opt-in 输入框源码：[soft-gradient-input.css](packages/web/soft-gradient-input.css)。
+
 ## 动效总展厅 · FMV Motion Atlas（自动同步）
 
 **[直接打开 FMV 动效展厅（GitHub Pages · 手机/电脑均可）](https://c666249.github.io/study-hub/fmv/)** · [仓库内离线 HTML](docs/fmv-motion-gallery.html) · [生成器](scripts/build-fmv-motion-gallery.py) · [模板](docs/fmv-motion-gallery.template.html)

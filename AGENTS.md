@@ -2,6 +2,9 @@
 
 > 本文件应由 Codex、ChatGPT Work 和其他编码助手在开发用户 App 时首先读取。
 
+## P0 全平台默认控件与弹层（2026-12-08 用户确认）
+必读 [FMV-DEFAULT-UI-001](design/shared/default-ui-contract.md)：所有新出现的对勾默认沿真实路径画出（只动勾、取消沿原路径回收）；输入框默认采用 Study Hub 原版柔和浅渐变、圆角无硬边、两层同色柔影的轻浮实体质感；严禁可控业务弹窗直出 Android/Windows/浏览器系统样式，必须自定义项目材质或轻雾/液态玻璃。系统强制权限、安装、UAC 等可信安全界面例外，不伪造、不绕过。除明确指定其他风格外执行，不改已锁定生产逻辑。
+
 ## P0 全局动效审美与运动设计能力
 
 **默认遵循 [FMV-CONTINUOUS-MOTION-001 连续生成式动效设计体系](design/shared/continuous-motion-contract.md)。** 用户核心要求：有过程、有生长感、连续感、物理感，适合时具有笔画感，而不是瞬发替换。每次设计先分析真实变化的对象、起点、因果、曲线、最小作用域与中断，选择 Ink / Growth / Continuity / Physics / Propagation / Material；业务状态立即正确、视觉轨道独立。知图连线生长→节点显形→布局让位是核心范例，Study Hub 勾号是局部笔画范例。不为用组件而强加动画；共享元素只有真实身份与体验收益才使用，勾号只画 path，稳定框和页面不得随局部状态重绘。明确用户参数与原版复刻优先；Reduced Motion、操作优先及真机证据不得省略。纯数值工具 `packages/core/continuous-motion.mjs`，已有组件仍保持独立。

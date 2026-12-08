@@ -1,0 +1,32 @@
+/* FMV-DEFAULT-UI-001 — Study Hub soft gradient input.
+   Opt-in wrapper only; keep native text semantics and existing business handlers. */
+.fmv-soft-input {
+  --fmv-input-start:#fffaf9; --fmv-input-end:#f7e9e7;
+  --fmv-input-focus-start:#fffdfc; --fmv-input-focus-end:#faeeeb;
+  --fmv-input-ink:#40353a; --fmv-input-muted:#837174; --fmv-input-icon:#9c7476;
+  --fmv-input-focus:#b0676e;
+  --fmv-input-shadow:0 4px 12px rgba(112,68,74,.10),0 1px 3px rgba(112,68,74,.04);
+  display:flex;align-items:center;gap:10px;min-height:49px;padding:0 15px;border:0;border-radius:17px;
+  background:linear-gradient(120deg,var(--fmv-input-start),var(--fmv-input-end));
+  box-shadow:var(--fmv-input-shadow);color:var(--fmv-input-icon);
+  transition:background 180ms ease,color 180ms ease;
+}
+.fmv-soft-input:focus-within{background:linear-gradient(120deg,var(--fmv-input-focus-start),var(--fmv-input-focus-end));color:var(--fmv-input-focus)}
+.fmv-soft-input>input,.fmv-soft-input>textarea{
+  appearance:none;-webkit-appearance:none;display:block;flex:1;min-width:0;min-height:49px;padding:0;margin:0;
+  border:0;background:transparent;box-shadow:none;color:var(--fmv-input-ink);font:inherit;font-size:14px;
+}
+.fmv-soft-input>textarea{padding:14px 0;resize:vertical}
+.fmv-soft-input>input::placeholder,.fmv-soft-input>textarea::placeholder{color:var(--fmv-input-muted);opacity:1}
+.fmv-soft-input>input:focus-visible,.fmv-soft-input>textarea:focus-visible{outline:2px solid var(--fmv-input-focus);outline-offset:2px;border-radius:4px}
+.fmv-soft-input[data-palette="ice"]{
+ --fmv-input-start:#f7fcfe;--fmv-input-end:#e2f0f3;--fmv-input-focus-start:#fff;--fmv-input-focus-end:#e1f2f4;
+ --fmv-input-ink:#304b56;--fmv-input-muted:#536e7b;--fmv-input-icon:#5f8590;--fmv-input-focus:#267f96;
+ --fmv-input-shadow:0 4px 12px rgba(38,87,105,.07),0 1px 3px rgba(38,87,105,.04);
+}
+.fmv-soft-input[data-palette="dark"]{
+ --fmv-input-start:#171f2b;--fmv-input-end:#202935;--fmv-input-focus-start:#1b2634;--fmv-input-focus-end:#263342;
+ --fmv-input-ink:#e4eaf2;--fmv-input-muted:#8b98a9;--fmv-input-icon:#8e9bae;--fmv-input-focus:#b6c7db;
+ --fmv-input-shadow:0 5px 14px rgba(0,0,0,.30);
+}
+@media(prefers-reduced-motion:reduce){.fmv-soft-input{transition:none}}

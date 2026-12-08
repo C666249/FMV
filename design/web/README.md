@@ -2,6 +2,9 @@
 
 本分支是 Personal App Stack 现有设计系统的**增量 Web 入口**。不是 FMV 的替代品，也不是独立重复动效库。
 
+## P0 控件默认材质与反馈
+遵循 [FMV-DEFAULT-UI-001](../shared/default-ui-contract.md)（勾号笔画、Study Hub 柔和渐变输入框、禁止默认业务系统框）。不破坏键盘焦点、语义与平台强制安全确认。
+
 ## 路由
 
 - 跨端交互行为：`design/shared/interaction-feedback.md` 与 `skills/fluid-motion-vault/SKILL.md`
