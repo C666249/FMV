@@ -169,3 +169,8 @@ Fluid Motion Vault 现在分为两类：
 ## Agent 输出组件
 - FMV-RICHTEXT-COMPOSE-001：默认原生 Compose Markdown，读取 `layout/compose-markdown-richtext.md`。
 - FMV-AGENT-CLARIFY-001：结构化交互选择表单，读取 `layout/agent-interactive-output.md`。
+
+## Agent 输出系统扩展
+- FMV-AGENT-OUTPUT-001：图表、表格、树图、多块协议，`layout/agent-rich-output.md`。
+- FMV-AGENT-ARTIFACT-001：实际文件生成、保存打开分享边界，`layout/agent-artifact-output.md`。
+- FMV-AGENT-ACTIVITY-001：真实本地行为统计，`layout/agent-activity-analytics.md`。

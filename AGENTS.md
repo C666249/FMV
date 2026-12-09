@@ -138,3 +138,6 @@
 
 ## P0 高频动效路由 · 共享元素与搜索
 用户说“共享元素转场 / 同一对象连续变化 / 卡片展开返回 / 数据飞行”时，优先读 [深度研究与通用核心](skills/fluid-motion-vault/references/motion/shared-element-core.md)，按稳定 ID、实测几何、单一视觉所有权、多轨同步、动态锚点、落位交接设计，不将整页缩放或淡入冒充 Hero。可执行 core + Web adapter 分别在 packages/core/shared-element.mjs、packages/web/shared-element.mjs；原版三个项目入口仍有效。搜索优先读 [组合指南](skills/fluid-motion-vault/references/motion/search-transfer.md)：下沉、原行生长、常驻输入、历史级联、词语 Hero 独立组合；按场景选，不强制下沉或聚焦。先验证身份和目标布局，再适配。通用适配器是 beta，原生/视觉验收不得省略。
+
+## P0 Agent 输出能力路由
+先读 [Agent 多块输出](skills/fluid-motion-vault/references/layout/agent-rich-output.md)，根据任务选择原生 Markdown、结构化澄清、真实业务卡片、图表、导图、表格和真实文件。模型只输出已注册 schema，宿主负责执行、数据准确性及事件；对统计先读取真实数据，对生成文件必须以实际文件结果确认，禁止假链接和直接执行任意模型 JS。已有呼吸球、Compose Markdown、选择表单优先复用；新增三项资产按其源码/平台/验证状态使用。不要把 WebView 组件冒充 Compose；音视频与通用沙箱不属于当前基础输出集合。

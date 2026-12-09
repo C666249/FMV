@@ -71,3 +71,6 @@
 | 呼吸球 | FMV-AGENT-BREATH-001 | 实际等待状态 |
 | Compose Markdown | FMV-RICHTEXT-COMPOSE-001 | 原生 AST 富文本、链接 |
 | 结构化选择表单 | FMV-AGENT-CLARIFY-001 | 单/多选、确认、取消、结构化回复 |
+| 多块输出 / 图表与导图 | FMV-AGENT-OUTPUT-001 | 类型校验、局部可视化、PNG/CSV |
+| 本地文件生成 | FMV-AGENT-ARTIFACT-001 | DOCX/PDF/HTML/MD/JSON/TXT/CSV/PNG |
+| 本地行为统计 | FMV-AGENT-ACTIVITY-001 | 真实事件、周期聚合、数据覆盖 |

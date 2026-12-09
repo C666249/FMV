@@ -49,3 +49,6 @@
 - `agent-breath.css`：Agent 执行等待单球，显式 `.fmv-agent-breath` 类；[源码与迁移规范](../../skills/fluid-motion-vault/references/motion/agent-breath.md)、[演示](../../examples/agent-breath/index.html)。
 
 - `agent-choice.mjs` / `agent-choice.css`：受控结构化澄清表单、单选/多选、确认/取消及笔画勾选。宿主负责执行。[示例](../../examples/agent-choice/index.html)。
+
+- `agent-output.mjs` / `agent-output.css`：多块输出、图表、导图与表格、PNG/CSV 导出回调。[独立示例](../../examples/agent-output-v1/index.html)。
+- `agent-activity.mjs`：真实本地计数与聚合，宿主明确事件、保留期限、历史覆盖；不将演示值当成真实数据。

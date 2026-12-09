@@ -10,3 +10,6 @@
 
 ## 与富文本协同
 默认 Android 回复用 FMV-RICHTEXT-COMPOSE-001 的 CommonMark AST + Compose 原生文本；Web 适配使用受限 Markdown 渲染，不能冒充 Compose。保持源 Markdown 用于复制。工具确认、执行回执、记录跳转、澄清表单为独立类型，不塞入 Markdown 字符串。Native Compose 与 WebView 混合承载时测量实际高度，保持可见区裁剪、滚动、IME 与遮罩边界，真实设备验证后再标为稳定。
+
+## 69 版多块输出扩展
+新增第四个互斥响应类型 `{output:[...]}`；保留 reply / tool / clarify。统一协议读取 `agent-rich-output.md`，实际文件 `agent-artifact-output.md`，真实本地统计 `agent-activity-analytics.md`。结构化 UI 与原生 Markdown 可在同一消息中组合。

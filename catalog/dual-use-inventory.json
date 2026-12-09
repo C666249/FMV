@@ -930,6 +930,49 @@
         "status": "source-based-review",
         "reference": "skills/fluid-motion-vault/references/layout/agent-interactive-output.md"
       }
+    },
+    {
+      "id": "FMV-AGENT-OUTPUT-001",
+      "directReuse": {
+        "status": "extracted-source",
+        "code": [
+          "packages/web/agent-output.mjs",
+          "packages/web/agent-output.css"
+        ],
+        "reference": "skills/fluid-motion-vault/references/layout/agent-rich-output.md"
+      },
+      "transferReuse": {
+        "status": "source-based-review",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-rich-output.md"
+      }
+    },
+    {
+      "id": "FMV-AGENT-ARTIFACT-001",
+      "directReuse": {
+        "status": "extracted-source",
+        "code": [
+          "packages/android/agent/AgentArtifactStore.kt"
+        ],
+        "reference": "skills/fluid-motion-vault/references/layout/agent-artifact-output.md"
+      },
+      "transferReuse": {
+        "status": "source-based-review",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-artifact-output.md"
+      }
+    },
+    {
+      "id": "FMV-AGENT-ACTIVITY-001",
+      "directReuse": {
+        "status": "extracted-source",
+        "code": [
+          "packages/web/agent-activity.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/layout/agent-activity-analytics.md"
+      },
+      "transferReuse": {
+        "status": "source-based-review",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-activity-analytics.md"
+      }
     }
   ],
   "relatedCatalogs": {

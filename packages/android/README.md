@@ -49,3 +49,6 @@ card.flipToBack(false); // 途中可以反向
 
 ## 原生液态玻璃（Android 13+）
 [FMV-MATERIAL-ANDROID-GLASS-001](../../skills/fluid-motion-vault/references/motion/android-liquid-glass.md)：原生 [glass Java 模块](src/main/java/dev/personalapp/forge/glass/) 与 [Lunaxy Lab4 原始源码档案](reference/lunaxy-v140-lab4/README.md)，含 16 项参数及 7 预设。独立宿主、真实同窗背景、宽范围 GPU 保护；不要整体复制业务 Activity。
+
+## Agent 文件生成
+[FMV-AGENT-ARTIFACT-001](../../skills/fluid-motion-vault/references/layout/agent-artifact-output.md)：`agent/AgentArtifactStore.kt` 负责实际 DOCX/PDF/HTML/MD/JSON/TXT/CSV/PNG，本地生成，无需 Python。宿主接 FileProvider 和系统保存/分享，不能直接运行模型代码。参考 Nexa 固定提交和当前验证状态。

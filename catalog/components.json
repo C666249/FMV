@@ -1252,6 +1252,59 @@
       ],
       "demo": "examples/agent-choice/index.html",
       "keywords": "Agent 交互输出 澄清 单选 多选 选项 确认 结构化 表单 ask user question"
+    },
+    {
+      "id": "FMV-AGENT-OUTPUT-001",
+      "name": "Agent 图表、思维导图与多块输出协议",
+      "en": "Typed Agent Rich Output / Visualization",
+      "origin": "Nexa Stable 69",
+      "family": "capability",
+      "platforms": [
+        "Web",
+        "Android WebView"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/layout/agent-rich-output.md",
+      "code": [
+        "packages/web/agent-output.mjs",
+        "packages/web/agent-output.css"
+      ],
+      "demo": "examples/agent-output-v1/index.html",
+      "keywords": "Agent 输出 图表 柱状图 折线图 饼图 表格 思维导图 PNG CSV 多块 结构化 渲染"
+    },
+    {
+      "id": "FMV-AGENT-ARTIFACT-001",
+      "name": "Agent 本地文档与文件输出",
+      "en": "Native Agent Artifact Export",
+      "origin": "Nexa Stable 69",
+      "family": "capability",
+      "platforms": [
+        "Android Kotlin",
+        "Android WebView bridge"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/layout/agent-artifact-output.md",
+      "code": [
+        "packages/android/agent/AgentArtifactStore.kt"
+      ],
+      "keywords": "Agent 输出 文件 Word DOCX PDF HTML Markdown MD JSON TXT CSV PNG 导出 保存 分享"
+    },
+    {
+      "id": "FMV-AGENT-ACTIVITY-001",
+      "name": "Agent 本地行为统计与真实数据聚合",
+      "en": "Local Activity Analytics",
+      "origin": "Nexa Stable 69",
+      "family": "capability",
+      "platforms": [
+        "Web",
+        "Android WebView"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/layout/agent-activity-analytics.md",
+      "code": [
+        "packages/web/agent-activity.mjs"
+      ],
+      "keywords": "Agent 本地统计 笔记访问 点击频率 时间周期 排名 真实数据"
     }
   ]
 }
