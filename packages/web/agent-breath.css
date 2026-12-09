@@ -1,0 +1,5 @@
+/* FMV-AGENT-BREATH-001: Nexa Stable 65 original motion. */
+.fmv-agent-breath{display:flex;align-items:center;gap:8px}
+.fmv-agent-breath::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--fmv-agent-breath-color,#9b87af);animation:fmvAgentBreath 1.2s infinite}
+@keyframes fmvAgentBreath{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.fmv-agent-breath::before{animation:none;transform:none;opacity:1}}

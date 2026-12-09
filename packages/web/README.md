@@ -45,3 +45,5 @@
 - 它只操作「高度抽屉 + 通道元素 + 状态类名」，业务状态仍归宿主；宿主通过 `channels()` 声明哪些元素是同一对象的两个实例。
 - [真实案例 003](../../design/web/cases/workbuddy-checkin-v5.md) / [完整源码示例](../../examples/checkin-panel-motion/index.html) / [模块最小示例](../../examples/crossflight-switch/index.html) / [动效规范](../../skills/fluid-motion-vault/references/motion/web-crossflight.md)
 - 浏览器实测（390/375px）：切换 150ms 时两卡同时在中间高度、6 个飞行体，垂距 ≤7px；动画中滚屏与快速连点后均为「恰好一项展开、零残留代理」。原生端需按同一 Motion DNA 独立实现，CSS 过渡不算适配证据。
+
+- `agent-breath.css`：Agent 执行等待单球，显式 `.fmv-agent-breath` 类；[源码与迁移规范](../../skills/fluid-motion-vault/references/motion/agent-breath.md)、[演示](../../examples/agent-breath/index.html)。

@@ -4,6 +4,7 @@
 
 | 简称 | 正式编号 | 来源 | Motion DNA |
 |---|---|---|---|
+| AI Agent 呼吸球 | `FMV-AGENT-BREATH-001` | Nexa Stable 65 | 单球呼吸，真实等待状态，1.2s 周期 |
 | PDV 搜索生长 | `FMV-WEB-SEARCH-MORPH-001` | PDV | 放大镜下沉、横向生长、逆序收纳 |
 | GlassMatch 凝胶 Tab | `FMV-TAB-GLASS-GEL-001` | GlassMatch | 共享高亮片凝胶回弹 |
 | 级项逐联 | `FMV-DISCLOSURE-CASCADE-001` | Nexa / Lunaxy | 真实高度、逐项释放、倒序收起 |

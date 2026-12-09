@@ -899,6 +899,20 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-AGENT-BREATH-001",
+      "directReuse": {
+        "status": "extracted-source",
+        "code": [
+          "packages/web/agent-breath.css"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/agent-breath.md"
+      },
+      "transferReuse": {
+        "status": "source-based-review",
+        "reference": "skills/fluid-motion-vault/references/motion/agent-breath.md"
+      }
     }
   ],
   "relatedCatalogs": {

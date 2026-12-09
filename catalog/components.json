@@ -1212,6 +1212,24 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-AGENT-BREATH-001",
+      "name": "AI Agent 呼吸球",
+      "en": "Agent Breathing Status Dot",
+      "origin": "Nexa Stable 65",
+      "family": "status",
+      "platforms": [
+        "Web",
+        "Android WebView"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/agent-breath.md",
+      "code": [
+        "packages/web/agent-breath.css"
+      ],
+      "keywords": "AI Agent 助手 正在执行 正在思考 呼吸球 状态 等待",
+      "demo": "examples/agent-breath/index.html"
     }
   ]
 }

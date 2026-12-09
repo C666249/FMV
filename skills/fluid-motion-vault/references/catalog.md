@@ -162,3 +162,6 @@ Fluid Motion Vault 现在分为两类：
 
 ## FMV-INK-GROWTH-001 · 笔画生长与对象显形
 [双模式 Motion DNA](motion/ink-growth.md) · [原版案例](../../../design/web/cases/knowledge-map-v12.md) · [独立核心模块](../../../packages/web/fmv-ink-growth.mjs) · [可调实验室](https://c666249.github.io/study-hub/fmv/ink-growth/)；extracted-beta，原生未验收。
+
+## FMV-AGENT-BREATH-001 · AI Agent 呼吸球
+别名：Agent 执行中、Thinking Dot、呼吸等待。读取：[motion/agent-breath.md](motion/agent-breath.md)。
