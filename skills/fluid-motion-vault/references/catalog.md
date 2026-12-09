@@ -165,3 +165,7 @@ Fluid Motion Vault 现在分为两类：
 
 ## FMV-AGENT-BREATH-001 · AI Agent 呼吸球
 别名：Agent 执行中、Thinking Dot、呼吸等待。读取：[motion/agent-breath.md](motion/agent-breath.md)。
+
+## Agent 输出组件
+- FMV-RICHTEXT-COMPOSE-001：默认原生 Compose Markdown，读取 `layout/compose-markdown-richtext.md`。
+- FMV-AGENT-CLARIFY-001：结构化交互选择表单，读取 `layout/agent-interactive-output.md`。

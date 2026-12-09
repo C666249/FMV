@@ -764,12 +764,14 @@
     {
       "id": "FMV-RICHTEXT-COMPOSE-001",
       "directReuse": {
-        "status": "documented-no-executable-or-unreviewed",
-        "code": [],
+        "status": "extracted-source",
+        "code": [
+          "packages/android/compose/AgentMarkdown.kt"
+        ],
         "reference": "skills/fluid-motion-vault/references/layout/compose-markdown-richtext.md"
       },
       "transferReuse": {
-        "status": "needs-source-based-review",
+        "status": "source-based-review",
         "reference": "skills/fluid-motion-vault/references/layout/compose-markdown-richtext.md"
       }
     },
@@ -912,6 +914,21 @@
       "transferReuse": {
         "status": "source-based-review",
         "reference": "skills/fluid-motion-vault/references/motion/agent-breath.md"
+      }
+    },
+    {
+      "id": "FMV-AGENT-CLARIFY-001",
+      "directReuse": {
+        "status": "extracted-source",
+        "code": [
+          "packages/web/agent-choice.mjs",
+          "packages/web/agent-choice.css"
+        ],
+        "reference": "skills/fluid-motion-vault/references/layout/agent-interactive-output.md"
+      },
+      "transferReuse": {
+        "status": "source-based-review",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-interactive-output.md"
       }
     }
   ],

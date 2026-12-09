@@ -1024,15 +1024,17 @@
       "name": "Compose 原生 Markdown 富文本",
       "en": "Compose Native Markdown with Escape Normalization",
       "family": "layout",
-      "origin": "Lexi v1.8 dictionary text",
+      "origin": "Lexi v1.8 / Nexa Stable 67",
       "platforms": [
         "Jetpack Compose",
         "Android View embedding"
       ],
       "level": "extracted-beta",
       "motion": "skills/fluid-motion-vault/references/layout/compose-markdown-richtext.md",
-      "code": [],
-      "keywords": "markdown 富文本 粗体 斜体 删除线 引用 代码块 标题 链接 列表 换行乱码"
+      "code": [
+        "packages/android/compose/AgentMarkdown.kt"
+      ],
+      "keywords": "markdown 富文本 粗体 斜体 删除线 引用 代码块 标题 链接 列表 换行乱码 AI Agent 原生回复"
     },
     {
       "id": "FMV-MODE-RIPPLE-MASK-001",
@@ -1230,6 +1232,26 @@
       ],
       "keywords": "AI Agent 助手 正在执行 正在思考 呼吸球 状态 等待",
       "demo": "examples/agent-breath/index.html"
+    },
+    {
+      "id": "FMV-AGENT-CLARIFY-001",
+      "name": "Agent 结构化交互选择表单",
+      "en": "Agent Interactive Output / Clarification Form",
+      "origin": "Nexa Stable 67",
+      "family": "capability",
+      "platforms": [
+        "Web",
+        "Android WebView",
+        "Native transfer"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/layout/agent-interactive-output.md",
+      "code": [
+        "packages/web/agent-choice.mjs",
+        "packages/web/agent-choice.css"
+      ],
+      "demo": "examples/agent-choice/index.html",
+      "keywords": "Agent 交互输出 澄清 单选 多选 选项 确认 结构化 表单 ask user question"
     }
   ]
 }

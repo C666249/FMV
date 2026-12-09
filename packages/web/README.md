@@ -47,3 +47,5 @@
 - 浏览器实测（390/375px）：切换 150ms 时两卡同时在中间高度、6 个飞行体，垂距 ≤7px；动画中滚屏与快速连点后均为「恰好一项展开、零残留代理」。原生端需按同一 Motion DNA 独立实现，CSS 过渡不算适配证据。
 
 - `agent-breath.css`：Agent 执行等待单球，显式 `.fmv-agent-breath` 类；[源码与迁移规范](../../skills/fluid-motion-vault/references/motion/agent-breath.md)、[演示](../../examples/agent-breath/index.html)。
+
+- `agent-choice.mjs` / `agent-choice.css`：受控结构化澄清表单、单选/多选、确认/取消及笔画勾选。宿主负责执行。[示例](../../examples/agent-choice/index.html)。

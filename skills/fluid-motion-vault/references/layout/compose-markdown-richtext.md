@@ -14,3 +14,5 @@
 
 源码：LexiTextFormat.java + LexiMarkdown.kt + MainActivity.extraRow。词典无网也须能展示离线中文。
 验收：逐项测试 Markdown 粗/斜/粗斜、标题、两种列表、引用、删除线、两种代码、链接及分隔线；用带字面转义的 ECDICT 词条验证多词性被分开。
+## Agent 输出复用（Nexa Stable 67）
+已补充实际 Compose 原生渲染模块 `packages/android/compose/AgentMarkdown.kt`：CommonMark 0.24.0 + GFM 删除线，Compose UI/Foundation 1.7.8，Kotlin Compose compiler plugin 与 Kotlin 同版。保留 Lexi 清洗规范，Agent 原始 Markdown 不做字面反斜杠的全局替换。提供原生 LinkAnnotation 与宿主回调。默认在 Android ComposeView 渲染；Web 宿主使用安全回退，不能称为原生。此版原生编译和真机验收仍待完成。
