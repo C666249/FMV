@@ -47,3 +47,7 @@ metadata:
 ## 增量更新工作流
 
 见 `references/release-protocol.md`。新组件先进入 `candidate`，完成可移植源码 → `extracted-beta`，浏览器/Android 自动化 + 设备验证 → `verified`。后续更新通过新分支/PR，单组件版本号以及兼容说明，不静默覆盖旧版本。
+
+
+## FMV Pro Agent 工作台（extracted-beta）
+[FMV-AGENT-WORKSPACE-001](../fluid-motion-vault/references/layout/agent-workspace.md) 是完整 Agent 接入入口。Core + Web reference + Android 双指识别器，组合原有结构化输出及文件模块；先定义 host registry / provider / artifact / history / theme / gestures，再接入。未做完整原生 UI 或真机验收，不直接复制生产 Activity。测试 tests/agent-workspace.test.mjs。

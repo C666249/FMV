@@ -158,3 +158,7 @@
 
 ## FMV 核心审美 · 连续生成式动效
 [全库 P0 设计契约](design/shared/continuous-motion-contract.md) · [纯数值运动工具](packages/core/continuous-motion.mjs) · [回归测试](tests/continuous-motion.test.mjs)。笔画、生长、连续、物理、传递、材质六类基础运动语言；以知图因果生长与 Study Hub 勾号为核心范例。默认以语义、真实几何、过程、可中断和最小作用域推演新设计，而非机械套用组件。原版复刻与已确认参数保留。当前为代表性源码/档案归纳及数值验证，非全库真机认证。
+
+
+## FMV Pro Agent · 全功能工作台
+[源码解构与接入契约](skills/fluid-motion-vault/references/layout/agent-workspace.md) · [可运行本地示例](examples/agent-workspace-v1/index.html) · [核心](packages/core/agent-workspace.mjs) · [Web shell](packages/web/agent-workspace.mjs) · [Android 双指识别器](packages/android/agent/AgentTwoFingerWake.kt)。固定来源 Nexa Stable 1.0.72 与 LunaxyMusic Stable 143；功能语义与主题/布局/宿主工具解耦。保留既有 Agent 输出组件，不修改生产 App。示例明确为 fixture；真实模型、原生文件及跨端真机验收待接入。

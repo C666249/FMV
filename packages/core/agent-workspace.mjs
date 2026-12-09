@@ -20,13 +20,13 @@ export function createTrace(clock=()=>performance.now()){
  const rows=new Map();return {start(id,label,args){if(rows.has(id))throw Error('duplicate call');const row={id,label,status:'running',started:clock(),args:preview(args)};rows.set(id,row);return {...row};},finish(id,status,result){const row=rows.get(id);if(!row||row.status!=='running')return null;if(!['success','failure','cancelled','unknown'].includes(status))throw Error('invalid terminal');Object.assign(row,{status,duration:Math.max(0,clock()-row.started),result:preview(result)});return {...row};}};
 }
 export function createAgent({transport,tools,validateOutput,validateClarify,confirm,clarify,systemPrompt=()=>'',onEvent=()=>{},policy={},controllerFactory=()=>new AbortController(),clock=()=>performance.now()}){
- const p={...defaults,...policy};let current=null,seq=0;
+ const p={...defaults,...policy};let current=null,seq=0;const instanceId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
  const emit=(r,type,data={})=>{if(current===r)onEvent({turnId:r.id,type,...data});};
  const live=r=>current===r&&!r.controller.signal.aborted;
  const ensure=r=>{if(!live(r))throw Error('cancelled');};
  async function run(text,{context=[],known=[]}={}){
   if(current)throw Error('busy');if(typeof text!=='string'||!text.trim()||text.length>12000)throw Error('invalid message');
-  const r={id:'turn-'+(++seq),controller:controllerFactory(),known:new Set(known),reads:new Map(),writes:new Set(),success:0,trace:createTrace(clock)};current=r;
+  const r={id:'turn-'+instanceId+'-'+(++seq),controller:controllerFactory(),known:new Set(known),reads:new Map(),writes:new Set(),success:0,trace:createTrace(clock)};current=r;
   const messages=[{role:'system',content:systemPrompt()},...context.slice(-p.contextTurns),{role:'user',content:text}];
   const record=(name,result)=>messages.push({role:'user',content:JSON.stringify({tool_result:name,result})});
   emit(r,'state',{state:'running'});

@@ -1305,6 +1305,50 @@
         "packages/web/agent-activity.mjs"
       ],
       "keywords": "Agent 本地统计 笔记访问 点击频率 时间周期 排名 真实数据"
+    },
+    {
+      "id": "FMV-AGENT-WORKSPACE-001",
+      "name": "FMV Pro Agent 全栈工作台",
+      "en": "Reusable Agent Workspace / Host-neutral Runtime",
+      "origin": "Nexa Stable 1.0.72 + LunaxyMusic Stable 143",
+      "family": "capability",
+      "platforms": [
+        "Core",
+        "Web",
+        "Android WebView",
+        "Android native gesture",
+        "Native transfer"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/layout/agent-workspace.md",
+      "code": [
+        "packages/core/agent-workspace.mjs",
+        "packages/core/agent-stream.mjs",
+        "packages/web/agent-workspace.mjs",
+        "packages/web/agent-workspace.css",
+        "packages/web/agent-markdown.mjs",
+        "packages/android/agent/AgentTwoFingerWake.kt"
+      ],
+      "demo": "examples/agent-workspace-v1/index.html",
+      "keywords": "FMV Pro agent AI 助手 完整聊天工作台 双指下滑 全屏 拖动高度 历史 侧栏 遮罩 IME 键盘 选字 文件阅读 工具进程 真实输出 模型工具调用",
+      "directReuse": {
+        "status": "extracted-core-and-reference-web-shell",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-workspace.md",
+        "source": "https://github.com/C666249/Nexa/tree/5e3dfe213abe0bc8734eb3d0d7096f51bc76d8a2",
+        "limitations": "Injected provider/tool/storage/export adapters; browser and Android device acceptance pending"
+      },
+      "transferReuse": {
+        "status": "source-reviewed",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-workspace.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "FlowLedger",
+          "LunaxyMusic",
+          "Study Hub"
+        ],
+        "native": "gesture extracted; full native UI not validated",
+        "validation": "syntax and initial core checks; CI and device acceptance pending"
+      }
     }
   ]
 }

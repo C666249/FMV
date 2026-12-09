@@ -37,3 +37,9 @@ FlowLedger 使用账单查询/预算和分类工具、真实金额图表；不�
 
 ## 已知缺口与验收
 原版历史恢复部分交互降为文字、文件可能过期、模型上下文有限；分页实时数据可能变化；Compose 覆盖异步坐标曾导致重叠，默认安全 WebView 文本单一所有者。新适配应补 snapshot、可见 ID 锚点、过期提示；不能把历史当可执行命令。核心测试 tests/agent-workspace.test.mjs。实际 provider/导出需注入，源正文预览非精确 PDF 排版。Web shell 参考实现不等于完整 Nexa 高阶功能全部可即插即用，Android/Compose/iOS/Flutter 原生完整 UI 和真机手势/IME/视觉/帧率待验收。集成前逐项验收单指、斜滑、捏合、双指、选区、快速反向、灰区关闭、键盘与历史、取消、重复写、文件、数据隔离、固定签名；不标 verified。
+
+## 具体装配入口（补充）
+- `packages/core/agent-stream.mjs`：从 Nexa 原版提取 UTF-8/SSE 累积解码与安全 replyPrefix；宿主实现服务商选择、请求认证、连接/空闲超时、备用线路及真正 AbortSignal。transport 的 onDelta 必须是 replyPrefix(raw)，不是 raw JSON；只有完整 envelope 才进入工具层。非流式仅呈现真实返回。
+- `packages/web/agent-markdown.mjs`：从 Nexa 白名单节点重建提取；注入受信任 Markdown parser（例如宿主已有 marked），默认纯文本；仅允许 http/https 链接、剥离属性、禁脚本和图片。保留 AI 原生选字。
+- 原生接入：Activity dispatchTouchEvent 在 super 前观察 AgentTwoFingerWake.observe(event,density)，ACTION_DOWN reset，首次 true 向原分发发送 ACTION_CANCEL 一次并消费剩余流，ACTION_UP 且 canCommit/允许打开才唤醒，ACTION_CANCEL/第三指/后台 invalidate。Native 禁用 Web 双指 fallback。宿主在 IME、选区、阻塞弹层、Agent 打开、图片地图等缩放区域关闭 allowWake；保留明确按钮入口。
+- Web 参考 shell 已组合分页、确认选择、文件回执及预览、侧栏、手势、自由高度、历史、原生选字与用户消息菜单。当前图表/选择组件沿用现有资产（部分默认色仍需宿主主题映射）；流式 provider、文件生成服务、真实 Markdown parser、跨端原生页面与精确文件阅读器由宿主提供；没有联网模型或真机验收。历史恢复不重放工具，但长期上下文只从展示消息恢复，复杂工具关联需宿主补充语义摘要。生产前应补齐焦点陷阱、销毁期间异步任务与动画竞态、屏幕阅读器/大字体测试。

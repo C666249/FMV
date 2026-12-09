@@ -330,6 +330,70 @@
         }
       ],
       "limits": "Original PDV adapter remains available; generic search geometry is not a pixel-identical recreation."
+    },
+    {
+      "id": "FMV-AGENT-WORKSPACE-001",
+      "intents": [
+        "agent-workspace",
+        "tool-orchestration",
+        "app-wide-invocation",
+        "conversation",
+        "document-preview"
+      ],
+      "mechanisms": [
+        "host-adapter",
+        "typed-envelope",
+        "trace-events",
+        "stable-id",
+        "direction-lock",
+        "single-owner",
+        "persistent-shell",
+        "semantic-history"
+      ],
+      "topologies": [
+        "overlay",
+        "vertical",
+        "horizontal",
+        "desktop-dock"
+      ],
+      "invariants": [
+        "only real tool events",
+        "confirm and recheck writes",
+        "one persistent shell",
+        "single finger gestures untouched",
+        "no replay of history",
+        "source preview distinguished from actual file"
+      ],
+      "variables": [
+        "provider",
+        "registered tools",
+        "theme tokens",
+        "slots",
+        "entry gesture",
+        "sheet geometry",
+        "history policy",
+        "renderer"
+      ],
+      "source": "https://github.com/C666249/Nexa/tree/5e3dfe213abe0bc8734eb3d0d7096f51bc76d8a2",
+      "reference": "skills/fluid-motion-vault/references/layout/agent-workspace.md",
+      "scenarios": [
+        {
+          "layout": "overlay",
+          "use": "FlowLedger",
+          "rule": "real amount aggregation, confirm writes; preserve payment listener"
+        },
+        {
+          "layout": "desktop-dock",
+          "use": "Study Hub",
+          "rule": "knowledge and vocabulary tools with citations and context"
+        },
+        {
+          "layout": "vertical",
+          "use": "Lunaxy",
+          "rule": "media cards and true tool trace, preserve player"
+        }
+      ],
+      "limits": "Core and Web reference shell beta; real provider/file adapter and platform-specific UI and touch acceptance required."
     }
   ]
 }

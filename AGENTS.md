@@ -63,7 +63,7 @@
 - “给新记账 App 加 Lunaxy 那种长按排序+让开” → `FMV-DRAG-REORDER-001` + `FMV-DRAG-YIELD-001`；目标为 Android View 时按 `packages/android` 调用并做手势冲突验收。
 - “像 Lunaxy 封面翻背面看歌词” → `FMV-CARD-FLIP-001`，两面都保持存活。
 - “Nexa 那种级项逐联展开” → `FMV-DISCLOSURE-CASCADE-001`，目前文档模式可用，尚未升级到当前仓库的独立生产组件。
-- “好看的 Agent 工具调用轨迹” → `APP-AGENT-PANEL-CANDIDATE`，尚未蒸馏成独立组件，不能假装已经可直接复用。
+- “好看的 Agent 工具调用轨迹” → `FMV-AGENT-WORKSPACE-001`：真实事件轨迹与 Web 参考工作台；Lunaxy 原生完整面板仍按固定源码适配，不标 verified。
 
 
 ## FlowLedger v2.1.14 — FMV 3.2.1 专用路由
@@ -138,6 +138,10 @@
 
 ## P0 高频动效路由 · 共享元素与搜索
 用户说“共享元素转场 / 同一对象连续变化 / 卡片展开返回 / 数据飞行”时，优先读 [深度研究与通用核心](skills/fluid-motion-vault/references/motion/shared-element-core.md)，按稳定 ID、实测几何、单一视觉所有权、多轨同步、动态锚点、落位交接设计，不将整页缩放或淡入冒充 Hero。可执行 core + Web adapter 分别在 packages/core/shared-element.mjs、packages/web/shared-element.mjs；原版三个项目入口仍有效。搜索优先读 [组合指南](skills/fluid-motion-vault/references/motion/search-transfer.md)：下沉、原行生长、常驻输入、历史级联、词语 Hero 独立组合；按场景选，不强制下沉或聚焦。先验证身份和目标布局，再适配。通用适配器是 beta，原生/视觉验收不得省略。
+
+
+## P0 · FMV Pro Agent 完整工作台（2026-12-09）
+用户说“加 AI Agent / Nexa Agent / Lunaxy Agent / FMV Pro Agent”时，**先读 [FMV-AGENT-WORKSPACE-001](skills/fluid-motion-vault/references/layout/agent-workspace.md)**，再按功能依赖调用已有输出、表单、统计、文件和呼吸资产。默认复用整个功能链而不是只做输出卡片：入口、双指唤醒、可拖动全屏容器、历史侧栏、IME/滚动、消息操作、真实执行轨迹、结构化结果、文件预览和宿主工具适配。核心与 Web reference 使用 packages/core/agent-workspace.mjs、packages/web/agent-workspace.mjs，原生手势单独接入。先做目标业务与手势所有权审计、主题/布局适配，保持源项目和签名不变；真实模型、数据与文件生成由宿主提供，不把 fixture 或原理示意冒充生产能力。用户要求原版复刻时读固定源码；默认因地制宜迁移，保留功能语义、允许换排版和主题。当前 extracted-beta，不能省略真机和实际 provider 验收。
 
 ## P0 Agent 输出能力路由
 先读 [Agent 多块输出](skills/fluid-motion-vault/references/layout/agent-rich-output.md)，根据任务选择原生 Markdown、结构化澄清、真实业务卡片、图表、导图、表格和真实文件。模型只输出已注册 schema，宿主负责执行、数据准确性及事件；对统计先读取真实数据，对生成文件必须以实际文件结果确认，禁止假链接和直接执行任意模型 JS。已有呼吸球、Compose Markdown、选择表单优先复用；新增三项资产按其源码/平台/验证状态使用。不要把 WebView 组件冒充 Compose；音视频与通用沙箱不属于当前基础输出集合。
