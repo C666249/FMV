@@ -141,7 +141,7 @@
 
 
 ## P0 · FMV Pro Agent 完整工作台（2026-12-09）
-用户说“加 AI Agent / Nexa Agent / Lunaxy Agent / FMV Pro Agent”时，**先读 [FMV-AGENT-WORKSPACE-001](skills/fluid-motion-vault/references/layout/agent-workspace.md)**，再按功能依赖调用已有输出、表单、统计、文件和呼吸资产。默认复用整个功能链而不是只做输出卡片：入口、双指唤醒、可拖动全屏容器、历史侧栏、IME/滚动、消息操作、真实执行轨迹、结构化结果、文件预览和宿主工具适配。核心与 Web reference 使用 packages/core/agent-workspace.mjs、packages/web/agent-workspace.mjs，原生手势单独接入。先做目标业务与手势所有权审计、主题/布局适配，保持源项目和签名不变；真实模型、数据与文件生成由宿主提供，不把 fixture 或原理示意冒充生产能力。用户要求原版复刻时读固定源码；默认因地制宜迁移，保留功能语义、允许换排版和主题。当前 extracted-beta，不能省略真机和实际 provider 验收。
+用户说“加 AI Agent / Nexa Agent / Lunaxy Agent / FMV Pro Agent”时，**先读 [FMV-AGENT-WORKSPACE-001](skills/fluid-motion-vault/references/layout/agent-workspace.md)**，再按功能依赖调用已有输出、表单、统计、文件和呼吸资产。默认复用整个功能链而不是只做输出卡片：入口、双指唤醒、可拖动全屏容器、历史侧栏、IME/滚动、消息操作、真实执行轨迹、结构化结果、文件预览和宿主工具适配。V1.1 增加连续旋转附件菜单、照片/文件选择器分流、显式发送的多模态输入、本地会话搜索和原子档案适配；详见同一技术档案。核心与 Web reference 使用 packages/core/agent-workspace.mjs、packages/web/agent-workspace.mjs，原生手势单独接入。先做目标业务与手势所有权审计、主题/布局适配，保持源项目和签名不变；真实模型、数据与文件生成由宿主提供，不把 fixture 或原理示意冒充生产能力。用户要求原版复刻时读固定源码；默认因地制宜迁移，保留功能语义、允许换排版和主题。当前 extracted-beta，不能省略真机和实际 provider 验收。
 
 ## P0 Agent 输出能力路由
 先读 [Agent 多块输出](skills/fluid-motion-vault/references/layout/agent-rich-output.md)，根据任务选择原生 Markdown、结构化澄清、真实业务卡片、图表、导图、表格和真实文件。模型只输出已注册 schema，宿主负责执行、数据准确性及事件；对统计先读取真实数据，对生成文件必须以实际文件结果确认，禁止假链接和直接执行任意模型 JS。已有呼吸球、Compose Markdown、选择表单优先复用；新增三项资产按其源码/平台/验证状态使用。不要把 WebView 组件冒充 Compose；音视频与通用沙箱不属于当前基础输出集合。
