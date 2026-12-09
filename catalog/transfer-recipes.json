@@ -348,7 +348,13 @@
         "direction-lock",
         "single-owner",
         "persistent-shell",
-        "semantic-history"
+        "semantic-history",
+        "reversible-rotation",
+        "out-of-flow-anchored-menu",
+        "native-picker-adapter",
+        "bounded-attachment-staging",
+        "local-history-search",
+        "atomic-archive"
       ],
       "topologies": [
         "overlay",
@@ -362,7 +368,10 @@
         "one persistent shell",
         "single finger gestures untouched",
         "no replay of history",
-        "source preview distinguished from actual file"
+        "source preview distinguished from actual file",
+        "selection never uploads; explicit send only",
+        "photos and documents use distinct native picker contracts",
+        "do not silently evict new archive"
       ],
       "variables": [
         "provider",
@@ -372,7 +381,10 @@
         "entry gesture",
         "sheet geometry",
         "history policy",
-        "renderer"
+        "renderer",
+        "attachment menu origin and motion",
+        "picker and provider capability",
+        "archive adapter"
       ],
       "source": "https://github.com/C666249/Nexa/tree/5e3dfe213abe0bc8734eb3d0d7096f51bc76d8a2",
       "reference": "skills/fluid-motion-vault/references/layout/agent-workspace.md",

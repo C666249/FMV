@@ -1310,7 +1310,7 @@
       "id": "FMV-AGENT-WORKSPACE-001",
       "name": "FMV Pro Agent 全栈工作台",
       "en": "Reusable Agent Workspace / Host-neutral Runtime",
-      "origin": "Nexa Stable 1.0.72 + LunaxyMusic Stable 143",
+      "origin": "Nexa Stable 1.0.72–1.0.75 + LunaxyMusic Stable 143",
       "family": "capability",
       "platforms": [
         "Core",
@@ -1327,10 +1327,13 @@
         "packages/web/agent-workspace.mjs",
         "packages/web/agent-workspace.css",
         "packages/web/agent-markdown.mjs",
-        "packages/android/agent/AgentTwoFingerWake.kt"
+        "packages/android/agent/AgentTwoFingerWake.kt",
+        "packages/core/agent-input.mjs",
+        "packages/web/agent-attachment-menu.mjs",
+        "packages/android/agent/AgentInputStore.kt"
       ],
       "demo": "examples/agent-workspace-v1/index.html",
-      "keywords": "FMV Pro agent AI 助手 完整聊天工作台 双指下滑 全屏 拖动高度 历史 侧栏 遮罩 IME 键盘 选字 文件阅读 工具进程 真实输出 模型工具调用",
+      "keywords": "FMV Pro agent AI 助手 完整聊天工作台 双指下滑 全屏 拖动高度 历史 侧栏 遮罩 IME 键盘 选字 文件阅读 工具进程 真实输出 模型工具调用 附件 图片 相册 Photo Picker 手绘加号 连续旋转 历史全文检索 原子历史",
       "directReuse": {
         "status": "extracted-core-and-reference-web-shell",
         "reference": "skills/fluid-motion-vault/references/layout/agent-workspace.md",

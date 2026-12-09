@@ -1,0 +1,15 @@
+/* Persistent plus/menu shell. Picker is injected, may use Android Photo Picker or web File API. */
+import {stageAttachments} from '../core/agent-input.mjs';
+export function mountAttachmentMenu(composer,{input,pick,allowed=()=>true,owner=()=>null,onChange=()=>{},onError=()=>{}}){
+ const doc=composer.ownerDocument,make=(tag,cls)=>{const x=doc.createElement(tag);x.className=cls;return x;},button=(label,fn)=>{const b=make('button','');b.type='button';b.textContent=label;b.onclick=fn;return b;};
+ const plus=button('',()=>toggle(!open));plus.className='aw-attachment-plus';plus.setAttribute('aria-label','添加图片或文件');plus.setAttribute('aria-expanded','false');plus.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+ const menu=make('div','aw-attachment-menu');menu.inert=true;menu.setAttribute('aria-hidden','true');const tray=make('div','aw-attachment-tray');tray.hidden=true;composer.prepend(plus);composer.append(menu);composer.before(tray);
+ let open=false,items=[],pending=false,dead=false,serial=0;
+ function toggle(value){const next=!!value&&!pending&&!dead&&allowed();if(open===next)return;open=next;menu.inert=!next;menu.setAttribute('aria-hidden',String(!next));plus.setAttribute('aria-expanded',String(next));menu.classList.toggle('is-open',next);}
+ function render(){tray.replaceChildren();tray.hidden=!items.length;items.forEach((item,i)=>{const chip=make('div','aw-attachment-chip');if(item.images?.length){const img=make('img','');img.alt='';img.src=item.images[0];chip.append(img);}const text=make('span','');text.textContent=item.name+' · '+item.note;chip.append(text,button('×',()=>{items.splice(i,1);render();}));tray.append(chip);});onChange(items.slice());}
+ async function choose(kind){if(pending||!allowed()||items.length>=3)return;toggle(false);input?.blur();pending=true;plus.disabled=true;const id=++serial,session=owner();try{const rows=await pick(kind,{limit:3-items.length});if(dead||id!==serial||owner()!==session)return;const next=stageAttachments(items,rows);items=next.items;next.errors.forEach(onError);render();}catch(_){if(!dead&&id===serial)onError('附件选择失败');}finally{if(id===serial&&!dead){pending=false;plus.disabled=!allowed();}}}
+ menu.append(button('照片',()=>choose('image')),button('文件',()=>choose('file')));const hint=make('small','');hint.textContent='选择仅在本地准备，发送后才传给模型';menu.append(hint);
+ const outside=e=>{if(open&&!plus.contains(e.target)&&!menu.contains(e.target))toggle(false);};doc.addEventListener('pointerdown',outside,true);
+ plus.addEventListener('pointerdown',e=>{if(doc.activeElement===input)e.preventDefault();});
+ return {get open(){return open;},get pending(){return pending;},get items(){return items.slice();},close:()=>toggle(false),clear(){items=[];render();},setItems(next){items=next.slice();render();},sync(){plus.disabled=pending||!allowed();if(!allowed())toggle(false);},destroy(){dead=true;++serial;doc.removeEventListener('pointerdown',outside,true);plus.remove();menu.remove();tray.remove();items=[];}};
+}

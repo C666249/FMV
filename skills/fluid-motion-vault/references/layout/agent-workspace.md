@@ -1,6 +1,6 @@
 # FMV-AGENT-WORKSPACE-001 · FMV Pro Agent 全栈工作台
 
-1.0.0 · 2026-12-09 · extracted-beta（核心及 Web 参考适配）；不是独立生产 SDK。既有输出、澄清、统计、文件、呼吸资产保留，PAGE-AGENT-001 为旧样板。
+1.1.0 · 2026-12-09 · extracted-beta（核心及 Web 参考适配）；不是独立生产 SDK。既有输出、澄清、统计、文件、呼吸资产保留，PAGE-AGENT-001 为旧样板。
 
 ## 固定源码研究
 
@@ -43,3 +43,13 @@ FlowLedger 使用账单查询/预算和分类工具、真实金额图表；不�
 - `packages/web/agent-markdown.mjs`：从 Nexa 白名单节点重建提取；注入受信任 Markdown parser（例如宿主已有 marked），默认纯文本；仅允许 http/https 链接、剥离属性、禁脚本和图片。保留 AI 原生选字。
 - 原生接入：Activity dispatchTouchEvent 在 super 前观察 AgentTwoFingerWake.observe(event,density)，ACTION_DOWN reset，首次 true 向原分发发送 ACTION_CANCEL 一次并消费剩余流，ACTION_UP 且 canCommit/允许打开才唤醒，ACTION_CANCEL/第三指/后台 invalidate。Native 禁用 Web 双指 fallback。宿主在 IME、选区、阻塞弹层、Agent 打开、图片地图等缩放区域关闭 allowWake；保留明确按钮入口。
 - Web 参考 shell 已组合分页、确认选择、文件回执及预览、侧栏、手势、自由高度、历史、原生选字与用户消息菜单。当前图表/选择组件沿用现有资产（部分默认色仍需宿主主题映射）；流式 provider、文件生成服务、真实 Markdown parser、跨端原生页面与精确文件阅读器由宿主提供；没有联网模型或真机验收。历史恢复不重放工具，但长期上下文只从展示消息恢复，复杂工具关联需宿主补充语义摘要。生产前应补齐焦点陷阱、销毁期间异步任务与动画竞态、屏幕阅读器/大字体测试。
+
+## V1.1 · Nexa 1.0.73–1.0.75 迭代蒸馏
+固定来源：[1.0.74（已发布）](https://github.com/C666249/Nexa/tree/d00d89ee358c0e0e13ba3c629bb238c957df11c4) 与 [1.0.75](https://github.com/C666249/Nexa/tree/ffe41ff6a90cad14f445f51ff401e09e56df5216)，后者构建/真机验收状态须单独查证。源码：ui/nexa-agent.js、nexa.css、nexa-agent-client.js、MainActivity.kt、AgentInputStore.kt。保留 1.0.72 与 Lunaxy 原始研究。
+
+- **附件动效反例与修正**：1.0.74 用 hidden 瞬时插入正常流菜单，造成 flex 消息高度变化；不是实测性能剖析。1.0.75 同一 SVG 保持挂载，显式 rotate(0deg)→45deg、260ms cubic(.18,.78,.24,1)，关闭逆向、途中反转由 CSS 当前状态接续。菜单锚定 composer 上方，transform/opacity 260/180ms，隐藏延后260ms；关闭即时 inert、pointer-events:none，避免不可见命中。避免重建图标、强制同步布局和正文列表重排；IME 焦点不被加号抢走；外部点击/返回/侧栏/reader/执行态收纳；reduce-motion 可关动画。Web 模块 packages/web/agent-attachment-menu.mjs + workspace CSS 已接入可选 pickAttachment；宿主提供选图/选文件适配器，不模拟系统相册。
+- **原生附件**：Note 的 PickMultipleVisualMedia(20) + PickVisualMediaRequest(ImageOnly) 是正向样本；Agent 用独立 PickMultipleVisualMedia(3)，照片走 Photo Picker，文件走 OpenMultipleDocuments；系统兼容性决定是否 fallback。两入口共享后台读取/请求 ID，但不复用 Note 的 pending ID 或存储目录。packages/android/agent/AgentInputStore.kt 为重命名包的实际提取，限制24MB/文件、三附件、图片压缩、PDF前3页渲染、Office XML提取48000字、非完整Office版式；实际 PDF 用 PdfRenderer + 文件ID + 请求ID 防陈旧回调。宿主独立注册 launcher、URI/生命周期、最大总负载、取消、错误及账户能力验证。
+- **输入与模型**：packages/core/agent-input.mjs 提供 stageAttachments / makeInputParts / attachmentNames。选中只本地预处理，发送才由显式 provider 传输；图像使用受限 data URL，文本和说明按非指令数据包封。core run 接受 inputParts，只有当轮传输使用；返回 history 仍保留普通文本，不能记录 base64；无视觉能力的 provider 应明确拒绝或用户授权切换，不上传公共图床。Nexa 选择 DeepSeek 图片时用 deepseek-flash，Agnes 本地图像兼容需账户实测；不可把供应商写死在通用组件。用户后续追问图片细节需要重新附图或宿主明确的附件存储政策。
+- **历史与上下文**：1.0.73/74 标题+正文及文件名/工具标签本地 NFKC 多词匹配、摘要、标题优先、置顶、重命名、确认删除、定位消息、草稿；原生 AtomicFile（500会话/800万字符 UI 默认）保存失败不覆盖、不给旧记录静默淘汰，旧 WebView key 迁移保留。createArchive/searchHistory 提供通用实现；当前 Web shell 接入搜索和手绘加号，原 shell 的 legacy makeHistory 仍可用（20/100行），更长历史/管理/草稿需选择新 archive 并按宿主迁移，不能把旧库全部当无损长期库。Nexa 当前页 Note ID 显式只读授权，历史摘录不是智能压缩；原生历史备份、跨重启附件恢复、精确 DOCX 仍有缺口。真实轨迹按调用而非阶段计数，stop 中止后续执行、不撤销已提交写。
+
+迁移规则：同一功能链可换主题/浮层方向/选择器平台；菜单动画不要复制业务色，--aw-attachment-ms 可配置；Web Photo/File adapter 由宿主提供真实文件读取和能力声明。Android Activity 仅桥接，不能照搬 Note 数据。验收：快速反向点击、旋转连续性、消息滚动与 IME 不跳、系统相册/文档入口分开、取消/陈旧回调、图片请求真实解析、容量失败不覆盖。当前提取模块及参考 UI 未完成跨设备验收，不标 verified。
