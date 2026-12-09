@@ -23,3 +23,7 @@
 - **导图语义与运动**：根、主分支、子节点区分视觉层次；同一分支颜色延续，长标签换行；节点使用稳定路径身份，运动时从当前几何采样，连线依赖真实端点并沿路径生长，PNG 从静态最终几何导出。模型偶尔输出完整 Unicode 树时仅解析受限树结构，绝不执行任意代码。收起节点的逆序回收、真机滚动与帧率仍需要后续验证。
 
 迁移到音乐 Agent 时可以用同一原则而不是复制 Nexa 卡片：过程为小字状态，歌曲/播放列表才使用媒体卡；学习 Agent 以知识节点与来源为中心；统计 Agent 以真实数据为中心。参见 Nexa `ui/nexa-agent.js`、`ui/nexa-agent-output.js`、`ui/nexa-agent-output.css` 与 `dev-logs/nexa-stable70.md`。
+
+
+## Stable 71：真实流式解码、局部生长、键盘同层运动
+来源：[Nexa Stable 71](https://github.com/C666249/Nexa/tree/cf7a6cd1b01dc25b4949c0890aae872f37f9d73e)。对照 LunaxyMusic stable 的 `ui/AgentAnswerReveal.java`（已解析文本的 UI 揭示、安全 UTF-16 边界、620–3800ms）、`ui/AgentToolTimelineRow.java`（真实调用、紧凑折叠状态）与 FMV 运动契约。Nexa 增加真正 SSE/UTF-8 增量读取：仅普通 reply 字段可预览，工具与交互/图表/文件须完整解析校验才执行或绘制；不展示 reasoning_content，不伪造流式 API 支持，兼容非流式返回。新结果以真实高度从上边缘生长，保留已有聊天稳定；等待使用九宫格外围反馈（见 agent-breath.md），确认时停止。IME 期间暂停独立 Compose overlay，使用等高安全 Web 富文本随面板移动，停稳后交还 Compose，避免双坐标所有者；此为混合架构适配，并非全程原生渲染。模型只给等待承诺但未执行时触发有限重试，明确统计快捷入口直接本地执行。实际服务商流式支持、过渡字体差异和真机验收仍待验证。

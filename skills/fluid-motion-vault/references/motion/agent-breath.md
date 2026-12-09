@@ -10,3 +10,9 @@
 
 ## 复用组合
 Agent 输入框采用 FMV-DEFAULT-UI-001，消息/工具展开用 FMV-DISCLOSURE-CASCADE-001，成功反馈可按 FMV-STATUS-001 做局部状态切换但不要强加大面积动画。键盘联动采用真实 viewport/insets，保持同一锚点及连续底边。源码与最小可运行示例已入库，Native 移植未验收。
+
+
+## 九宫格外围运行反馈（Stable 71，独立变体）
+用户在 Nexa Agent 中指定用小九宫格最外圈八格轮流亮起，而非整块旋转或大卡片。15px 固定布局、八格时钟、中心静止，1.12s 周期，单格相位间隔 140ms。源码 `packages/web/agent-grid-status.css`，宿主生成 9 个 i 元素，按外圈索引 [0,1,2,5,8,7,6,3] 设置 --step，中心 class=center。等待用户确认时暂停，不表示真实百分比。呼吸球原资产保留，按业务和阅读场景二选一。
+
+来源：[Nexa Stable 71](https://github.com/C666249/Nexa/tree/cf7a6cd1b01dc25b4949c0890aae872f37f9d73e)。源码提取，设备帧率未验收。
