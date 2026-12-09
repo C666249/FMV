@@ -16,6 +16,7 @@
 | P1-03 | P1 | 展开/收纳按真实几何、级项逐联与逆序；适用时选择物理反馈而非瞬发；全屏水波限主题等适用模式 | [连续动效](../../design/shared/continuous-motion-contract.md)、[级联](../../skills/fluid-motion-vault/references/motion/disclosure-cascade.md) |
 | P1-04 | P1 | 内容优先；多主题同步所有语义颜色；原生与 Web 背景连续，背景可延伸但控件避开安全区；材质有层次但不争夺正文 | [Web](../../design/web/README.md)、[质量](../../design/quality-gates.md) |
 | P1-05 | P1 | 普通业务弹窗优先轻雾玻璃或符合项目材质的自定义层；液态玻璃必须真实光学取样，不伪称 | [默认控件](../../design/shared/default-ui-contract.md)、[玻璃三端](../../design/shared/lume-glass-platform-contract.md) |
+| P1-06 | P1 | AI/Agent 已发送消息长按复制、编辑回填，完成的助手回答可复制；自定义生长菜单与逆序回收 | [聊天消息操作](../components/chat-message-actions/README.md) |
 | P2-01 | P2 | 圆角、时长、阻尼、厚度、折射、渐变、布局密度按目标适配；原版复刻保留确认值 | [参数](../materials/tokens.json)、[原 tokens](../../design/tokens.json) |
 | P2-02 | P2 | 根据对象和真实任务选择 Ink/Growth/Continuity/Physics/Propagation/Material，非必需动效不添加 | [连续动效](../../design/shared/continuous-motion-contract.md) |
 
