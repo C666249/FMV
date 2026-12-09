@@ -3,6 +3,9 @@
 当前分支为 **pro**，完整继承 Stable 固定提交 `6def2ffa29a4e27a754beac03588f9cfcabf93cb`。
 使用 Pro 开发时，先读 [Pro 使用指南](pro/README.md)、[设计总纲](pro/constitution/README.md) 与 [验收门禁](pro/verification/README.md)，再按任务读取下方原有规范和真实组件源码。Pro 是增强层，**以下原版规则全部有效**；不得以 Pro 为由删除原资产、降低原版精度、改变已确认项目或放松强制约束。用户当前试用 Pro；若需要明确复刻 Stable，读取 main 或固定基线。Pro 不自动合并 main，不自动同步正式展厅，不修改 Stable 发布渠道。独立网页按用户约定默认进入 C666249/pages，Study Hub/知图仍在各自正式仓库。新项目使用 Pro 是设计依据，不代表要把目标项目变成实验版。
 
+
+AI / Agent 前端任务先读 [AI / Agent 助手组件（FMV-AGENT-UI-001）](pro/components/ai-agent-assistant/README.md)，包括过程时间线、加载、折叠、答案、引用、输入、历史及长按；宿主业务与工具架构独立，不把模拟UI当真实执行。
+
 ---
 
 # 个人 App 技术栈总入口 · Agent / Codex 路由文件

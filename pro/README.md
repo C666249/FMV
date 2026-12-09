@@ -7,3 +7,6 @@
 - [总纲](constitution/README.md) · [材料注册表](materials/registry.json) · [参数](materials/tokens.json) · [时序编排](orchestration/README.md) · [反例](anti-patterns/README.md) · [验收](verification/README.md) · [实验记录](TRIALS.md)。
 - Pro 先独立测试，不自动覆盖 main 的展厅或公开镜像；没有用户确认不合并 Stable。回退只需在下一任务选择 Stable main 或固定提交，不需要重写 Git 历史。
 - 0.1 范围：总纲路由、参数注册、可执行时序计划与数值测试、反例及隔离检查。尚非完整新渲染器、不是 57 项资产已复核，也不是原生真机通过。
+
+## AI / Agent 助手组件
+[FMV-AGENT-UI-001](components/ai-agent-assistant/README.md)：新建或升级助手前端先查此模块库，按需复用原件及通用表现核心，不复制业务执行器。
