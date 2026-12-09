@@ -40,3 +40,13 @@ When a mobile overlay drawer is open, its own scroll container must use overflow
 ## Lower-third reveal regression · PDV v0.4.1
 
 首屏与后续滚动统一：位于真实下方 H/3 的卡片必须采用位置驱动渐显，不得因为 first scan 就提前耗尽动画。首屏已超过带上缘的卡片可用时间入场。使用未变换的布局坐标、真实 visualViewport 和 header bounds；根据 viewport 比例适配垂直位移，透明度从 0 到 1 并同一行错峰归一化。作为可选增强档案，可以在用户真实向上滚动、已显示元素完全退到屏幕下方（例如 48px 滞回）后重新 armed，下一次向下滚动再次展现，不能将筛选、目录同步、旋转、返回弹层误当重播条件。未改变的资源同步不得重绘网格；保留节点和动画状态。文档末尾不能让最后一行卡片永久半透明；必要时在到达底部完成动画。检查慢滚、快滚、停留、反向滚动和动态数据同步。实际设备测试仍是交付必要条件。
+
+## FMV-GESTURE-AXIS-001 · Directional intent arbitration / 横向导航与纵向滚动仲裁（2026-12-09）
+
+适用于刷题、阅读翻页、图集等具有横向导航且正文需要原生纵向滚动的页面。不同于水平轮播自身的自由横滑：此处纵向阅读拥有优先权，斜滑不应触发换页。
+- 方向锁定（directional locking / axis locking）：起点之后先保留触摸容差（touch slop，Study Hub 12 CSS px 的欧氏位移），不拦截点击或滚动。仅当 abs(dy) <= abs(dx)*tan(18°) 且 dx 非零时锁定横向；其余方向锁定纵向。18° 为该刷题场景的保守初值，并非所有组件的硬编码阈值。
+- 横向意图锥（horizontal intent cone）：正负水平轴两侧各 18°，纵向/斜向归原生滚动。纵向锁定不可升级为横向；已横向锁定但轨迹超出方向锥加 4px 容差，永久取消该次翻页。释放时再次严格验角，不因最终水平位移大而忽略此前的纵向锁定。不要按最终坐标单次分类冒充方向锁。
+- Web 适配使用 touch-action: pan-y pinch-zoom 保留原生惯性滚动及双指缩放；监听 Pointer Events，纵向路径不 preventDefault，不覆盖滚动实现。禁止在整个页面设置 touch-action:none 或全局禁用滚动。多指、pointercancel、失焦、离开业务页面、题目 ID 改变均取消；文本输入、图像缩放、弹层、嵌套横向滚动器保留自身手势。
+- 全屏可触发的导航仍以业务视图为边界。释放时位移阈值 max(45,min(80,viewportWidth*0.16)) CSS px，单次只触发一个真实上/下一题动作，边界沿用按钮逻辑；短拖不切题，不要求慢滑停留。阻断该次拖曳误生的点击，不吞下一次独立点击或键盘操作。UI 过渡仅作用于变化内容，保持原题面与用户已确认动画，不闪白、不叠加额外切换动画。
+- 原生迁移：Android ViewConfiguration.scaledTouchSlop + MotionEvent / Compose pointer input 横向意图锁，纵向嵌套滚动优先；iOS gesture recognizer delegate/failure relationship 及触摸容差。平台系统边缘返回、安全区、无障碍及 pinch 仍优先。
+- 验收矩阵：左右纯水平、±10°、±18°边界、20°/30°/45°/纵向、先纵后横、先横后斜、短拖、双指、弹层、嵌套列表、选项点击、快速连续切题和首末题；360/390/430px 和 Android WebView 真机。验证斜向时原生滚动和惯性、不误提交选项、每次至多一题。源码参考 Study Hub commit 96ec1f1c99484315118767e7890038923c9bdbb5。当前为实现与规范，真机验收未完成。
