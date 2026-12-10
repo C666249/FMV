@@ -24,3 +24,8 @@ createTurn(id)，applyEvent(turn,{turnId,type,at,...})。宿主提供单调时�
 
 ## 复用与验证边界
 12个Java原件固定快照保留package，依赖Android SDK、Ui、SpringMotion、Markdown、星空、对话存储、Song等宿主类，不是独立编译库。依赖按真实import和类引用补齐，许可证沿原仓库/第三方来源，未额外声明授权。不复制业务执行器。core纯JS数值及事件测试已在JS isolate执行，38项断言通过；Node测试文件已提供但本轮未实际运行Node。Web消息源码继承Study Hub固定提交1734214e8977a4d286e6e76a8948683be15c0824；完整跨端助手renderer、Android编译与真机验收未完成。按实际证据区分源码复核/数值验证/真实渲染。今后新项目默认先查此目录，原件与迁移实现分别版本化。不得自动修改既有App或FMV main。
+
+
+## FMV-AGENT-STARFLOW-001 · 高档纯星流
+
+[动效规范](../../../skills/fluid-motion-vault/references/motion/agent-starflow.md) · [Web 源码](../../../packages/web/agent-starflow.mjs) · [CSS](../../../packages/web/agent-starflow.css) · [可交互示例](../../../examples/agent-starflow/index.html)。仅满档六颗白色星点向右流动，无长条光晕与拖尾；宿主控制真实状态，抽离组件未独立真机验收。
