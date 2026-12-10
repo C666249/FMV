@@ -1,5 +1,8 @@
 # Product Quality Gates · 禁止用“炫”代替品质
 
+## P0 全程无弹跳、无闪烁门禁（FMV-NO-JUMP-FLICKER-001）
+必读 [全程视觉连续规则](shared/continuous-motion-contract.md)。逐帧检查开始前、开始、途中、最后运动帧及停稳后至少两帧；任何闪白、图标单帧消失、重复显影、位置/尺寸/颜色突变、过冲和二次弹跳均判失败。验证真实像素交接和同一视觉所有权；源码检查与实际录屏验收分开。默认采用单调有界、无回弹轨道，旧案例弹性参数只作历史参考。
+
 ## P0 默认 UI 门禁
 [FMV-DEFAULT-UI-001](shared/default-ui-contract.md)：所有勾号新出现时检查沿真实路径绘制而非瞬发；输入框检查柔和渐变、无硬描边圆角及常态轻柔阴影；业务弹窗检查自定义视觉与真实取消/错误/重试/焦点。平台强制权限、安装、UAC 等可信安全界面保留。记录未测试项，静态检查不等于真机。
 
@@ -15,7 +18,7 @@
 | Information hierarchy | 主要动作一眼可见；题干与答案字重/颜色足够，长文章行宽宜 ≤ 68ch |
 | Density & layout | Android 360–430dp、桌面 1280/1440 布局没有无意义的大块空白、横向滚动或文字截断 |
 | Navigation | 底部操作栏固定，返回后滚动状态不丢失，浏览器前进/后退正确 |
-| Motion | Spring 可打断、容器高度连续、无突变；Reduced Motion 不阻塞交互 |
+| Motion | 运动可打断、容器高度连续、无突变/回弹/闪烁；Reduced Motion 不阻塞交互 |
 | Accessibility | 控件可键盘操作，焦点可见，触控热区 ≥ 44dp，弹层具备焦点管理 |
 | Performance | 常用页面和手势目标流畅；GPU 背景离屏/后台降频；记录实际设备测量数据，勿虚构 60fps |
 | State | loading/done/error/cancelled 有真实语义，删除与危险操作可确认/恢复 |
@@ -33,7 +36,7 @@
 ## P0 Icon Geometry Gate（FMV 3.2.1）
 
 - 所有功能图标不得是 Unicode/Emoji/字符、HTML 实体或 CSS `content` 字符；使用 CSS 双边框、SVG/Canvas/CustomPainter/VectorDrawable 或几何一致的 vector 资产。
-- Nexa Disclosure 强制 8×8、2px 双边线、固定自身中心 180° 旋转、420ms 轻弹性；不允许字符箭头、两个上下字形互换。
+- Nexa Disclosure 强制 8×8、2px 双边线、固定自身中心 180° 旋转、420ms 无回弹连续停稳；不允许字符箭头、两个上下字形互换。
 - 展开箭头与抽屉同步；Reduced Motion 保留几何状态，aria-expanded/触控/焦点保持正确。
 - 代码静态回归由 `tests/validate_icon_policy.py` 检查；真机视觉通过后方可标 verified。
 
@@ -41,7 +44,7 @@
 ## P0 Pointer Focus / Press Gate（Web 与 App 共用，2026-11-13）
 
 - 鼠标点击和手机触摸后不得残留阴影矩形框；不得以 `box-shadow` 或 `filter:drop-shadow` 创建持久焦点光晕。检查 `:active`、`:focus`、`:focus-visible`、tap highlight、伪元素、共享 Thumb。
-- 可选物理按压 0.95–0.98 缩放 + 160–240ms 复位，或共享选中胶囊果冻回弹；按压状态必须在释放后结束。
+- 可选物理按压 0.95–0.98 缩放 + 160–240ms 复位，或共享选中胶囊连续形变并无回弹停稳；按压状态必须在释放后结束。
 - 只移除鼠标/触摸引起的额外装饰；Tab 键焦点仍清楚可见，改为扁平下划线/单边界，不采用阴影框。
 - 检查 390×844 手机 + 1440×900 桌面、日/夜模式、快速切换、Reduce Motion。见 `design/shared/interaction-feedback.md`。
 

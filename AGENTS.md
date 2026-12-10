@@ -5,6 +5,7 @@
 ## P0 全平台默认控件与弹层（2026-12-08 用户确认）
 必读 [FMV-DEFAULT-UI-001](design/shared/default-ui-contract.md)：所有新出现的对勾默认沿真实路径画出（只动勾、取消沿原路径回收）；输入框默认采用 Study Hub 原版柔和浅渐变、圆角无硬边、两层同色柔影的轻浮实体质感；严禁可控业务弹窗直出 Android/Windows/浏览器系统样式，必须自定义项目材质或轻雾/液态玻璃。系统强制权限、安装、UAC 等可信安全界面例外，不伪造、不绕过。除明确指定其他风格外执行，不改已锁定生产逻辑。
 
+**P0 全程无弹跳、无闪烁（2026-12-10）**：必读 [FMV-NO-JUMP-FLICKER-001](design/shared/continuous-motion-contract.md#p0--全程视觉连续与无弹跳无闪烁2026-12-10-用户确认)。所有动画/转场起始、过程、终点及交接帧必须连续、单调停稳；默认无过冲、回弹、闪白、尺寸突变。优先同一实际视觉节点，终态不可重置。此规则优先于历史组件中的轻弹性/回弹推荐；旧参考档案保留，不自动改旧项目。
 ## P0 全局动效审美与运动设计能力
 
 **默认遵循 [FMV-CONTINUOUS-MOTION-001 连续生成式动效设计体系](design/shared/continuous-motion-contract.md)。** 用户核心要求：有过程、有生长感、连续感、物理感，适合时具有笔画感，而不是瞬发替换。每次设计先分析真实变化的对象、起点、因果、曲线、最小作用域与中断，选择 Ink / Growth / Continuity / Physics / Propagation / Material；业务状态立即正确、视觉轨道独立。知图连线生长→节点显形→布局让位是核心范例，Study Hub 勾号是局部笔画范例。不为用组件而强加动画；共享元素只有真实身份与体验收益才使用，勾号只画 path，稳定框和页面不得随局部状态重绘。明确用户参数与原版复刻优先；Reduced Motion、操作优先及真机证据不得省略。纯数值工具 `packages/core/continuous-motion.mjs`，已有组件仍保持独立。
@@ -43,7 +44,7 @@
 
 全项目禁止将 Unicode 字符、Emoji、HTML 实体、CSS `content` 或 `Text`／`span` 文本作为功能图标。**必须**是 SVG/Canvas/CustomPainter/VectorDrawable/CSS border 等真实几何图形，参考 [FMV 强制 Icon Policy](skills/fluid-motion-vault/references/icon-policy.md)。
 
-遇到「Nexa 级项逐联、展开箭头旋转」，无条件采用 `FMV-DISCLOSURE-TODO-001` 的原版 8×8px 双边框几何，绕自身中心 180°、420ms 弹性过渡，不能退回字符箭头、两种字符互换或随意换形状。配合 `FMV-DISCLOSURE-CASCADE-001` 同步展开。此规则高于旧 Demo 和默认设计模板。
+遇到「Nexa 级项逐联、展开箭头旋转」，无条件采用 `FMV-DISCLOSURE-TODO-001` 的原版 8×8px 双边框几何，绕自身中心 180°、420ms 无过冲平滑过渡（旧弹性曲线仅历史参考），不能退回字符箭头、两种字符互换或随意换形状。配合 `FMV-DISCLOSURE-CASCADE-001` 同步展开。此规则高于旧 Demo 和默认设计模板。
 
 ## 选择流程
 
@@ -97,7 +98,7 @@
 
 用户任务为 HTML、网页、数据可视化、浏览器互动时，优先阅读 [Web Design Track](design/web/README.md) 与 [Shared Interaction Contract](design/shared/interaction-feedback.md)，再去原 FMV 选择动效。原生 Android/App 任务仍走 [App Design Track](design/app/README.md) → App Forge / Android Porting。
 
-**P0 点击反馈规则**：用户明确禁止按钮点击后出现或残留任何“矩形阴影框”；允许物理按压缩小后复位、果冻/橡胶弹跳复位。区分触摸/鼠标点击后的持久焦点、CSS box-shadow、浏览器 tap highlight 与键盘可见焦点。不能以全局 outline:none 牺牲键盘无障碍；扁平焦点优先下划线或单边标记。Web 可选择性加载 `packages/web/clean-press.css`，不要全局覆盖旧项目。
+**P0 点击反馈规则**：用户明确禁止按钮点击后出现或残留任何“矩形阴影框”；允许物理按压连续缩小后单调复位；禁止弹跳、过冲及闪烁。区分触摸/鼠标点击后的持久焦点、CSS box-shadow、浏览器 tap highlight 与键盘可见焦点。不能以全局 outline:none 牺牲键盘无障碍；扁平焦点优先下划线或单边标记。Web 可选择性加载 `packages/web/clean-press.css`，不要全局覆盖旧项目。
 
 **两类水波**：网页主题变化才用点击位置起点的**全屏**扩散；地图视图等局部组件只在对应 viewport 中扩散。分层避免挡住图表与按钮。界面上不得在主图之上叠放无意义“无底图”等说明卡。深色模式须同步地图底板、轮廓、坐标、图例与图表，不能只换外围背景。详见 [Web Patterns](catalog/web-patterns.json)。
 

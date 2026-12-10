@@ -14,6 +14,7 @@ metadata:
 使用本 Skill 时，不要只按“看起来很炫”来选动画，而要先判断：**哪个 UI 对象（Object）发生了什么状态变化（State Change），以及它在变化前后是否应该保持同一个对象身份（Object Identity）**。
 
 
+**P0 全程无弹跳、无闪烁（2026-12-10）**：必读 [FMV-NO-JUMP-FLICKER-001](../../design/shared/continuous-motion-contract.md#p0--全程视觉连续与无弹跳无闪烁2026-12-10-用户确认)。所有动画/转场起始、过程、终点及交接帧必须连续、单调停稳；默认无过冲、回弹、闪白、尺寸突变。优先同一实际视觉节点，终态不可重置。此规则优先于历史组件中的轻弹性/回弹推荐；旧参考档案保留，不自动改旧项目。
 ## P0 默认控件（跨端）
 [FMV-DEFAULT-UI-001](../../design/shared/default-ui-contract.md)：默认勾号笔画、Study Hub 柔和渐变立体输入框、项目化自定义业务弹窗；强制系统安全确认例外。Web 可按需使用 packages/web/soft-gradient-input.css，其他平台迁移材质原理。
 
@@ -31,7 +32,7 @@ metadata:
 
 **全局禁止**以 Unicode 字符、Emoji、文字字形、HTML 实体或 CSS `content` 字符模拟功能图标，包括箭头、下拉、菜单、搜索、设置、星标和 Tab 图标。禁止 `Text('...')`、`<span>字符</span>`、`innerText` 等字符冒充图标；即使旧示例曾采用也不能复用。**必须**使用 SVG Path、CSS 边框几何、Canvas/CustomPainter、VectorDrawable 或形状吻合的真实图标资源。完整禁令：[Icon Policy](references/icon-policy.md)。
 
-**Nexa 展开箭头唯一默认**：`FMV-DISCLOSURE-TODO-001` 的原版几何 Chevron（8×8px 的 2px 双边框），**自身视觉中心**旋转 180°（CSS 45°→225°，420ms，一次轻微弹性越界），和 `FMV-DISCLOSURE-CASCADE-001` 同步展开。不得用字符箭头/三角形、文字字体或上下两个图标互换，不得退回「简单做一个向下符号」。缺少实现时应绘制 Path，不能使用字符兜底。此规则优先于旧 Demo、组件默认样式和通用建议。
+**Nexa 展开箭头唯一默认**：`FMV-DISCLOSURE-TODO-001` 的原版几何 Chevron（8×8px 的 2px 双边框），**自身视觉中心**旋转 180°（CSS 45°→225°，420ms，无越界连续减速），和 `FMV-DISCLOSURE-CASCADE-001` 同步展开。不得用字符箭头/三角形、文字字体或上下两个图标互换，不得退回「简单做一个向下符号」。缺少实现时应绘制 Path，不能使用字符兜底。此规则优先于旧 Demo、组件默认样式和通用建议。
 
 ## P0 新增：图标优先与原生富文本
 
@@ -119,9 +120,9 @@ metadata:
 
 ## 质量规则（Quality Rules）
 
-- **直接操控（Direct Manipulation）**：拖拽时尽量 1:1 跟手；松手后再使用 spring / snap。
+- **直接操控（Direct Manipulation）**：拖拽时尽量 1:1 跟手；松手后使用无过冲的减速 / snap。
 - **可中断（Interruptible）**：新输入应尽量能打断或重定向正在进行的动画。
-- **展开箭头强制规范**：必须使用 `FMV-DISCLOSURE-TODO-001` 的 Nexa 几何双边框 Chevron；绕自身中心旋转 180°、420ms 轻微弹性落位；**不允许文本字符箭头、Glyph 替换或两张上下图标交换**。交付前必须检查其图形来源、旋转中心和状态同步。
+- **展开箭头强制规范**：必须使用 `FMV-DISCLOSURE-TODO-001` 的 Nexa 几何双边框 Chevron；绕自身中心旋转 180°、420ms 无回弹连续落位；**不允许文本字符箭头、Glyph 替换或两张上下图标交换**。交付前必须检查其图形来源、旋转中心和状态同步。
 - **逐项展开默认规范**：当展开的是多行子清单/设置组/工具调用明细时，优先使用 `FMV-DISCLOSURE-CASCADE-001`：先释放真实容器高度，再以有上限的 stagger 逐项 reveal；收起倒序回收；快速反向必须从当前高度与当前行状态 Retarget，不能重置后重播。
 - **Todo 组合规范**：用户说“像 Nexa Todo 那样展开”时，**强制**组合 `FMV-DISCLOSURE-TODO-001`（几何箭头）+ `FMV-DISCLOSURE-CASCADE-001`（逐项抽屉），除非明确只要其中一部分；任何旧字符箭头示例都不再属于合格实现。
 - **语义优先（Semantics First）**：粒子、光效等装饰不能承担唯一的状态表达。
