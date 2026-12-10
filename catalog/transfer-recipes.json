@@ -330,6 +330,65 @@
         }
       ],
       "limits": "Original PDV adapter remains available; generic search geometry is not a pixel-identical recreation."
+    },
+    {
+      "id": "FMV-AGENT-STARFLOW-001",
+      "intents": [
+        "agent-effort",
+        "energy-feedback",
+        "performance-mode",
+        "focus-preservation",
+        "history-navigation"
+      ],
+      "mechanisms": [
+        "clipped-particles",
+        "phase-offset",
+        "direction-lock",
+        "pointer-capture",
+        "single-owner",
+        "native-focus-preservation"
+      ],
+      "topologies": [
+        "horizontal",
+        "overlay"
+      ],
+      "invariants": [
+        "six sparse forward particles only at full charge",
+        "no diffuse glow or elongated highlight",
+        "keep slider thumb inside rounded fill",
+        "keep composer focus and draft",
+        "vertical ownership irreversible during contact",
+        "18-degree cone and 56px history threshold",
+        "exclude nested controls and horizontal tables",
+        "host owns business state"
+      ],
+      "variables": [
+        "palette",
+        "rail width",
+        "particle phase and speed",
+        "gesture surface",
+        "host modal and focus policies"
+      ],
+      "source": "https://github.com/C666249/study-hub/commit/d71ec4675185bae715ef372c52e3225de9766caf",
+      "reference": "skills/fluid-motion-vault/references/motion/agent-starflow.md",
+      "scenarios": [
+        {
+          "layout": "horizontal",
+          "use": "Agent effort",
+          "rule": "only highest selected mode activates stars; preserve editor focus"
+        },
+        {
+          "layout": "horizontal",
+          "use": "performance mode or full energy",
+          "rule": "activate only when actual host value is full"
+        },
+        {
+          "layout": "overlay",
+          "use": "conversation history",
+          "rule": "right swipe opens, left swipe closes, vertical scroll has priority"
+        }
+      ],
+      "limits": "Study Hub browser integration passed; extracted JS checks passed; independent device and native acceptance pending."
     }
   ]
 }
