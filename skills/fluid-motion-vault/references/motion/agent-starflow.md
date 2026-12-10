@@ -1,6 +1,6 @@
 # FMV-AGENT-STARFLOW-001 · FMV Star Flow / 纯星流能量条
 
-extracted-beta · 2026-12-10。固定来源 [Study Hub 4c4c0cc](https://github.com/C666249/study-hub/commit/4c4c0ccd6f4549bfa26a17f65d9df4cfa786e192)，其 Pages [48552028185](https://github.com/C666249/study-hub/actions/runs/48552028185) 成功。宿主已有 Chromium 边界、粒子数量、速度差异、隐藏停机检查；抽离模块尚未做独立浏览器/Android 真机验收。不声称复刻 Codex Astra 源码。
+extracted-beta · 2026-12-10。当前默认 v1.1 清晰版，固定来源 [Study Hub d71ec46](https://github.com/C666249/study-hub/commit/d71ec4675185bae715ef372c52e3225de9766caf)，其 Pages [48555352156](https://github.com/C666249/study-hub/actions/runs/48555352156) 成功。前版 4c4c0cc 保留在 Git 历史。宿主已有 Chromium 边界、粒子数量、速度差异、隐藏停机检查；抽离模块尚未做独立浏览器/Android 真机验收。不声称复刻 Codex Astra 源码。
 
 ## 直接复用
 - `packages/web/agent-starflow.mjs` + `packages/web/agent-starflow.css`；零依赖，显式挂载，不接管业务。
@@ -13,3 +13,9 @@ extracted-beta · 2026-12-10。固定来源 [Study Hub 4c4c0cc](https://github.c
 
 ## 验收
 高档开启动画，低/中与关闭时停止；不同速度和相位；所有星点裁切、滑块完整包裹；快速切档不重建业务状态；减少动态效果时无循环；浅/深主题、浏览器和 WebView 分别验收。
+
+## v1.1 · 用户确认清晰版
+- 默认填充 `linear-gradient(110deg,#3468df 0%,#6543d3 44%,#5128c9 76%,#3915ae 100%)`，使用 `fmv-starflow-fill` 显式启用；满档设 data-full=true，仅有细内缘，无外部模糊发光。白星点 box-shadow:none，六颗粒子及原运动参数不变。
+- `bindEffortFocus({composer,trigger,popover,rail,slider,preview,commit,cancel,isOpen,isBusy})`：输入框持有焦点时，按按钮和拖动滑条阻止默认抢焦；指针按下捕获、连续预览，松手提交最近档，取消恢复；其他情况下保留 native range 和键盘操作。宿主需在原 input/change 处理时跳过 isDragging()，收起弹层时调用 cancel()，不得在 composer focus 事件中关闭档位面板。真实文字和光标状态仍归宿主。
+- `packages/web/agent-history-swipe.mjs`：独立历史手势适配器，提供 historyAxis/shouldCommitHistory/bindHistorySwipe。全对话阅读面右滑打开、侧栏左滑关闭；12px 意图阈值、18° 方向锥、56px 提交距离，纵向/反向锁不可重开；多指、文本选中、输入、链接、表格、代码、功能控件和模态排除。宿主阅读区/历史列表 touch-action:pan-y；调用 blocked() 保护生成中、模态和关闭动画，不拦截正常纵向滚动。
+- 宿主 Study Hub 已通过 Chromium 的焦点/滑条/草稿/方向锁回归，用户已确认新版。FMV 抽离后的方向分类 JS 基础测试已通过；独立浏览器、WebView 真机及原生移植仍须分别验收。
