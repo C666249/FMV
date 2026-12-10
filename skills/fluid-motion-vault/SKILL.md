@@ -51,6 +51,8 @@ metadata:
 
 ## 快速路由（Routing Shortcuts）
 
+- 三轴进动、三点/五点圆周、星光拖尾、可复用空间加载器 → `FMV-ORBIT-MOTION-001`；先读 [空间轨道运动引擎](references/motion/orbit-motion.md)，真实进度与运动分离。
+
 - 异步任务、加载环、进度环、完成变勾、失败变叉 → `FMV-STATUS-001`
 - 液态导航、气泡导航、选中胶囊像液体凝聚 → `FMV-NAV-GOOEY-001`
 - 3D 卡片堆叠、前卡退出、后卡依次补位 → `FMV-CARD-SWAP-001`

@@ -9,6 +9,9 @@ Fluid Motion Vault 现在分为两类：
 
 # A. UI Motion｜交互动效
 
+## FMV-ORBIT-MOTION-001 · 空间轨道运动引擎
+三轴进动、三点与五点圆周、可调星光拖尾/材质/速度；可组合 Loading 与真实进度。读取：[motion/orbit-motion.md](motion/orbit-motion.md)。
+
 ## FMV-HERO-CONTINUITY-001 · 共享元素转场
 
 [按项目调用](motion/shared-element-continuity.md#shared-element-projects)收录 Lunaxy 播放条完整落位、Lunaxy 歌单卡片到详情，以及 WorkBuddy 签到网页的数据飞行。选定案例后使用对应平台的原版参数。

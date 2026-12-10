@@ -973,6 +973,30 @@
         "status": "source-based-review",
         "reference": "skills/fluid-motion-vault/references/layout/agent-activity-analytics.md"
       }
+    },
+    {
+      "id": "FMV-ORBIT-MOTION-001",
+      "directReuse": {
+        "status": "source-extracted-beta",
+        "reference": "skills/fluid-motion-vault/references/motion/orbit-motion.md",
+        "code": [
+          "packages/core/orbit-motion.js",
+          "packages/web/orbit-motion.js"
+        ],
+        "demo": "docs/orbit-motion/v1/index.html",
+        "validation": "pure geometry tests; no device verification"
+      },
+      "transferReuse": {
+        "status": "mechanism-and-runnable-web-demo",
+        "reference": "skills/fluid-motion-vault/references/motion/orbit-motion.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "agent activity",
+          "loading surface",
+          "determinate download progress"
+        ],
+        "native": "not validated"
+      }
     }
   ],
   "relatedCatalogs": {

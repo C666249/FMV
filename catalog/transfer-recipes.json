@@ -406,6 +406,63 @@
         }
       ],
       "limits": "Core and Web reference shell beta; real provider/file adapter and platform-specific UI and touch acceptance required."
+    },
+    {
+      "id": "FMV-ORBIT-MOTION-001",
+      "intents": [
+        "loading",
+        "activity",
+        "progress-feedback"
+      ],
+      "mechanisms": [
+        "periodic-parametric-orbit",
+        "perspective-depth-sort",
+        "phase-offset",
+        "trail-sampling",
+        "stroke-reveal"
+      ],
+      "topologies": [
+        "three-orthogonal-planes",
+        "circle-3",
+        "circle-5"
+      ],
+      "invariants": [
+        "stable point identity",
+        "continuous phase",
+        "host owns true progress",
+        "no hidden animation"
+      ],
+      "variables": [
+        "mode",
+        "speed",
+        "radius",
+        "point",
+        "color",
+        "trailLength",
+        "trailStyle",
+        "depth",
+        "completion mark"
+      ],
+      "source": "packages/core/orbit-motion.js",
+      "reference": "skills/fluid-motion-vault/references/motion/orbit-motion.md",
+      "scenarios": [
+        {
+          "layout": "inline",
+          "use": "agent activity",
+          "rule": "real busy state only"
+        },
+        {
+          "layout": "overlay",
+          "use": "page load",
+          "rule": "no fake progress"
+        },
+        {
+          "layout": "progress",
+          "use": "download",
+          "rule": "real byte ratio"
+        }
+      ],
+      "limits": "Core numerical tests; browser/device acceptance pending"
     }
   ]
 }

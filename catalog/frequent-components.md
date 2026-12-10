@@ -4,6 +4,7 @@
 
 | 简称 | 正式编号 | 来源 | Motion DNA |
 |---|---|---|---|
+| 空间轨道（三轴进动 / 三点 / 五点） | `FMV-ORBIT-MOTION-001` | Nexa 实验室 V4 | 相位连续、透视、独立材质、真实进度组合 |
 | AI Agent 呼吸球 | `FMV-AGENT-BREATH-001` | Nexa Stable 65 | 单球呼吸，真实等待状态，1.2s 周期 |
 | PDV 搜索生长 | `FMV-WEB-SEARCH-MORPH-001` | PDV | 放大镜下沉、横向生长、逆序收纳 |
 | GlassMatch 凝胶 Tab | `FMV-TAB-GLASS-GEL-001` | GlassMatch | 共享高亮片凝胶回弹 |

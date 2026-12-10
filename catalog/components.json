@@ -1352,6 +1352,47 @@
         "native": "gesture extracted; full native UI not validated",
         "validation": "syntax and initial core checks; CI and device acceptance pending"
       }
+    },
+    {
+      "id": "FMV-ORBIT-MOTION-001",
+      "name": "空间轨道运动引擎",
+      "en": "Spatial Orbit Motion Engine",
+      "origin": "Nexa Agent motion lab V4 · user selected",
+      "family": "motion",
+      "platforms": [
+        "Core",
+        "Web",
+        "Android porting guide"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/orbit-motion.md",
+      "code": [
+        "packages/core/orbit-motion.js",
+        "packages/web/orbit-motion.js"
+      ],
+      "demo": "docs/orbit-motion/v1/index.html",
+      "keywords": "三轴进动 三点环行 五点环行 星光拖尾 loading 加载 进度 orbit precession",
+      "directReuse": {
+        "status": "source-extracted-beta",
+        "reference": "skills/fluid-motion-vault/references/motion/orbit-motion.md",
+        "code": [
+          "packages/core/orbit-motion.js",
+          "packages/web/orbit-motion.js"
+        ],
+        "demo": "docs/orbit-motion/v1/index.html",
+        "validation": "pure geometry tests; no device verification"
+      },
+      "transferReuse": {
+        "status": "mechanism-and-runnable-web-demo",
+        "reference": "skills/fluid-motion-vault/references/motion/orbit-motion.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "agent activity",
+          "loading surface",
+          "determinate download progress"
+        ],
+        "native": "not validated"
+      }
     }
   ]
 }
