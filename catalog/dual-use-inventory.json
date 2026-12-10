@@ -997,6 +997,27 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-AGENT-STARFLOW-001",
+      "directReuse": {
+        "status": "source-and-demo",
+        "source": "https://github.com/C666249/study-hub/commit/d71ec4675185bae715ef372c52e3225de9766caf",
+        "module": "packages/web/agent-starflow.mjs",
+        "demo": "examples/agent-starflow/index.html",
+        "validation": "Study Hub Pages 48555352156 passed; extracted module syntax and direction tests; standalone device acceptance pending"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/agent-starflow.md",
+        "scenarios": [
+          "Agent effort",
+          "performance mode",
+          "full energy"
+        ],
+        "native": "not validated",
+        "recipe": "catalog/transfer-recipes.json"
+      }
     }
   ],
   "relatedCatalogs": {
