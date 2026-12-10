@@ -1212,6 +1212,42 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-AGENT-STARFLOW-001",
+      "name": "Agent 纯星流能量条",
+      "en": "FMV Star Flow",
+      "origin": "Study Hub · 2026-12-10 纯星流版",
+      "family": "motion",
+      "platforms": [
+        "Web",
+        "Android WebView",
+        "Native transfer"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/agent-starflow.md",
+      "code": [
+        "packages/web/agent-starflow.mjs",
+        "packages/web/agent-starflow.css"
+      ],
+      "demo": "examples/agent-starflow/index.html",
+      "keywords": "Agent 思考等级 高档 星点 星流 能量条 粒子 向右飞 白色 满档 Astra",
+      "directReuse": {
+        "status": "source-and-demo",
+        "source": "https://github.com/C666249/study-hub/commit/4c4c0ccd6f4549bfa26a17f65d9df4cfa786e192",
+        "module": "packages/web/agent-starflow.mjs",
+        "demo": "examples/agent-starflow/index.html"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/agent-starflow.md",
+        "scenarios": [
+          "Agent effort",
+          "performance mode",
+          "full energy"
+        ],
+        "native": "not validated"
+      }
     }
   ]
 }
