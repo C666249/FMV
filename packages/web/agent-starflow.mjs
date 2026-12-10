@@ -1,4 +1,4 @@
-// FMV-AGENT-STARFLOW-001 · exact particle parameters extracted from Study Hub 4c4c0ccd6f4549bfa26a17f65d9df4cfa786e192
+// FMV-AGENT-STARFLOW-001 · exact particle parameters extracted from Study Hub d71ec4675185bae715ef372c52e3225de9766caf
 export function createEnergyFlow(doc=globalThis.document){
  const el=(tag,cls)=>{const e=doc.createElement(tag);e.className=cls;return e};
  const flow=el('span','fmv-energy-flow');flow.setAttribute('aria-hidden','true');flow.dataset.active='false';
@@ -12,3 +12,26 @@ export function createEnergyFlow(doc=globalThis.document){
  return flow
 }
 export function setEnergyFlowActive(flow,active){flow.dataset.active=String(Boolean(active));}
+
+// Reusable focus-preserving range/level adapter. Native keyboard and desktop range
+// behavior are retained unless the composer currently owns text focus.
+// Host supplies preview(value), commit(value), cancel(), and isOpen()/isBusy().
+export function bindEffortFocus({composer,trigger,popover,rail,slider,preview,commit,cancel,isOpen=()=>true,isBusy=()=>false}){
+ const doc=composer.ownerDocument;let pointer=null;const off=[];
+ const on=(el,type,fn)=>{el.addEventListener(type,fn);off.push(()=>el.removeEventListener(type,fn))};
+ const focused=()=>doc.activeElement===composer;
+ function keep(e){if(focused()&&e.target.closest?.('button'))e.preventDefault()}
+ for(const type of ['pointerdown','mousedown']){on(trigger,type,keep);on(popover,type,keep)}
+ on(slider,'mousedown',e=>{if(focused())e.preventDefault()});
+ function valueAt(x){const r=rail.getBoundingClientRect(),cap=Math.min(r.height/2,r.width/2);return 2*Math.max(0,Math.min(1,(x-r.left-cap)/Math.max(1,r.width-2*cap)))}
+ function release(){const id=pointer;pointer=null;try{if(id!==null&&slider.hasPointerCapture(id))slider.releasePointerCapture(id)}catch(_){}}
+ on(slider,'pointerdown',e=>{
+  if(!focused()||!e.isPrimary||e.button!==0||!isOpen()||isBusy())return;
+  e.preventDefault();pointer=e.pointerId;try{slider.setPointerCapture(pointer)}catch(_){}popover.classList.add('is-dragging');preview(valueAt(e.clientX))
+ });
+ on(slider,'pointermove',e=>{if(pointer===null||pointer!==e.pointerId)return;e.preventDefault();preview(valueAt(e.clientX))});
+ on(slider,'pointerup',e=>{if(pointer===null||pointer!==e.pointerId)return;e.preventDefault();const value=valueAt(e.clientX);release();popover.classList.remove('is-dragging');if(isOpen()&&!isBusy())commit(Math.round(value));else cancel?.()});
+ function abort(){if(pointer===null)return;release();popover.classList.remove('is-dragging');cancel?.()}
+ on(slider,'pointercancel',abort);on(slider,'lostpointercapture',e=>{if(pointer===e.pointerId)abort()});
+ return {isDragging:()=>pointer!==null,cancel:abort,destroy(){abort();off.splice(0).forEach(fn=>fn())}}
+}
