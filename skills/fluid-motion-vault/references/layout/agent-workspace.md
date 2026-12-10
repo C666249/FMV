@@ -58,3 +58,6 @@ FlowLedger 使用账单查询/预算和分类工具、真实金额图表；不�
 ## FMV-AGENT-STARFLOW-001 · 高档纯星流
 
 [动效规范](../../../../skills/fluid-motion-vault/references/motion/agent-starflow.md) · [Web 源码](../../../../packages/web/agent-starflow.mjs) · [CSS](../../../../packages/web/agent-starflow.css) · [可交互示例](../../../../examples/agent-starflow/index.html)。仅满档六颗白色星点向右流动，无长条光晕与拖尾；宿主控制真实状态，抽离组件未独立真机验收。
+
+
+- v1.1 用户确认默认：深蓝紫清晰星流、无外光晕；新增 bindEffortFocus 输入焦点保护与 [历史方向锁](../../../../packages/web/agent-history-swipe.mjs)，全阅读面右滑/侧栏左滑，垂直优先。详见同一 STARFLOW-001 规范；不另建重复动效编号。
