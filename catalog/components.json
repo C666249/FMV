@@ -1398,7 +1398,7 @@
       "id": "FMV-AGENT-STARFLOW-001",
       "name": "Agent 纯星流能量条",
       "en": "FMV Star Flow",
-      "origin": "Study Hub · 2026-12-10 纯星流版",
+      "origin": "Study Hub · 2026-12-10 用户确认清晰版 v1.1",
       "family": "motion",
       "platforms": [
         "Web",
@@ -1409,15 +1409,17 @@
       "motion": "skills/fluid-motion-vault/references/motion/agent-starflow.md",
       "code": [
         "packages/web/agent-starflow.mjs",
-        "packages/web/agent-starflow.css"
+        "packages/web/agent-starflow.css",
+        "packages/web/agent-history-swipe.mjs"
       ],
       "demo": "examples/agent-starflow/index.html",
-      "keywords": "Agent 思考等级 高档 星点 星流 能量条 粒子 向右飞 白色 满档 Astra",
+      "keywords": "Agent 思考等级 高档 星点 星流 能量条 粒子 向右飞 白色 满档 Astra 键盘焦点 IME 历史侧栏 右滑 左滑 方向锁 18度",
       "directReuse": {
         "status": "source-and-demo",
-        "source": "https://github.com/C666249/study-hub/commit/4c4c0ccd6f4549bfa26a17f65d9df4cfa786e192",
+        "source": "https://github.com/C666249/study-hub/commit/d71ec4675185bae715ef372c52e3225de9766caf",
         "module": "packages/web/agent-starflow.mjs",
-        "demo": "examples/agent-starflow/index.html"
+        "demo": "examples/agent-starflow/index.html",
+        "validation": "Study Hub Pages 48555352156 passed; extracted module syntax and direction tests; standalone device acceptance pending"
       },
       "transferReuse": {
         "status": "documented",
