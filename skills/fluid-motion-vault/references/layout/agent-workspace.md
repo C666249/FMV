@@ -53,3 +53,8 @@ FlowLedger 使用账单查询/预算和分类工具、真实金额图表；不�
 - **历史与上下文**：1.0.73/74 标题+正文及文件名/工具标签本地 NFKC 多词匹配、摘要、标题优先、置顶、重命名、确认删除、定位消息、草稿；原生 AtomicFile（500会话/800万字符 UI 默认）保存失败不覆盖、不给旧记录静默淘汰，旧 WebView key 迁移保留。createArchive/searchHistory 提供通用实现；当前 Web shell 接入搜索和手绘加号，原 shell 的 legacy makeHistory 仍可用（20/100行），更长历史/管理/草稿需选择新 archive 并按宿主迁移，不能把旧库全部当无损长期库。Nexa 当前页 Note ID 显式只读授权，历史摘录不是智能压缩；原生历史备份、跨重启附件恢复、精确 DOCX 仍有缺口。真实轨迹按调用而非阶段计数，stop 中止后续执行、不撤销已提交写。
 
 迁移规则：同一功能链可换主题/浮层方向/选择器平台；菜单动画不要复制业务色，--aw-attachment-ms 可配置；Web Photo/File adapter 由宿主提供真实文件读取和能力声明。Android Activity 仅桥接，不能照搬 Note 数据。验收：快速反向点击、旋转连续性、消息滚动与 IME 不跳、系统相册/文档入口分开、取消/陈旧回调、图片请求真实解析、容量失败不覆盖。当前提取模块及参考 UI 未完成跨设备验收，不标 verified。
+
+
+## FMV-AGENT-STARFLOW-001 · 高档纯星流
+
+[动效规范](../../../../skills/fluid-motion-vault/references/motion/agent-starflow.md) · [Web 源码](../../../../packages/web/agent-starflow.mjs) · [CSS](../../../../packages/web/agent-starflow.css) · [可交互示例](../../../../examples/agent-starflow/index.html)。仅满档六颗白色星点向右流动，无长条光晕与拖尾；宿主控制真实状态，抽离组件未独立真机验收。
