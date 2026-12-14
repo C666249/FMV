@@ -162,3 +162,7 @@
 
 ## FMV Pro Agent · 全功能工作台
 [源码解构与接入契约](skills/fluid-motion-vault/references/layout/agent-workspace.md) · [可运行本地示例](examples/agent-workspace-v1/index.html) · [核心](packages/core/agent-workspace.mjs) · [Web shell](packages/web/agent-workspace.mjs) · [Android 双指识别器](packages/android/agent/AgentTwoFingerWake.kt)。固定来源 Nexa Stable 1.0.72 与 LunaxyMusic Stable 143；功能语义与主题/布局/宿主工具解耦。保留既有 Agent 输出组件，不修改生产 App。示例明确为 fixture；真实模型、原生文件及跨端真机验收待接入。
+
+## 新收录 · FMV-NAV-DIAGONAL-001
+
+**斜向柔边刷新转场**：从 Study Hub 的 500ms 斜向 Tab 刷新提取，采用 135° 视口遮罩、64–128px 柔边、smoothstep 与可取消帧循环。[技术分析](skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md) · [Web 模块](packages/web/fmv-diagonal-sweep.mjs) · [交互示例](examples/diagonal-sweep/index.html)。阅读器 V0.8 已接入源码；原生移植和真机逐帧验收尚未完成。
