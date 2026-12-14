@@ -1465,6 +1465,42 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-READER-PAGE-CURL-001",
+      "name": "真实纸张卷曲与斜角翻页",
+      "en": "Interactive Corner-Lift Page Curl",
+      "origin": "刑诉原书阅读器 V0.10 · 独立渲染器",
+      "family": "reader",
+      "platforms": [
+        "Web",
+        "Android 移植参考"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/reader-page-curl.md",
+      "code": [
+        "docs/page-curl/v1.0/page-curl.js"
+      ],
+      "demo": "docs/page-curl/v1.0/index.html",
+      "upstream": "https://github.com/C666249/pages/blob/bd4b5082bccbe06c342f58810832baa131885df1/criminal-reader/v0.10/page-curl.js",
+      "keywords": "仿真翻页 纸张卷曲 斜角掀起 折痕 曲面网格 PDF.js WebGL Canvas 2D 跟手 反向 回弹 page curl",
+      "directReuse": {
+        "status": "source-and-demo",
+        "source": "https://github.com/C666249/pages/blob/bd4b5082bccbe06c342f58810832baa131885df1/criminal-reader/v0.10/page-curl.js",
+        "module": "docs/page-curl/v1.0/page-curl.js",
+        "demo": "docs/page-curl/v1.0/index.html",
+        "validation": "tests/reader-page-curl.test.mjs · docs/page-curl/versions.json · Chromium software WebGL + Canvas 2D; no handset certification"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/reader-page-curl.md",
+        "scenarios": [
+          "single-page PDF",
+          "album plates",
+          "bound field notebook"
+        ],
+        "native": "not validated"
+      }
     }
   ]
 }

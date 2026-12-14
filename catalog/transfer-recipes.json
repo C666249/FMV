@@ -522,6 +522,56 @@
         }
       ],
       "limits": "Study Hub browser integration passed; extracted JS checks passed; independent device and native acceptance pending."
+    },
+    {
+      "id": "FMV-READER-PAGE-CURL-001",
+      "intents": [
+        "page-turn",
+        "corner-lift",
+        "turn-paper",
+        "book-navigation"
+      ],
+      "mechanisms": [
+        "oblique-axis",
+        "cylindrical-deformation",
+        "uv-preservation",
+        "gesture-retarget",
+        "settle-or-cancel"
+      ],
+      "topologies": [
+        "single-page",
+        "bound-stack"
+      ],
+      "invariants": [
+        "stable source and target textures",
+        "start edge and pull vector determine axis",
+        "front and reverse share material coordinates",
+        "cancel preserves source and page identity",
+        "commit only after target is visible"
+      ],
+      "variables": [
+        "bounded texture resolution",
+        "effective camera distance",
+        "curl radius cap",
+        "gesture reservation",
+        "landing duration",
+        "reverse ink visibility"
+      ],
+      "source": "https://github.com/C666249/pages/blob/bd4b5082bccbe06c342f58810832baa131885df1/criminal-reader/v0.10/page-curl.js",
+      "reference": "skills/fluid-motion-vault/references/motion/reader-page-curl.md",
+      "scenarios": [
+        {
+          "layout": "single-page",
+          "use": "PDF or scanned book",
+          "rule": "pre-render one neighbour, reserve pinch and magnified panning; restore high-resolution target"
+        },
+        {
+          "layout": "bound-stack",
+          "use": "album or notebook",
+          "rule": "bind selected side to source identity; allow reversal before committing index"
+        }
+      ],
+      "limits": "Opaque rectangular sheets, single cylindrical bend. Native graphics and physical-device performance need separate validation."
     }
   ]
 }

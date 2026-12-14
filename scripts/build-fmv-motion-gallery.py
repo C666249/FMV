@@ -105,6 +105,23 @@ def catalog_records() -> list[dict]:
     return items
 
 
+def inline_page_curl(scenes: str) -> str:
+    """Bundle the frozen lab's two local ES modules; never fetch on card click."""
+    base = ROOT / "docs/page-curl/v1.0"
+    renderer = (base / "page-curl.js").read_text(encoding="utf-8")
+    host = (base / "lab.js").read_text(encoding="utf-8")
+    edge = "import {PageCurl} from './page-curl.js';"
+    marker = "const sceneType={"
+    if host.count(edge) != 1 or scenes.count(marker) != 1:
+        raise ValueError("Page curl module or scene boundary changed")
+    merged = renderer + "\n" + host.replace(edge, "")
+    merged = re.sub(r"^export (?=(?:class|function) )", "", merged, flags=re.M)
+    if re.search(r"^(?:import|export)\s", merged, flags=re.M):
+        raise ValueError("Review new import/export before offline bundling")
+    closure = "const mountCurlLab=(()=>{\n" + merged + "\nreturn mountCurlLab;})();\n"
+    return scenes.replace(marker, closure + marker, 1)
+
+
 def render() -> str:
     items = catalog_records()
     data = {"version": 1, "updated": "与 GitHub 仓库自动同步", "items": items}
@@ -119,6 +136,7 @@ def render() -> str:
         if html.count(token) != 1:
             raise ValueError(f"gallery template must include exactly one {token}")
     # Fully self-contained: no CDN, no external script or relative-path dependency.
+    source_js = inline_page_curl(source_js)
     source_js = source_js.replace("</script", "<\\/script")
     from html import escape as html_escape
     scene_ids = set(re.findall(r"'((?:FMV|APP|PAGE)-[A-Z0-9-]+-\d{3})':'[a-z]+'", source_js))

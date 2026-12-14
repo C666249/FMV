@@ -1018,6 +1018,27 @@
         "native": "not validated",
         "recipe": "catalog/transfer-recipes.json"
       }
+    },
+    {
+      "id": "FMV-READER-PAGE-CURL-001",
+      "directReuse": {
+        "status": "source-and-demo",
+        "source": "https://github.com/C666249/pages/blob/bd4b5082bccbe06c342f58810832baa131885df1/criminal-reader/v0.10/page-curl.js",
+        "module": "docs/page-curl/v1.0/page-curl.js",
+        "demo": "docs/page-curl/v1.0/index.html",
+        "validation": "tests/reader-page-curl.test.mjs · docs/page-curl/versions.json · Chromium software WebGL + Canvas 2D; no handset certification"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/reader-page-curl.md",
+        "scenarios": [
+          "single-page PDF",
+          "album plates",
+          "bound field notebook"
+        ],
+        "native": "not validated",
+        "recipe": "catalog/transfer-recipes.json"
+      }
     }
   ],
   "relatedCatalogs": {

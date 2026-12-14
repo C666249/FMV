@@ -177,3 +177,7 @@ Fluid Motion Vault 现在分为两类：
 - FMV-AGENT-OUTPUT-001：图表、表格、树图、多块协议，`layout/agent-rich-output.md`。
 - FMV-AGENT-ARTIFACT-001：实际文件生成、保存打开分享边界，`layout/agent-artifact-output.md`。
 - FMV-AGENT-ACTIVITY-001：真实本地行为统计，`layout/agent-activity-analytics.md`。
+
+## FMV-READER-PAGE-CURL-001 · 真实纸张卷曲与斜角翻页
+
+[机制、集成与迁移](motion/reader-page-curl.md) · [独立源码](../../../docs/page-curl/v1.0/page-curl.js) · [实验室](https://c666249.github.io/FMV/docs/page-curl/v1.0/#inspect)。单页阅读、画册与装订式笔记；不是卡片翻面或斜向遮罩。

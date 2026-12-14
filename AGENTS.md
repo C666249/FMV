@@ -62,6 +62,7 @@
 ## 用户示例
 
 - “给新记账 App 加 Lunaxy 那种长按排序+让开” → `FMV-DRAG-REORDER-001` + `FMV-DRAG-YIELD-001`；目标为 Android View 时按 `packages/android` 调用并做手势冲突验收。
+- “从页角掀起，像真书一样翻页” → [FMV-READER-PAGE-CURL-001](skills/fluid-motion-vault/references/motion/reader-page-curl.md)：先决定翻页、缩放与侧栏的手势所有权；用 [V1.0 实验室](docs/page-curl/v1.0/index.html) 对照正反面、回弹和高清交接。
 - “像 Lunaxy 封面翻背面看歌词” → `FMV-CARD-FLIP-001`，两面都保持存活。
 - “Nexa 那种级项逐联展开” → `FMV-DISCLOSURE-CASCADE-001`，目前文档模式可用，尚未升级到当前仓库的独立生产组件。
 - “好看的 Agent 工具调用轨迹” → `FMV-AGENT-WORKSPACE-001`：真实事件轨迹与 Web 参考工作台；Lunaxy 原生完整面板仍按固定源码适配，不标 verified。

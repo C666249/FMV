@@ -6,6 +6,7 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const E=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const ico=(d)=>'<svg viewBox="0 0 24 24" style="width:17px;height:17px;margin:0 auto;stroke:currentColor;fill:none;stroke-width:1.8" aria-hidden="true"><path d="'+d+'"/></svg>';
 const sceneType={
+'FMV-READER-PAGE-CURL-001':'pagecurl',
 'FMV-WEB-SEARCH-MORPH-001':'searchmorph',
 'FMV-TAB-GLASS-GEL-001':'gel',
 'FMV-NAV-LEDGER-TAB-001':'ledger',
@@ -43,6 +44,8 @@ const sceneType={
 'FMV-WK8-NAV-002':'trail',
 'FMV-WK8-MOTION-006':'toast'
 };
+// Raw workspace consumers do not bundle the lab. Advertise only mounted scenes.
+if(typeof mountCurlLab!=='function')delete sceneType['FMV-READER-PAGE-CURL-001'];
 const keyOf=x=>sceneType[typeof x==='string'?x:x.id];
 function tabHTML(labels,mode){
 let icons=[ico('M5 12l7-7 7 7M12 5v14'),ico('M4 6h16M4 12h16M4 18h16'),ico('M12 3l3 7 7 2-7 3-3 7-3-7-7-3 7-2Z')];
@@ -51,6 +54,7 @@ return '<div class="fx '+(mode==='ledger'?'fx-flow':'')+'"><div class="fx-head">
 function html(x){
 const type=keyOf(x);if(!type)return '';
 switch(type){
+case'pagecurl':return '<div data-paper style="position:relative;height:78%;aspect-ratio:3/4;touch-action:none;cursor:grab;background:white;box-shadow:0 8px 28px #06162b44"><canvas data-current style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas><canvas data-fold hidden style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas></div>';
 case'searchmorph':return '<div class="sm-root"><div class="sm-head">VISUAL DESIGN WORKSPACE / PDV</div><div class="sm-slot"><div class="sm-field"><input type="search" placeholder="搜索素材、风格、编号…" aria-label="搜索素材" tabindex="-1"><button class="sm-close" aria-label="取消搜索" tabindex="-1"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div><div class="sm-carrier"><button class="sm-icon" aria-label="展开搜索" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></div><div class="sm-tabs"><span>有预览</span><span>全部</span><span>可下载</span><span>Canva</span></div><div class="sm-cards"><i></i><i></i></div></div>';
 case'gel':return tabHTML(['题库','错题','我的'],'gel');
 case'ledger':return tabHTML(['账单','统计','设置'],'ledger');
@@ -91,6 +95,7 @@ default:return '';
 }}
 function init(stage,x){
 stage.dataset.scene=keyOf(x);
+if(stage.dataset.scene==='pagecurl' && typeof mountCurlLab==='function'){stage._curl=mountCurlLab(stage,{mini:true});}
 if(stage.dataset.scene==='searchmorph'){const root=stage.querySelector('.sm-root');stage._searchMorph=mountSearchMorph(root);root.addEventListener('click',e=>e.stopPropagation());root.addEventListener('keydown',e=>e.stopPropagation());}
 if(stage.dataset.scene==='particles')setupParticles(stage);
 if(stage.dataset.scene==='rubber')setupRubber(stage);
@@ -103,6 +108,7 @@ function trigger(stage,e){
 if(!stage||!stage.isConnected)return;
 const type=stage.dataset.scene;const q=s=>stage.querySelector(s);
 switch(type){
+case'pagecurl':stage._curl?.trigger(e);break;
 case'searchmorph':stage._searchMorph?.toggle();break;
 case'gel':case'ledger':{
 const dock=q('.fx-dock'),buttons=[...dock.querySelectorAll('button')],i=e?.target?.closest('[data-slot]')?Number(e.target.closest('[data-slot]').dataset.slot):(Number(stage.dataset.index||0)+1)%buttons.length;

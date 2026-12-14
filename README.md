@@ -166,3 +166,7 @@
 ## 新收录 · FMV-NAV-DIAGONAL-001
 
 **斜向柔边刷新转场**：从 Study Hub 的 500ms 斜向 Tab 刷新提取，采用 135° 视口遮罩、64–128px 柔边、smoothstep 与可取消帧循环。[技术分析](skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md) · [Web 模块](packages/web/fmv-diagonal-sweep.mjs) · [交互示例](examples/diagonal-sweep/index.html)。阅读器 V0.8 已接入源码；原生移植和真机逐帧验收尚未完成。
+
+## FMV-READER-PAGE-CURL-001 · 真实纸张卷曲与斜角翻页
+
+[打开 V1.0 实验室](https://c666249.github.io/FMV/docs/page-curl/v1.0/#inspect) · [Web 渲染器](docs/page-curl/v1.0/page-curl.js) · [实现、迁移与验证边界](skills/fluid-motion-vault/references/motion/reader-page-curl.md)。拖动页角或进度条，看同一张纸上的墨迹如何在背面反向显现。示例使用四张本地绘制的图版，不含教材。
