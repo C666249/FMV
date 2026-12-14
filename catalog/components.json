@@ -1431,6 +1431,40 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-NAV-DIAGONAL-001",
+      "name": "斜向柔边刷新转场",
+      "en": "Feathered Diagonal Page Sweep",
+      "origin": "Study Hub canonical / revealHubDiagonal",
+      "family": "motion",
+      "platforms": [
+        "Web",
+        "Native porting guide"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md",
+      "code": [
+        "packages/web/fmv-diagonal-sweep.mjs"
+      ],
+      "demo": "examples/diagonal-sweep/index.html",
+      "keywords": "斜向刷新 知图 Tab 渐变遮罩 柔边 视口 500ms 转场",
+      "directReuse": {
+        "status": "source-and-demo",
+        "source": "https://github.com/C666249/study-hub/blob/705663f7d14b84024ce7c3c86d80033e9e12fb80/index.html",
+        "module": "packages/web/fmv-diagonal-sweep.mjs",
+        "demo": "examples/diagonal-sweep/index.html"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md",
+        "scenarios": [
+          "knowledge navigation",
+          "article switch",
+          "map detail"
+        ],
+        "native": "not validated"
+      }
     }
   ]
 }
