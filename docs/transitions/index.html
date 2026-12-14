@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转场动画 · FMV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f6;color:#233a37;font:16px/1.65 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:clamp(22px,5vw,54px)}h1{margin:.3em 0;font-size:clamp(32px,7vw,54px);line-height:1.12}h2{margin:0;font-size:1.25rem;line-height:1.4}p{margin:.7em 0 1em}small,p{color:#48605c}nav a,.source{color:#1c6459}a:focus-visible{outline:2px solid #19776a;outline-offset:4px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:24px}article{display:flex;flex-direction:column;border-radius:20px;padding:22px;background:white;border:1px solid #dce8e3;box-shadow:0 8px 28px #123f3510}small{font-size:12px;letter-spacing:.06em}article small{margin-bottom:8px}article p{flex:1}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.demo{display:inline-block;border-radius:11px;padding:8px 14px;background:#176b5e;color:white;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="返回展厅"><a href="../fmv-motion-gallery.html#group-transition">FMV 动效展厅</a></nav>
+<h1>转场动画</h1>
+<p>同一个入口，两种不同的转场。各自保留独立演示、源码和原有版本链接。</p>
+<div class="grid">
+<article id="FMV-READER-PAGE-CURL-001">
+<small>FMV-READER-PAGE-CURL-001</small>
+<h2>真实纸张卷曲与斜角翻页</h2>
+<p>适合阅读器或画册。拖动页角，纸张随手指弯曲，露出下一页；中途松手可以收回。</p>
+<div class="actions"><a class="demo" href="../page-curl/v1.0/#inspect">体验翻页</a><a class="source" href="https://github.com/C666249/FMV/blob/main/skills/fluid-motion-vault/references/motion/reader-page-curl.md">源码与迁移</a></div>
+</article>
+<article id="FMV-NAV-DIAGONAL-001">
+<small>FMV-NAV-DIAGONAL-001</small>
+<h2>Study Hub 斜向柔边刷新</h2>
+<p>适合切换栏目或打开知图。目标页沿柔边斜向显露，关闭时逆向收纳；不是把页面折起来。</p>
+<div class="actions"><a class="demo" href="../../examples/diagonal-sweep/">体验斜向刷新</a><a class="source" href="https://github.com/C666249/FMV/blob/main/skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md">源码与迁移</a></div>
+</article>
+</div>
+</main>
+</body>
+</html>

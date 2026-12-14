@@ -145,7 +145,7 @@ def render() -> str:
         groups.setdefault(item.get("family", "other"), []).append(item)
     static = ['<div class="fmv-fallback" id="fmv-fallback"><div class="fallback-top"><div><strong>FMV · 备用可读目录</strong><p>即使手机浏览器暂时无法执行交互脚本，全部动效档案也能在这里阅读。互动修复后，这份目录会自动替换为真正的实验卡片。</p></div><a href="./lite.html">进入轻量版</a></div>']
     for family, assets in groups.items():
-        static.append('<section class="fallback-group"><h3>' + html_escape(str(family), quote=True) + ' <small>' + str(len(assets)) + '</small></h3><div class="fallback-entries">')
+        static.append('<section class="fallback-group"><h3>' + html_escape('转场动画' if family == 'transition' else str(family), quote=True) + ' <small>' + str(len(assets)) + '</small></h3><div class="fallback-entries">')
         for item in assets:
             id_ = item["id"]
             status = "Web 复刻" if id_ in scene_ids else "规范档案"
@@ -164,10 +164,10 @@ def render_lite() -> str:
         groups.setdefault(item['family'], []).append(item)
     content = ['<nav class="index" aria-label="动效分组导航">']
     for family, items in groups.items():
-        content.append('<a href="#' + escape(family, quote=True) + '">' + escape(family) + ' · ' + str(len(items)) + '</a>')
+        content.append('<a href="#' + escape(family, quote=True) + '">' + escape('转场动画' if family == 'transition' else family) + ' · ' + str(len(items)) + '</a>')
     content.append('</nav>')
     for family, items in groups.items():
-        content.append('<section class="group" id="' + escape(family, quote=True) + '"><h2>' + escape(family) + '<small>' + str(len(items)) + ' 项</small></h2><div class="items">')
+        content.append('<section class="group" id="' + escape(family, quote=True) + '"><h2>' + escape('转场动画' if family == 'transition' else family) + '<small>' + str(len(items)) + ' 项</small></h2><div class="items">')
         for item in items:
             content.append('<details class="entry"><summary><span>' + escape(item['name']) + '<small>' + escape(item['id']) + '</small></span><i></i></summary><p>' + escape(item.get('origin', 'FMV') + ' · ' + item.get('keywords', '')) + '</p></details>')
         content.append('</div></section>')

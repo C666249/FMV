@@ -1437,7 +1437,7 @@
       "name": "斜向柔边刷新转场",
       "en": "Feathered Diagonal Page Sweep",
       "origin": "Study Hub canonical / revealHubDiagonal",
-      "family": "motion",
+      "family": "transition",
       "platforms": [
         "Web",
         "Native porting guide"
@@ -1471,7 +1471,7 @@
       "name": "真实纸张卷曲与斜角翻页",
       "en": "Interactive Corner-Lift Page Curl",
       "origin": "刑诉原书阅读器 V0.10 · 独立渲染器",
-      "family": "reader",
+      "family": "transition",
       "platforms": [
         "Web",
         "Android 移植参考"

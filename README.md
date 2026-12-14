@@ -165,6 +165,10 @@
 
 ## 新收录 · FMV-NAV-DIAGONAL-001
 
+### 转场动画
+
+[转场动画总入口](https://c666249.github.io/FMV/docs/transitions/)：纸张卷曲翻页与 Study Hub 斜向柔边刷新，各保留原有独立入口。
+
 **斜向柔边刷新转场**：从 Study Hub 的 500ms 斜向 Tab 刷新提取，采用 135° 视口遮罩、64–128px 柔边、smoothstep 与可取消帧循环。[技术分析](skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md) · [Web 模块](packages/web/fmv-diagonal-sweep.mjs) · [交互示例](examples/diagonal-sweep/index.html)。阅读器 V0.8 已接入源码；原生移植和真机逐帧验收尚未完成。
 
 ## FMV-READER-PAGE-CURL-001 · 真实纸张卷曲与斜角翻页

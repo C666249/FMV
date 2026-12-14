@@ -181,3 +181,7 @@ Fluid Motion Vault 现在分为两类：
 ## FMV-READER-PAGE-CURL-001 · 真实纸张卷曲与斜角翻页
 
 [机制、集成与迁移](motion/reader-page-curl.md) · [独立源码](../../../docs/page-curl/v1.0/page-curl.js) · [实验室](https://c666249.github.io/FMV/docs/page-curl/v1.0/#inspect)。单页阅读、画册与装订式笔记；不是卡片翻面或斜向遮罩。
+
+## 转场动画（Page Transitions）
+
+[公开入口](https://c666249.github.io/FMV/docs/transitions/) · [纸张卷曲翻页](motion/reader-page-curl.md)保持纸张身份与跟手形变；[Study Hub 斜向柔边刷新](motion/diagonal-page-sweep.md)用渐变遮罩切换完整页面。两者独立复用，不互相替代。
