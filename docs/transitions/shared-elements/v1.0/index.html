@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多元素共享转场 · FMV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#192936;font:15px/1.55 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px clamp(14px,4vw,30px)}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}p{margin:8px 0 17px;color:#435766}a{color:#245a7d}button{font:inherit;cursor:pointer}.stage{position:relative;height:430px;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 66% 31%,#34466e,#121c36 65%,#101629);color:#f3f6ff;isolation:isolate}.shell,.element{position:absolute;left:0;top:0}.shell{background:#27354c9e;border:1px solid #d6e7ff36;box-shadow:0 15px 32px #050a1880;pointer-events:none}.element{z-index:2;display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;transform-origin:0 0}.cover{background:radial-gradient(circle at 64% 32%,#faeadd 0%,#f9c280 8%,transparent 9%),linear-gradient(157deg,#687ba3 0%,#b9839a 52%,#4d628c 53%,#25334e 100%);box-shadow:0 5px 22px #090d1f70}.title,.artist{display:block;overflow:hidden}.title{font-weight:700}.artist{color:#d3dceb}.pill{justify-content:center;font-size:11px;background:#7e97c33b;border:1px solid #e2edff55;border-radius:999px;backdrop-filter:blur(8px);box-shadow:inset 0 1px 1px #e9f2ff4a;gap:5px}.pill[hidden]{display:none}.play{border:1px solid #daebff66;justify-content:center;box-shadow:0 3px 10px #11152d70}.play svg{width:48%;height:48%;fill:currentColor}button:focus-visible,a:focus-visible{outline:2px solid #57a6db;outline-offset:3px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls button{border:1px solid #bacad6;border-radius:10px;background:#fff;color:#1e4760;padding:7px 12px}.controls button[aria-pressed=true]{background:#d9eaf7;border-color:#779eb9}footer{font-size:13px;color:#435766}
+</style></head><body><main>
+<a href="../../">回到转场动画目录</a><h1>多元素共享转场</h1>
+<p>Lunaxy Mini ↔ 播放详情 · 五个对应元素各自移动，同步落位。可中途按同一按钮反向。</p>
+<div class="stage" id="stage" aria-label="播放器转场示意">
+<div class="shell" id="shell" aria-hidden="true"></div><div class="element cover" id="cover" role="img" aria-label="日落与山脉封面"></div>
+<div class="element title" id="title">暮色列车</div><div class="element artist" id="artist">FMV 示范乐队</div>
+<div class="element pill" id="pill" role="status"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#aee4ff" stroke-width="2" stroke-dasharray="24 11"/></svg>正在找音源</div>
+<button type="button" class="element play" id="play" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="glyph" d="M7 4.5 L20 12 L7 19.5 Z"/></svg></button>
+</div>
+<div class="controls"><button id="toggle" aria-pressed="false">展开详情</button><button id="status" aria-pressed="true">进度胶囊</button><button id="slow" aria-pressed="false">慢速观察</button></div>
+<footer>Web 可运行示意，非 Android 录屏，不请求音源。<a href="https://github.com/C666249/LunaxyMusic/actions/runs/49843797406">Android 16 实测</a> · <a href="https://github.com/C666249/LunaxyMusic/tree/8dd2578d6560f8ca0a6c10637f4006bb7280a913">固定版原生源码</a></footer>
+</main><script type="module" src="hero.mjs"></script></body></html>

@@ -15,6 +15,8 @@
 
 ## 共享元素转场
 
+**多元素默认案例：** [Lunaxy Mini ↔ 播放详情](docs/transitions/shared-elements/v1.0/index.html) · [原版源码与迁移规则](skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md)。封面、胶囊、歌名、歌手和播放键分别落到自己的位置；通用做法是把身份一致且可见的元素全部配对，同步而非整组平移。
+
 [按项目查找原版动效](skills/fluid-motion-vault/references/motion/shared-element-continuity.md#shared-element-projects)。可直接用「Lunaxy 迷你播放器到播放详情的转场框」「Lunaxy 歌单到歌单详情」或「签到网页展开收起数据飞」调用。
 
 ## 新收录 · GlassMatch 玻璃凝片果冻 Tab
@@ -167,7 +169,7 @@
 
 ### 转场动画
 
-[转场动画总入口](https://c666249.github.io/FMV/docs/transitions/)：纸张卷曲翻页与 Study Hub 斜向柔边刷新，各保留原有独立入口。
+[转场动画总入口](https://c666249.github.io/FMV/docs/transitions/)：多元素共享转场、纸张卷曲翻页与 Study Hub 斜向柔边刷新，各自保留独立入口。
 
 **斜向柔边刷新转场**：从 Study Hub 的 500ms 斜向 Tab 刷新提取，采用 135° 视口遮罩、64–128px 柔边、smoothstep 与可取消帧循环。[技术分析](skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md) · [Web 模块](packages/web/fmv-diagonal-sweep.mjs) · [交互示例](examples/diagonal-sweep/index.html)。阅读器 V0.8 已接入源码；原生移植和真机逐帧验收尚未完成。
 

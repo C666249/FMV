@@ -3,6 +3,61 @@
   "scope": "Curated mechanism-based starting points, not exhaustive; source review and platform validation remain required.",
   "recipes": [
     {
+      "id": "FMV-HERO-PLAYER-MULTI-001",
+      "intents": [
+        "preserve-identity",
+        "detail-navigation",
+        "spatial-continuity"
+      ],
+      "mechanisms": [
+        "multi-track",
+        "shared-element",
+        "measured-layout",
+        "baseline-text",
+        "single-motion-clock",
+        "reverse"
+      ],
+      "topologies": [
+        "mini-to-full",
+        "card-to-detail",
+        "route-to-route"
+      ],
+      "invariants": [
+        "pair all eligible by stable entity and role",
+        "measure real endpoints in one coordinate space",
+        "one visual owner per role",
+        "independent anchors, one progress clock",
+        "restore real endpoints on reverse, cancellation and reduced motion"
+      ],
+      "variables": [
+        "size",
+        "radius",
+        "baseline",
+        "material",
+        "conditional visibility"
+      ],
+      "source": "https://github.com/C666249/LunaxyMusic/tree/8dd2578d6560f8ca0a6c10637f4006bb7280a913",
+      "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md",
+      "scenarios": [
+        {
+          "layout": "mini-to-full",
+          "use": "player",
+          "rule": "same track and status preserve playback identity"
+        },
+        {
+          "layout": "card-to-detail",
+          "use": "article",
+          "rule": "pair cover, title, author and favorite control; leave detail-only sections local"
+        },
+        {
+          "layout": "card-to-detail",
+          "use": "order",
+          "rule": "pair same order ID, progress and amount only if semantics match"
+        }
+      ],
+      "limits": "Android emulator evidence is source-specific; demo is a Web illustration, not a native or physical device benchmark."
+    },
+    {
       "id": "FMV-DISCLOSURE-CASCADE-001",
       "intents": [
         "hierarchy",

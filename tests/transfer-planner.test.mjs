@@ -18,3 +18,13 @@ test('all primary catalog assets explicitly registered for dual-use review',()=>
  for(const entry of registry){const record=map.get(entry.id);assert.ok(record?.directReuse?.status&&record?.transferReuse?.status,'Missing dual-use review: '+entry.id);}
  for(const recipe of recipes){assert.ok(map.has(recipe.id));readFileSync(new URL('../'+recipe.reference,import.meta.url),'utf8');}
 });
+
+test('multi-element hero resolves the Mini-to-full topology',()=>{
+ const matches=findRecipes(recipes,{intents:['spatial-continuity'],topology:'mini-to-full',mechanisms:['multi-track','single-motion-clock']});
+ assert.equal(matches[0].id,'FMV-HERO-PLAYER-MULTI-001');
+ assert.equal(matches[0].needsAdapter,false);
+ const asset=JSON.parse(readFileSync(new URL('../catalog/components.json',import.meta.url),'utf8')).assets.find(x=>x.id===matches[0].id);
+ assert.equal(asset.family,'transition');
+ assert.ok(asset.keywords.includes('共享元素转场'));
+ for(const path of [asset.motion,asset.demo,...asset.code])readFileSync(new URL('../'+path,import.meta.url),'utf8');
+});

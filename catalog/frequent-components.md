@@ -12,6 +12,7 @@
 | 级项逐联 | `FMV-DISCLOSURE-CASCADE-001` | Nexa / Lunaxy | 真实高度、逐项释放、倒序收起 |
 | Lexi 搜索幕布 | `FMV-SEARCH-GROW-CASCADE-001` | Lexi | 历史抽屉和幕布联动 |
 | [共享元素转场](../skills/fluid-motion-vault/references/motion/shared-element-continuity.md#shared-element-projects) | `FMV-HERO-CONTINUITY-001` | FMV | 用项目名选原版场景 |
+| 共享元素转场、Lunaxy Mini 到详情的五个元素 | `FMV-HERO-PLAYER-MULTI-001` | Lunaxy V169 | 同身份全部配对，各自落位、同步逆转 |
 | Lunaxy 迷你播放器到播放详情的转场框 | `FMV-HERO-PLAYER-LANDING-001` | Lunaxy | 框与封面一起移动，完整归位后交接 |
 | Lunaxy 歌单到歌单详情 | `FMV-HERO-PLAYLIST-001` | Lunaxy | 卡片、封面、标题共享，恢复原行 |
 | 签到网页展开收起数据飞 | `FMV-WEB-SHARED-FLIGHT-001` / `FMV-WEB-CROSSFLIGHT-001` | WorkBuddy | 跟随重排实时测量，旧项收起和新项展开同步 |

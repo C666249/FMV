@@ -672,6 +672,27 @@
       }
     },
     {
+      "id": "FMV-HERO-PLAYER-MULTI-001",
+      "directReuse": {
+        "status": "pinned-native-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md",
+        "source": "https://github.com/C666249/LunaxyMusic/tree/8dd2578d6560f8ca0a6c10637f4006bb7280a913",
+        "limitations": "Native Android View code is a production integration, not a drop-in FMV package. Web demo is illustrative."
+      },
+      "transferReuse": {
+        "status": "portable-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "player detail",
+          "article detail",
+          "order detail"
+        ],
+        "native": "Android 16 emulator, both directions and reduced motion",
+        "validation": "https://github.com/C666249/LunaxyMusic/actions/runs/49843797406"
+      }
+    },
+    {
       "id": "FMV-HERO-PLAYER-LANDING-001",
       "directReuse": {
         "status": "source-reviewed-original-reference",

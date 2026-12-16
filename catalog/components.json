@@ -884,6 +884,43 @@
       "demo": "examples/hero-transfer/index.html"
     },
     {
+      "id": "FMV-HERO-PLAYER-MULTI-001",
+      "name": "Lunaxy Mini ↔ 播放详情 · 多元素共享转场",
+      "en": "Player Multi-element Shared Hero",
+      "origin": "Lunaxy Music V169 Stable (8dd2578d)",
+      "family": "transition",
+      "platforms": [
+        "Android View",
+        "Web 示意"
+      ],
+      "level": "extracted-beta",
+      "upstream": "FMV-HERO-CONTINUITY-001",
+      "motion": "skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md",
+      "demo": "docs/transitions/shared-elements/v1.0/index.html",
+      "code": [
+        "docs/transitions/shared-elements/v1.0/hero.mjs"
+      ],
+      "keywords": "共享元素转场 多共享元素 所有对应元素 分别落位 同步归位 逆序收回 队列标题 Mini 播放详情 音乐 封面 胶囊 歌名 歌手 播放暂停键 Lunaxy hero multi track",
+      "directReuse": {
+        "status": "pinned-native-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md",
+        "source": "https://github.com/C666249/LunaxyMusic/tree/8dd2578d6560f8ca0a6c10637f4006bb7280a913",
+        "limitations": "Native Android View code is a production integration, not a drop-in FMV package. Web demo is illustrative."
+      },
+      "transferReuse": {
+        "status": "portable-reference",
+        "reference": "skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "player detail",
+          "article detail",
+          "order detail"
+        ],
+        "native": "Android 16 emulator, both directions and reduced motion",
+        "validation": "https://github.com/C666249/LunaxyMusic/actions/runs/49843797406"
+      }
+    },
+    {
       "id": "FMV-HERO-PLAYER-LANDING-001",
       "name": "Lunaxy 迷你播放器到播放详情的转场框",
       "en": "Mini Player Shared Surface Landing",
