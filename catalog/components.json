@@ -15,13 +15,13 @@
       "code": [
         "packages/web/popover-home.mjs"
       ],
-      "demo": "docs/transitions/popover-home/v1.0/index.html",
-      "archives": ["docs/transitions/popover-home/study-hub-lab/v1.0/index.html", "docs/transitions/popover-home/study-hub-lab/v1.1/index.html", "docs/transitions/popover-home/study-hub-lab/v1.2/index.html", "docs/transitions/popover-home/study-hub-lab/v1.3/index.html", "docs/transitions/popover-home/study-hub-lab/v1.4/index.html"],
-      "keywords": "四向收纳 各自归位 原位裁切 斜角切换 加号 思考等级 揉纸 液态坍缩 随机轮廓 3px 定径渐隐 popover anchor",
+      "demo": "docs/transitions/popover-home/study-hub-lab/v1.5/index.html",
+      "archives": ["docs/transitions/popover-home/v1.0/index.html", "docs/transitions/popover-home/study-hub-lab/v1.0/index.html", "docs/transitions/popover-home/study-hub-lab/v1.1/index.html", "docs/transitions/popover-home/study-hub-lab/v1.2/index.html", "docs/transitions/popover-home/study-hub-lab/v1.3/index.html", "docs/transitions/popover-home/study-hub-lab/v1.4/index.html", "docs/transitions/popover-home/study-hub-lab/v1.5/index.html"],
+      "keywords": "四向收纳 各自归位 原位裁切 斜角切换 加号 思考等级 揉纸 液态坍缩 随机轮廓 3px 定径渐隐 同材质液态坍缩 淡紫轻雾 蓝框 渐变坐标连续 shared-material popover anchor",
       "directReuse": {
         "status": "source-and-web-demo",
         "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",
-        "source": "https://github.com/C666249/study-hub/blob/dde597d1116c0b9b1b3fb3249dd1d98d4db1c84d/mindmap/engine/agent-ui.js#L483-L609"
+        "source": "https://github.com/C666249/study-hub/blob/34f29148f916185b091db3eac22c40f6ccdd0e57/mindmap/engine/agent-ui.js"
       },
       "transferReuse": {
         "status": "documented",

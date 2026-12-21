@@ -11,7 +11,9 @@
       "mechanisms": [
         "trigger-anchoring",
         "four-sided-clip",
-        "fixed-content-plane"
+        "fixed-content-plane",
+        "shared-material-field",
+        "shape-following-shadow"
       ],
       "topologies": [
         "toolbar-popover",
@@ -20,6 +22,7 @@
       "invariants": [
         "one trigger per panel",
         "move boundary, not content",
+        "share one fixed palette and spatial gradient across all visual handoffs",
         "restore normal hit testing after transition"
       ],
       "variables": [
@@ -27,7 +30,7 @@
         "curvature",
         "material"
       ],
-      "source": "https://github.com/C666249/study-hub/blob/dde597d1116c0b9b1b3fb3249dd1d98d4db1c84d/mindmap/engine/agent-ui.js#L483-L609",
+      "source": "https://github.com/C666249/study-hub/blob/34f29148f916185b091db3eac22c40f6ccdd0e57/mindmap/engine/agent-ui.js",
       "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",
       "scenarios": [
         {
