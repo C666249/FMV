@@ -16,6 +16,9 @@ Fluid Motion Vault 现在分为两类：
 
 [按项目调用](motion/shared-element-continuity.md#shared-element-projects)收录 Lunaxy 播放条完整落位、Lunaxy 歌单卡片到详情，以及 WorkBuddy 签到网页的数据飞行。选定案例后使用对应平台的原版参数。
 
+## FMV-POPOVER-HOME-001 · 四向归钮（Trigger-Anchored Popover Fold）
+**交互动效 → 局部转场 → 面板展开与收纳**：[原理、源码与双入口演示](motion/popover-home.md)。内容留在原位，四边裁切回自己的入口；切换可组合斜角擦拭。
+
 ## FMV-STATUS-001 · 生命周期状态变形（Lifecycle Status Morph）
 别名：Status Mark、任务完成变勾、progress-to-check。  
 读取：[motion/status-mark.md](motion/status-mark.md)

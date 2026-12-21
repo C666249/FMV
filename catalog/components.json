@@ -2,6 +2,36 @@
   "catalogVersion": "1.2.0",
   "assets": [
     {
+      "id": "FMV-POPOVER-HOME-001",
+      "name": "四向归钮",
+      "en": "Trigger-Anchored Popover Fold",
+      "origin": "Study Hub AI composer",
+      "family": "motion",
+      "platforms": [
+        "Web"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/popover-home.md",
+      "code": [
+        "packages/web/popover-home.mjs"
+      ],
+      "demo": "docs/transitions/popover-home/v1.0/index.html",
+      "keywords": "四向收纳 各自归位 原位裁切 斜角切换 加号 思考等级 popover anchor",
+      "directReuse": {
+        "status": "source-and-web-demo",
+        "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",
+        "source": "https://github.com/C666249/study-hub/blob/dde597d1116c0b9b1b3fb3249dd1d98d4db1c84d/mindmap/engine/agent-ui.js#L483-L609"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",
+        "scenarios": [
+          "AI 输入栏",
+          "播放器工具栏"
+        ]
+      }
+    },
+    {
       "id": "FMV-DRAG-REORDER-001",
       "name": "长按悬浮排序",
       "en": "Lifted Long-Press Reorder",

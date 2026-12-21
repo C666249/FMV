@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>四向归钮｜FMV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(142deg,#f8f9fc,#e7eff7);color:#26314b;font:16px/1.45 system-ui,sans-serif;min-height:100svh}main{max-width:38rem;margin:auto;padding:34px 20px}h1{margin:.35em 0}p{color:#52617b}small{letter-spacing:.08em;color:#52617b}section{min-height:320px;position:relative;margin-top:25px;border-radius:24px;background:#ffffff70;padding:16px;isolation:isolate}button{padding:8px 14px;border:0;border-radius:22px;color:#213454;background:#f9fbff;box-shadow:0 6px 17px #162d5b1e;font:inherit;min-height:44px}button:focus-visible{outline:2px solid #2953a3}.dock{position:absolute;bottom:14px;left:14px;display:flex;gap:12px}.pop,.copy{padding:15px 18px;white-space:nowrap;margin:0}.pop,.edge{background:#fbfdffdf;box-shadow:0 8px 24px #25426e31,inset 0 0 0 1px #fff;backdrop-filter:blur(12px);border-radius:22px}.pop{position:absolute;bottom:70px;left:14px}.pop[data-id=effort]{left:58px}.layer,.edge,.mask,.copy{position:absolute}.layer{pointer-events:none}.mask{inset:0}.copy span,.pop span{display:block;color:#536383}.inflight{visibility:hidden}@media(prefers-reduced-transparency:reduce){.pop,.edge{background:#fff;backdrop-filter:none}}
+</style>
+<main><small>FMV · POPOVER HOME</small><h1>四向归钮</h1><p>点开任一个按钮，再点一次收起。文字留在原位，四边只收向这个面板自己的按钮。</p>
+<section id="sample" aria-label="双入口演示">
+<div class="dock"><button aria-controls="actions" aria-expanded="false">添加</button><button aria-controls="effort" aria-expanded="false">思考等级</button></div>
+<div class="pop" data-id="actions" id="actions" hidden><strong>添加</strong><span>整理笔记 · 文件 · 图片</span></div>
+<div class="pop" data-id="effort" id="effort" hidden><strong>思考等级</strong><span>低 · 中 · 高</span></div></section></main>
+<script type="module">
+import {triggerBox,popoverFrames} from '../../../../packages/web/popover-home.mjs';
+const root=document.querySelector('#sample'),triggers=[...root.querySelectorAll('button')],reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let shown=null,playing,revision=0;
+const rect=node=>{const a=root.getBoundingClientRect(),b=node.getBoundingClientRect();return {left:b.left-a.left,top:b.top-a.top,width:b.width,height:b.height}};
+const style=(el,box)=>{for(const [key,value] of Object.entries(box))el.style[key]=value+'px'};
+function change(next){
+ const before=shown||playing?.panel, panel=next||before;
+ if(!panel)return;
+ const button=triggers.find(b=>b.getAttribute('aria-controls')===panel.id), anchor=triggerBox(rect(button));
+ const from=playing?rect(playing.edge):shown?rect(shown):anchor;
+ playing?.dispose();shown=next;
+ for(const b of triggers){const view=document.getElementById(b.getAttribute('aria-controls'));view.hidden=view!==next;b.setAttribute('aria-expanded',String(view===next))}
+ if(reduce.matches||!root.animate||!anchor)return;
+ const to=next?rect(next):anchor, geometry=popoverFrames(from,to);
+ if(!geometry)return;
+ // Demo switches close-then-open; Study Hub adds complementary diagonal masks on same shell.
+ const content=next?rect(next):lastRects.get(panel);
+ if(!content)return;
+ const layer=document.createElement('div'), edge=document.createElement('i'), mask=document.createElement('div'), copy=document.createElement('div');
+ layer.className='layer';layer.setAttribute('aria-hidden','true');edge.className='edge';mask.className='mask';copy.className='copy';
+ style(layer,geometry.frame);style(copy,{left:content.left-geometry.frame.left,top:content.top-geometry.frame.top,width:content.width,height:content.height});
+ copy.append(...[...panel.children].map(e=>e.cloneNode(true)));mask.append(copy);layer.append(edge,mask);root.append(layer);
+ next?.classList.add('inflight');
+ const timing={duration:next?330:500,easing:'cubic-bezier(.20,.72,.21,1)',fill:'both'};
+ const moves=[edge.animate(geometry.surface,timing),mask.animate(geometry.mask,timing)];
+ const job={panel,edge,dispose(){for(const a of moves)a.cancel();layer.remove();panel.classList.remove('inflight');if(playing===job)playing=null}};playing=job;
+ moves[0].finished.then(()=>{if(playing===job)job.dispose()},()=>{});
+}
+const lastRects=new WeakMap();
+for(const button of triggers)button.onclick=()=>{const turn=++revision;const panel=document.getElementById(button.getAttribute('aria-controls'));if(shown)lastRects.set(shown,rect(shown));if(shown&&shown!==panel){change(null);const job=playing;const last=job?.edge.getAnimations()[0];if(last)last.finished.then(()=>{if(turn===revision&&!playing&&!shown)change(panel)},()=>{});else change(panel)}else change(shown===panel?null:panel)};
+root.onkeydown=e=>{if(e.key==='Escape'&&shown){++revision;lastRects.set(shown,rect(shown));const id=shown.id;change(null);triggers.find(b=>b.getAttribute('aria-controls')===id).focus()}};
+</script></html>
