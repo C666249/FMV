@@ -3,6 +3,47 @@
   "scope": "Curated mechanism-based starting points, not exhaustive; source review and platform validation remain required.",
   "recipes": [
     {
+      "id": "FMV-POPOVER-HOME-001",
+      "intents": [
+        "dismiss-to-own-control",
+        "keep-content-pinned"
+      ],
+      "mechanisms": [
+        "trigger-anchoring",
+        "four-sided-clip",
+        "fixed-content-plane"
+      ],
+      "topologies": [
+        "toolbar-popover",
+        "multi-trigger-composer"
+      ],
+      "invariants": [
+        "one trigger per panel",
+        "move boundary, not content",
+        "restore normal hit testing after transition"
+      ],
+      "variables": [
+        "duration",
+        "curvature",
+        "material"
+      ],
+      "source": "https://github.com/C666249/study-hub/blob/dde597d1116c0b9b1b3fb3249dd1d98d4db1c84d/mindmap/engine/agent-ui.js#L483-L609",
+      "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",
+      "scenarios": [
+        {
+          "layout": "multi-trigger-composer",
+          "use": "AI controls",
+          "rule": "close to own plus or effort button"
+        },
+        {
+          "layout": "toolbar-popover",
+          "use": "player controls",
+          "rule": "close to matching toolbar affordance"
+        }
+      ],
+      "limits": "Web geometry and browser tests are not native QA."
+    },
+    {
       "id": "FMV-HERO-PLAYER-MULTI-001",
       "intents": [
         "preserve-identity",

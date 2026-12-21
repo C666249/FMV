@@ -3,6 +3,27 @@
   "notes": "保留未复核项；新完成的共享元素/搜索研究为源码、数值与模拟生命周期级证据，不等同全端真机验证。",
   "assets": [
     {
+      "id": "FMV-POPOVER-HOME-001",
+      "directReuse": {
+        "status": "source-and-web-demo",
+        "code": [
+          "packages/web/popover-home.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",
+        "source": "https://github.com/C666249/study-hub/blob/dde597d1116c0b9b1b3fb3249dd1d98d4db1c84d/mindmap/engine/agent-ui.js#L483-L609"
+      },
+      "transferReuse": {
+        "status": "source-reviewed-web-adaptation",
+        "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "AI 输入栏",
+          "播放器工具栏"
+        ],
+        "native": "not validated"
+      }
+    },
+    {
       "id": "FMV-DRAG-REORDER-001",
       "directReuse": {
         "status": "existing-source-needs-review",
