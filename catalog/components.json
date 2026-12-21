@@ -16,7 +16,8 @@
         "packages/web/popover-home.mjs"
       ],
       "demo": "docs/transitions/popover-home/v1.0/index.html",
-      "keywords": "四向收纳 各自归位 原位裁切 斜角切换 加号 思考等级 popover anchor",
+      "archives": ["docs/transitions/popover-home/study-hub-lab/v1.0/index.html", "docs/transitions/popover-home/study-hub-lab/v1.1/index.html", "docs/transitions/popover-home/study-hub-lab/v1.2/index.html", "docs/transitions/popover-home/study-hub-lab/v1.3/index.html", "docs/transitions/popover-home/study-hub-lab/v1.4/index.html"],
+      "keywords": "四向收纳 各自归位 原位裁切 斜角切换 加号 思考等级 揉纸 液态坍缩 随机轮廓 3px 定径渐隐 popover anchor",
       "directReuse": {
         "status": "source-and-web-demo",
         "reference": "skills/fluid-motion-vault/references/motion/popover-home.md",

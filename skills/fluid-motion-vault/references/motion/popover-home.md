@@ -18,3 +18,17 @@
 - **原生实现**：用平台绘制路径／裁剪与独立内容层重建，按容器局部坐标；不复制 DOM/CSS。真机与应用适配要另验。
 - **验收**：每个入口的中心误差小于 1.5 CSS px；比较中间帧文字锚点而不是只看最终帧；检查重复快速点击、减少动态效果、键盘和背景页面不跳。
 - **入口叠层处理**：如果缩小的玻璃在按钮上像第二个轮廓，不改入口键透明度或叠层顺序；让关闭动画的临时外壳在到达前渐隐。切换面板时不套用退出渐隐；快速反向时从当前不透明度继续。
+
+## C · Study Hub 迭代归档：揉纸与液态坍缩
+
+此处是同一资产的局部转场变体，而非整页转场。以下演示是固定版本副本；不覆盖旧「四向归钮」示例，也不重定向原地址。
+
+| 版本 | 保留的动效 | 线上原版 |
+|---|---|---|
+| [v1.0](../../../../docs/transitions/popover-home/study-hub-lab/v1.0/index.html) | 固定入口与四向裁口 | [Study Hub Lab v1.0](https://c666249.github.io/study-hub/lab/paper-fold/v1.0/) |
+| [v1.1](../../../../docs/transitions/popover-home/study-hub-lab/v1.1/index.html) | 揉纸与液态双向版 | [Study Hub Lab v1.1](https://c666249.github.io/study-hub/lab/paper-fold/v1.1/) |
+| [v1.2](../../../../docs/transitions/popover-home/study-hub-lab/v1.2/index.html) | 每次开合换轮廓 | [Study Hub Lab v1.2](https://c666249.github.io/study-hub/lab/paper-fold/v1.2/) |
+| [v1.3](../../../../docs/transitions/popover-home/study-hub-lab/v1.3/index.html) | 3px 定径渐隐 | [Study Hub Lab v1.3](https://c666249.github.io/study-hub/lab/paper-fold/v1.3/) |
+| [v1.4](../../../../docs/transitions/popover-home/study-hub-lab/v1.4/index.html) | 同一外壳斜向切换 | [Study Hub Lab v1.4](https://c666249.github.io/study-hub/lab/paper-fold/v1.4/) |
+
+**正式刷题适配**：[固定生产源码](https://github.com/C666249/study-hub/blob/033e56d49d3cea0128c2c88e931ea6e0092813a9/mindmap/engine/agent-ui.js)。选择液态边缘，不采用锯齿揉纸作为默认。开合默认 250ms、斜角交接约 230ms；配置中可将开合调为 120–650ms，切换按其 92% 计算。先收至按钮中心的约 3px 轮廓，再渐隐；路径随机只用于边界，不改变文字坐标、触发器身份或焦点管理。一次动作内部中断沿用当前轮廓和已选随机形态，减少动态效果直达终态。生产浏览器与原生移植分别验收，不把实验页当成 Android 实现。
