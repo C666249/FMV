@@ -32,3 +32,5 @@
 | [v1.4](../../../../docs/transitions/popover-home/study-hub-lab/v1.4/index.html) | 同一外壳斜向切换 | [Study Hub Lab v1.4](https://c666249.github.io/study-hub/lab/paper-fold/v1.4/) |
 
 **正式刷题适配**：[固定生产源码](https://github.com/C666249/study-hub/blob/033e56d49d3cea0128c2c88e931ea6e0092813a9/mindmap/engine/agent-ui.js)。选择液态边缘，不采用锯齿揉纸作为默认。开合默认 250ms、斜角交接约 230ms；配置中可将开合调为 120–650ms，切换按其 92% 计算。先收至按钮中心的约 3px 轮廓，再渐隐；路径随机只用于边界，不改变文字坐标、触发器身份或焦点管理。一次动作内部中断沿用当前轮廓和已选随机形态，减少动态效果直达终态。生产浏览器与原生移植分别验收，不把实验页当成 Android 实现。
+
+**生产移植反例与验收**：[修正源码](https://github.com/C666249/study-hub/blob/674e50895c78d687fceb0b44853181aa1463ce68/mindmap/engine/agent-ui.js) · [浏览器中段画面](https://github.com/C666249/study-hub/actions/runs/50769174932)。不能用「矩形缩放 + 轻微凹痕」代替液态边缘位移，否则白底上只剩裁切文字的观感。将 v1.4 的外轮廓用于一张不缩放的玻璃绘制平面，并与内容层共用同一掩膜；留足描画余量，独立保留阴影和对比。检查中段真的画出了不规则玻璃边缘，而不只是时长、收尾坐标或 DOM 存在。
