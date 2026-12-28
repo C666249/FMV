@@ -22,8 +22,8 @@ try:
         page.select_option("#heroScene",scene)
         assert page.locator(".proxy").count()==count
         page.locator("#heroProgress").evaluate("e=>{e.value=1000;e.dispatchEvent(new Event('input'))}")
-        assert "落点验证通过" in page.locator("#heroInfo").inner_text()
-        actual=page.locator("#heroStage").evaluate("""root=>{const guide=[...root.querySelectorAll('.destination .guide')];const proxy=[...root.querySelectorAll('.proxy')];return guide.map((g,i)=>{const a=g.getBoundingClientRect(),b=proxy[i].getBoundingClientRect();return Math.max(Math.abs(a.x-b.x),Math.abs(a.width-b.width),Math.abs(a.height-b.height))})}""")
+        assert "落点验证通过" in page.locator("#heroInfo").inner_text(),(width,scene,page.locator("#heroInfo").inner_text())
+        actual=page.locator("#heroStage").evaluate("""root=>{const guide=[...root.querySelectorAll('.destination .guide')];const proxy=[...root.querySelectorAll('.proxy')];return guide.map((g,i)=>{const a=g.getBoundingClientRect(),b=proxy[i].getBoundingClientRect();return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.width-b.width),Math.abs(a.height-b.height),g.querySelector('.baseline')?Math.abs(g.querySelector('.baseline').getBoundingClientRect().top-proxy[i].querySelector('.baseline').getBoundingClientRect().top):0)})}""")
         assert max(actual)<1.5,(width,scene,actual)
         page.locator("#heroProgress").evaluate("e=>{e.value=0;e.dispatchEvent(new Event('input'))}")
         page.click("#heroToggle");page.wait_for_timeout(90);page.click("#heroToggle")

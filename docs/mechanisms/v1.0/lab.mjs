@@ -17,18 +17,19 @@ function createGuide(role,kind,value){
 }
 function measure(el){
  const r=el.getBoundingClientRect(),root=hstage.getBoundingClientRect(),kind=el.dataset.kind,c=getComputedStyle(el);
- return {entity:scene,role:el.dataset.role,kind,visible:true,rect:{x:r.x-root.x,y:r.y-root.y,w:r.width,h:r.height},radius:parseFloat(c.borderRadius)||0,...(kind==='text'?{baseline:el.querySelector('.baseline').getBoundingClientRect().top-root.y,fontSize:parseFloat(c.fontSize)}:{})};
+ const corner=c.borderTopLeftRadius;const radius=Math.min(r.width/2,r.height/2,corner.endsWith('%')?(parseFloat(corner)||0)*Math.min(r.width,r.height)/100:parseFloat(corner)||0);
+ return {entity:scene,role:el.dataset.role,kind,visible:true,rect:{x:r.x-root.x,y:r.y-root.y,w:r.width,h:r.height},radius,...(kind==='text'?{baseline:el.querySelector('.baseline').getBoundingClientRect().top-root.y,fontSize:parseFloat(c.fontSize)}:{})};
 }
 function renderHero(p){
  hp=Math.max(0,Math.min(1,p));hslider.value=Math.round(hp*1000);const frames=sampleGroup(hero,easeOut(hp));
- frames.forEach((f,i)=>{const n=proxies[i],r=f.rect;Object.assign(n.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',borderRadius:f.radius+'px'});if(hero[i].kind==='text'){n.style.fontSize=f.fontSize+'px';n.style.top=(f.baseline-f.fontSize*.82)+'px'}});
+ frames.forEach((f,i)=>{const n=proxies[i],r=f.rect;Object.assign(n.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px',borderRadius:f.radius+'px'});if(hero[i].kind==='text'){n.style.fontSize=f.fontSize+'px';n.style.top=r.y+'px'}});
  $('heroInfo').textContent=`${hero.length} 条独立轨道 · ${Math.round(hp*100)}% · ${hp===1?frames.every((f,i)=>handoffReady(f,hero[i].to))?'落点验证通过':'落点误差':'同一几何核心'}`;
 }
 function rebuildHero(){
  const [a,b]=[...hstage.querySelectorAll('.items')];hero=deriveHeroTracks([...a.children].map(measure),[...b.children].map(measure),{coordinateSpace:'lab'}).tracks;
  plane.replaceChildren();proxies=hero.map(t=>{
  const e=document.createElement('span');e.className='proxy '+(t.kind==='media'?'cover':t.kind==='surface'?'action':'text');
- if(t.kind==='text')e.textContent=scenes[scene].find(x=>x[0]===t.to.role)[2];
+ if(t.kind==='text'){e.textContent=scenes[scene].find(x=>x[0]===t.to.role)[2];const baseline=document.createElement('span');baseline.className='baseline';e.append(baseline);}
  if(t.kind==='surface')e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14l11-7z" fill="currentColor"/></svg>';
  plane.append(e);return e;});
  renderHero(hp);
