@@ -4,6 +4,9 @@
 
 > 从 Lunaxy Music V133、Nexa V1.0.25、LumiFloat V0.5.7 沉淀成的个人开发资产。**把优秀动效保存为真实可复用能力，而不是反复让 AI 模仿。**
 
+## P0 机制优先 · 一与反（2026-12-28）
+[核心原则与迁移方法](design/shared/mechanism-first.md) · [八项机制索引](catalog/mechanisms.json) · [纯计算与组合规划](packages/core/mechanism-transfer.mjs) · [跨场景实验室](docs/mechanisms/v1.0/index.html)。**机制不是组件：** 对象、身份、真实几何、因果、时间曲线是可迁移的“一”；显式输入、适配推导、组合所有权和测试是怎么“反”。原版、已有配方及历史案例保留；新场景默认原理迁移，不把一个控件锁死在一个项目。
+
 ## P0 默认控件风格
 [FMV-DEFAULT-UI-001](design/shared/default-ui-contract.md) 为 Web、App、桌面统一默认：勾号真实笔画、Study Hub 浅渐变立体输入框、自定义业务弹层；系统强制安全确认例外。Web opt-in 输入框源码：[soft-gradient-input.css](packages/web/soft-gradient-input.css)。
 

@@ -1,0 +1,30 @@
+name: FMV mechanism-first cross-scenario QA
+on:
+  push:
+    branches: [main, 'feature/mechanism-first-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm test
+      - name: Prepare real desktop Chromium
+        run: python -m pip install playwright
+      - name: Test mechanism transfer at 320 / 390 / 1440 widths
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          export MECHANISM_SCREENSHOT="$RUNNER_TEMP/mechanism-lab.png"
+          python tests/validate_mechanism_lab.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mechanism-lab
+          path: ${{ runner.temp }}/mechanism-lab.png

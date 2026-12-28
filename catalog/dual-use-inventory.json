@@ -1125,6 +1125,50 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-AGENT-WORKSPACE-001",
+      "directReuse": {
+        "status": "source-reviewed-extracted-beta",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-workspace.md",
+        "demo": "examples/agent-workspace-v1/index.html",
+        "code": [
+          "packages/core/agent-workspace.mjs",
+          "packages/web/agent-workspace.mjs"
+        ],
+        "validation": "local fixture; provider/native acceptance pending"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/layout/agent-workspace.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "mobile assistant sheet",
+          "desktop dock agent"
+        ],
+        "native": "not validated"
+      }
+    },
+    {
+      "id": "FMV-NAV-DIAGONAL-001",
+      "directReuse": {
+        "status": "source-reviewed-web-reference",
+        "source": "https://github.com/C666249/study-hub/blob/705663f7d14b84024ce7c3c86d80033e9e12fb80/index.html",
+        "reference": "skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md",
+        "code": [
+          "packages/web/fmv-diagonal-sweep.mjs"
+        ],
+        "demo": "examples/diagonal-sweep/index.html"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/diagonal-page-sweep.md",
+        "scenarios": [
+          "knowledge base tab",
+          "long article transition"
+        ],
+        "native": "not validated"
+      }
     }
   ],
   "relatedCatalogs": {

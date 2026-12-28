@@ -13,6 +13,9 @@
 ## P0 共享元素转场默认入口
 用户说「共享元素转场」：先读[共享元素案例目录](skills/fluid-motion-vault/references/motion/shared-element-continuity.md#shared-element-projects)与 [FMV-HERO-PLAYER-MULTI-001](skills/fluid-motion-vault/references/motion/lunaxy-player-multi-hero.md)。默认扫描并配对两端同一业务对象、语义一致、可见且可测量的所有元素，每个走自己的真实锚点，共用一个进度；不匹配的元素不强行飞行。动画应支持同步归位、逆序、清理及减少动态效果。已有单元素案例和历史参数保持不变。
 
+## P0 机制优先 · 举一反三（2026-12-28 用户确认）
+**动效的基本单位是机制，而不是组件。** 先读 [FMV-MECHANISM-FIRST-001](design/shared/mechanism-first.md)：识别真实对象/目标，再查独立[机制目录](catalog/mechanisms.json)与组合配方；把不变量、适配变量、对象/几何、通道所有权、依赖、交接、反例和实际验收写清。可调用 [机制迁移工具](packages/core/mechanism-transfer.mjs) 推导共享轨道、级联排序及时间轴冲突，不能把计算通过冒称真机通过。Exact保留原版，Transfer默认；复用后的案例反哺机制而非重复发明编号。未覆盖项回到原始来源，不自动匹配或假称全库覆盖。
+
 ## P0 全库双模式复用（直接复用 + 原理迁移）
 **默认迁移，明确复刻才按原版复制。** 每个新页面/App 先执行 [原理迁移工作流](design/shared/transfer-workflow.md)，从任务目的、对象身份、几何拓扑、时间关系、业务约束检索 [机制配方](catalog/transfer-recipes.json)，而不是只按组件名匹配。已有实现需与目标场景匹配才直接使用；不得因相似而机械照抄。
 任何组件、案例、材质、页面模式必须遵循 [FMV-DUAL-USE-001](design/shared/dual-use-contract.md)。直接复用必须固定来源、入口、默认参数、依赖和验证级别；迁移复用必须分析对象、几何、时序、布局、中断、可变形态、跨端及至少两个应用场景。不是看到相似效果就套原案例。历史待复核见 [补齐清单](catalog/dual-use-inventory.json)，未复核不得标已完成。
