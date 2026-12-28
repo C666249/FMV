@@ -9,6 +9,12 @@ Fluid Motion Vault 现在分为两类：
 
 # A. UI Motion｜交互动效
 
+## FMV-REMOVE-PAPER-001 · 斜向纸屑消散
+Nexa 当前会话；渐进斜角遮罩 + 合成中性纸屑，不截图或取文字像素。读取：[motion/chat-paper-dissolve.md](motion/chat-paper-dissolve.md)。
+
+## FMV-REMOVE-WIND-001 · 照片颗粒风散
+朝夕日记照片；裁剪未扫原图 + 一次取样颜色，碎屑向右上风散；不能当作真实图像纹理碎片。读取：[motion/photo-particle-wind.md](motion/photo-particle-wind.md)。
+
 ## FMV-ORBIT-MOTION-001 · 空间轨道运动引擎
 三轴进动、三点与五点圆周、可调星光拖尾/材质/速度；可组合 Loading 与真实进度。读取：[motion/orbit-motion.md](motion/orbit-motion.md)。
 

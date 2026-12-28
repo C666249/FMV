@@ -152,3 +152,7 @@
 
 ## P0 Agent 输出能力路由
 先读 [Agent 多块输出](skills/fluid-motion-vault/references/layout/agent-rich-output.md)，根据任务选择原生 Markdown、结构化澄清、真实业务卡片、图表、导图、表格和真实文件。模型只输出已注册 schema，宿主负责执行、数据准确性及事件；对统计先读取真实数据，对生成文件必须以实际文件结果确认，禁止假链接和直接执行任意模型 JS。已有呼吸球、Compose Markdown、选择表单优先复用；新增三项资产按其源码/平台/验证状态使用。不要把 WebView 组件冒充 Compose；音视频与通用沙箱不属于当前基础输出集合。
+
+## P0 · 粒子移除动效路由
+
+「Nexa 删除当前会话，斜向纸屑消散」选 [FMV-REMOVE-PAPER-001](skills/fluid-motion-vault/references/motion/chat-paper-dissolve.md)；「朝夕日记删除照片，颗粒风散」选 [FMV-REMOVE-WIND-001](skills/fluid-motion-vault/references/motion/photo-particle-wind.md)。先按对象（文本 vs 可访问图像像素）选择机制，两者不能互相冒充。已确认删除、归档或其他真实业务状态成功后才播放视觉；取消动画只收束已提交状态，不作为撤销。只看目标内容，不截图整个 App；原生 Canvas 与 Web DOM/Canvas 独立适配，不复制私有数据。独立 [V1.0 实验室](docs/transitions/particle-removal/v1.0/index.html)、[计算核心](docs/transitions/particle-removal/v1.0/particle-core.mjs)、[适配器](docs/transitions/particle-removal/v1.0/particle-web.mjs)、[测试](tests/particle-removal.test.mjs) 可复用。手机原生帧率与业务同步必须另验。

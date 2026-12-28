@@ -192,3 +192,9 @@ P0 追加：**禁用点击后残留的矩形阴影框**，但允许短暂的物�
 
 ## P0 · FMV Pro Agent 工作台
 [FMV-AGENT-WORKSPACE-001](references/layout/agent-workspace.md)：完整 Agent 功能链的主路由；先复用运行核心、持久容器、方向锁、历史、真实工具进度、输入与文档阅读，再按宿主业务选择工具和渲染器。主题可变，语义不变。旧输出资产继续独立有效，Android/Web 分别适配；禁止把演示当成在线模型执行或真机验收。
+
+## 粒子移除路由（UI Motion）
+
+- 删除当前会话/文本详情、斜向纸屑 → [FMV-REMOVE-PAPER-001](references/motion/chat-paper-dissolve.md)。
+- 删除图像/照片/封面、被风吹散的源色碎屑 → [FMV-REMOVE-WIND-001](references/motion/photo-particle-wind.md)。
+- 两者均为真实已提交状态的视觉确认，不是后台粒子。先评估内容类型、授权、是否可合法取图像源像素、裁露边界、后台/取消收束；不复制私有业务，不把已验证 Web 算法当原生真机结果。可复用实现与固定 V1.0 Demo 在根目录 docs/transitions/particle-removal/v1.0/。

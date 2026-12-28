@@ -180,3 +180,9 @@
 ## FMV-READER-PAGE-CURL-001 · 真实纸张卷曲与斜角翻页
 
 [打开 V1.0 实验室](https://c666249.github.io/FMV/docs/page-curl/v1.0/#inspect) · [Web 渲染器](docs/page-curl/v1.0/page-curl.js) · [实现、迁移与验证边界](skills/fluid-motion-vault/references/motion/reader-page-curl.md)。拖动页角或进度条，看同一张纸上的墨迹如何在背面反向显现。示例使用四张本地绘制的图版，不含教材。
+
+## 局部转场 · 粒子移除（2026-12-28）
+
+- [FMV-REMOVE-PAPER-001 斜向纸屑消散](skills/fluid-motion-vault/references/motion/chat-paper-dissolve.md)：Nexa 当前会话 135° 柔边 alpha mask、95ms 准备 + 760ms 渐进擦除、112 个细纸屑；适合文本。
+- [FMV-REMOVE-WIND-001 照片颗粒风散](skills/fluid-motion-vault/references/motion/photo-particle-wind.md)：朝夕日记照片一次局部色彩采样，720ms 左→右有序剥离，二次加速与正弦风场；适合照片和画板图层。
+- [独立 V1.0 双案例实验室](docs/transitions/particle-removal/v1.0/index.html) · [几何核心](docs/transitions/particle-removal/v1.0/particle-core.mjs) · [Web 适配器](docs/transitions/particle-removal/v1.0/particle-web.mjs) · [单测](tests/particle-removal.test.mjs)。两套源均真实审计，实验室为独立 Web 实现、无私人照片或业务代码。原生真机性能未验收。

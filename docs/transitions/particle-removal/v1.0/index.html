@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FMV · 粒子移除实验室 v1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#233b38;font:16px/1.6 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:clamp(18px,4vw,48px)}h1{font-size:clamp(27px,5vw,44px);line-height:1.2;margin:8px 0}h2{line-height:1.3;margin:8px 0;font-size:22px}p{color:#526864;margin:8px 0 14px}small{color:#617773}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}article{background:white;border:1px solid #dce8e3;box-shadow:0 8px 26px #23433a12;border-radius:24px;padding:18px;min-width:0}.stage{position:relative;isolation:isolate;height:clamp(320px,44vh,420px);overflow:hidden;border-radius:15px;background:#ecefee;padding:18px;display:grid;place-items:center}.paper{width:100%;max-width:340px;background:#fff;border-radius:14px;padding:15px;display:flex;gap:12px;flex-direction:column;box-shadow:0 5px 16px #283c3a10}.bubble{border-radius:12px;padding:10px 12px;background:#f0f1f2;color:#393c3e;font-size:14px}.bubble.you{align-self:flex-end;background:#dce9e7}.paper h3{font-size:15px;margin:0;color:#364b46}.photo{width:min(94%,285px);height:auto;aspect-ratio:4/3;display:block;box-shadow:0 10px 22px #334b4a23;border-radius:0}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}button{font:inherit;font-weight:650;border:0;border-radius:12px;background:#24695d;color:white;padding:9px 14px;min-height:44px;cursor:pointer}button.secondary{background:#e5efeb;color:#245c52}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #247a6b;outline-offset:3px}label{display:inline-flex;align-items:center;gap:8px;margin:10px 14px 14px 0;font-size:14px}select{font:inherit;background:white;border:1px solid #dce8e3;border-radius:10px;padding:6px 9px}output{display:block;color:#63736f;font-size:13px;margin-top:10px;min-height:22px}.settled{text-align:center;color:#536d65;padding:18px;font-weight:600}a{color:#21695c}.foot{font-size:14px;margin-top:24px}
+</style></head><body><main><a href="../../">转场动画目录</a><h1>两种粒子移除</h1><p>纸页擦拭与真实色块碎屑不是同一种算法。以下示例全部由本页生成；不会删除或读取你的任何聊天及照片。</p>
+<label><input type="checkbox" id="reduce">减少动效（直接完成）</label><label>速度<select id="speed"><option value="1">原速</option><option value="2">慢速 · 0.5×</option></select></label>
+<div class="grid"><article><small>FMV-REMOVE-PAPER-001 · Nexa</small><h2>斜向纸屑消散</h2><p>原文还在原位，135° 柔边扫过后才变为细小纸屑；结束直接切换新会话。</p><div class="stage" id="paper-stage"></div><div class="controls"><button id="paper-play">模拟删除会话</button><button class="secondary" id="paper-stop" disabled>结束动画</button><button class="secondary" id="paper-reset">重置示例</button></div><output id="paper-status" aria-live="polite"></output></article>
+<article><small>FMV-REMOVE-WIND-001 · 朝夕日记</small><h2>照片颗粒风散</h2><p>保留尚未扫过的照片，碎屑取原图的局部色彩，从左至右被风带向右上方。</p><div class="stage" id="wind-stage"></div><div class="controls"><button id="wind-play">模拟删除照片</button><button class="secondary" id="wind-stop" disabled>结束动画</button><button class="secondary" id="wind-reset">重置示例</button></div><output id="wind-status" aria-live="polite"></output></article></div>
+<p class="foot">FMV v1.0 可执行 Web 参考实现；它与两套源项目共享动作原理，不是原生逐帧复刻。手机端原生 Canvas/Compose 的帧率与生命周期需要独立验收。</p>
+<script type="module">
+import {playCommittedRemoval} from './particle-web.mjs';
+import {PAPER,WIND} from './particle-core.mjs';
+const $=id=>document.getElementById(id);
+function photo(){const c=document.createElement('canvas');c.className='photo';c.width=600;c.height=450;c.setAttribute('aria-label','合成风景示例');const d=c.getContext('2d');
+const sky=d.createLinearGradient(0,0,0,450);sky.addColorStop(0,'#92b8cb');sky.addColorStop(.65,'#f8d0a5');sky.addColorStop(1,'#efd7b2');d.fillStyle=sky;d.fillRect(0,0,600,450);
+const poly=(color,points)=>{d.fillStyle=color;d.beginPath();d.moveTo(...points[0]);for(const p of points.slice(1))d.lineTo(...p);d.closePath();d.fill();};
+d.fillStyle='#ffefc7';d.beginPath();d.arc(448,105,47,0,Math.PI*2);d.fill();poly('#748c91',[[0,260],[96,158],[193,234],[286,121],[400,238],[480,172],[600,272],[600,450],[0,450]]);
+poly('#577d7d',[[0,300],[126,210],[241,308],[351,222],[500,330],[600,267],[600,450],[0,450]]);
+poly('#456d64',[[0,365],[120,324],[260,365],[390,285],[600,372],[600,450],[0,450]]);
+d.fillStyle='#b4c0a5';d.beginPath();d.moveTo(288,450);d.bezierCurveTo(420,375,180,345,392,295);d.lineTo(413,299);d.bezierCurveTo(240,358,460,383,390,450);d.fill();return c;}
+function paper(){const n=document.createElement('section');n.className='paper';const title=document.createElement('h3');title.textContent='示例会话';n.append(title);for(const [t,who] of [['整理今天的阅读笔记。','you'],['已按主题归纳，准备好回顾清单。',''],['谢谢，开始下一轮。','you']]){const b=document.createElement('div');b.className='bubble '+who;b.textContent=t;n.append(b);}return n;}
+for(const mode of ['paper','wind']){
+ const stage=$(mode+'-stage'),play=$(mode+'-play'),stop=$(mode+'-stop'),reset=$(mode+'-reset'),status=$(mode+'-status');let source=null,controller=null,epoch=0;
+ function setup(){++epoch;if(controller)controller.cancel();controller=null;stage.replaceChildren();source=mode==='paper'?paper():photo();stage.append(source);play.disabled=false;stop.disabled=true;status.textContent='就绪 · 纯示例';}
+ play.onclick=()=>{const token=epoch;play.disabled=true;stop.disabled=false;status.textContent='示例状态已提交，正在播放视觉确认';const speed=Number($('speed').value);
+ const controllerInstance=playCommittedRemoval({stage,source,mode,bitmap:mode==='wind'?source:null,seed:20261228,durationMs:speed*(mode==='paper'?PAPER.durationMs:WIND.durationMs),
+ reducedMotion:$('reduce').checked||matchMedia('(prefers-reduced-motion: reduce)').matches,onVisualEnd:({reason})=>{if(token!==epoch)return;stage.replaceChildren();const n=document.createElement('div');n.className='settled';n.textContent=mode==='paper'?'新会话 · 准备开始':'已移除示例照片';stage.append(n);stop.disabled=true;status.textContent='完成 · '+reason+' · 无真实数据操作';controller=null;}});
+ controller=stop.disabled?null:controllerInstance;
+ };
+ stop.onclick=()=>controller?.cancel();reset.onclick=setup;setup();
+}
+</script></main></body></html>

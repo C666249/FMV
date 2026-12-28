@@ -1569,6 +1569,76 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-REMOVE-PAPER-001",
+      "name": "斜向纸屑消散",
+      "en": "Diagonal Paper Dissolve",
+      "origin": "Nexa 1.0.169 Stable · current conversation",
+      "family": "motion",
+      "platforms": [
+        "Web",
+        "Android/iOS/Flutter 移植参考"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/chat-paper-dissolve.md",
+      "code": [
+        "docs/transitions/particle-removal/v1.0/particle-core.mjs",
+        "docs/transitions/particle-removal/v1.0/particle-web.mjs"
+      ],
+      "demo": "docs/transitions/particle-removal/v1.0/index.html",
+      "keywords": "Nexa 删除当前会话 纸屑 斜向消散 135° 柔边裁切 消失 diagonal paper dissolve local removal canvas",
+      "directReuse": {
+        "status": "source-reviewed-independent-web-reference",
+        "source": "https://github.com/C666249/Nexa/blob/f09af9c58db84f48ecb48ebcd9cabb94b21fdf99/ui/nexa-agent.js#L2324-L2360",
+        "module": "docs/transitions/particle-removal/v1.0/particle-web.mjs",
+        "demo": "docs/transitions/particle-removal/v1.0/index.html",
+        "validation": "tests/particle-removal.test.mjs · deterministic geometry + simulated DOM lifecycle; no native-device certification"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/chat-paper-dissolve.md",
+        "scenarios": [
+          "note/archive detail",
+          "draft content card"
+        ],
+        "native": "not validated"
+      }
+    },
+    {
+      "id": "FMV-REMOVE-WIND-001",
+      "name": "照片颗粒风散",
+      "en": "Sampled-Color Photo Particle Wind",
+      "origin": "朝夕日记 Android 0.13.11 · private-source-reviewed",
+      "family": "motion",
+      "platforms": [
+        "Web",
+        "Android View/Compose/Flutter/iOS 移植参考"
+      ],
+      "level": "extracted-beta",
+      "motion": "skills/fluid-motion-vault/references/motion/photo-particle-wind.md",
+      "code": [
+        "docs/transitions/particle-removal/v1.0/particle-core.mjs",
+        "docs/transitions/particle-removal/v1.0/particle-web.mjs"
+      ],
+      "demo": "docs/transitions/particle-removal/v1.0/index.html",
+      "keywords": "朝夕日记 删除照片 照片颗粒风散 粒子被风吹散 色块碎屑 sampled-color image peel wind field alpha bitmap canvas",
+      "directReuse": {
+        "status": "source-reviewed-independent-web-reference",
+        "source": "Private-source review · 0.13.11+39 · PhotoParticleWind.java; no private source or image redistributed",
+        "module": "docs/transitions/particle-removal/v1.0/particle-web.mjs",
+        "demo": "docs/transitions/particle-removal/v1.0/index.html",
+        "validation": "tests/particle-removal.test.mjs · deterministic geometry + simulated DOM lifecycle; no native-device certification"
+      },
+      "transferReuse": {
+        "status": "documented",
+        "reference": "skills/fluid-motion-vault/references/motion/photo-particle-wind.md",
+        "scenarios": [
+          "cover removal",
+          "canvas layer or sticker removal"
+        ],
+        "native": "not validated"
+      }
     }
   ]
 }

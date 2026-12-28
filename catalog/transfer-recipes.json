@@ -671,6 +671,108 @@
         }
       ],
       "limits": "Opaque rectangular sheets, single cylindrical bend. Native graphics and physical-device performance need separate validation."
+    },
+    {
+      "id": "FMV-REMOVE-PAPER-001",
+      "intents": [
+        "dismiss-committed-text-content",
+        "paper-dissolve",
+        "remove-current-conversation"
+      ],
+      "mechanisms": [
+        "diagonal-alpha-mask",
+        "synthetic-shards",
+        "single-clock",
+        "terminal-fade",
+        "commit-before-visual"
+      ],
+      "topologies": [
+        "text-content-viewport",
+        "local-document-card"
+      ],
+      "invariants": [
+        "fixed source identity and geometry",
+        "delete commit precedes cosmetic result",
+        "temporary paper particles never sample text",
+        "terminal has no shards and source hidden",
+        "cancel ends committed state; no undo"
+      ],
+      "variables": [
+        "lead time",
+        "duration",
+        "sweep angle",
+        "soft edge",
+        "density",
+        "particle color palette",
+        "DPR"
+      ],
+      "source": "https://github.com/C666249/Nexa/blob/f09af9c58db84f48ecb48ebcd9cabb94b21fdf99/ui/nexa-agent.js#L2324-L2360",
+      "reference": "skills/fluid-motion-vault/references/motion/chat-paper-dissolve.md",
+      "scenarios": [
+        {
+          "layout": "text-content-viewport",
+          "use": "current chat or note",
+          "rule": "preserve composer/toolbar; new empty state after visual"
+        },
+        {
+          "layout": "local-document-card",
+          "use": "archive or draft content",
+          "rule": "clip the card only; coordinate adjacent reflow independently"
+        }
+      ],
+      "limits": "Web reference; original deterministic approximate projection. Native alpha masks and frame time require separate tests."
+    },
+    {
+      "id": "FMV-REMOVE-WIND-001",
+      "intents": [
+        "dismiss-committed-photo",
+        "sampled-color-shards",
+        "wind-dissolve"
+      ],
+      "mechanisms": [
+        "source-pixel-sampling",
+        "ordered-clip-front",
+        "seeded-bounded-grid",
+        "age-squared-acceleration",
+        "sinusoidal-field",
+        "terminal-fade"
+      ],
+      "topologies": [
+        "image-viewport",
+        "local-media-card",
+        "composite-layer"
+      ],
+      "invariants": [
+        "intact portion uses exact visible source raster",
+        "within-cell color sampled once",
+        "source clip precedes cell center release",
+        "commit precedes visual, cloud ack separate",
+        "cancel cleans overlay without reviving committed content"
+      ],
+      "variables": [
+        "cell count",
+        "viewport crop",
+        "duration",
+        "wind vector",
+        "row jitter",
+        "local lifetime",
+        "DPR"
+      ],
+      "source": "Private-source-reviewed production PhotoParticleWind 0.13.11+39; independent generic implementation",
+      "reference": "skills/fluid-motion-vault/references/motion/photo-particle-wind.md",
+      "scenarios": [
+        {
+          "layout": "image-viewport",
+          "use": "photo/album cover",
+          "rule": "capture only the shown image crop; do not screenshot device"
+        },
+        {
+          "layout": "composite-layer",
+          "use": "sticker or illustration removal",
+          "rule": "sample target layer including alpha; preserve background and controls"
+        }
+      ],
+      "limits": "Requires legitimate local raster access; no CORS workaround, native performance/device verification still required."
     }
   ]
 }

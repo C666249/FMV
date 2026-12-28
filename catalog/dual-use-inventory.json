@@ -1081,6 +1081,50 @@
         "native": "not validated",
         "recipe": "catalog/transfer-recipes.json"
       }
+    },
+    {
+      "id": "FMV-REMOVE-PAPER-001",
+      "directReuse": {
+        "status": "source-reviewed-independent-web-reference",
+        "source": "https://github.com/C666249/Nexa/blob/f09af9c58db84f48ecb48ebcd9cabb94b21fdf99/ui/nexa-agent.js#L2324-L2360",
+        "code": [
+          "docs/transitions/particle-removal/v1.0/particle-core.mjs",
+          "docs/transitions/particle-removal/v1.0/particle-web.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/chat-paper-dissolve.md"
+      },
+      "transferReuse": {
+        "status": "source-reviewed-web-adaptation",
+        "reference": "skills/fluid-motion-vault/references/motion/chat-paper-dissolve.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "note/archive detail",
+          "draft content card"
+        ],
+        "native": "not validated"
+      }
+    },
+    {
+      "id": "FMV-REMOVE-WIND-001",
+      "directReuse": {
+        "status": "source-reviewed-independent-web-reference",
+        "source": "Private-source review · 0.13.11+39 · PhotoParticleWind.java; no private source or image redistributed",
+        "code": [
+          "docs/transitions/particle-removal/v1.0/particle-core.mjs",
+          "docs/transitions/particle-removal/v1.0/particle-web.mjs"
+        ],
+        "reference": "skills/fluid-motion-vault/references/motion/photo-particle-wind.md"
+      },
+      "transferReuse": {
+        "status": "source-reviewed-web-adaptation",
+        "reference": "skills/fluid-motion-vault/references/motion/photo-particle-wind.md",
+        "recipe": "catalog/transfer-recipes.json",
+        "scenarios": [
+          "cover removal",
+          "canvas layer or sticker removal"
+        ],
+        "native": "not validated"
+      }
     }
   ],
   "relatedCatalogs": {
