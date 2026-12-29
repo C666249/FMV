@@ -20,3 +20,25 @@ jobs:
           python3 -m pip install playwright
           python3 pro/components/markdown-renderer/browser-test.py
       - run: node --test tests/interactive-transition.test.mjs
+      - run: python3 tests/validate_catalog.py
+      - name: Bundle notices and example
+        run: |
+          cd pro/components/markdown-renderer
+          cp renderer.css dist/
+          mkdir -p dist/licenses
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          for p in Path('node_modules').rglob('*'):
+              if p.is_file() and p.name.lower().startswith(('license','copying','notice')):
+                  out=Path('dist/licenses')/p.relative_to('node_modules')
+                  out.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(p,out)
+          PY
+          npm ls --all --omit=dev --json > dist/dependencies.json
+          sed 's|./dist/fmv-markdown.mjs|./fmv-markdown.mjs|' browser.test.html > dist/example.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fmv-markdown-bundle
+          path: pro/components/markdown-renderer/dist
+          retention-days: 30

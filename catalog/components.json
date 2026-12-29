@@ -1250,6 +1250,44 @@
         ],
         "native": "not validated"
       }
+    },
+    {
+      "id": "FMV-INTERACTIVE-TRANSITION-001",
+      "name": "跟手交互式转场",
+      "en": "Interactive Gesture-driven Transition",
+      "origin": "2026-12-29 豆包录屏观察 / FMV Pro",
+      "family": "gesture",
+      "platforms": [
+        "Core",
+        "Web",
+        "Android porting guide"
+      ],
+      "level": "extracted-beta",
+      "motion": "design/shared/interactive-transition-contract.md",
+      "code": [
+        "packages/core/interactive-transition.mjs",
+        "tests/interactive-transition.test.mjs"
+      ],
+      "keywords": "跟手 半开 手势驱动 进度 可逆 可取消 速度 方向锁 侧栏 抽屉 Direct Manipulation"
+    },
+    {
+      "id": "FMV-RICHTEXT-MARKDOWN-001",
+      "name": "统一 Markdown 富文本解析",
+      "en": "Safe Rich Markdown Renderer",
+      "origin": "Study Hub / Nexa source review, Markdown-it + KaTeX",
+      "family": "capability",
+      "platforms": [
+        "Web",
+        "Android porting guide"
+      ],
+      "level": "extracted-beta",
+      "motion": "pro/components/markdown-renderer/README.md",
+      "code": [
+        "pro/components/markdown-renderer/index.mjs",
+        "pro/components/markdown-renderer/renderer.css",
+        "pro/components/markdown-renderer/test.mjs"
+      ],
+      "keywords": "Markdown md 富文本 br 数学公式 LaTeX MathML 表格 GFM 强调 安全 解析 流式"
     }
   ]
 }

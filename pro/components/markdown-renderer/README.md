@@ -19,3 +19,5 @@
 第二个 API renderer.update(container, rawMarkdown) 重新解析、对比顶层节点，保留完全相同的 DOM 前缀，只替换变化尾部，返回 reused/changed 计数。若后续内容真实改变前方引用定义等结构，则从最早变化处更新；不得声称任何输入都只改最后一行。宿主仍负责节流、滚动锚定与任务状态。
 
 Nexa stable 实际参考 [ui/nexa-agent-rich.js](https://github.com/C666249/Nexa/blob/stable/ui/nexa-agent-rich.js)，审计 blob 469dc048b0413e2579f34d43503f69e313d4297a：marked GFM + inert template 白名单；自建 texTree MathML 2200 字/900 节点/深度 28，支持常用分式根号箭头，未知命令保留原式；提取公式跳过代码、语义色高亮、callout、本地矢量图标。默认单 DOM，native island opt-in；复杂矩阵未见实现，不能当作全语法支持。新的模块不是将 Nexa 全量复制。
+
+CI 产生可直接复用的离线 ESM bundle、样式、许可和依赖清单；可从 [Actions](https://github.com/C666249/FMV/actions/workflows/fmv-rich-markdown-qa.yml) 对应通过记录下载 fmv-markdown-bundle artifact（有保留期限）；长期以仓库锁文件和构建命令重建。示例 browser.test.html 由本地 HTTP 服务打开，需先 build。

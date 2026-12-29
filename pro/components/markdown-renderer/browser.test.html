@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="renderer.css"><title>FMV QA</title><main id="result" class="fmv-markdown"></main><script type="module">
 import {createMarkdownRenderer} from './dist/fmv-markdown.mjs';
 const target=document.getElementById('result'),r=createMarkdownRenderer();
-const raw="## 渲染\n\n==**重点**==\n\n|A|B|\n|---|---|\n|甲<br>乙|二|\n\n$\\rightarrow$ $\\frac{1}{2}$ $\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$\n\n<script>alert(1)</script>\n\n最后一行";
+const raw="## 渲染\n\n==**重点**==\n\n|A|B|\n|---|---|\n|甲<br>乙|二|\n\n$\\rightarrow$ $\\frac{1}{2}$ $\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}$\n\n\u003cscript>alert(1)\u003c/script>\n\n最后一行";
 r.update(target,raw);const stable=target.querySelector('h2');r.update(target,raw+' 完成');
 const ok=target.querySelectorAll('math').length===3&&target.querySelector('td br')&&target.querySelector('mark strong')&&target.querySelector('h2')===stable&&target.querySelector('math mtable')&&!target.querySelector('script')&&target.scrollWidth<=window.innerWidth;
 document.documentElement.dataset.result=ok?'pass':'fail';

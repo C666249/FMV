@@ -920,6 +920,51 @@
         "native": "not validated",
         "recipe": "catalog/transfer-recipes.json"
       }
+    },
+    {
+      "id": "FMV-INTERACTIVE-TRANSITION-001",
+      "directReuse": {
+        "status": "extracted-beta",
+        "code": [
+          "packages/core/interactive-transition.mjs",
+          "tests/interactive-transition.test.mjs"
+        ],
+        "reference": "design/shared/interactive-transition-contract.md",
+        "limitations": "原生真机未验；实际适配需回归"
+      },
+      "transferReuse": {
+        "status": "mechanism-contract-and-tests",
+        "reference": "design/shared/interactive-transition-contract.md",
+        "scenarios": [
+          "history drawer",
+          "interactive back",
+          "drag-dismiss card"
+        ],
+        "native": "not validated"
+      }
+    },
+    {
+      "id": "FMV-RICHTEXT-MARKDOWN-001",
+      "directReuse": {
+        "status": "extracted-beta",
+        "code": [
+          "pro/components/markdown-renderer/index.mjs",
+          "pro/components/markdown-renderer/renderer.css",
+          "pro/components/markdown-renderer/test.mjs"
+        ],
+        "reference": "pro/components/markdown-renderer/README.md",
+        "limitations": "原生真机未验；实际适配需回归"
+      },
+      "transferReuse": {
+        "status": "mechanism-contract-and-tests",
+        "reference": "pro/components/markdown-renderer/README.md",
+        "scenarios": [
+          "Agent chat",
+          "knowledge notes",
+          "reading preview"
+        ],
+        "native": "not validated"
+      }
     }
   ],
   "relatedCatalogs": {

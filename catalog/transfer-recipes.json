@@ -389,6 +389,60 @@
         }
       ],
       "limits": "Study Hub browser integration passed; extracted JS checks passed; independent device and native acceptance pending."
+    },
+    {
+      "id": "FMV-INTERACTIVE-TRANSITION-001",
+      "intents": [
+        "gesture-progress",
+        "interactive-transition",
+        "reversible-drag"
+      ],
+      "mechanisms": [
+        "direct-manipulation",
+        "velocity-settle",
+        "axis-ownership",
+        "cancel",
+        "retarget"
+      ],
+      "topologies": [
+        "horizontal",
+        "vertical",
+        "overlay"
+      ],
+      "invariants": [
+        "1:1 current-presentation progress",
+        "axis ownership",
+        "partial-open",
+        "cancel to origin",
+        "release from current state"
+      ],
+      "variables": [
+        "travel",
+        "threshold",
+        "velocity projection",
+        "direction",
+        "physics curve"
+      ],
+      "source": "2026-12-29 用户豆包录屏观察；FMV 独立数值核心 packages/core/interactive-transition.mjs",
+      "reference": "design/shared/interactive-transition-contract.md",
+      "scenarios": [
+        {
+          "layout": "horizontal",
+          "use": "history drawer",
+          "rule": "track delta, settle or cancel on release"
+        },
+        {
+          "layout": "vertical",
+          "use": "detail drag-to-close",
+          "rule": "scroll ownership first, retarget from current presentation"
+        },
+        {
+          "layout": "overlay",
+          "use": "interactive Back",
+          "rule": "use system predictive Back where supported"
+        }
+      ],
+      "limits": "数值测试非手势/帧率真机验证"
     }
   ]
 }
