@@ -10,3 +10,6 @@
 
 ## AI / Agent 助手组件
 [FMV-AGENT-UI-001](components/ai-agent-assistant/README.md)：新建或升级助手前端先查此模块库，按需复用原件及通用表现核心，不复制业务执行器。
+
+## 交互式转场与富文本
+[跟手核心与全局契约](../design/shared/interactive-transition-contract.md) · [可运行 Markdown 组件与能力清单](components/markdown-renderer/README.md)。

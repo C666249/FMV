@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {dragProgress,decideTarget,axisIntent} from '../packages/core/interactive-transition.mjs';
+test('1:1 half-open, reverse, clamp',()=>{assert.equal(dragProgress(0,150,300),.5);assert.equal(dragProgress(.5,-75,300),.25);assert.equal(dragProgress(1,-500,300),0);});
+test('release considers velocity, position and cancellation',()=>{assert.equal(decideTarget(.2,0,300),0);assert.equal(decideTarget(.8,0,300),1);assert.equal(decideTarget(.2,1,300),1);assert.equal(decideTarget(.8,-1,300,{origin:1}),0);assert.equal(decideTarget(.2,1,300,{origin:1,cancelled:true}),1);assert.equal(decideTarget(.5,0,300,{origin:1}),1)});
+test('axis intent',()=>{assert.equal(axisIntent(3,3),'pending');assert.equal(axisIntent(31,30),'pending');assert.equal(axisIntent(-31,3),'horizontal');assert.equal(axisIntent(3,31),'vertical');assert.throws(()=>dragProgress(0,5,0),RangeError)});

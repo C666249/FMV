@@ -30,3 +30,9 @@
 
 ## 新增研究方向（非既成能力）
 手势仲裁、系统安全区、材质系统、跨层视觉连续、统一错误/离线/重试状态、动效编排；先在实际目标项目验证再扩大默认规则，保留反例。
+
+## P0-07 跟手、可逆、可中断
+[FMV-INTERACTIVE-TRANSITION-001](../../design/shared/interactive-transition-contract.md) 为适用手势场景的通用规则（Direct Manipulation）。
+
+## P0-08 Agent 富文本
+[FMV-RICHTEXT-MARKDOWN-001](../components/markdown-renderer/README.md)：成熟解析器、安全数学/换行、原文与显示分离、流式块稳定、跨平台适配，逐项验证。

@@ -1,0 +1,5 @@
+/** Pure mechanism; host owns actual geometry, gesture capture and visual settle. */
+const clamp=p=>Math.max(0,Math.min(1,p));
+export function dragProgress(initial,delta,travel){if(![initial,delta,travel].every(Number.isFinite)||travel<=0)throw new RangeError('invalid geometry');return clamp(initial+delta/travel);}
+export function decideTarget(progress,velocity,travel,{origin=0,cancelled=false,projectionMs=120,threshold=.5}={}){if(![progress,velocity,travel,projectionMs,threshold].every(Number.isFinite)||travel<=0||![0,1].includes(origin)||projectionMs<0||threshold<=0||threshold>=1)throw new RangeError('invalid release');if(cancelled)return origin;const predicted=clamp(progress+Math.max(-3,Math.min(3,velocity))*projectionMs/travel);return predicted===threshold?origin:predicted>threshold?1:0;}
+export function axisIntent(dx,dy,{slop=10,dominance=1.25}={}){if(![dx,dy,slop,dominance].every(Number.isFinite)||slop<0||dominance<1)throw new RangeError('invalid gesture');const a=Math.abs(dx),b=Math.abs(dy);if(Math.max(a,b)<slop)return 'pending';if(a>b*dominance)return 'horizontal';if(b>a*dominance)return 'vertical';return 'pending';}

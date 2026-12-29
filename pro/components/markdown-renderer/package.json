@@ -1,0 +1,19 @@
+{
+  "name": "@fmv/markdown-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.mjs",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "build": "esbuild index.mjs --bundle --platform=browser --format=esm --outfile=dist/fmv-markdown.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "15.2.2",
+    "katex": "0.19.4"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "esbuild": "0.28.2"
+  }
+}

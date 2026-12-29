@@ -148,3 +148,6 @@ AI / Agent 前端任务先读 [AI / Agent 助手组件（FMV-AGENT-UI-001）](pr
 
 ## P0 高频动效路由 · 共享元素与搜索
 用户说“共享元素转场 / 同一对象连续变化 / 卡片展开返回 / 数据飞行”时，优先读 [深度研究与通用核心](skills/fluid-motion-vault/references/motion/shared-element-core.md)，按稳定 ID、实测几何、单一视觉所有权、多轨同步、动态锚点、落位交接设计，不将整页缩放或淡入冒充 Hero。可执行 core + Web adapter 分别在 packages/core/shared-element.mjs、packages/web/shared-element.mjs；原版三个项目入口仍有效。搜索优先读 [组合指南](skills/fluid-motion-vault/references/motion/search-transfer.md)：下沉、原行生长、常驻输入、历史级联、词语 Hero 独立组合；按场景选，不强制下沉或聚焦。先验证身份和目标布局，再适配。通用适配器是 beta，原生/视觉验收不得省略。
+
+## P0 跟手交互式转场与富文本
+[FMV-INTERACTIVE-TRANSITION-001](design/shared/interactive-transition-contract.md) 应用于适合直接操控的机制；支持半开、逆转、速度结算与取消。Agent 富文本优先读取 [FMV-RICHTEXT-MARKDOWN-001](pro/components/markdown-renderer/README.md)，复用安全解析、能力清单及测试，不允许原始 HTML 或模型执行代码。
