@@ -12,7 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: '24'}
-      - run: npm install --prefix pro/components/markdown-renderer --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix pro/components/markdown-renderer --ignore-scripts --no-audit --no-fund
       - run: npm test --prefix pro/components/markdown-renderer
       - run: npm run build --prefix pro/components/markdown-renderer
+      - name: Browser bundle at 320 / 390 / 1280
+        run: |
+          python3 -m pip install playwright
+          python3 pro/components/markdown-renderer/browser-test.py
       - run: node --test tests/interactive-transition.test.mjs

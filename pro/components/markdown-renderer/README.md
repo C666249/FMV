@@ -1,6 +1,6 @@
 # FMV-RICHTEXT-MARKDOWN-001 · Markdown / 富文本解析（Web beta）
 
-直接复用：独立 ES module index.mjs + opt-in CSS；Markdown-it 15.2.2（MIT），KaTeX 0.19.4（MIT，MathML），依赖精确版本，运行时无 CDN。安装 npm install --prefix pro/components/markdown-renderer --ignore-scripts；执行 npm test --prefix pro/components/markdown-renderer；npm run build --prefix pro/components/markdown-renderer 生成独立 ESM dist/fmv-markdown.mjs。
+直接复用：独立 ES module index.mjs + opt-in CSS；Markdown-it 15.2.2（MIT），KaTeX 0.19.4（MIT，MathML），依赖精确版本，运行时无 CDN。安装 npm ci --prefix pro/components/markdown-renderer --ignore-scripts；执行 npm test --prefix pro/components/markdown-renderer；npm run build --prefix pro/components/markdown-renderer 生成独立 ESM dist/fmv-markdown.mjs。
 
     import {createMarkdownRenderer} from './dist/fmv-markdown.mjs';
     const renderer=createMarkdownRenderer();
@@ -15,3 +15,7 @@
 案例：[Study Hub 共享 renderer](https://github.com/C666249/study-hub/blob/ac61221676d8f532ef13f8f1cdffb50f16e11214/mindmap/engine/agent-rich.js)，[QA](https://github.com/C666249/study-hub/actions/runs/52539868517)：320 light/390 dark/1280 ice，各 6 个公式、4 个表格换行；历史原文不变、SSE、结构化显示、10 笔记契约及 1593 链接检查通过。为真实前身案例，未集成本组件；Nexa 是否支持所有扩展需逐项另验。组件的独立验证见 test.mjs，Android 真机未验。
 
 规范来源：[CommonMark](https://spec.commonmark.org/spec)、[GFM](https://github.github.com/gfm/)、[Markdown-it](https://github.com/markdown-it/markdown-it)、[KaTeX 安全](https://katex.org/docs/security)。本安全子集故意不执行原始 HTML、外部 URL，不宣称所有扩展全兼容。
+
+第二个 API renderer.update(container, rawMarkdown) 重新解析、对比顶层节点，保留完全相同的 DOM 前缀，只替换变化尾部，返回 reused/changed 计数。若后续内容真实改变前方引用定义等结构，则从最早变化处更新；不得声称任何输入都只改最后一行。宿主仍负责节流、滚动锚定与任务状态。
+
+Nexa stable 实际参考 [ui/nexa-agent-rich.js](https://github.com/C666249/Nexa/blob/stable/ui/nexa-agent-rich.js)，审计 blob 469dc048b0413e2579f34d43503f69e313d4297a：marked GFM + inert template 白名单；自建 texTree MathML 2200 字/900 节点/深度 28，支持常用分式根号箭头，未知命令保留原式；提取公式跳过代码、语义色高亮、callout、本地矢量图标。默认单 DOM，native island opt-in；复杂矩阵未见实现，不能当作全语法支持。新的模块不是将 Nexa 全量复制。

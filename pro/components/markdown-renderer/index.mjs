@@ -35,7 +35,7 @@ function configure({math=true,breaks=false}={}){
   }return false;
  });
  // markdown-it text scanning stops at these syntax punctuation characters; the inline rule consumes only exact allowlisted forms.
- md.renderer.rules.fmv_safe=(tokens,i)=>{const {tag,body}=tokens[i].meta;return '<'+tag+'>'+esc(body)+'</'+tag+'>';};
+ md.renderer.rules.fmv_safe=(tokens,i,options,env)=>{const {tag,body}=tokens[i].meta;const depth=env.fmvInlineDepth||0;let inner=esc(body);if(depth<8&&body.length<=4000){env.fmvInlineDepth=depth+1;try{inner=md.renderInline(body,env);}finally{env.fmvInlineDepth=depth;}}return '<'+tag+'>'+inner+'</'+tag+'>';};
  md.renderer.rules.fmv_math=(tokens,i)=>{const {tex,display,raw}=tokens[i].meta;const rendered=mathHTML(tex,display);return rendered?'<span class="fmv-math-'+(display?'display':'inline')+'">'+rendered+'</span>':esc(raw);};
  if(math)md.block.ruler.before('fence','fmv_math_block',(state,start,end,silent)=>{
   if(state.sCount[start]-state.blkIndent>=4)return false;
@@ -72,10 +72,16 @@ function copyNode(node,doc){
  for(const child of node.childNodes){const safe=copyNode(child,doc);if(safe)out.append(safe);}return out;
 }
 export function createMarkdownRenderer(options={}){
- const md=configure(options);return Object.freeze({render(source,document){
+ const md=configure(options);function render(source,document){
   if(!document?.createElement)throw new TypeError('DOM document required');
   if(typeof source!=='string'||source.length>200000)throw new RangeError('Markdown source exceeds 200000 characters or is not text');
   const template=document.createElement('template');template.innerHTML=md.render(source);
   const result=document.createDocumentFragment();for(const node of template.content.childNodes){const safe=copyNode(node,document);if(safe)result.append(safe);}return result;
- }});
+ }
+ function update(container,source){
+  const fragment=render(source,container.ownerDocument);const next=[...fragment.childNodes],old=[...container.childNodes];let reused=0;
+  while(reused<old.length&&reused<next.length&&old[reused].isEqualNode(next[reused]))reused++;
+  for(let i=old.length-1;i>=reused;i--)old[i].remove();for(let i=reused;i<next.length;i++)container.append(next[i]);return {reused,changed:old.length-reused+next.length-reused};
+ }
+ return Object.freeze({render,update});
 }
