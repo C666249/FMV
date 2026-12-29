@@ -1,0 +1,141 @@
+{
+  "base": "6def2ffa29a4e27a754beac03588f9cfcabf93cb",
+  "prior": "7597afadd5f6591e9530eabe8ebe1c194afaf30e",
+  "approved": "5bbaae85c961bb77218546bfa43c92b17b30e8e3",
+  "notes": "Exact baseline diff evidence, original and approved source refs retained. No main changes. Only explicitly reviewed external paths, including prior STARFLOW/history gesture extension and 2026-12-29 rich Markdown/interactive transition. Future external changes need new evidence and updated pin; no directory wildcard.",
+  "entries": [
+    {
+      "path": ".github/workflows/fmv-rich-markdown-qa.yml",
+      "base": null,
+      "prior": null,
+      "approved": "9ba4b4997953ce15a560321d0cf212823d7e83e0",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": ".github/workflows/pro-validate.yml",
+      "base": null,
+      "prior": "6375381f9837b2dc35572ae4cf167da214db5fc6",
+      "approved": "6375381f9837b2dc35572ae4cf167da214db5fc6",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": ".github/workflows/sync-fmv-motion-gallery.yml",
+      "base": "61f78e6668bac1b68b9cbcf86e342c6f84da5e3a",
+      "prior": "27c708366da3cd299b0d1cded813c3dd42ca3d66",
+      "approved": "27c708366da3cd299b0d1cded813c3dd42ca3d66",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": ".github/workflows/sync-work-gallery.yml",
+      "base": "1d6aba745e17c1c6aea293d7c0029b054323dc64",
+      "prior": "9a71e7c42afed65dcdb5b2bdf0c13f16d144cfff",
+      "approved": "9a71e7c42afed65dcdb5b2bdf0c13f16d144cfff",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": ".github/workflows/validate.yml",
+      "base": "b9f03ca67dfc4aa1c084c7d01951a4b4d5430c2d",
+      "prior": "ca46af74d7a696a4dfdfeb22000c4097932e625b",
+      "approved": "ca46af74d7a696a4dfdfeb22000c4097932e625b",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": "AGENTS.md",
+      "base": "84a414d89d9f8f95cb9d1e903536c65f9a71543e",
+      "prior": "e4da5feb51d28abcc4621e0258917fd61a149ef4",
+      "approved": "6d2e6333e35010029acdca6d6234a3500c3b2bbe",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": "catalog/components.json",
+      "base": "6458962b6b351e847a93e72e1f9f4c13198bae8d",
+      "prior": "e6b9eb1f6eda28f275efb6adc9762c1038809e58",
+      "approved": "55475ec32ae7917435e004315a1a10ec63d04d87",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": "catalog/dual-use-inventory.json",
+      "base": "dac08d86cadc864e48cecb1c22321b7b16943193",
+      "prior": "ee86ec4e20bccb5c7b9b8b9956f39c63c0b22d8c",
+      "approved": "9f2416b2fb1f94ba60878a8ffd1c9299f33c6753",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": "catalog/transfer-recipes.json",
+      "base": "6c21c3287f86de86e8aa9d6c5349b30303ef1b1a",
+      "prior": "2c1eb7e78653bf142cf3e619baa18e422babb7b8",
+      "approved": "3b4e8c072267958fdb0bb123118dc23d864ed352",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": "design/shared/continuous-motion-contract.md",
+      "base": "64d5f127d8741da236b772debf5c400281cfe4b6",
+      "prior": "64d5f127d8741da236b772debf5c400281cfe4b6",
+      "approved": "e06dd7898afb824e140f50f49b1bb70afab5bcbf",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": "design/shared/interactive-transition-contract.md",
+      "base": null,
+      "prior": null,
+      "approved": "5aeef5df47b116dbe3d567c13f0761731603098a",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": "design/web/navigation-viewport-contract.md",
+      "base": "890143ca0cfed0b91b05a78c0dd4f507b16529a5",
+      "prior": "ecc44be3423fa6994272ad776f8904b18c4dd5b7",
+      "approved": "ecc44be3423fa6994272ad776f8904b18c4dd5b7",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": "examples/agent-starflow/index.html",
+      "base": null,
+      "prior": "8b81c8e76672e63995e6b841e8c66cb73f7db093",
+      "approved": "8b81c8e76672e63995e6b841e8c66cb73f7db093",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": "packages/core/interactive-transition.mjs",
+      "base": null,
+      "prior": null,
+      "approved": "4184dc207c8051a028c38969c374dcb562882f07",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    },
+    {
+      "path": "packages/web/agent-history-swipe.mjs",
+      "base": null,
+      "prior": "2baad0e5ad59ba9863e80d32a6c0c6d711c5c7e0",
+      "approved": "2baad0e5ad59ba9863e80d32a6c0c6d711c5c7e0",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": "packages/web/agent-starflow.css",
+      "base": null,
+      "prior": "60526608c5c68bd6ab30f9b0f0adbd480a383014",
+      "approved": "60526608c5c68bd6ab30f9b0f0adbd480a383014",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": "packages/web/agent-starflow.mjs",
+      "base": null,
+      "prior": "320937b62f2a0f1af990dcbc1e5901253e0a6588",
+      "approved": "320937b62f2a0f1af990dcbc1e5901253e0a6588",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": "skills/fluid-motion-vault/references/motion/agent-starflow.md",
+      "base": null,
+      "prior": "3e373683df1fcbef0ae97a8ba4f770ac17fc146d",
+      "approved": "3e373683df1fcbef0ae97a8ba4f770ac17fc146d",
+      "reason": "previous reviewed Pro extension"
+    },
+    {
+      "path": "tests/interactive-transition.test.mjs",
+      "base": null,
+      "prior": null,
+      "approved": "35884831ae31214615ca2818625245094529751d",
+      "reason": "2026-12-29 scoped interactive + rich Markdown extension"
+    }
+  ]
+}
